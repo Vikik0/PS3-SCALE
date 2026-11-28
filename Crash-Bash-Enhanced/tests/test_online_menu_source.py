@@ -180,16 +180,16 @@ assert source.count("player_has_disc_confirmation(&session, &view)") >= 4
 # Clients must be able to return to the room without attempting the forbidden
 # clear_disc operation, then reopen the picker and retry the same CUE.
 disc_picker_start = source.index("} else if (screen == SCREEN_DISC_SELECT) {", source.index("int cb_online_menu"))
-disc_picker_end = source.index("\\n        } else {", disc_picker_start)
+disc_picker_end = source.index("\n        } else {", disc_picker_start)
 disc_picker = source[disc_picker_start:disc_picker_end]
 circle_back = re.search(
-    r"if \\(circle && !old_circle && !worker_active\\) \\{(.*?)\\n            \\}\\n            draw_disc_select",
+    r"if \(circle && !old_circle && !worker_active\) \{(.*?)\n            \}\n            draw_disc_select",
     disc_picker,
     re.S,
 )
 assert circle_back, "Disc-picker CIRCLE handler is missing"
 started_back = re.search(
-    r"if \\(view\\.game_started\\) \\{(.*?)\\} else if \\(player_has_disc_confirmation",
+    r"if \(view\.game_started\) \{(.*?)\} else if \(player_has_disc_confirmation",
     circle_back.group(1),
     re.S,
 )
@@ -200,7 +200,6 @@ assert "Press START to reopen the same CUE and retry joining." in started_back.g
 assert "LOBBY_WORK_CLEAR_DISC" in circle_back.group(1), "Pre-start back navigation must still clear its disc confirmation"
 assert "Match started. Only the same confirmed CUE can be retried." in disc_picker
 assert "Match started. Disc selection is locked; press CIRCLE to return." in disc_picker
-
 
 # Room lifecycle HTTP requests are dispatched to the worker, never called on
 # the frame/render loop. This prevents 9-second HTTP timeouts from freezing UI.
