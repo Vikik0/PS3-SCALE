@@ -4,13 +4,13 @@ PS3 SCALE is a PS3 homebrew application for managing PS3/PS2 game libraries and 
 
 ## Current development snapshot
 
-- Application: **Alpha 0.36**
-- Package metadata: `APP_VER=00.35`, `VERSION=00.35`
+- Application: **Alpha 0.37**
+- Package metadata: `APP_VER=00.37`, `VERSION=00.37`
 - Package ID: `PS3SCALE1`
 - Development branch: `feature/ps2-enhancement-engine`
 - Review: [Draft PR #20](https://github.com/Vikik0/PS3-SCALE/pull/20), targeting `design/splash-transitions-ui-v6`
 
-Alpha 0.36 fixes PS2 integration issues: USB ISO CONFIG files now go beside webMAN's HDD-cached image, stale same-name cache files are checked against the selected ISO, and launch explicitly mounts with `emu=ps2_netemu.self` before starting the disc. USB cache mounts now allow up to 10 minutes for large images. Host tests and the full PS3 build passed in [GitHub Actions run #1022](https://github.com/Vikik0/PS3-SCALE/actions/runs/46000292398). [Download Alpha 0.36](https://github.com/Vikik0/PS3-SCALE/actions/runs/46000292398/artifacts/15197672995). Physical-console behavior remains unverified until tested on a real PS3.
+Alpha 0.37 adds an on-console PS2 hardware-test report export from PS2 Enhancer. It records the detected hardware family, platform, firmware, exact game serial / ELF hash, patch-match status, CONFIG / backup / rollback state, and a structured checklist for baseline-versus-patched FPS, output mode, gameplay timing, audio, FMVs, controls, stability and restore. It does not measure FPS automatically or mark candidates verified. The report is saved to `/dev_hdd0/game/PS3SCALE1/USRDIR/PS2_HARDWARE_TEST_REPORT.txt`. The Alpha 0.36 USB-cache and explicit-netemu launch fixes remain included. Physical-console validation is still required.
 
 ## Current features
 
@@ -42,6 +42,7 @@ Alpha 0.36 fixes PS2 integration issues: USB ISO CONFIG files now go beside webM
 - Requires a second CROSS confirmation before writing an experimental EE patch; CIRCLE or D-pad navigation cancels the pending action.
 - Detects an exact already-installed patch and refuses partial/conflicting overlaps without changing CONFIG.
 - All code-patch candidates remain experimental until tested on the target PS3; no universal 60 FPS or native-HD result is claimed.
+- Exports a hardware-test report with exact game identity, console detection, CONFIG safety state and a repeatable before/after test checklist; measurements remain manual.
 - The original ISO, EBOOT and installed game files remain read-only.
 
 ### Interface and settings
