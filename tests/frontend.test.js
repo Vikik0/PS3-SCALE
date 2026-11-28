@@ -19,9 +19,10 @@ test("browser room writes retry only safe operations after explicit version conf
   assert.match(retryCode, /response.status===409/);
   assert.match(retryCode, /attempt<2/);
   assert.match(retryCode, /ROOM_RETRY_ACTIONS.has\(body.action\)/);
-  for (const action of ["join", "heartbeat", "set_ready", "set_disc", "clear_disc", "game_start", "game_start_cancel"]) {
+  for (const action of ["heartbeat", "set_ready", "set_disc", "clear_disc", "game_start", "game_start_cancel"]) {
     assert.ok(retryCode.includes('"'+action+'"'), "missing retry-safe action: " + action);
   }
+  assert.doesNotMatch(retryCode, /"join"/, "JOIN creates a new seat and is not safe to replay");
   assert.doesNotMatch(retryCode, /"leave"/);
 });
 

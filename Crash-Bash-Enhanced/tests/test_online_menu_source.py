@@ -93,11 +93,12 @@ retry_helper = re.search(
     re.S,
 )
 assert retry_helper, "Safe room retry allowlist is missing"
-for retry_action in ("join", "heartbeat", "set_ready", "set_disc", "clear_disc", "game_start", "game_start_cancel"):
+for retry_action in ("heartbeat", "set_ready", "set_disc", "clear_disc", "game_start", "game_start_cancel"):
     assert f'\\"action\\":\\"{retry_action}\\"' in retry_helper.group(1)
 assert "status == 409" in online_source
 assert "retryable_room_action(body) && retryable_room_conflict(&response)" in online_source
 assert "game_start_cancel" in retry_helper.group(1), "launch rollback is idempotent and may be retried"
+assert '"action":"join"' not in retry_helper.group(1), "JOIN creates a new seat and must not be automatically replayed"
 assert r'\"set_ready\"' in online_source
 assert "cb_online_set_ready(&task->session, task->ready" in source
 launcher = (root / "source/game_launcher.c").read_text(encoding="utf-8")

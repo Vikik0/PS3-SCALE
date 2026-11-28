@@ -248,7 +248,7 @@ function setEntryBusy(busy){
   state.entryInFlight=busy;
   ["anyBattleBtn","joinBtn","publicBtn","privateBtn"].forEach(id=>{const button=$(id);if(button)button.disabled=busy;});
 }
-const ROOM_RETRY_ACTIONS=new Set(["join","heartbeat","set_ready","set_disc","clear_disc","game_start","game_start_cancel"]);
+const ROOM_RETRY_ACTIONS=new Set(["heartbeat","set_ready","set_disc","clear_disc","game_start","game_start_cancel"]);
 function retryableRoomConflict(response,data,body,attempt){
   return attempt<2&&response.status===409&&body&&ROOM_RETRY_ACTIONS.has(body.action)&&
     typeof data.error==="string"&&

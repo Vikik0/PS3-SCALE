@@ -29,7 +29,6 @@ static int parse_error(const char *body, char *error, size_t size, long status) 
 }
 static int retryable_room_action(const char *body) {
     static const char *const actions[] = {
-        "\"action\":\"join\"",
         "\"action\":\"heartbeat\"",
         "\"action\":\"set_ready\"",
         "\"action\":\"set_disc\"",
