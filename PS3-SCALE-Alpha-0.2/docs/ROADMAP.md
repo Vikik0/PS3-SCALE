@@ -1,5 +1,23 @@
 # PS3 SCALE roadmap
 
+## Alpha 0.39 — one-button optimizer pipeline
+
+- [x] Restrict automatic PS3 memory writes to exact-version, single-write `A_HARDWARE_TESTED` profiles.
+- [x] Add per-profile delay metadata (0–600 seconds) with a 120-second default for legacy catalogue rows.
+- [x] Generate one-launch webMAN scripts that wait in two-second chunks and abort on XMB or Title ID change.
+- [x] Keep expected-original-byte search/replace; do not use blind PS3MAPI memory writes in the automatic path.
+- [x] Start PS3MAPI through webMAN when it is not already active.
+- [x] Add a local log that distinguishes “request sent” from a verified memory write.
+- [x] Add ten exact-version community-tested profiles and a separate manual-only NFS Rivals 01.03 two-write profile.
+- [x] Automatically download, validate, back up and atomically install an exact PS2 ISO CONFIG before CROSS launches the game.
+- [ ] Run Host tests and full PS3 ELF/SELF/PKG build for Alpha 0.39.
+- [ ] Validate delayed profile timing, title-abort behavior and log output on CECH-2504A.
+- [ ] Validate PS2 CONFIG auto-download/backup/launch on internal HDD and USB ISO paths.
+- [ ] Add transactional multi-write support only after all expected words can be validated and rollback tested.
+- [ ] Add in-game frame-time/FPS measurement before promoting any profile to verified.
+
+
+
 ## Alpha 0.33 — support reporting reliability
 
 - [x] Extend report title/details to the backend's 100 / 2,000 character limits.
