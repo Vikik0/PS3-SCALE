@@ -1156,7 +1156,7 @@ assert "ps3scale_profile_patch_preview(line, sizeof(line), profile)" in fps_ui
 assert "ps3scale_profile_is_auto_apply_eligible(profile)" in fps_ui
 assert "delay %u sec." in fps_ui
 assert "AUTO APPLY DISABLED: NOT REAL-PS3-TESTED OR MULTI-WRITE." in fps_ui
-assert "PATCH PREVIEW: MULTI-WRITE / INVALID DATA - MANUAL ONLY." in fps_ui
+assert "PATCH PREVIEW: NO SAFE SINGLE-WRITE SIGNATURE - MANUAL ONLY." in fps_ui
 ps2_action = section("static void perform_ps2_config_manager_action(void)\n{",
                      "static int community_extension_is")
 assert "export_ps2_hardware_test_report();" in ps2_action
