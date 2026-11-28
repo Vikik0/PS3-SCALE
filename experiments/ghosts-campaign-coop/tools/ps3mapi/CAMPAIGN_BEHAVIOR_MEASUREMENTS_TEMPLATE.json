@@ -3,5 +3,36 @@
   "mode": "CAMPAIGN",
   "sample_period_ms": 1000,
   "measurement_source": "REPLACE_WITH_ACTUAL_PS3MAPI_OR_GSC_CAPTURE_METHOD",
+  "measurement_fields": {
+    "per_measurement": [
+      "sample",
+      "controller_port",
+      "usercmd_source",
+      "input_forwardmove",
+      "input_rightmove",
+      "controlled_entity_id",
+      "other_entity_id",
+      "controlled_origin_before",
+      "controlled_origin_after",
+      "other_origin_before",
+      "other_origin_after",
+      "players"
+    ],
+    "per_player": [
+      "entity_id",
+      "local_client_index",
+      "camera_owner_entity_id",
+      "camera_local_client_index",
+      "hud_owner_entity_id",
+      "hud_local_client_index",
+      "viewport",
+      "camera_origin_before",
+      "camera_origin_after",
+      "hud_prompt_owner_entity_id",
+      "hud_prompt_local_client_index",
+      "hud_prompt_visible",
+      "hud_prompt_id"
+    ]
+  },
   "measurements": []
 }

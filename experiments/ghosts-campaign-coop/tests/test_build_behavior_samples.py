@@ -49,10 +49,10 @@ def make_capture() -> dict:
     }
 
 
-def make_measurements() -> dict:
-    def player(index: int) -> dict:
+def make_measurements(*, include_camera_hud: bool = False) -> dict:
+    def player(index: int, active_port: int) -> dict:
         entity = f"entity-{index}"
-        return {
+        record = {
             "entity_id": entity,
             "local_client_index": index,
             "camera_owner_entity_id": entity,
@@ -61,6 +61,18 @@ def make_measurements() -> dict:
             "hud_local_client_index": index,
             "viewport": {"x": index * 960, "y": 0, "width": 960, "height": 1080},
         }
+        if include_camera_hud:
+            before = [float(index * 10), 0.0, 0.0]
+            visible = index == active_port
+            record.update({
+                "camera_origin_before": before,
+                "camera_origin_after": [before[0] + (1.0 if index == active_port else 0.0), 0.0, 0.0],
+                "hud_prompt_owner_entity_id": entity,
+                "hud_prompt_local_client_index": index,
+                "hud_prompt_visible": visible,
+                "hud_prompt_id": f"prompt-{index}" if visible else None,
+            })
+        return record
 
     return {
         "schema_version": 1,
@@ -80,7 +92,7 @@ def make_measurements() -> dict:
                 "controlled_origin_after": [1.0, 0.0, 0.0],
                 "other_origin_before": [10.0, 0.0, 0.0],
                 "other_origin_after": [10.0, 0.0, 0.0],
-                "players": [player(0), player(1)],
+                "players": [player(0, 0), player(1, 0)],
             },
             {
                 "sample": 20,
@@ -94,7 +106,7 @@ def make_measurements() -> dict:
                 "controlled_origin_after": [11.0, 0.0, 0.0],
                 "other_origin_before": [0.0, 0.0, 0.0],
                 "other_origin_after": [0.0, 0.0, 0.0],
-                "players": [player(0), player(1)],
+                "players": [player(0, 1), player(1, 1)],
             },
         ],
     }
@@ -207,6 +219,38 @@ class BuildBehaviorSamplesTests(unittest.TestCase):
             measurements["measurement_source"] = "REPLACE_ME"
             with self.assertRaisesRegex(ValueError, "must describe the actual"):
                 self._build(temp, measurements=measurements)
+
+
+    def test_phase124_strict_gate_rejects_missing_camera_hud_measurements(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            log = root / "input.log"
+            write_probe_log(log)
+            measurements = make_measurements()
+            measurement_path = root / "measurements.json"
+            measurement_path.write_text(json.dumps(measurements), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "Phase 124 camera/HUD runtime validation failed"):
+                build_behavior_capture(
+                    make_capture(), log, measurements, measurement_path,
+                    require_camera_hud_runtime=True,
+                )
+
+    def test_phase124_strict_gate_accepts_isolated_camera_and_hud_measurements(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            log = root / "input.log"
+            write_probe_log(log)
+            measurements = make_measurements(include_camera_hud=True)
+            measurement_path = root / "measurements.json"
+            measurement_path.write_text(json.dumps(measurements), encoding="utf-8")
+            capture, summary = build_behavior_capture(
+                make_capture(), log, measurements, measurement_path,
+                require_camera_hud_runtime=True,
+            )
+        self.assertTrue(summary["camera_hud_runtime_behavior_validated"])
+        self.assertTrue(summary["independent_camera_motion_validated"])
+        self.assertTrue(summary["independent_hud_prompt_behavior_validated"])
+        self.assertFalse(validate_capture(capture)["native_campaign_player_two_proven"])
 
 
 if __name__ == "__main__":

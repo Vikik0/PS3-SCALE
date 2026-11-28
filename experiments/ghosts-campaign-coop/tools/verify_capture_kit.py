@@ -309,7 +309,9 @@ def _validate_phase124_camera_hud_gate(root: Path) -> list[str]:
     report_path = root / "Reports" / "PHASE124_VALIDATION.json"
     doc_path = root / "Docs" / "PHASE124_CAMERA_HUD_BEHAVIOR_GATE.md"
     validator_path = root / "Tools" / "ps3mapi" / "validate_campaign_player_pair_capture.py"
-    paths = (report_path, doc_path, validator_path)
+    binder_path = root / "Tools" / "ps3mapi" / "build_behavior_samples.py"
+    template_path = root / "Tools" / "ps3mapi" / "CAMPAIGN_BEHAVIOR_MEASUREMENTS_TEMPLATE.json"
+    paths = (report_path, doc_path, validator_path, binder_path, template_path)
     if not any(path.exists() for path in paths):
         return []
     missing = [str(path.relative_to(root)) for path in paths if not path.is_file()]
@@ -317,8 +319,10 @@ def _validate_phase124_camera_hud_gate(root: Path) -> list[str]:
         return ["Phase 124 camera/HUD gate package is incomplete: " + ", ".join(missing)]
     try:
         report = json.loads(report_path.read_text(encoding="utf-8"))
+        template = json.loads(template_path.read_text(encoding="utf-8"))
         doc = doc_path.read_text(encoding="utf-8")
         validator = validator_path.read_text(encoding="utf-8")
+        binder = binder_path.read_text(encoding="utf-8")
     except (OSError, json.JSONDecodeError) as exc:
         return [f"Phase 124 camera/HUD gate could not be read: {exc}"]
 
@@ -336,6 +340,8 @@ def _validate_phase124_camera_hud_gate(root: Path) -> list[str]:
         "legacy_capture_compatibility_preserved",
         "native_campaign_player_two_never_auto_proven",
         "evidence_authenticity_boundary_preserved",
+        "camera_hud_fields_documented_in_measurement_template",
+        "binder_can_require_camera_hud_runtime_gate",
     ):
         if checks.get(key) is not True:
             errors.append(f"Phase 124 report check must be true: {key}")
@@ -344,8 +350,16 @@ def _validate_phase124_camera_hud_gate(root: Path) -> list[str]:
         errors.append("Phase 124 must not claim a physical PS3 test")
     if boundary.get("native_campaign_player_two_proven") is not False or boundary.get("player_two") != "NOT_PROVEN":
         errors.append("Phase 124 must keep Campaign Player 2 at NOT_PROVEN")
+    required_player_fields = {
+        "camera_origin_before", "camera_origin_after", "hud_prompt_owner_entity_id",
+        "hud_prompt_local_client_index", "hud_prompt_visible", "hud_prompt_id",
+    }
+    if not required_player_fields.issubset(set(template.get("measurement_fields", {}).get("per_player", []))):
+        errors.append("Phase 124 measurement template is missing camera/HUD player fields")
     if "independent_camera_motion_validated" not in validator or "independent_hud_prompt_behavior_validated" not in validator:
         errors.append("Phase 124 validator outputs are missing from the packaged code")
+    if "--require-camera-hud-runtime" not in binder:
+        errors.append("Phase 124 binder strict camera/HUD option is missing from the packaged code")
     if "NOT_PROVEN" not in doc or "does not authenticate" not in doc.lower():
         errors.append("Phase 124 document must preserve the NOT_PROVEN and unauthenticated evidence boundary")
     return errors

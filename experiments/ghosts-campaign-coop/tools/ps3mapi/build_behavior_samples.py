@@ -110,6 +110,7 @@ def build_behavior_capture(
     input_log_path: Path,
     measurements_data: dict[str, Any],
     measurements_path: Path | None = None,
+    require_camera_hud_runtime: bool = False,
 ) -> tuple[dict[str, Any], dict[str, Any]]:
     """Create validator-ready behavior_samples without inventing runtime values."""
     if not isinstance(capture_data, dict):
@@ -267,6 +268,9 @@ def build_behavior_capture(
     if not validation.get("camera_hud_ownership_and_viewports_validated"):
         reasons = validation.get("behavioral_evidence_validation", {}).get("errors", [])
         raise ValueError("camera/HUD/viewport validation failed: " + json.dumps(reasons, ensure_ascii=False))
+    if require_camera_hud_runtime and not validation.get("camera_hud_runtime_behavior_validated"):
+        details = validation.get("camera_hud_runtime_behavior_validation", {})
+        raise ValueError("Phase 124 camera/HUD runtime validation failed: " + json.dumps(details, ensure_ascii=False))
     if validation.get("native_campaign_player_two_proven") is not False:
         raise ValueError("safety invariant failed: native Campaign Player 2 must remain NOT_PROVEN")
 
@@ -277,6 +281,9 @@ def build_behavior_capture(
         "sample_indices": [row["sample"] for row in binding_rows],
         "controller_ports_tested": validation["behavioral_evidence_validation"]["controller_ports_tested"],
         "camera_hud_ports_tested": validation["behavioral_evidence_validation"]["camera_hud_ports_tested"],
+        "camera_hud_runtime_behavior_validated": validation["camera_hud_runtime_behavior_validated"],
+        "independent_camera_motion_validated": validation["independent_camera_motion_validated"],
+        "independent_hud_prompt_behavior_validated": validation["independent_hud_prompt_behavior_validated"],
         "evidence_authenticity": "NOT_AUTHENTICATED_BY_THIS_TOOL",
         "native_campaign_player_two_proven": False,
         "player_two_evidence_status": validation["player_two_evidence_status"],
@@ -290,6 +297,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--input-log", type=Path, required=True, help="completed Campaign DualShock Input Probe v1 log")
     parser.add_argument("--measurements", type=Path, required=True, help="measured user-command/player observation JSON")
     parser.add_argument("--output", type=Path, required=True, help="new output capture path; source files are never overwritten")
+    parser.add_argument("--require-camera-hud-runtime", action="store_true", help="also require Phase 124 camera-motion and HUD-prompt isolation measurements")
     args = parser.parse_args(argv)
 
     try:
@@ -299,7 +307,10 @@ def main(argv: list[str] | None = None) -> int:
         inputs = {args.capture.resolve(), args.input_log.resolve(), args.measurements.resolve()}
         if output in inputs:
             raise ValueError("output path must be different from all input paths")
-        enriched, summary = build_behavior_capture(capture, args.input_log, measurements, args.measurements)
+        enriched, summary = build_behavior_capture(
+            capture, args.input_log, measurements, args.measurements,
+            require_camera_hud_runtime=args.require_camera_hud_runtime,
+        )
         output.parent.mkdir(parents=True, exist_ok=True)
         temporary = output.with_name(output.name + ".tmp")
         temporary.write_text(json.dumps(enriched, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

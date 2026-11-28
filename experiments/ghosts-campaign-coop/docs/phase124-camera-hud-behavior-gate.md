@@ -21,7 +21,18 @@ The validator uses the same 0.01-unit movement tolerance as the player-origin ch
 
 ## Run
 
-Use the same Campaign capture JSON and normal validator:
+To require the new camera/HUD measurements during intake, use the Phase 123 binder with the strict Phase 124 flag:
+
+~~~bash
+python tools/ps3mapi/build_behavior_samples.py \
+  --capture campaign_player_pair_capture.json \
+  --input-log ghosts_campaign_pad_input_probe.log \
+  --measurements campaign_behavior_measurements.json \
+  --output campaign_player_pair_behavior_capture.json \
+  --require-camera-hud-runtime
+~~~
+
+Then run the normal validator:
 
 ~~~bash
 python tools/ps3mapi/validate_campaign_player_pair_capture.py --capture campaign_player_pair_behavior_capture.json
@@ -33,7 +44,7 @@ The report adds:
 - camera_hud_runtime_behavior_validated
 - camera_hud_runtime_behavior_validation, including sample-level errors
 
-A capture without these optional fields can still pass the earlier controller/ownership gates, but the new camera/HUD runtime gate remains incomplete.
+A capture without these optional fields can still pass the earlier controller/ownership gates, but the new camera/HUD runtime gate remains incomplete. The measurement template lists the Phase 124 per-player fields; keep measurements empty until real runtime observations are available.
 
 ## Evidence boundary
 

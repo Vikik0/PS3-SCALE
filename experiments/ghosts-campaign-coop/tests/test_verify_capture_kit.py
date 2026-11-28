@@ -404,5 +404,18 @@ class CaptureKitVerifierTests(unittest.TestCase):
         self.assertIn("Phase 124 must keep Campaign Player 2 at NOT_PROVEN", errors)
 
 
+    def test_phase124_measurement_template_requires_camera_and_hud_fields(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            write_package(root)
+            template_path = root / "Tools" / "ps3mapi" / "CAMPAIGN_BEHAVIOR_MEASUREMENTS_TEMPLATE.json"
+            template = json.loads(template_path.read_text(encoding="utf-8"))
+            template["measurement_fields"]["per_player"].remove("camera_origin_before")
+            template_path.write_text(json.dumps(template), encoding="utf-8")
+            self._refresh_manifest(root)
+            errors, _ = validate_package(root)
+        self.assertIn("Phase 124 measurement template is missing camera/HUD player fields", errors)
+
+
 if __name__ == "__main__":
     unittest.main()

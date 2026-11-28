@@ -12,7 +12,9 @@
     "missing_measurements_fail_closed": true,
     "legacy_capture_compatibility_preserved": true,
     "native_campaign_player_two_never_auto_proven": true,
-    "evidence_authenticity_boundary_preserved": true
+    "evidence_authenticity_boundary_preserved": true,
+    "camera_hud_fields_documented_in_measurement_template": true,
+    "binder_can_require_camera_hud_runtime_gate": true
   },
   "runtime_boundary": {
     "physical_ps3_tested": false,
