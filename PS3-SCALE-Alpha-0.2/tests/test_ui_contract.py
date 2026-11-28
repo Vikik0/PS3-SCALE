@@ -1097,6 +1097,13 @@ for token in ("PHYSICAL TEST RESULTS - FILL AFTER TESTING",
               "Do not mark any patch VERIFIED"):
     assert token in report_export
 assert "ps3scale_atomic_file_write" in report_export
+ps2_action = section("static void perform_ps2_config_manager_action(void)\\n{",
+                     "static int community_extension_is")
+assert "export_ps2_hardware_test_report();" in ps2_action
+assert ps2_action.find("g_ps2_config_manager_selection == 11") < ps2_action.find("if (g_ps2_cache_mismatch)")
+local_profile = section("static void apply_ps2_local_profile(void)",
+                        "static void apply_ps2_game_patch")
+assert "export_ps2_hardware_test_report" not in local_profile
 assert "PS3SCALE_PS2_CFG_FRAME_PACING" in src
 assert "ps3scale_ps2_iso_load_boot_elf" in src
 assert "ps3scale_ps2_elf_read_exec_word" in src
