@@ -45,6 +45,9 @@ const ps3scale_profile_t *ps3scale_catalog_match_game(
     const ps3scale_catalog_t *catalog,
     const ps3scale_game_t *game);
 
+/* True for title-level native-60-FPS advisories; never enables a memory write. */
+int ps3scale_profile_is_native_60(const ps3scale_profile_t *profile);
+
 /* True only for exact-version, single-write profiles marked real-PS3-tested by the community. */
 int ps3scale_profile_is_auto_apply_eligible(const ps3scale_profile_t *profile);
 
