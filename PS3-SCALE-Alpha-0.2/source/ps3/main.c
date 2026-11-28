@@ -6545,7 +6545,7 @@ static void draw_details(void)
         draw_text(544.0f, 323.0f, 0x514b69ff,
                   profile_auto_apply ?
                   "Community real-PS3 test; this console not tested." :
-                  "Manual-only, unverified or multi-write profile.");
+                  "Manual-only: no signature, multi-write or source conflict.");
         if (profile_auto_apply)
             snprintf(line, sizeof(line), "Guarded patch delay: %u seconds after launch.",
                      profile->delay_seconds);
