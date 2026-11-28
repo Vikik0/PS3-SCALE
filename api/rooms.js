@@ -119,15 +119,20 @@ function prunePlayers(room, now = Date.now()) {
     }
   }
   if (active.length !== previous.length) {
-    active.forEach((player) => {
-      player.ready = false;
-      delete player.discFingerprint;
-    });
+    // Before Netplay starts, membership changes invalidate READY and disc
+    // confirmations. Once started, preserve the locked match identity so a
+    // remaining player can still retry joining after another seat expires.
+    if (!room.gameStartedAt) {
+      active.forEach((player) => {
+        player.ready = false;
+        delete player.discFingerprint;
+      });
+      room.status = "waiting";
+    }
     const activeIds = new Set(active.map((player) => player.id));
     room.signals = (room.signals || []).filter((signal) =>
       activeIds.has(signal.from) && activeIds.has(signal.to)
     );
-    room.status = "waiting";
   }
   room.players = active;
   return active;
@@ -137,7 +142,12 @@ function discSelection(room, players = room.players || []) {
   const selected = players.map((player) => typeof player.discFingerprint === "string" ? player.discFingerprint : "")
     .filter((fingerprint) => /^[A-F0-9]{16}$/.test(fingerprint));
   const mismatch = new Set(selected).size > 1;
-  return { discSelectionCount: selected.length, discMatch: players.length >= 2 && selected.length === players.length && !mismatch, discMismatch: mismatch };
+  const minimumPlayers = room.gameStartedAt ? 1 : 2;
+  return {
+    discSelectionCount: selected.length,
+    discMatch: players.length >= minimumPlayers && selected.length === players.length && !mismatch,
+    discMismatch: mismatch
+  };
 }
 
 function roomView(room, players = activePlayers(room), selfPlayerId = "") {
@@ -386,9 +396,11 @@ module.exports = async function handler(req, res) {
       return reply(res, 200, {
         room: {
           code: record.room.code,
-          status: active.length >= 2 &&
+          status: record.room.gameStartedAt || (
+            active.length >= 2 &&
             active.length === (record.room.players || []).length &&
-            active.every((entry) => entry.ready) ? "ready" : "waiting",
+            active.every((entry) => entry.ready)
+          ) ? "ready" : "waiting",
           hostPlayerId: record.room.hostPlayerId || active[0]?.id || "",
           netplayId: record.room.netplayId || "",
           gameStarted: Boolean(record.room.gameStartedAt),
@@ -741,7 +753,8 @@ module.exports = async function handler(req, res) {
           if (!body.ready && !room.gameStartedAt) delete activePlayer.discFingerprint;
         }
         const active = activePlayers(room, now);
-        room.status = active.length >= 2 && active.every((entry) => entry.ready) ? "ready" : "waiting";
+        room.status = room.gameStartedAt ||
+          (active.length >= 2 && active.every((entry) => entry.ready)) ? "ready" : "waiting";
         room.updatedAt = now;
         return {
           status: 200,

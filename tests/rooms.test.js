@@ -1257,6 +1257,21 @@ test("a started Netplay match keeps its relay identity when the host seat expire
   assert.equal(heartbeat.body.gameStarted, true);
   assert.equal(heartbeat.body.netplayId, netplayId);
   assert.equal(heartbeat.body.players.length, 1);
+  assert.equal(heartbeat.body.players[0].discFingerprint, "0123456789ABCDEF");
+
+  // Expiring another seat after Netplay starts must not erase the surviving
+  // player's immutable disc confirmation or block a same-disc retry.
+  const retry = await call("POST", {
+    action: "set_disc",
+    fingerprint: "0123456789ABCDEF"
+  }, guest.body.token);
+  assert.equal(retry.statusCode, 200);
+  assert.equal(retry.body.alreadyConfirmed, true);
+  assert.equal(retry.body.gameStarted, true);
+  assert.equal(retry.body.discMatch, true);
+  const refreshed = await call("GET", {}, guest.body.token, { code: host.body.room.code });
+  assert.equal(refreshed.body.room.status, "ready");
+  assert.equal(refreshed.body.room.discMatch, true);
 
   global.fetch = async () => ({
     ok: true,
