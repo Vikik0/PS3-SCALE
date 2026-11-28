@@ -75,6 +75,8 @@ Notable manual-only decisions:
 - Folklore is kept manual because the reported APP_VER values conflict.
 - NFS Rivals 01.00 remains manual; the real-PS3-tested 01.03 two-write profile is separately catalogued and also remains manual.
 - Brutal Legend, Midnight Club, Sleeping Dogs and other entries with reported reset/game-speed/timing risks remain manual.
+- PSUF real-PS3 routes for Blur, RAGE, Far Cry 3, Far Cry 4, GTA IV Complete Edition and Fallout: New Vegas are retained as reference-only when the published source has replacement values but no expected-original bytes. These rows have zero guarded writes and cannot be auto-applied.
+- Wheelman 01.00 and Just Cause 2 01.00/01.01 are represented as update advisories, not patch scripts.
 - GTA V and other conflicting or unverified routes are not promoted to automatic apply.
 
 ### PS2 ISO launch
