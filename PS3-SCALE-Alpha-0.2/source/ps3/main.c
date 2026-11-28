@@ -6369,6 +6369,7 @@ static void draw_details(void)
     int ps2_config_exists = g_details_cache_valid ? g_details_ps2_config_exists : 0;
     int script_state = g_details_cache_valid ? g_details_script_state : 0;
     int profile_auto_apply = ps3scale_profile_is_auto_apply_eligible(profile);
+    int profile_native_60 = ps3scale_profile_is_native_60(profile);
     const char *start_label = "CROSS: START GAME";
 
     draw_page_header("Game Details", "Review compatibility and available enhancements");
@@ -6381,7 +6382,9 @@ static void draw_details(void)
     }
 
     if (game_is_ps3(game) && profile) {
-        if (profile_auto_apply) {
+        if (profile_native_60) {
+            start_label = "CROSS: START NATIVE 60 FPS";
+        } else if (profile_auto_apply) {
             start_label = script_state == -1 ? "CROSS: USER SCRIPT PROTECTED" :
                 (script_state == 1 ? "CROSS: START WITH PROFILE" :
                                      "CROSS: OPTIMIZE + START");
@@ -6411,13 +6414,17 @@ static void draw_details(void)
     draw_soft_card(186.0f, 92.0f, 326.0f, 292.0f, 0);
     /* Status pill tells the user what is actually available. */
     draw_rounded_rect(203.0f, 270.0f, 290.0f, 21.0f, 7.0f,
-                      (profile_auto_apply || ps2_config) ? 0xe5f5eaff : 0xfff3e5ff);
+                      (profile_auto_apply || profile_native_60 || ps2_config) ?
+                      0xe5f5eaff : 0xfff3e5ff);
     set_ui_font_size(7, 11);
     draw_text(212.0f, 275.0f,
-              (profile_auto_apply || ps2_config) ? 0x26794bff : 0xb27b35ff,
-              profile ? (profile_auto_apply ?
-                          "COMMUNITY HW-TESTED - AUTO APPLY ON CROSS" :
-                          "MANUAL PROFILE - REVIEW FIRST") :
+              (profile_auto_apply || profile_native_60 || ps2_config) ?
+              0x26794bff : 0xb27b35ff,
+              profile ? (profile_native_60 ?
+                          "NATIVE 60 FPS ADVISORY - NO PATCH" :
+                          (profile_auto_apply ?
+                           "COMMUNITY HW-TESTED - AUTO APPLY ON CROSS" :
+                           "MANUAL PROFILE - REVIEW FIRST")) :
               ps2_config ? (ps2_config_exists ?
                           "VALID CONFIG FOUND - PRESERVED" :
                           "PS2 CONFIG - AUTO INSTALL ON CROSS") :
@@ -6455,6 +6462,9 @@ static void draw_details(void)
                           "Old PS3 SCALE script will be cleaned.");
             else if (script_state == -1)
                 draw_text(204.0f, 346.0f, 0xffcc66ff, "User script is protected.");
+            else if (profile_native_60)
+                draw_text(204.0f, 346.0f, 0x2c9f8eff,
+                          "Native 60 FPS target; no patch required.");
             else if (!profile_auto_apply)
                 draw_text(204.0f, 346.0f, 0xffcc66ff,
                           "Manual-only / source needs review.");
@@ -6552,10 +6562,14 @@ static void draw_details(void)
         snprintf(line, sizeof(line), "Profile: %.27s", profile->effect);
         draw_text(544.0f, 304.0f, 0x514b69ff, line);
         draw_text(544.0f, 323.0f, 0x514b69ff,
-                  profile_auto_apply ?
-                  "Community real-PS3 test; this console not tested." :
-                  "Manual-only: no signature, multi-write or source conflict.");
-        if (profile_auto_apply)
+                  profile_native_60 ?
+                  "PSUF lists this Title ID as native 60 FPS." :
+                  (profile_auto_apply ?
+                   "Community real-PS3 test; this console not tested." :
+                   "Manual-only: no signature, multi-write or source conflict."));
+        if (profile_native_60)
+            snprintf(line, sizeof(line), "Version scope is not published; no patch will run.");
+        else if (profile_auto_apply)
             snprintf(line, sizeof(line), "Guarded patch delay: %u seconds after launch.",
                      profile->delay_seconds);
         else
@@ -6592,9 +6606,11 @@ static void draw_details(void)
 
     draw_soft_button(20.0f, 400.0f, 250.0f, 44.0f,
                      game_is_ps3(game) ?
-                     (profile ? (profile_auto_apply ?
-                                 "TRIANGLE: ARM PROFILE" :
-                                 "TRIANGLE: REVIEW PROFILE") :
+                     (profile ? (profile_native_60 ?
+                                 "NO FPS PATCH REQUIRED" :
+                                 (profile_auto_apply ?
+                                  "TRIANGLE: ARM PROFILE" :
+                                  "TRIANGLE: REVIEW PROFILE")) :
                                 "NO EXACT FPS PROFILE") :
                      (ps2_config ? (ps2_config_exists ?
                                     "EXISTING CONFIG PRESERVED" :
