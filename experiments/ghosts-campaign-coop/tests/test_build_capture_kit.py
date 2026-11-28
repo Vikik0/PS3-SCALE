@@ -85,6 +85,8 @@ def make_project(root: Path):
         "PHASE120_VALIDATION.json",
         "PHASE121_REPORT_AR.md",
         "PHASE121_VALIDATION.json",
+        "PHASE122_REPORT_AR.md",
+        "PHASE122_VALIDATION.json",
     ):
         shutil.copy2(source_root / "reports" / filename, reports / filename)
     docs = root / "docs"
@@ -95,6 +97,7 @@ def make_project(root: Path):
         "phase119-inventory-validation-gate.md",
         "phase120-player-pair-capture-validator-hardening.md",
         "phase121-cross-platform-kit-import-shim.md",
+        "phase122-behavioral-evidence-gate.md",
     ):
         shutil.copy2(source_root / "docs" / filename, docs / filename)
     for filename in (
@@ -208,6 +211,9 @@ class CaptureKitBuilderTests(unittest.TestCase):
                 self.assertTrue(any(name.endswith("/Reports/PHASE121_REPORT_AR.md") for name in names))
                 self.assertTrue(any(name.endswith("/Reports/PHASE121_VALIDATION.json") for name in names))
                 self.assertTrue(any(name.endswith("/Docs/PHASE121_CROSS_PLATFORM_KIT_IMPORT_SHIM.md") for name in names))
+                self.assertTrue(any(name.endswith("/Docs/PHASE122_BEHAVIORAL_EVIDENCE_GATE.md") for name in names))
+                self.assertTrue(any(name.endswith("/Reports/PHASE122_REPORT_AR.md") for name in names))
+                self.assertTrue(any(name.endswith("/Reports/PHASE122_VALIDATION.json") for name in names))
                 self.assertEqual(sum(name.endswith("/Docs/PS3_RUNTIME_CAPTURE_QUICKSTART_AR.md") for name in names), 1)
 
             with tempfile.TemporaryDirectory() as extracted:

@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "phase": 122,
+  "title": "Behavioral evidence gate for Campaign Player 2",
+  "checks": {
+    "structural_and_behavioral_evidence_separated": true,
+    "both_controller_ports_require_isolation_samples": true,
+    "controlled_player_movement_required": true,
+    "other_player_stationary_required": true,
+    "camera_hud_owner_and_local_client_fields_checked": true,
+    "viewports_must_be_non_overlapping": true,
+    "behavior_evidence_source_marked_unauthenticated": true,
+    "native_campaign_player_two_never_auto_proven": true,
+    "regression_tests_passed": true
+  },
+  "status": "CI_PASS",
+  "runtime_boundary": {
+    "physical_ps3_tested": false,
+    "behavior_samples_present_in_real_runtime_capture": false,
+    "player_two": "NOT_PROVEN",
+    "native_campaign_player_two_proven": false,
+    "independent_camera_hud_behavior_proven": false,
+    "original_mission_handlers_migrated": 0,
+    "retail_fastfiles_modified": false
+  },
+  "ci": {
+    "workflow_run": 1674,
+    "workflow_run_id": 46195978764,
+    "workflow_url": "https://github.com/Vikik0/PS3-SCALE/actions/runs/46195978764",
+    "python_tests_passed": 637,
+    "all_jobs_passed": true,
+    "ps3_prx_build": "PASS",
+    "gsc_script_compile": "PASS",
+    "worker_tests": "PASS",
+    "protocol_header": "PASS",
+    "capture_kit_build": "PASS"
+  }
+}

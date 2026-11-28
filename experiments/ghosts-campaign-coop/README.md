@@ -574,3 +574,8 @@ The Phase 79 handoff package is Ghosts_TU116_Capture_Kit_Phase79.zip (8 payload 
 - A behavioral validation PASS remains unauthenticated operator-supplied evidence. It does not prove physical PS3 execution, independent camera motion, HUD prompt behavior, or native Campaign Player 2. The explicit native_campaign_player_two_proven output remains false.
 - No mission handlers, retail EBOOT, SELF, or FastFile were modified.
 - See docs/phase122-behavioral-evidence-gate.md.
+
+
+### Phase 122 CI verification
+
+Workflow run 1674 completed successfully: all seven jobs passed, including 637 Python tests, PS3 PRX builds, GSC compilation, Worker tests, protocol checks, and capture-kit packaging. This verifies the host-side evidence gate and build pipeline only; no physical PS3 runtime capture was performed.

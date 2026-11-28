@@ -202,6 +202,13 @@ def build_capture_kit(
             phase121_doc,
             root / "Docs" / "PHASE121_CROSS_PLATFORM_KIT_IMPORT_SHIM.md",
         )
+        phase122_doc = project_root / "docs" / "phase122-behavioral-evidence-gate.md"
+        if not phase122_doc.is_file():
+            raise FileNotFoundError(f"missing Phase 122 behavioral evidence gate: {phase122_doc}")
+        shutil.copy2(
+            phase122_doc,
+            root / "Docs" / "PHASE122_BEHAVIORAL_EVIDENCE_GATE.md",
+        )
 
         quickstart = (
             project_root / "docs" / "phase116-ps3-runtime-capture-quickstart-ar.md"
@@ -292,6 +299,8 @@ def build_capture_kit(
             "PHASE120_VALIDATION.json",
             "PHASE121_REPORT_AR.md",
             "PHASE121_VALIDATION.json",
+            "PHASE122_REPORT_AR.md",
+            "PHASE122_VALIDATION.json",
         ):
             source = project_root / "reports" / filename
             if source.is_file():
@@ -327,7 +336,7 @@ The Phase 118 call-site inventory is validated with:
 - Campaign and Multiplayer probe mode files.
 - PS3MAPI memory-dump scripts and TU1.16 runtime analyzers.
 - Experimental GSC source and GSCBIN under Experimental_GSC_Not_Installed only.
-- Selected Phase 84–90 and Phase 112–121 reports, event-lock map, activator-lineage audit, mission refactor graph, complete Campaign/Multiplayer analyzer dependency set, native player-pair capture template/validator, cross-platform Python import shim, Arabic runtime capture quick start, validated trigger call-site inventory and MANIFEST.json with per-file SHA-256 checksums.
+- Selected Phase 84–90 and Phase 112–122 reports, event-lock map, activator-lineage audit, mission refactor graph, complete Campaign/Multiplayer analyzer dependency set, native player-pair capture template/validator, cross-platform Python import shim, Phase 122 behavioral evidence gate, Arabic runtime capture quick start, validated trigger call-site inventory and MANIFEST.json with per-file SHA-256 checksums.
 
 ## Recommended offline test
 
@@ -356,6 +365,12 @@ The combined analyzer checks the SELF hash binding when the capture is supplied.
 ## Phase 121 cross-platform imports
 
 The lowercase tools/__init__.py shim maps Python's tools.* imports to the user-facing Tools directory. This keeps the ZIP layout readable while allowing the combined analyzer to start on case-sensitive filesystems.
+
+## Phase 122 behavioral evidence gate
+
+The package includes the stricter player-pair validator and the behavioral evidence instructions. A structural PASS alone does not validate independent control. If measured runtime samples are available, add behavior_samples for both controller ports to the capture JSON and run the validator. Each port must move only its mapped player; camera/HUD owners and non-overlapping viewports must also match.
+
+A behavioral validation PASS is still unauthenticated operator-supplied evidence. It does not prove physical PS3 execution, independent camera motion, HUD prompt behavior, or native Campaign Player 2. The report deliberately keeps native_campaign_player_two_proven false and Player 2 at NOT_PROVEN.
 
 ## Not yet proven
 

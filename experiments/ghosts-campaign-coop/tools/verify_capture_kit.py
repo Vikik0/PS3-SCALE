@@ -16,6 +16,9 @@ REQUIRED_FILES = (
     "Experimental_GSC_Not_Installed/ghc_campaign_local_session.gscbin",
     "PS3/dump_campaign_tu116.bat",
     "PS3/dump_multiplayer_tu116.bat",
+    "Docs/PHASE122_BEHAVIORAL_EVIDENCE_GATE.md",
+    "Reports/PHASE122_REPORT_AR.md",
+    "Reports/PHASE122_VALIDATION.json",
 )
 
 RUNTIME_ANALYZER_REQUIRED_FILES = (
@@ -192,6 +195,70 @@ def _validate_phase118_inventory(root: Path) -> list[str]:
     return [f"Phase 118 trigger inventory: {error}" for error in errors]
 
 
+
+def _validate_phase122_behavior_gate(root: Path) -> list[str]:
+    report_path = root / "Reports" / "PHASE122_VALIDATION.json"
+    doc_path = root / "Docs" / "PHASE122_BEHAVIORAL_EVIDENCE_GATE.md"
+    template_path = root / "Tools" / "ps3mapi" / "CAMPAIGN_NATIVE_PLAYER_CAPTURE_TEMPLATE.json"
+    validator_path = root / "Tools" / "ps3mapi" / "validate_campaign_player_pair_capture.py"
+    paths = (report_path, doc_path, template_path, validator_path)
+    if not any(path.exists() for path in paths):
+        return []
+    missing = [str(path.relative_to(root)) for path in paths if not path.is_file()]
+    if missing:
+        return ["Phase 122 behavioral gate package is incomplete: " + ", ".join(missing)]
+
+    errors = []
+    try:
+        report = json.loads(report_path.read_text(encoding="utf-8"))
+        template = json.loads(template_path.read_text(encoding="utf-8"))
+        doc = doc_path.read_text(encoding="utf-8")
+        validator = validator_path.read_text(encoding="utf-8")
+    except (OSError, json.JSONDecodeError) as exc:
+        return [f"Phase 122 behavioral gate could not be read: {exc}"]
+
+    if report.get("phase") != 122 or report.get("status") != "CI_PASS":
+        errors.append("Phase 122 report must identify phase 122 with CI_PASS status")
+    checks = report.get("checks", {})
+    required_checks = (
+        "structural_and_behavioral_evidence_separated",
+        "both_controller_ports_require_isolation_samples",
+        "controlled_player_movement_required",
+        "other_player_stationary_required",
+        "camera_hud_owner_and_local_client_fields_checked",
+        "viewports_must_be_non_overlapping",
+        "behavior_evidence_source_marked_unauthenticated",
+        "native_campaign_player_two_never_auto_proven",
+        "regression_tests_passed",
+    )
+    for key in required_checks:
+        if checks.get(key) is not True:
+            errors.append(f"Phase 122 report check must be true: {key}")
+
+    boundary = report.get("runtime_boundary", {})
+    if boundary.get("physical_ps3_tested") is not False:
+        errors.append("Phase 122 must not claim a physical PS3 test")
+    if boundary.get("player_two") != "NOT_PROVEN":
+        errors.append("Phase 122 must keep Player 2 at NOT_PROVEN")
+    if boundary.get("native_campaign_player_two_proven") is not False:
+        errors.append("Phase 122 must keep native_campaign_player_two_proven false")
+    if boundary.get("independent_camera_hud_behavior_proven") is not False:
+        errors.append("Phase 122 must keep independent camera/HUD behavior unproven")
+
+    if not isinstance(template.get("behavior_samples"), list) or template["behavior_samples"]:
+        errors.append("capture template behavior_samples must be an empty list until real measurements exist")
+    if '"native_campaign_player_two_proven": False' not in validator or "behavior_samples" not in validator:
+        errors.append("packaged player-pair validator is missing the Phase 122 fail-closed behavior gate")
+    if "NOT_PROVEN" not in doc or "unauthenticated" not in doc.lower():
+        errors.append("Phase 122 documentation must state the NOT_PROVEN and unauthenticated evidence boundary")
+
+    ci = report.get("ci", {})
+    if not isinstance(ci.get("workflow_run"), int) or ci.get("python_tests_passed", 0) < 637:
+        errors.append("Phase 122 report must record the passing CI run and Python regression count")
+    return errors
+
+
+
 def validate_package(root: Path) -> tuple[list[str], dict]:
     root = Path(root).resolve()
     manifest_path = root / "MANIFEST.json"
@@ -270,6 +337,13 @@ def validate_package(root: Path) -> tuple[list[str], dict]:
         root / "Docs" / "PHASE118_TRIGGER_CALLSITE_INVENTORY.md",
     )
     phase118_verified = all(path.is_file() for path in phase118_files) and not phase118_errors
+    phase122_errors = _validate_phase122_behavior_gate(root)
+    errors.extend(phase122_errors)
+    phase122_verified = (
+        (root / "Reports" / "PHASE122_VALIDATION.json").is_file()
+        and (root / "Docs" / "PHASE122_BEHAVIORAL_EVIDENCE_GATE.md").is_file()
+        and not phase122_errors
+    )
 
     summary = {
         "package": manifest.get("package"),
@@ -282,6 +356,7 @@ def validate_package(root: Path) -> tuple[list[str], dict]:
         "event_refactor_graph_verified": (root / "Reports" / "PHASE90_MISSION_EVENT_REFACTOR_GRAPH.json").is_file()
         and (root / "Tools" / "mission_event_activator_audit.py").is_file(),
         "phase118_trigger_inventory_verified": phase118_verified,
+        "phase122_behavioral_evidence_gate_verified": phase122_verified,
         "runtime_analyzer_dependencies_verified": runtime_analyzer_verified,
     }
     return errors, summary
