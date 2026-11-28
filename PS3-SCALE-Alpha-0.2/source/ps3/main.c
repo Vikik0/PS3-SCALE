@@ -183,8 +183,9 @@ static char g_cover_path[PS3SCALE_PATH_MAX] = "";
 /* Replace with the URL of the separate PS3 SCALE Supabase project after deployment. */
 #define PS3SCALE_SUPPORT_URL "https://YOUR_PROJECT.supabase.co/functions/v1/ps3scale-support"
 #define PS3SCALE_SUPPORT_API_KEY "YOUR_PUBLISHABLE_KEY"
-#define PS3SCALE_APP_VERSION "ALPHA 0.36"
+#define PS3SCALE_APP_VERSION "ALPHA 0.37"
 #define PS3SCALE_PS2_CONFIG_INDEX_PATH "/dev_hdd0/game/PS3SCALE1/USRDIR/ps2_config_index.tsv"
+#define PS3SCALE_PS2_TEST_REPORT_PATH "/dev_hdd0/game/PS3SCALE1/USRDIR/PS2_HARDWARE_TEST_REPORT.txt"
 #define PS3SCALE_PS2_CLASSICS_CONFIG_DIR "/dev_hdd0/game/PS2CONFIG/USRDIR/CONFIG/ENC"
 #define PS3SCALE_PS2_CONFIG_DOWNLOAD_LIMIT (PS3SCALE_PS2_CONFIG_MAX_BYTES * 2u)
 #define PS3SCALE_GAME_LAUNCH_ERROR_IDENTITY (-20)
@@ -3982,6 +3983,142 @@ static void start_ps2_config_download(void){
 copy_message:
  snprintf(g_ps2_config_manager_message,sizeof(g_ps2_config_manager_message),"%s",g_details_message);
 }
+static void export_ps2_hardware_test_report(void)
+{
+    char report[4096];
+    const ps3scale_game_t *game = selected_game();
+    const char *config_state;
+    const char *backup_state;
+    const char *rollback_state;
+    const char *cache_state;
+    const char *serial;
+    const char *fps_state;
+    const char *widescreen_state;
+    const char *p480_state;
+    int report_size;
+
+    if (!game || game->kind != PS3SCALE_GAME_PS2_ISO) {
+        snprintf(g_ps2_config_manager_message,
+                 sizeof(g_ps2_config_manager_message),
+                 "HARDWARE REPORT REQUIRES A SELECTED PS2 ISO.");
+        return;
+    }
+
+    refresh_ps2_config_manager_cache();
+    refresh_ps2_patch_availability();
+
+    config_state = g_ps2_config_manager_target_state == 1 ? "PRESENT" :
+        (g_ps2_config_manager_target_state == 0 ? "MISSING" : "INVALID");
+    backup_state = g_ps2_config_manager_backup_state == 1 ? "SAVED" :
+        (g_ps2_config_manager_backup_state == 0 ? "NOT SAVED" : "INVALID");
+    rollback_state = g_ps2_config_manager_rollback_state == 1 ? "AVAILABLE" :
+        (g_ps2_config_manager_rollback_state == 0 ? "NONE" : "INVALID");
+    cache_state = strncmp(game->path, "/dev_usb", 8u) != 0 ?
+        "NOT REQUIRED" :
+        (g_ps2_cache_mismatch ? "MISMATCH - PATCHING BLOCKED" :
+         "NO MISMATCH DETECTED; CACHE MAY NOT EXIST YET");
+    serial = g_ps2_patch_probe_valid == 1 ? g_ps2_patch_serial :
+        (game->disc_id[0] ? game->disc_id : "NOT AVAILABLE");
+    fps_state = g_ps2_patch_probe_valid == 1 ?
+        (g_ps2_patch_fps_available ? "EXACT MATCH" : "NO EXACT MATCH") :
+        "UNAVAILABLE";
+    widescreen_state = g_ps2_patch_probe_valid == 1 ?
+        (g_ps2_patch_widescreen_available ? "EXACT MATCH" : "NO EXACT MATCH") :
+        "UNAVAILABLE";
+    p480_state = g_ps2_patch_probe_valid == 1 ?
+        (g_ps2_patch_480p_available ? "EXACT MATCH" : "NO EXACT MATCH") :
+        "UNAVAILABLE";
+
+    report_size = snprintf(report, sizeof(report),
+        "PS3 SCALE - PS2 HARDWARE TEST REPORT\n"
+        "===================================\n"
+        "Application: %s\n"
+        "Console family: %s\n"
+        "Model series: %s\n"
+        "Platform ID: %s\n"
+        "Firmware: %s\n"
+        "Console type: %s\n"
+        "Build number: %lu\n"
+        "Netemu hardware gate: %s\n"
+        "\n"
+        "GAME IDENTITY\n"
+        "Game serial: %s\n"
+        "PCSX2 ELF hash: %s\n"
+        "FPS candidate: %s\n"
+        "16:9 candidate: %s\n"
+        "480p candidate: %s\n"
+        "\n"
+        "CONFIG SAFETY\n"
+        "CONFIG state: %s\n"
+        "CONFIG size: %lu bytes\n"
+        "Saved backup: %s\n"
+        "Rollback: %s\n"
+        "USB cache check: %s\n"
+        "Original ISO policy: READ ONLY\n"
+        "\n"
+        "PHYSICAL TEST RESULTS - FILL AFTER TESTING\n"
+        "PS3 model / CECH code: NOT RECORDED\n"
+        "CFW / HEN and version: NOT RECORDED\n"
+        "PS2 netemu version: NOT RECORDED\n"
+        "Video output mode / display refresh: NOT RECORDED\n"
+        "Controller model: NOT RECORDED\n"
+        "Test date / tester: NOT RECORDED\n"
+        "Baseline FPS (same repeatable scene): NOT RECORDED\n"
+        "Patched FPS (same repeatable scene): NOT RECORDED\n"
+        "Gameplay timing / physics: NOT TESTED\n"
+        "Audio synchronization: NOT TESTED\n"
+        "FMV / cutscene playback: NOT TESTED\n"
+        "Controller inputs: NOT TESTED\n"
+        "Long-session stability: NOT TESTED\n"
+        "Save / load behavior: NOT TESTED\n"
+        "Backup restore: NOT TESTED\n"
+        "Original ISO unchanged: NOT VERIFIED\n"
+        "\n"
+        "ACCEPTANCE RULE\n"
+        "Do not mark any patch VERIFIED from a successful build or CONFIG write.\n"
+        "Measure the same scene before and after; check timing, audio, FMVs,\n"
+        "controls, stability and restore the original CONFIG after regressions.\n",
+        PS3SCALE_APP_VERSION,
+        g_hardware_info_valid ?
+            ps3scale_hardware_family_name(g_hardware_info.family) : "UNKNOWN",
+        g_hardware_info_valid && g_hardware_info.model_series[0] ?
+            g_hardware_info.model_series : "UNKNOWN",
+        g_hardware_info_valid && g_hardware_info.platform_id[0] ?
+            g_hardware_info.platform_id : "UNKNOWN",
+        g_hardware_info_valid && g_hardware_info.firmware_version[0] ?
+            g_hardware_info.firmware_version : "UNKNOWN",
+        g_hardware_info_valid ?
+            ps3scale_console_type_name(g_hardware_info.console_type) : "UNKNOWN",
+        (unsigned long)(g_hardware_info_valid ?
+            g_hardware_info.build_number : 0u),
+        ps2_netemu_iso_supported() ? "ENABLED" : "DISABLED",
+        serial,
+        g_ps2_patch_probe_valid == 1 ? "AVAILABLE" : "NOT AVAILABLE",
+        fps_state, widescreen_state, p480_state,
+        config_state,
+        (unsigned long)g_ps2_config_manager_target_size,
+        backup_state, rollback_state, cache_state);
+
+    if (report_size < 0 || (size_t)report_size >= sizeof(report)) {
+        snprintf(g_ps2_config_manager_message,
+                 sizeof(g_ps2_config_manager_message),
+                 "REPORT GENERATION FAILED. NO FILE WAS WRITTEN.");
+        return;
+    }
+
+    if (ps3scale_atomic_file_write(PS3SCALE_PS2_TEST_REPORT_PATH,
+            report, (size_t)report_size) != 0) {
+        snprintf(g_ps2_config_manager_message,
+                 sizeof(g_ps2_config_manager_message),
+                 "REPORT SAVE FAILED. CHECK FREE HDD SPACE.");
+        return;
+    }
+
+    snprintf(g_ps2_config_manager_message,
+             sizeof(g_ps2_config_manager_message),
+             "REPORT SAVED IN PS3SCALE USRDIR.");
+}
+
 static void perform_ps2_config_manager_action(void)
 {
     int result;
@@ -4087,6 +4224,11 @@ static void perform_ps2_config_manager_action(void)
             start_ps2_config_download();
         }
         refresh_ps2_config_manager_cache();
+        return;
+    }
+
+    if (g_ps2_config_manager_selection == 11) {
+        export_ps2_hardware_test_report();
         return;
     }
 
@@ -6408,7 +6550,7 @@ static void draw_ps2_config_manager(void)
     draw_page_header(
         "PS2 ENHANCER",
         "Per-game netemu CONFIG tools; ISO remains untouched.");
-    draw_soft_card(24.0f, 92.0f, 806.0f, 340.0f, 0);
+    draw_soft_card(24.0f, 92.0f, 806.0f, 348.0f, 0);
 
     set_ui_font_size(10, 16);
     snprintf(line, sizeof(line), "Game: %.48s",
@@ -6555,6 +6697,9 @@ static void draw_ps2_config_manager(void)
     draw_soft_button(430.0f, 386.0f, 350.0f, 22.0f,
                      "RESTORE SAVED BACKUP",
                      g_ps2_config_manager_selection == 10);
+    draw_soft_button(430.0f, 414.0f, 350.0f, 22.0f,
+                     "EXPORT HARDWARE TEST REPORT",
+                     g_ps2_config_manager_selection == 11);
 
     set_ui_font_size(7, 11);
     if (g_ps2_config_download_running) {
@@ -8224,7 +8369,7 @@ int main(int argc, char *argv[])
                                  "PATCH CONFIRMATION CANCELLED. NO FILE WAS CHANGED.");
                     }
                     g_ps2_config_manager_selection =
-                        (g_ps2_config_manager_selection + 10) % 11;
+                        (g_ps2_config_manager_selection + 11) % 12;
                 }
                 if (down && !old_down) {
                     if (g_ps2_patch_confirm_pending) {
@@ -8234,7 +8379,7 @@ int main(int argc, char *argv[])
                                  "PATCH CONFIRMATION CANCELLED. NO FILE WAS CHANGED.");
                     }
                     g_ps2_config_manager_selection =
-                        (g_ps2_config_manager_selection + 1) % 11;
+                        (g_ps2_config_manager_selection + 1) % 12;
                 }
                 if (cross && !old_cross) perform_ps2_config_manager_action();
             }
