@@ -382,6 +382,10 @@ assert "TRIANGLE: ARM PROFILE" in library_ui
 assert "TRIANGLE: DOWNLOAD CONFIG" in library_ui
 assert "CROSS: START GAME" in library_ui
 assert "SQUARE: FPS CONTROL" in library_ui
+assert "NATIVE 60 FPS ADVISORY - NO PATCH" in library_ui
+assert "NATIVE 60 FPS INFO" in library_ui
+assert "NATIVE 60 FPS TITLE ADVISORY. NO MEMORY PATCH REQUIRED." in src
+assert "ps3scale_profile_is_native_60" in src
 
 # FPS control only exposes exact game/version profiles and preserves an
 # explicit Original mode; it never fabricates a generic 30/60 FPS slider.
@@ -649,6 +653,8 @@ assert "valid_title_id" in catalog_src
 assert "valid_app_version" in catalog_src
 assert "valid_patch_list" in catalog_src
 assert "A_HARDWARE_TESTED" in catalog_src
+assert "NATIVE_60_ADVISORY" in catalog_src
+assert "ps3scale_profile_is_native_60" in catalog_src
 assert "B_COMMUNITY_MANUAL" in catalog_src
 assert "parse_delay_seconds" in catalog_src
 assert "profile->delay_seconds <= 600u" in catalog_src
@@ -658,17 +664,21 @@ profile_db_path = source_path.parent.parent.parent / "data" / "online_profiles.t
 profile_rows = [line.split("\t") for line in
                 profile_db_path.read_text(encoding="utf-8").splitlines()
                 if line and not line.startswith("#")]
-assert len(profile_rows) == 67
+assert len(profile_rows) == 73
 assert all(len(row) == 9 for row in profile_rows)
 assert sum(row[4] == "A_HARDWARE_TESTED" for row in profile_rows) == 34
 assert sum(row[4] == "B_COMMUNITY_MANUAL" for row in profile_rows) == 33
-assert sum(row[5] == "" for row in profile_rows) == 16
+assert sum(row[4] == "NATIVE_60_ADVISORY" for row in profile_rows) == 6
+assert sum(row[5] == "" for row in profile_rows) == 22
 assert any(row[0] == "BLUS30262" and row[1] == "01.01" and
            row[4] == "A_HARDWARE_TESTED" for row in profile_rows)
 assert any(row[0] == "BLES00759" and row[1] == "01.02" and
            row[4] == "B_COMMUNITY_MANUAL" and row[5] == "" for row in profile_rows)
 assert any(row[0] == "BLUS31201" and row[1] == "01.03" and
            row[4] == "B_COMMUNITY_MANUAL" and row[5].count(";") == 1
+           for row in profile_rows)
+assert any(row[0] == "BLUS30591" and row[1] == "*" and
+           row[4] == "NATIVE_60_ADVISORY" and row[5] == ""
            for row in profile_rows)
 
 profile_source = source_path.with_name("profile_apply.c").read_text(encoding="utf-8")
