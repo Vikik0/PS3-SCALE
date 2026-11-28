@@ -14,7 +14,7 @@
 ## Alpha 0.39 — one-button optimizer pipeline (validation pending)
 
 - Automatic PS3 profile eligibility now requires `A_HARDWARE_TESTED`, exact Title ID + APP_VER and exactly one guarded write.
-- 34 community real-PS3-tested profiles are eligible; 17 conflicting, unverified or multi-write profiles remain manual-only.
+- 34 community real-PS3-tested single-write profiles are eligible; 33 conflicting, reference-only, unverified or multi-write profiles remain manual-only.
 - Added a 120-second delayed one-launch webMAN script, split into two-second waits, with XMB and active-Title-ID abort guards.
 - Added a profile apply log. It records that the guarded request was sent; it does not claim post-write memory verification.
 - PS3MAPI is started through webMAN automatically when it is not already active.
