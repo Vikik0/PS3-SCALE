@@ -39,7 +39,7 @@ Alpha 0.39 changes the launch path into a one-button optimizer. PS3 profiles now
 ### PS2 CONFIG Manager and Enhancer
 - Builds restricted netemu CONFIG profiles for supported PS2 ISO sidecars; PS2 Classics remain on the exact encrypted ENC catalogue route.
 - Supports verified backup, restore, guarded replacement and rollback; existing backups and rollback files are not silently overwritten.
-- On CROSS from a PS2 ISO, downloads the exact serial/hardware CONFIG, validates it, backs up the current sidecar and installs atomically before launch. If the CONFIG/rollback state changes unexpectedly, launch is stopped.
+- On CROSS from a PS2 ISO, downloads the exact serial/hardware CONFIG when no valid sidecar exists, validates it, backs up the current sidecar and installs atomically before launch. A syntactically valid existing CONFIG is preserved and used rather than silently replaced; the app does not claim it is byte-identical to the catalogue download. If the CONFIG/rollback state changes unexpectedly, launch is stopped.
 - Shows the exact detected boot serial and PCSX2 ELF hash before exposing per-title FPS, 16:9 and 480p code-patch candidates.
 - Requires a second CROSS confirmation before writing an experimental EE patch; CIRCLE or D-pad navigation cancels the pending action.
 - Detects an exact already-installed patch and refuses partial/conflicting overlaps without changing CONFIG.
