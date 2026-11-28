@@ -1078,11 +1078,25 @@ for token in ("PS2 ENHANCER", "NETEMU HARDWARE REQUIRED", "L2H PERFORMANCE (0x46
               "EXACT MATCH: %.15s | ELF HASH: %08lX",
               "DOWNLOAD EXACT GAME CONFIG", "BACK UP CURRENT CONFIG",
               "RESTORE SAVED BACKUP",
+              "EXPORT HARDWARE TEST REPORT",
               "PATCH MATCH: FPS %s | 16:9 %s | 480P %s",
               "TRIANGLE: DISPLAY GUIDE"):
     assert token in ps2_enhancer_ui, f"Missing PS2 enhancer UI token: {token}"
 assert "ps2_config_ensure_backup" in src
 assert "ps3scale_ps2_config_store_stage" in src
+assert "PS2_HARDWARE_TEST_REPORT.txt" in src
+report_export = section("static void export_ps2_hardware_test_report(void)",
+                        "static void perform_ps2_config_manager_action(void)")
+for token in ("PHYSICAL TEST RESULTS - FILL AFTER TESTING",
+              "Baseline FPS (same repeatable scene): NOT RECORDED",
+              "Patched FPS (same repeatable scene): NOT RECORDED",
+              "Audio synchronization: NOT TESTED",
+              "FMV / cutscene playback: NOT TESTED",
+              "Backup restore: NOT TESTED",
+              "Original ISO unchanged: NOT VERIFIED",
+              "Do not mark any patch VERIFIED"):
+    assert token in report_export
+assert "ps3scale_atomic_file_write" in report_export
 assert "PS3SCALE_PS2_CFG_FRAME_PACING" in src
 assert "ps3scale_ps2_iso_load_boot_elf" in src
 assert "ps3scale_ps2_elf_read_exec_word" in src
@@ -1160,8 +1174,8 @@ assert "g_ps2_enhancer_guide_open = 1" in src
 ps2_input = section("} else if (g_screen == SCREEN_PS2_CONFIG) {",
                     "} else if (g_screen == SCREEN_FPS_CONTROL) {")
 assert "triangle && !old_triangle" in ps2_input
-assert "(g_ps2_config_manager_selection + 10) % 11" in ps2_input
-assert "(g_ps2_config_manager_selection + 1) % 11" in ps2_input
+assert "(g_ps2_config_manager_selection + 11) % 12" in ps2_input
+assert "(g_ps2_config_manager_selection + 1) % 12" in ps2_input
 assert "perform_ps2_config_manager_action();" in ps2_input
 assert "PATCH CONFIRMATION CANCELLED. NO FILE WAS CHANGED." in ps2_input
 assert "g_ps2_patch_confirm_pending = 0;" in ps2_input
