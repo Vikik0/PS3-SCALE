@@ -318,7 +318,8 @@ static int format_profile_script(char *output, size_t capacity,
         unsigned chunk = remaining > 2u ? 2u : remaining;
         if (append_script_text(output, capacity, &used,
                 "wait %u\n"
-                "abort if xmb\n", chunk) != 0)
+                "abort if xmb\n"
+                "abort if not titleid %s\n", chunk, title_id) != 0)
             return -1;
         remaining -= chunk;
     }
