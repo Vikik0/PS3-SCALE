@@ -21,14 +21,17 @@ int main(void)
 {
     static const char valid[] =
         "# PS3 SCALE catalogue test\n"
-        "BLUS30464\t01.05\tSkate 3\t60 FPS\tB_COMMUNITY\t"
-        "94713A,06,00\tExact version only.\t"
-        "https://github.com/example/profiles\n"
-        "BCUS98174\t01.11\tThe Last of Us\t60 FPS\tB_COMMUNITY\t"
+        "BLUS30464\t01.05\tSkate 3\t60 FPS\tA_HARDWARE_TESTED\t"
+        "94713A,06,00\tCommunity hardware-tested.\t"
+        "https://github.com/example/profiles\t120\n"
+        "BCUS98174\t01.11\tThe Last of Us\t60 FPS\tB_COMMUNITY_MANUAL\t"
         "1571A6F,02,01;1571A70,04,05\tTwo writes.\t"
-        "https://github.com/example/profiles\n"
+        "https://github.com/example/profiles\t120\n"
         "BLUS30330\t01.02\tBrutal Legend\tManual only\tB_COMMUNITY_MANUAL\t"
         "C479F,02,01\tReapply required in the main menu.\t"
+        "https://github.com/example/profiles\t0\n"
+        "BLUS30127\t01.00\tGrand Theft Auto IV\t60 FPS\tB_COMMUNITY\t"
+        "F18830,3D,00\tLegacy eight-column row.\t"
         "https://github.com/example/profiles\n";
     static const char invalid[] =
         "BLUS30464\t01.05\tSkate 3\t60 FPS\tB_COMMUNITY\t"
@@ -50,6 +53,10 @@ int main(void)
         "BLUS30464\t01.05\tSkate 3\t60 FPS\tB_COMMUNITY\t"
         "FFFFFFE0,06,00\tAddress overflows safe search window.\t"
         "https://github.com/example/profiles\n";
+    static const char invalid_delay[] =
+        "BLUS30464\t01.05\tSkate 3\t60 FPS\tA_HARDWARE_TESTED\t"
+        "94713A,06,00\tDelay exceeds limit.\t"
+        "https://github.com/example/profiles\t601\n";
     const char *path = "/tmp/ps3scale_catalog_test.tsv";
     ps3scale_catalog_t catalog;
     ps3scale_game_list_t games;
@@ -58,12 +65,20 @@ int main(void)
     memset(&catalog, 0, sizeof(catalog));
     if (write_catalog(path, valid) != 0)
         return 1;
-    if (ps3scale_catalog_load(path, &catalog) != 3)
+    if (ps3scale_catalog_load(path, &catalog) != 4)
         return 2;
-    if (catalog.count != 3 || catalog.items[0].patch_count != 1 ||
+    if (catalog.count != 4 || catalog.items[0].patch_count != 1 ||
         catalog.items[1].patch_count != 2 ||
-        strcmp(catalog.items[2].trust, "B_COMMUNITY_MANUAL") != 0)
+        strcmp(catalog.items[2].trust, "B_COMMUNITY_MANUAL") != 0 ||
+        catalog.items[0].delay_seconds != 120 ||
+        catalog.items[2].delay_seconds != 0 ||
+        catalog.items[3].delay_seconds != 120)
         return 3;
+    if (!ps3scale_profile_is_auto_apply_eligible(&catalog.items[0]) ||
+        ps3scale_profile_is_auto_apply_eligible(&catalog.items[1]) ||
+        ps3scale_profile_is_auto_apply_eligible(&catalog.items[2]) ||
+        ps3scale_profile_is_auto_apply_eligible(&catalog.items[3]))
+        return 27;
     if (!ps3scale_catalog_match(&catalog, "BLUS30464", "01.05"))
         return 4;
     if (ps3scale_catalog_match(&catalog, "BLUS30464", "01.06"))
@@ -98,36 +113,43 @@ int main(void)
         return 10;
     if (ps3scale_catalog_load(path, &catalog) >= 0)
         return 11;
-    if (catalog.count != 3) /* failed loads do not replace the last good cache */
+    if (catalog.count != 4)
         return 12;
 
     if (write_catalog(path, invalid_zero_address) != 0)
         return 13;
     if (ps3scale_catalog_load(path, &catalog) >= 0)
         return 14;
-    if (catalog.count != 3)
+    if (catalog.count != 4)
         return 15;
 
     if (write_catalog(path, invalid_noop) != 0)
         return 16;
     if (ps3scale_catalog_load(path, &catalog) >= 0)
         return 17;
-    if (catalog.count != 3)
+    if (catalog.count != 4)
         return 18;
 
     if (write_catalog(path, invalid_high_address) != 0)
         return 19;
     if (ps3scale_catalog_load(path, &catalog) >= 0)
         return 20;
-    if (catalog.count != 3)
+    if (catalog.count != 4)
         return 21;
 
     if (write_catalog(path, invalid_source_url) != 0)
         return 22;
     if (ps3scale_catalog_load(path, &catalog) >= 0)
         return 23;
-    if (catalog.count != 3)
+    if (catalog.count != 4)
         return 24;
+
+    if (write_catalog(path, invalid_delay) != 0)
+        return 28;
+    if (ps3scale_catalog_load(path, &catalog) >= 0)
+        return 29;
+    if (catalog.count != 4)
+        return 30;
 
     unlink(path);
     puts("PS3 SCALE online catalog tests: PASS");
