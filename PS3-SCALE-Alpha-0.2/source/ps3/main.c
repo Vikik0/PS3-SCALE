@@ -3131,8 +3131,10 @@ static void start_selected_game(void)
      * No ISO/EBOOT bytes are changed. If no exact entry exists, launch with
      * the emulator's default CONFIG instead.
      */
-    if (is_ps2_iso && !force_unmodified && !skip_ps2_auto_config) {
+    if (is_ps2_iso)
         ps2_config = ps2_config_for_game(game);
+
+    if (is_ps2_iso && !force_unmodified && !skip_ps2_auto_config) {
         if (ps2_config && !ps2_config_target_exists(game, ps2_config)) {
             g_ps2_auto_launch_target = *game;
             g_ps2_auto_launch_after_config = 1;
@@ -4808,19 +4810,73 @@ static void service_community_download(void)
     g_community_download_total = 0;
 }
 
-static void service_ps2_config_download(void){
- if(!g_ps2_config_download_done)return;
- if(g_ps2_config_download_thread_started){u64 thread_result=0;(void)sysThreadJoin(g_ps2_config_download_thread,&thread_result);g_ps2_config_download_thread_started=0;}
- if(g_ps2_config_download_result==0)set_details_message("PS2 CONFIG INSTALLED. GAME ISO AND EBOOT WERE NOT MODIFIED.");
- else if(g_ps2_config_download_result==-2)set_details_message("CONFIG CHANGED OR WAS NOT BACKED UP. NO REPLACEMENT WAS MADE.");
- else if(g_ps2_config_download_result==-4)set_details_message("DOWNLOADED CONFIG FAILED VALIDATION. FILE REMOVED.");
- else if(g_ps2_config_download_result==-5)set_details_message("COULD NOT INSTALL CONFIG. ORIGINAL FILE WAS PRESERVED.");
- else if(g_ps2_config_download_result==-6)set_details_message("ROLLBACK FILE ALREADY EXISTS. NO CONFIG WAS OVERWRITTEN.");
- else set_details_message("PS2 CONFIG DOWNLOAD FAILED. GAME FILES WERE NOT CHANGED.");
- snprintf(g_ps2_config_manager_message,sizeof(g_ps2_config_manager_message),"%s",g_details_message);
- g_ps2_config_download_done=0;g_ps2_config_downloaded=0;g_ps2_config_download_total=0;g_details_cache_valid=0;
- if(g_screen==SCREEN_PS2_CONFIG)refresh_ps2_config_manager_cache();
+static void service_ps2_config_download(void)
+{
+    int result;
+    int auto_launch;
+
+    if (!g_ps2_config_download_done)
+        return;
+
+    if (g_ps2_config_download_thread_started) {
+        u64 thread_result = 0;
+        (void)sysThreadJoin(g_ps2_config_download_thread, &thread_result);
+        g_ps2_config_download_thread_started = 0;
+    }
+
+    result = g_ps2_config_download_result;
+    auto_launch = g_ps2_auto_launch_after_config;
+    g_ps2_auto_launch_after_config = 0;
+
+    if (result == 0)
+        set_details_message("PS2 CONFIG INSTALLED. GAME ISO AND EBOOT WERE NOT MODIFIED.");
+    else if (result == -2)
+        set_details_message("CONFIG CHANGED OR WAS NOT BACKED UP. NO REPLACEMENT WAS MADE.");
+    else if (result == -4)
+        set_details_message("DOWNLOADED CONFIG FAILED VALIDATION. FILE REMOVED.");
+    else if (result == -5)
+        set_details_message("COULD NOT INSTALL CONFIG. ORIGINAL FILE WAS PRESERVED.");
+    else if (result == -6)
+        set_details_message("ROLLBACK FILE ALREADY EXISTS. NO CONFIG WAS OVERWRITTEN.");
+    else
+        set_details_message("PS2 CONFIG DOWNLOAD FAILED. GAME FILES WERE NOT CHANGED.");
+
+    snprintf(g_ps2_config_manager_message,
+             sizeof(g_ps2_config_manager_message), "%s", g_details_message);
+    g_ps2_config_download_done = 0;
+    g_ps2_config_downloaded = 0;
+    g_ps2_config_download_total = 0;
+    g_details_cache_valid = 0;
+
+    if (g_screen == SCREEN_PS2_CONFIG)
+        refresh_ps2_config_manager_cache();
+
+    if (auto_launch) {
+        if (!selected_ps2_game_matches_target(&g_ps2_auto_launch_target)) {
+            set_details_message(
+                "PS2 CONFIG TASK FINISHED. GAME SELECTION CHANGED; NOT STARTED.");
+            return;
+        }
+
+        /* A concurrent CONFIG/rollback change is a hard stop. For ordinary
+           network/validation/install failures, preserve the original and
+           continue with the default/current netemu CONFIG after one retry skip. */
+        if (result == -2 || result == -6) {
+            set_details_message(
+                "CONFIG STATE NEEDS REVIEW. GAME NOT STARTED; ORIGINAL FILE PRESERVED.");
+            return;
+        }
+
+        g_ps2_skip_auto_config_once = 1;
+        if (result == 0)
+            set_details_message("PS2 CONFIG READY. STARTING GAME WITH THE INSTALLED CONFIG.");
+        else
+            set_details_message(
+                "CONFIG NOT INSTALLED. STARTING GAME WITH THE ORIGINAL/DEFAULT CONFIG.");
+        start_selected_game();
+    }
 }
+
 static int ps2_config_target_exists(const ps3scale_game_t *game,const ps3scale_ps2_config_entry_t *entry){
  char target[PS3SCALE_PATH_MAX],backup[PS3SCALE_PATH_MAX],bt[PS3SCALE_PATH_MAX],rollback[PS3SCALE_PATH_MAX],rt[PS3SCALE_PATH_MAX],dt[PS3SCALE_PATH_MAX];
  size_t max=PS3SCALE_PS2_CONFIG_MAX_BYTES;(void)entry;
