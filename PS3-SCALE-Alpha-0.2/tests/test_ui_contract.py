@@ -662,6 +662,7 @@ assert len(profile_rows) == 67
 assert all(len(row) == 9 for row in profile_rows)
 assert sum(row[4] == "A_HARDWARE_TESTED" for row in profile_rows) == 34
 assert sum(row[4] == "B_COMMUNITY_MANUAL" for row in profile_rows) == 33
+assert sum(row[5] == "" for row in profile_rows) == 16
 assert any(row[0] == "BLUS30262" and row[1] == "01.01" and
            row[4] == "A_HARDWARE_TESTED" for row in profile_rows)
 assert any(row[0] == "BLES00759" and row[1] == "01.02" and
