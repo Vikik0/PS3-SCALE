@@ -53,6 +53,6 @@ The binder records SHA-256 hashes for the input log and measurement JSON, the se
 
 ## Evidence boundary
 
-A successful binder run means the supplied measurements are internally consistent with the selected read-only input-probe samples and the Phase 122 structural/behavior validator. It does not authenticate the operator, the measurement source, the physical PS3, or the accuracy of manually entered memory observations.
+A successful binder run means the supplied measurements are internally consistent with the selected read-only input-probe samples and the Phase 122 structural/behavior validator. The evidence remains unauthenticated: this tool does not authenticate the operator, the measurement source, the physical PS3, or the accuracy of manually entered memory observations.
 
 The output deliberately retains native_campaign_player_two_proven = false and Player 2 = NOT_PROVEN. It does not prove independent camera motion, HUD prompt behavior, mission-handler safety, or playable Campaign co-op. No retail EBOOT, SELF, FastFile, or original mission handler is modified.
