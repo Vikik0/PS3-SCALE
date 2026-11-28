@@ -72,6 +72,14 @@
 - [x] No automatic CONFIG writes; all file changes require an explicit action in PS2 CONFIG Manager.
 - [ ] Physical validation of backup, restore and one matched CONFIG on the target PS3 Slim.
 
+## Alpha 0.37 — PS2 physical-test reporting
+
+- [x] Export an on-console hardware-test report from the PS2 Enhancer screen.
+- [x] Include detected hardware family/platform/firmware, exact game serial and ELF hash, patch-match states, CONFIG/backup/rollback state, and USB cache status.
+- [x] Include a repeatable baseline-versus-patched checklist for FPS, output mode, gameplay timing, audio, FMVs, controls, long-session stability, save/load, restore and ISO integrity.
+- [x] Save the report atomically under the PS3 SCALE USRDIR folder.
+- [ ] Complete physical validation on the target CECH-2504A Slim; do not mark experimental candidates verified before measured results are recorded.
+
 ## Alpha 0.34 — PS2 Enhancer
 
 - [x] Add a validated optional netemu `0x48` conservative VSYNC timing command (No-IPU, 20,000 delay).
