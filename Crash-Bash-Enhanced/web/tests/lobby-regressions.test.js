@@ -56,5 +56,5 @@ test("browser lobby retries only safe writes after explicit room-version conflic
  assert.match(retryClient,/The room changed at the same time/);
  assert.match(retryClient,/Room changed while joining/);
  assert.match(retryClient,/game_start_cancel/);
- assert.doesNotMatch(retryClient,/join/);
+ assert.doesNotMatch(retryClient,/[\"']join[\"']/);
 });
