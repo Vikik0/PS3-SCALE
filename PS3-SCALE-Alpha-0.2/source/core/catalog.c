@@ -72,7 +72,8 @@ static int valid_trust(const char *value)
     return value &&
            (strcmp(value, "A_HARDWARE_TESTED") == 0 ||
             strcmp(value, "B_COMMUNITY") == 0 ||
-            strcmp(value, "B_COMMUNITY_MANUAL") == 0);
+            strcmp(value, "B_COMMUNITY_MANUAL") == 0 ||
+            strcmp(value, "NATIVE_60_ADVISORY") == 0);
 }
 
 static int parse_delay_seconds(const char *value, unsigned *delay_seconds)
@@ -221,14 +222,18 @@ static int parse_profile_line(char *line, ps3scale_profile_t *profile)
     /* Eight-column legacy catalogs default to the safe two-minute load wait. */
     if (count != 8 && count != 9)
         return -1;
-    if (!valid_title_id(fields[0]) || !valid_app_version(fields[1]) ||
+    if (!valid_title_id(fields[0]) ||
+        !(valid_app_version(fields[1]) ||
+          (strcmp(fields[4], "NATIVE_60_ADVISORY") == 0 &&
+           strcmp(fields[1], "*") == 0)) ||
         !valid_trust(fields[4]) || !valid_source_url(fields[7]))
         return -1;
 
     if (fields[5][0]) {
         if (valid_patch_list(fields[5], &patch_count) != 0)
             return -1;
-    } else if (strcmp(fields[4], "B_COMMUNITY_MANUAL") != 0) {
+    } else if (strcmp(fields[4], "B_COMMUNITY_MANUAL") != 0 &&
+               strcmp(fields[4], "NATIVE_60_ADVISORY") != 0) {
         /* Reference-only rows may advertise a known route without inventing
            expected bytes. They can never be eligible for automatic apply. */
         return -1;
@@ -342,10 +347,18 @@ const ps3scale_profile_t *ps3scale_catalog_match(
         !valid_title_id(title_id) || !valid_app_version(app_ver))
         return NULL;
 
+    /* Prefer a pinned exact-version profile over any title-level advisory. */
     for (i = 0; i < catalog->count; i++) {
         const ps3scale_profile_t *profile = &catalog->items[i];
         if (strcmp(profile->title_id, title_id) == 0 &&
             strcmp(profile->app_ver, app_ver) == 0)
+            return profile;
+    }
+    for (i = 0; i < catalog->count; i++) {
+        const ps3scale_profile_t *profile = &catalog->items[i];
+        if (strcmp(profile->title_id, title_id) == 0 &&
+            strcmp(profile->app_ver, "*") == 0 &&
+            strcmp(profile->trust, "NATIVE_60_ADVISORY") == 0)
             return profile;
     }
     return NULL;
@@ -363,6 +376,14 @@ const ps3scale_profile_t *ps3scale_catalog_match_game(
     if (!profile || strcmp(profile->region, game->region) != 0)
         return NULL;
     return profile;
+}
+
+int ps3scale_profile_is_native_60(const ps3scale_profile_t *profile)
+{
+    return profile &&
+           strcmp(profile->trust, "NATIVE_60_ADVISORY") == 0 &&
+           profile->patch_count == 0u &&
+           profile->patches[0] == '\0';
 }
 
 int ps3scale_profile_is_auto_apply_eligible(const ps3scale_profile_t *profile)
