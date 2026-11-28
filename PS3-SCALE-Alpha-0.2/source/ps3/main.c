@@ -2920,7 +2920,7 @@ static void confirm_profile_install(void)
     set_details_message("CHECKING GAME VERSION, WEBMAN AND ARMING PROFILE.");
 
     result = sysThreadCreate(&g_profile_arm_thread, profile_arm_worker, NULL,
-                             1500, 0x8000, THREAD_JOINABLE,
+                             1500, 0x10000, THREAD_JOINABLE,
                              "PS3 SCALE Profile Arm");
     if (result == 0) {
         g_profile_arm_thread_started = 1;
