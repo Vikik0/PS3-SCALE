@@ -11,6 +11,7 @@ struct timeval;
 #endif
 #define CB_HTTP_BUFFER 16384
 #define CB_JSON_TOKEN_COUNT 1024
+#define CB_HTTP_CONFLICT_RETRIES 2
 static int g_curl_ready = 0;
 typedef struct { char data[CB_HTTP_BUFFER]; size_t length; } response_buffer;
 static size_t write_response(void *contents, size_t size, size_t count, void *user_data) {
@@ -26,10 +27,32 @@ static int parse_error(const char *body, char *error, size_t size, long status) 
     else if (error && size) snprintf(error, size, "Lobby request failed (HTTP %ld)", status);
     return -1;
 }
+static int retryable_room_action(const char *body) {
+    static const char *const actions[] = {
+        "\"action\":\"join\"",
+        "\"action\":\"heartbeat\"",
+        "\"action\":\"set_ready\"",
+        "\"action\":\"set_disc\"",
+        "\"action\":\"clear_disc\"",
+        "\"action\":\"game_start\""
+    };
+    size_t i;
+    if (!body) return 0;
+    for (i = 0; i < sizeof(actions) / sizeof(actions[0]); i++) {
+        if (strstr(body, actions[i])) return 1;
+    }
+    return 0;
+}
+static int retryable_room_conflict(const response_buffer *response) {
+    if (!response) return 0;
+    return strstr(response->data, "The room changed at the same time") != NULL ||
+           strstr(response->data, "Room changed while joining") != NULL;
+}
 static int http_request(const char *method, const char *path, const char *body, const char *token,
                         char *output, size_t output_size, char *error, size_t error_size) {
     CURL *curl; CURLcode result; struct curl_slist *headers = NULL; response_buffer response;
     char url[512], auth[CB_ONLINE_TOKEN_MAX + 32]; long status = 0;
+    int conflict_retries = 0;
     if (!g_curl_ready) { set_error(error, error_size, "HTTPS client is not initialized"); return -1; }
     if (!method || !path || !output || output_size == 0) { set_error(error, error_size, "Invalid lobby request"); return -1; }
     memset(&response, 0, sizeof(response)); snprintf(url, sizeof(url), "%s%s", CB_ONLINE_API_BASE, path);
@@ -64,10 +87,20 @@ static int http_request(const char *method, const char *path, const char *body, 
         curl_easy_setopt(curl, CURLOPT_POSTFIELDSIZE, (long)strlen(body ? body : "{}"));
     } else curl_easy_setopt(curl, CURLOPT_HTTPGET, 1L);
     if (headers) curl_easy_setopt(curl, CURLOPT_HTTPHEADER, headers);
-    result = curl_easy_perform(curl); curl_easy_getinfo(curl, CURLINFO_RESPONSE_CODE, &status);
-    if (result != CURLE_OK) {
-        if (error && error_size) snprintf(error, error_size, "HTTPS error: %s", curl_easy_strerror(result));
-        curl_slist_free_all(headers); curl_easy_cleanup(curl); return -1;
+    for (;;) {
+        memset(&response, 0, sizeof(response));
+        result = curl_easy_perform(curl);
+        curl_easy_getinfo(curl, CURLINFO_RESPONSE_CODE, &status);
+        if (result != CURLE_OK) {
+            if (error && error_size) snprintf(error, error_size, "HTTPS error: %s", curl_easy_strerror(result));
+            curl_slist_free_all(headers); curl_easy_cleanup(curl); return -1;
+        }
+        if (status == 409 && conflict_retries < CB_HTTP_CONFLICT_RETRIES &&
+            retryable_room_action(body) && retryable_room_conflict(&response)) {
+            conflict_retries++;
+            continue;
+        }
+        break;
     }
     if (status < 200 || status >= 300) { parse_error(response.data, error, error_size, status); curl_slist_free_all(headers); curl_easy_cleanup(curl); return -1; }
     if (response.length + 1 > output_size) { set_error(error, error_size, "Lobby response buffer is too small"); curl_slist_free_all(headers); curl_easy_cleanup(curl); return -1; }

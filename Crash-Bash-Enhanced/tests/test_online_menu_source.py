@@ -83,6 +83,21 @@ assert "Every active player must press CROSS again" in source
 main_source = (root / "source/main.c").read_text(encoding="utf-8")
 online_source = (root / "source/online.c").read_text(encoding="utf-8")
 assert "cb_online_heartbeat" in online_source
+# Retry only idempotent room writes after the API's explicit optimistic-lock conflict.
+assert "#define CB_HTTP_CONFLICT_RETRIES 2" in online_source
+assert "static int retryable_room_action(const char *body)" in online_source
+assert "static int retryable_room_conflict(const response_buffer *response)" in online_source
+retry_helper = re.search(
+    r"static int retryable_room_action\(const char \*body\) \{(.*?)\n\}",
+    online_source,
+    re.S,
+)
+assert retry_helper, "Safe room retry allowlist is missing"
+for retry_action in ("join", "heartbeat", "set_ready", "set_disc", "clear_disc", "game_start"):
+    assert f'\\"action\\":\\"{retry_action}\\"' in retry_helper.group(1)
+assert "status == 409" in online_source
+assert "retryable_room_action(body) && retryable_room_conflict(&response)" in online_source
+assert "game_start_cancel" not in retry_helper.group(1)
 assert r'\"set_ready\"' in online_source
 assert "cb_online_set_ready(&task->session, task->ready" in source
 launcher = (root / "source/game_launcher.c").read_text(encoding="utf-8")
