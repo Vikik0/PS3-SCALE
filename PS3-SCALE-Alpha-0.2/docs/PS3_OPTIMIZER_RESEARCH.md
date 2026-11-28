@@ -20,6 +20,7 @@ The current implementation deliberately prefers a safe no-op over a blind memory
 - [PSUF repository](https://github.com/RafJaeger/psuf-ps3)
 - [PSUF patch database](https://github.com/RafJaeger/psuf-ps3/blob/main/release/USRDIR/patches.csv)
 - [PSUF README and test methodology](https://github.com/RafJaeger/psuf-ps3/blob/main/README.md)
+- [PSUF native-60 Title ID list](https://github.com/RafJaeger/psuf-ps3/blob/main/release/USRDIR/native60.csv)
 
 Useful findings adopted in the design:
 - PSUF distinguishes entries marked known from untested entries rather than treating every imported patch as proven.
@@ -65,6 +66,7 @@ The log records a request, not proof of a successful memory write. webMAN's patc
 - 33 entries are marked `B_COMMUNITY_MANUAL`: version/source conflicts, reported side effects, missing expected-original bytes, or multi-write requirements.
 - Reference-only entries with no published original-byte signature are retained for visibility but cannot be automatically applied.
 - Six PSUF `native60.csv` Title IDs are shown as `NATIVE_60_ADVISORY`: Call of Duty: Black Ops (BLUS30591/BLES01031), Call of Duty: Black Ops II (BLES01717), Shift 2 Unleashed (BLUS30580), and Need for Speed: ProStreet (BLES00176/BLUS30066). The source does not pin APP_VER, so these are title-level advisories only; exact-version profiles take precedence and no memory patch is applied.
+- The runtime profile sync URL points to the same `feature/ps2-enhancement-engine` branch that contains this curated catalogue. Keep that branch available while Alpha 0.39 builds are in use, or update the URL when the catalogue is moved to a stable branch.
 - Legacy eight-column catalog rows remain readable and default to a 120-second delay.
 - New nine-column rows carry an explicit delay from 0 to 600 seconds.
 - Multi-write profiles are never automatically applied in this build.
