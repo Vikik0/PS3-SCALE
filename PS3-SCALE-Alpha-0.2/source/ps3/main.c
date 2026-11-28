@@ -3578,11 +3578,6 @@ static void apply_ps2_local_profile(void)
         return;
     }
 
-    if (g_ps2_config_manager_selection == 11) {
-        export_ps2_hardware_test_report();
-        return;
-    }
-
     refresh_ps2_config_manager_cache();
     if (g_ps2_cache_mismatch) {
         snprintf(g_ps2_config_manager_message,
@@ -4141,6 +4136,11 @@ static void perform_ps2_config_manager_action(void)
         snprintf(g_ps2_config_manager_message,
                  sizeof(g_ps2_config_manager_message),
                  "WAIT FOR THE CURRENT PS2 CONFIG TASK TO FINISH.");
+        return;
+    }
+
+    if (g_ps2_config_manager_selection == 11) {
+        export_ps2_hardware_test_report();
         return;
     }
 
