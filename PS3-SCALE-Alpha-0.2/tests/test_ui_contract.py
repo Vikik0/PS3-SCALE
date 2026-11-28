@@ -1097,6 +1097,15 @@ for token in ("PHYSICAL TEST RESULTS - FILL AFTER TESTING",
               "Do not mark any patch VERIFIED"):
     assert token in report_export
 assert "ps3scale_atomic_file_write" in report_export
+patch_preview = section("static int format_profile_patch_preview(",
+                        "static void draw_fps_control(void)")
+for token in ("profile->patch_count != 1", "address_end", "expected_end",
+              "isxdigit", "PATCH PREVIEW:", "EXPECT %.*s", "REPLACE %.*s"):
+    assert token in patch_preview
+fps_ui = section("static void draw_fps_control(void)",
+                 "static void draw_settings(void)")
+assert "format_profile_patch_preview(line, sizeof(line), profile)" in fps_ui
+assert "PATCH PREVIEW: MULTI-WRITE / INVALID DATA - MANUAL ONLY." in fps_ui
 ps2_action = section("static void perform_ps2_config_manager_action(void)\n{",
                      "static int community_extension_is")
 assert "export_ps2_hardware_test_report();" in ps2_action
