@@ -358,9 +358,9 @@ assert "draw_rounded_rect(card_x + 107.0f * scale" in library_ui
 assert "game_is_ps3(game) ? \"PS3\" : \"PS2\"" in library_ui
 assert "PAGE %u / %u" in library_ui
 assert "PS3SCALE_SCAN_GRID_COUNT" in library_ui
-assert "MATCHED PROFILE - AUTO APPLY ON CROSS" in library_ui
-assert "CROSS: APPLY + START" in library_ui
-assert "MATCHED PS2 CONFIG - REVIEW FIRST" in library_ui
+assert "COMMUNITY HW-TESTED - AUTO APPLY ON CROSS" in library_ui
+assert "CROSS: OPTIMIZE + START" in library_ui
+assert "PS2 CONFIG - AUTO INSTALL ON CROSS" in library_ui
 assert "NO MATCHED FILE - PLAY UNMODIFIED" in library_ui
 assert "REAL GAME COMPARISON" in library_ui
 assert "NO MATCHED SCREENSHOTS" in library_ui
@@ -385,8 +385,8 @@ assert "SQUARE: FPS CONTROL" in library_ui
 assert "SCREEN_FPS_CONTROL" in src
 fps_ui = section("static void draw_fps_control(void)", "static void draw_settings(void)")
 for token in ("ORIGINAL", "NO EXACT FPS PROFILE",
-              "COMMUNITY-REPORTED PROFILE", "ONE-LAUNCH PROFILE ARMED",
-              "60 FPS is not guaranteed", "CROSS: PREPARE PROFILE",
+              "COMMUNITY REAL-PS3-TESTED PROFILE", "ONE-LAUNCH PROFILE ARMED",
+              "guarded apply waits %u sec after launch", "CROSS: PREPARE PROFILE",
               "TRIANGLE: CONFIRM APPLY", "SQUARE: REMOVE PROFILE"):
     assert token in fps_ui, f"Missing FPS control UI token: {token}"
 details_input = section("} else if (g_screen == SCREEN_DETAILS) {",
@@ -650,6 +650,7 @@ assert "Duplicate exact identity is ambiguous" in catalog_src
 profile_source = source_path.with_name("profile_apply.c").read_text(encoding="utf-8")
 assert "PS3SCALE_SCRIPT_HEADER_V1" in profile_source
 assert "PS3SCALE_SCRIPT_HEADER_V2" in profile_source
+assert "PS3SCALE_SCRIPT_HEADER_V3" in profile_source
 assert "TITLE_ID=%s APP_VER=%s PATCHES=%s" in profile_source
 assert "/patch.ps3?addr=" in profile_source
 assert "&stop=%08lX&step=%lu&find=%s&rep=1&val=%s" in profile_source
@@ -659,13 +660,14 @@ assert "address + PS3SCALE_PROFILE_SEARCH_WINDOW" in profile_source
 assert "address + 1" not in profile_source
 assert "strcmp(actual_script, expected_script) == 0" in profile_source
 assert '"del %s\\n\\n"' in profile_source
-assert "No success notification is shown" in profile_source
+assert "does not report a post-write memory readback" in profile_source
 assert "profile->patch_count != 1" in profile_source
 assert "popup" not in profile_source
 assert "beep" not in profile_source
 
 webman_header = source_path.parent.parent.parent / "include" / "ps3scale" / "webman.h"
 assert "ps3scale_webman_ps3mapi_available" in webman_header.read_text(encoding="utf-8")
+assert "ps3scale_webman_ensure_ps3mapi" in webman_header.read_text(encoding="utf-8")
 
 webman_source = source_path.with_name("webman_control.c").read_text(encoding="utf-8")
 assert "connect_with_timeout" in webman_source
@@ -951,7 +953,7 @@ for token in ("PS3SCALE_WEBMAN_ERROR_NETWORK_INIT",
               "PS3SCALE_WEBMAN_ERROR_CONNECT",
               "PS3SCALE_WEBMAN_ERROR_HTTP_STATUS"):
     assert token in webman_header
-assert "PS3MAPI NOT ACTIVE. GAME STARTED WITHOUT PROFILE." in src
+assert "PS3MAPI COULD NOT START. GAME STARTED WITHOUT PROFILE." in src
 assert "WEBMAN MOD NOT RESPONDING ON LOCAL HTTP PORT 80." in src
 assert "cleanup_result = ps3scale_profile_script_remove(" in src
 assert "g_game_launch_target.title_id);" in src
@@ -1072,6 +1074,7 @@ assert "CROSS: OPTIMIZE + START" in details_ui
 assert "CROSS: INSTALL CONFIG + START" in details_ui
 assert "Guarded patch delay" in details_ui
 assert "CROSS / START: OPTIMIZE + PLAY WHEN SAFE MATCHED" in details_ui
+assert "EXACT PS2 CONFIG ALREADY INSTALLED. USE CROSS TO START." in src
 
 # PS2 Enhancer uses only reviewed netemu CONFIG options and keeps the ISO read-only.
 ps2_auto_service = section("static void service_ps2_config_download(void)",
