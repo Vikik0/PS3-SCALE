@@ -33,7 +33,8 @@ Alpha 0.39 changes the launch path into a one-button optimizer. PS3 profiles now
 - PS3MAPI is started automatically when possible; the script waits the profile delay (120 seconds for current automatic entries) in two-second chunks and aborts on XMB or Title ID change.
 - The expected original bytes are checked by webMAN's guarded patch search. The app logs that the request was sent but does not claim a post-write memory readback.
 - Multi-write, version-conflicting and otherwise manual-only profiles are never automatically applied.
-- Six PSUF Title ID-level native-60 advisories are displayed without a patch; because the source does not pin APP_VER, they are advisory-only.
+- Six PSUF Title ID-level native-60 advisories are displayed without a patch; because the source does not pin APP_VER, they are advisory-only. Exact-version profiles take precedence.
+- Alpha 0.39 downloads this curated profile catalogue from the `feature/ps2-enhancement-engine` branch; keep the branch available while this build is deployed.
 - If safe profile arming is unavailable, the app can fall back to an unmodified webMAN launch when the selected game identity is still valid.
 - Foreign webMAN scripts are not overwritten or removed.
 
