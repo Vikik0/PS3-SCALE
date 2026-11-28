@@ -225,6 +225,26 @@ static int parse_single_patch_string(const char *patches,
     return 0;
 }
 
+int ps3scale_profile_patch_preview(char *output, size_t capacity,
+                                    const ps3scale_profile_t *profile)
+{
+    char expected[34];
+    char replacement[34];
+    unsigned long address;
+    int written;
+
+    if (!output || capacity == 0 || !profile || profile->patch_count != 1 ||
+        parse_single_patch_string(profile->patches, &address, expected,
+                                  sizeof(expected), replacement,
+                                  sizeof(replacement)) != 0)
+        return -1;
+
+    written = snprintf(output, capacity,
+        "PATCH PREVIEW: 0x%08lX | EXPECT %s | REPLACE %s",
+        address, expected, replacement);
+    return written < 0 || (size_t)written >= capacity ? -1 : 0;
+}
+
 /*
  * webMAN rounds its safe upper search bound down to a 16-byte boundary.
  * With signatures limited to 1-16 bytes, stop=address+0x20 and step=64
