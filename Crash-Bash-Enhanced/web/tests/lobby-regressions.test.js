@@ -40,3 +40,13 @@ test("native PS3 protocol actions are implemented",()=>{
 test("public room listing follows Blob cursors",()=>{
  assert.match(api,/do \{/);assert.match(api,/if \(cursor\) options\.cursor = cursor/);assert.match(api,/cursor = page\.cursor \|\| null/);
 });
+
+const retryClient=html.slice(html.indexOf("const ROOM_RETRY_ACTIONS"),html.indexOf("async function checkHealth"));
+test("browser lobby retries only safe writes after explicit room-version conflicts",()=>{
+ assert.match(retryClient,/attempt<2/);
+ assert.match(retryClient,/response\.status===409/);
+ assert.match(retryClient,/ROOM_RETRY_ACTIONS\.has\(body\.action\)/);
+ assert.match(retryClient,/The room changed at the same time/);
+ assert.match(retryClient,/Room changed while joining/);
+ assert.doesNotMatch(retryClient,/game_start_cancel/);
+});

@@ -83,13 +83,23 @@ const state={token:"",code:"",player:null,room:null,ready:false,poll:null,heartb
 const $=id=>document.getElementById(id);
 function setHealth(ok,text,detail){$("healthDot").className="dot"+(ok?" ok":"");$("healthText").textContent=text;$("serviceStatus").textContent=ok?"ONLINE":"OFFLINE";$("serviceDetail").textContent=detail;}
 function setRoomNotice(message,warn=true){$("roomNotice").textContent=message;$("roomNotice").className="notice"+(warn?" warnbox":"");}
+const ROOM_RETRY_ACTIONS=new Set(["join","heartbeat","set_ready","set_disc","clear_disc","game_start"]);
+function retryableRoomConflict(response,data,body,attempt){
+  return attempt<2&&response.status===409&&body&&ROOM_RETRY_ACTIONS.has(body.action)&&
+    typeof data.error==="string"&&
+    (data.error.includes("The room changed at the same time")||data.error.includes("Room changed while joining"));
+}
 async function api(path,method="GET",body=null,auth=true){
   const headers={"Content-Type":"application/json"};
   if(auth&&state.token)headers.Authorization="Bearer "+state.token;
-  const response=await fetch(path,{method,headers,body:body?JSON.stringify(body):undefined,cache:"no-store"});
-  const data=await response.json().catch(()=>({error:"Invalid server response"}));
-  if(!response.ok){const error=new Error(typeof data.error==="string"?data.error:"Request failed");error.status=response.status;throw error;}
-  return data;
+  for(let attempt=0;attempt<=2;attempt++){
+    const response=await fetch(path,{method,headers,body:body?JSON.stringify(body):undefined,cache:"no-store"});
+    const data=await response.json().catch(()=>({error:"Invalid server response"}));
+    if(retryableRoomConflict(response,data,body,attempt))continue;
+    if(!response.ok){const error=new Error(typeof data.error==="string"?data.error:"Request failed");error.status=response.status;throw error;}
+    return data;
+  }
+  throw new Error("Room request failed after retrying.");
 }
 async function checkHealth(){
   try{const h=await api("/api/health");const ok=h.ok&&h.storageConfigured&&h.tokenConfigured;setHealth(ok,ok?"LOBBY READY":"API REACHABLE",ok?"Private room storage configured":"Cloud storage setup incomplete");}
