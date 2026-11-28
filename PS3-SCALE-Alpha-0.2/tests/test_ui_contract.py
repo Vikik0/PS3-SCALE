@@ -361,6 +361,9 @@ assert "PS3SCALE_SCAN_GRID_COUNT" in library_ui
 assert "COMMUNITY HW-TESTED - AUTO APPLY ON CROSS" in library_ui
 assert "CROSS: OPTIMIZE + START" in library_ui
 assert "PS2 CONFIG - AUTO INSTALL ON CROSS" in library_ui
+assert "CROSS: START WITH EXISTING CONFIG" in library_ui
+assert "VALID CONFIG FOUND - PRESERVED" in library_ui
+assert "EXISTING CONFIG PRESERVED" in library_ui
 assert "NO MATCHED FILE - PLAY UNMODIFIED" in library_ui
 assert "REAL GAME COMPARISON" in library_ui
 assert "NO MATCHED SCREENSHOTS" in library_ui
@@ -1070,6 +1073,7 @@ details_ui = section("static void draw_details(void)",
 details_cache = section("static void refresh_details_cache(void)",
                         "static int file_contains_text_readonly")
 assert "ps2_config_target_exists(game, ps2_config)" in details_cache
+assert "ps3scale_ps2_config_validate_external" in src
 assert "profile_script_state_for_game(game, profile)" in details_cache
 assert "selected_ps2_game_matches_target" in src
 assert "g_details_cache_valid = 1;" in details_cache
@@ -1082,7 +1086,8 @@ assert "CROSS: OPTIMIZE + START" in details_ui
 assert "CROSS: INSTALL CONFIG + START" in details_ui
 assert "Guarded patch delay" in details_ui
 assert "CROSS / START: OPTIMIZE + PLAY WHEN SAFE MATCHED" in details_ui
-assert "EXACT PS2 CONFIG ALREADY INSTALLED. USE CROSS TO START." in src
+assert "VALID EXISTING CONFIG FOUND. USE CROSS TO START." in src
+assert "EXISTING VALID PS2 CONFIG FOUND. PRESERVING IT." in src
 
 # PS2 Enhancer uses only reviewed netemu CONFIG options and keeps the ISO read-only.
 ps2_auto_service = section("static void service_ps2_config_download(void)",
