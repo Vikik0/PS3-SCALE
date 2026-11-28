@@ -652,6 +652,11 @@ assert "PS3SCALE_SCRIPT_HEADER_V1" in profile_source
 assert "PS3SCALE_SCRIPT_HEADER_V2" in profile_source
 assert "PS3SCALE_SCRIPT_HEADER_V3" in profile_source
 assert "TITLE_ID=%s APP_VER=%s PATCHES=%s" in profile_source
+assert "DELAY=%u" in profile_source
+assert "wait %u" in profile_source
+assert "abort if xmb" in profile_source
+assert "abort if not titleid %s" in profile_source
+assert "logfile /dev_hdd0/game/PS3SCALE1/USRDIR/profile_apply.log" in profile_source
 assert "/patch.ps3?addr=" in profile_source
 assert "&stop=%08lX&step=%lu&find=%s&rep=1&val=%s" in profile_source
 assert "#define PS3SCALE_PROFILE_SEARCH_WINDOW 0x20ul" in profile_source
@@ -674,6 +679,9 @@ assert "connect_with_timeout" in webman_source
 assert "wait_for_readable" in webman_source
 assert "select(sock + 1" in webman_source
 assert "ps3scale_webman_build_start_path" in webman_source
+assert "ps3scale_webman_ensure_ps3mapi" in webman_source
+assert "/netstatus.ps3?start-ps3mapi" in webman_source
+assert "nanosleep(&pause, NULL)" in webman_source
 assert "sleep(1)" not in webman_source
 
 webman_command_source = source_path.parent.parent / "core" / "webman_command.c"
