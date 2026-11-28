@@ -7,7 +7,7 @@ static const char valid_health[] =
     "{\"ok\":true,\"storageConfigured\":true,\"tokenConfigured\":true,"
     "\"version\":\"0.8.8\","
     "\"startedMatchDiscRetry\":\"same-confirmed-fingerprint-only\","
-    "\"gameplayTransport\":\"retroarch-netplay\","
+    "\"gameplayTransport\":\"retroarch-netplay\",\"roomNamespace\":\"preview-isolated\","
     "\"psnRequired\":false,\"maxPlayersPerRoom\":4}";
 
 static void replace_once(char *buffer, size_t capacity,
