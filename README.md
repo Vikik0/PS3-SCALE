@@ -10,7 +10,7 @@ PS3 SCALE is a PS3 homebrew application for managing PS3/PS2 game libraries and 
 - Development branch: `feature/ps2-enhancement-engine`
 - Review: [Draft PR #20](https://github.com/Vikik0/PS3-SCALE/pull/20), targeting `design/splash-transitions-ui-v6`
 
-Alpha 0.39 changes the launch path into a one-button optimizer. PS3 profiles now require exact Title ID + APP_VER and an `A_HARDWARE_TESTED` single-write trust tier; PS3MAPI is started automatically when possible, then the one-launch webMAN script waits 120 seconds in two-second chunks and aborts if the console returns to XMB or the active Title ID changes. The expected original bytes are still checked by webMAN's guarded `/patch.ps3` request, and a local log records that the request was sent (not that the write was verified). 34 profiles are eligible for this guarded path; 33 reported/conflicting/reference-only/multi-write profiles remain manual-only. For PS2 ISOs, CROSS now downloads the exact hardware-matched CONFIG, validates it, preserves a backup and installs it atomically before launching. Original ISO/EBOOT files remain read-only. See [optimizer research and safety model](PS3-SCALE-Alpha-0.2/docs/PS3_OPTIMIZER_RESEARCH.md). Physical-console validation is still required.
+Alpha 0.39 changes the launch path into a one-button optimizer. PS3 profiles now require exact Title ID + APP_VER and an `A_HARDWARE_TESTED` single-write trust tier; PS3MAPI is started automatically when possible, then the one-launch webMAN script waits 120 seconds in two-second chunks and aborts if the console returns to XMB or the active Title ID changes. The expected original bytes are still checked by webMAN's guarded `/patch.ps3` request, and a local log records that the request was sent (not that the write was verified). 34 profiles are eligible for this guarded path; 33 reported/conflicting/reference-only/multi-write profiles remain manual-only. Six additional Title ID-level native-60 advisories are shown as “no patch required” and never trigger a memory write. For PS2 ISOs, CROSS now downloads the exact hardware-matched CONFIG, validates it, preserves a backup and installs it atomically before launching. Original ISO/EBOOT files remain read-only. See [optimizer research and safety model](PS3-SCALE-Alpha-0.2/docs/PS3_OPTIMIZER_RESEARCH.md). Physical-console validation is still required.
 
 ## Current features
 
@@ -33,6 +33,7 @@ Alpha 0.39 changes the launch path into a one-button optimizer. PS3 profiles now
 - PS3MAPI is started automatically when possible; the script waits the profile delay (120 seconds for current automatic entries) in two-second chunks and aborts on XMB or Title ID change.
 - The expected original bytes are checked by webMAN's guarded patch search. The app logs that the request was sent but does not claim a post-write memory readback.
 - Multi-write, version-conflicting and otherwise manual-only profiles are never automatically applied.
+- Six PSUF Title ID-level native-60 advisories are displayed without a patch; because the source does not pin APP_VER, they are advisory-only.
 - If safe profile arming is unavailable, the app can fall back to an unmodified webMAN launch when the selected game identity is still valid.
 - Foreign webMAN scripts are not overwritten or removed.
 
