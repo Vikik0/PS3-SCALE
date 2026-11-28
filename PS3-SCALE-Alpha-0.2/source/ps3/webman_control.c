@@ -213,7 +213,7 @@ static int webman_http_get_timeout(const char *path, char *response,
 
     ret = snprintf(request, sizeof(request),
         "GET %s HTTP/1.0\r\nHost: 127.0.0.1\r\n"
-        "User-Agent: PS3SCALE/0.33\r\nConnection: close\r\n\r\n",
+        "User-Agent: PS3SCALE/0.39\r\nConnection: close\r\n\r\n",
         path);
     if (ret < 0 || (size_t)ret >= sizeof(request)) {
         result = PS3SCALE_WEBMAN_ERROR_INVALID_REQUEST;
@@ -307,6 +307,28 @@ int ps3scale_webman_ps3mapi_available(void)
     if (!strstr(body, "\"response\"") || !strchr(body, '}'))
         return -1;
     return 0;
+}
+
+int ps3scale_webman_ensure_ps3mapi(void)
+{
+    char response[1024];
+    int attempt;
+
+    if (ps3scale_webman_ps3mapi_available() == 0)
+        return 0;
+
+    /* webMAN exposes this endpoint to start its PS3MAPI listener on demand. */
+    if (webman_http_get("/netstatus.ps3?start-ps3mapi",
+                        response, sizeof(response), 0) != 0)
+        return -1;
+
+    for (attempt = 0; attempt < 24; attempt++) {
+        if (ps3scale_webman_ps3mapi_available() == 0)
+            return 0;
+        usleep(250000);
+    }
+
+    return -2;
 }
 
 int ps3scale_webman_start_game(const ps3scale_game_t *game)
