@@ -198,8 +198,26 @@ assert "screen = SCREEN_ROOM;" in started_back.group(1)
 assert "LOBBY_WORK_CLEAR_DISC" not in started_back.group(1), "A started match must preserve its immutable disc confirmation"
 assert "Press START to reopen the same CUE and retry joining." in started_back.group(1)
 assert "LOBBY_WORK_CLEAR_DISC" in circle_back.group(1), "Pre-start back navigation must still clear its disc confirmation"
-assert "Match started. Only the same confirmed CUE can be retried." in disc_picker
-assert "Match started. Disc selection is locked; press CIRCLE to return." in disc_picker
+started_navigation = re.findall(
+    r"if \\(view\\.game_started\\) \\{(.*?)\\} else if \\(player_has_disc_confirmation",
+    disc_picker,
+    re.S,
+)
+assert len(started_navigation) == 2, "Both UP and DOWN must support local selection after match start"
+for branch in started_navigation:
+    assert "disc_selected = next_selection;" in branch
+    assert "LOBBY_WORK_CLEAR_DISC" not in branch, "Started-match navigation must not clear the immutable server confirmation"
+square_rescan = re.search(
+    r"if \\(square && !old_square && !worker_active\\) \\{(.*?)\\n            \\}\\n            if \\(cross",
+    disc_picker,
+    re.S,
+)
+assert square_rescan, "Disc-picker SQUARE rescan handler is missing"
+assert re.search(
+    r"if \\(view\\.game_started\\) \\{.*?start_lobby_disc_scan_worker",
+    square_rescan.group(1),
+    re.S,
+), "Started matches must allow a local CUE rescan without clearing the server confirmation"
 
 # Room lifecycle HTTP requests are dispatched to the worker, never called on
 # the frame/render loop. This prevents 9-second HTTP timeouts from freezing UI.

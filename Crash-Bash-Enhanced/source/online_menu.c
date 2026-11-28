@@ -1236,6 +1236,7 @@ int cb_online_menu(const char *guest_name, int *network_state, int *online_state
             if (up && !old_up && disc_count > 0 && !worker_active) {
                 int next_selection = (disc_selected + disc_count - 1) % disc_count;
                 if (view.game_started) {
+                    disc_selected = next_selection;
                     snprintf(status, status_size,
                              "Match started. Only the same confirmed CUE can be retried.");
                 } else if (player_has_disc_confirmation(&session, &view)) {
@@ -1263,6 +1264,7 @@ int cb_online_menu(const char *guest_name, int *network_state, int *online_state
             if (down && !old_down && disc_count > 0 && !worker_active) {
                 int next_selection = (disc_selected + 1) % disc_count;
                 if (view.game_started) {
+                    disc_selected = next_selection;
                     snprintf(status, status_size,
                              "Match started. Only the same confirmed CUE can be retried.");
                 } else if (player_has_disc_confirmation(&session, &view)) {
@@ -1289,8 +1291,15 @@ int cb_online_menu(const char *guest_name, int *network_state, int *online_state
             }
             if (square && !old_square && !worker_active) {
                 if (view.game_started) {
-                    snprintf(status, status_size,
-                             "Match started. Disc selection is locked; press CIRCLE to return.");
+                    netplay_waiting = 0;
+                    host_disc_waiting = 0;
+                    host_disc_selected = -1;
+                    if (start_lobby_disc_scan_worker(&worker_thread, &worker, 0) == 0) {
+                        worker_active = 1;
+                        snprintf(status, status_size, "Rescanning CUE files for the confirmed match disc...");
+                    } else {
+                        snprintf(status, status_size, "%s", worker.status);
+                    }
                 } else if (player_has_disc_confirmation(&session, &view)) {
                     pending_disc_action = DISC_ACTION_RESCAN;
                     if (start_lobby_action_worker(&worker_thread, &worker,
