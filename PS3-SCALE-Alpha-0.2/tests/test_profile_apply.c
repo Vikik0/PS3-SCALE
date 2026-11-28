@@ -229,6 +229,9 @@ int main(void)
     strcpy(profile.trust, "A_HARDWARE_TESTED");
 
     /* Multi-write, invalid delay, non-community and unsafe source entries are refused. */
+    profile.patch_count = 0;
+    assert(!ps3scale_profile_is_auto_apply_eligible(&profile));
+    assert(ps3scale_profile_script_install(&profile) == -3);
     profile.patch_count = 2;
     assert(!ps3scale_profile_is_auto_apply_eligible(&profile));
     assert(ps3scale_profile_script_install(&profile) == -3);
