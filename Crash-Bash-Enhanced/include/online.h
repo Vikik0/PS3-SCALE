@@ -11,7 +11,7 @@
 #define CB_ONLINE_NETPLAY_SESSION_MAX 64
 #define CB_ONLINE_NETPLAY_TEXT_MAX 100
 #ifndef CB_ONLINE_API_BASE
-#define CB_ONLINE_API_BASE "https://crash-bash-enhanced.vercel.app"
+#define CB_ONLINE_API_BASE "https://crash-bash-enhanced-git-crash-bash-enhanced-pcidea00-7781.vercel.app"
 #endif
 typedef struct { char code[7]; char host[CB_ONLINE_NAME_MAX]; int players; int max_players; } CBOnlineRoom;
 typedef struct { char id[CB_ONLINE_ID_MAX]; char name[CB_ONLINE_NAME_MAX]; int ready; char disc_fingerprint[17]; } CBOnlinePlayer;

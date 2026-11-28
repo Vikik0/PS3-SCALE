@@ -4,6 +4,8 @@
 
 The Vercel page is a separate lobby preview/service; it is **not** Crash Bash and cannot run the game in a desktop browser. The actual game is launched from the **Crash Bash Online** icon on a compatible PS3 after installing the PS3 PKG.
 
+**Preview-build note:** PKGs built from the crash-bash-enhanced development branch use that branch's public Vercel preview alias for lobby matchmaking. They are test builds, not production releases. The production lobby domain remains unchanged until a separately approved production release.
+
 The personal game-inclusive PKG copies the user's original BIN/CUE disc dump into the package unchanged. PCSX-ReARMed runs those original disc files on the PS3, while RetroArch Netplay synchronizes the multiplayer session. The original PS1 game executable is not patched or replaced with a new game engine; online play is provided by the emulator's Netplay layer.
 
 
