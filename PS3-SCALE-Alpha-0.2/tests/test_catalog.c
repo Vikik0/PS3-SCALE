@@ -135,49 +135,49 @@ int main(void)
         return 10;
     if (ps3scale_catalog_load(path, &catalog) >= 0)
         return 11;
-    if (catalog.count != 5)
+    if (catalog.count != 6)
         return 12;
 
     if (write_catalog(path, invalid_zero_address) != 0)
         return 13;
     if (ps3scale_catalog_load(path, &catalog) >= 0)
         return 14;
-    if (catalog.count != 5)
+    if (catalog.count != 6)
         return 15;
 
     if (write_catalog(path, invalid_noop) != 0)
         return 16;
     if (ps3scale_catalog_load(path, &catalog) >= 0)
         return 17;
-    if (catalog.count != 5)
+    if (catalog.count != 6)
         return 18;
 
     if (write_catalog(path, invalid_high_address) != 0)
         return 19;
     if (ps3scale_catalog_load(path, &catalog) >= 0)
         return 20;
-    if (catalog.count != 5)
+    if (catalog.count != 6)
         return 21;
 
     if (write_catalog(path, invalid_source_url) != 0)
         return 22;
     if (ps3scale_catalog_load(path, &catalog) >= 0)
         return 23;
-    if (catalog.count != 5)
+    if (catalog.count != 6)
         return 24;
 
     if (write_catalog(path, invalid_delay) != 0)
         return 28;
     if (ps3scale_catalog_load(path, &catalog) >= 0)
         return 29;
-    if (catalog.count != 5)
+    if (catalog.count != 6)
         return 30;
 
     if (write_catalog(path, invalid_empty_auto) != 0)
         return 31;
     if (ps3scale_catalog_load(path, &catalog) >= 0)
         return 32;
-    if (catalog.count != 5)
+    if (catalog.count != 6)
         return 33;
 
     unlink(path);
