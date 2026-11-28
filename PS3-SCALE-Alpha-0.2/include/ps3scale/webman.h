@@ -19,6 +19,9 @@ int ps3scale_webman_available(void);
 /* Returns 0 only when the local PS3MAPI HTTP endpoint responds. */
 int ps3scale_webman_ps3mapi_available(void);
 
+/* Starts PS3MAPI through webMAN when it is not already active. */
+int ps3scale_webman_ensure_ps3mapi(void);
+
 /*
  * Ask webMAN MOD to launch the selected PS3 title.
  * - Installed HDD/NPDRM titles use /play.ps3?<TITLE_ID>.
