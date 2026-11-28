@@ -7050,7 +7050,7 @@ static void draw_fps_control(void)
             draw_text(56.0f, 342.0f, 0x514b69ff, line);
         } else {
             draw_text(56.0f, 342.0f, 0xc58a4dff,
-                      "PATCH PREVIEW: MULTI-WRITE / INVALID DATA - MANUAL ONLY.");
+                      "PATCH PREVIEW: NO SAFE SINGLE-WRITE SIGNATURE - MANUAL ONLY.");
         }
         set_ui_font_size(7, 11);
     }
