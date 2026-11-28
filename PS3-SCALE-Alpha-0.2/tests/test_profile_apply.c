@@ -77,6 +77,19 @@ int main(void)
     strcpy(profile.source_url, "https://github.com/example/profiles");
     profile.patch_count = 1;
 
+    /* Preview uses the same strict parser as the one-launch script. */
+    assert(ps3scale_profile_patch_preview(script, sizeof(script), &profile) == 0);
+    assert(strcmp(script,
+        "PATCH PREVIEW: 0x0094713A | EXPECT 06 | REPLACE 00") == 0);
+    profile.patch_count = 2;
+    assert(ps3scale_profile_patch_preview(script, sizeof(script), &profile) == -1);
+    profile.patch_count = 1;
+    strcpy(profile.patches, "94713A,0G,00");
+    assert(ps3scale_profile_patch_preview(script, sizeof(script), &profile) == -1);
+    strcpy(profile.patches, "94713A,06,00;947140,00,01");
+    assert(ps3scale_profile_patch_preview(script, sizeof(script), &profile) == -1);
+    strcpy(profile.patches, "94713A,06,00");
+
     /* A pre-existing temporary symlink must not be followed or removed. */
     assert(write_text(TEST_VICTIM_PATH, "USER DATA MUST SURVIVE\\n") == 0);
     assert(symlink(TEST_VICTIM_PATH, TEST_TEMP_PATH) == 0);
