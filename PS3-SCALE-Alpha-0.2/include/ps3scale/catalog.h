@@ -35,7 +35,7 @@ typedef struct ps3scale_catalog {
 /* Returns the loaded profile count (>0), or -1 when the entire file is invalid. */
 int ps3scale_catalog_load(const char *path, ps3scale_catalog_t *catalog);
 
-/* Exact Title ID + region + APP_VER match only. Missing data never matches. */
+/* Exact Title ID + APP_VER matches win; only native-60 advisories may use a title-level wildcard. */
 const ps3scale_profile_t *ps3scale_catalog_match(
     const ps3scale_catalog_t *catalog,
     const char *title_id,
