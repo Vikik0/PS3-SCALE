@@ -655,7 +655,7 @@ assert "profile->delay_seconds <= 600u" in catalog_src
 assert "Duplicate exact identity is ambiguous" in catalog_src
 
 profile_db_path = source_path.parent.parent.parent / "data" / "online_profiles.tsv"
-profile_rows = [line.split("\\t") for line in
+profile_rows = [line.split("\t") for line in
                 profile_db_path.read_text(encoding="utf-8").splitlines()
                 if line and not line.startswith("#")]
 assert len(profile_rows) == 51
