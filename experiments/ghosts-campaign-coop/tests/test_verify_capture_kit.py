@@ -19,6 +19,11 @@ REQUIRED = (
     "Docs/PHASE122_BEHAVIORAL_EVIDENCE_GATE.md",
     "Reports/PHASE122_REPORT_AR.md",
     "Reports/PHASE122_VALIDATION.json",
+    "Docs/PHASE123_INPUT_BEHAVIOR_BINDING.md",
+    "Reports/PHASE123_REPORT_AR.md",
+    "Reports/PHASE123_VALIDATION.json",
+    "Tools/ps3mapi/build_behavior_samples.py",
+    "Tools/ps3mapi/CAMPAIGN_BEHAVIOR_MEASUREMENTS_TEMPLATE.json",
 )
 
 
@@ -103,6 +108,18 @@ def write_package(root: Path):
         docs / "PHASE122_BEHAVIORAL_EVIDENCE_GATE.md",
     )
     shutil.copy2(
+        source_root / "docs" / "phase123-input-behavior-binding.md",
+        docs / "PHASE123_INPUT_BEHAVIOR_BINDING.md",
+    )
+    shutil.copy2(
+        source_root / "reports" / "PHASE123_REPORT_AR.md",
+        root / "Reports" / "PHASE123_REPORT_AR.md",
+    )
+    shutil.copy2(
+        source_root / "reports" / "PHASE123_VALIDATION.json",
+        root / "Reports" / "PHASE123_VALIDATION.json",
+    )
+    shutil.copy2(
         source_root / "reports" / "PHASE122_REPORT_AR.md",
         root / "Reports" / "PHASE122_REPORT_AR.md",
     )
@@ -119,6 +136,14 @@ def write_package(root: Path):
     shutil.copy2(
         source_root / "tools" / "ps3mapi" / "validate_campaign_player_pair_capture.py",
         ps3mapi / "validate_campaign_player_pair_capture.py",
+    )
+    shutil.copy2(
+        source_root / "tools" / "ps3mapi" / "build_behavior_samples.py",
+        ps3mapi / "build_behavior_samples.py",
+    )
+    shutil.copy2(
+        source_root / "tools" / "ps3mapi" / "CAMPAIGN_BEHAVIOR_MEASUREMENTS_TEMPLATE.json",
+        ps3mapi / "CAMPAIGN_BEHAVIOR_MEASUREMENTS_TEMPLATE.json",
     )
 
     files = {}
@@ -149,6 +174,7 @@ class CaptureKitVerifierTests(unittest.TestCase):
         self.assertTrue(summary["event_refactor_graph_verified"])
         self.assertTrue(summary["phase118_trigger_inventory_verified"])
         self.assertTrue(summary["phase122_behavioral_evidence_gate_verified"])
+        self.assertTrue(summary["phase123_input_behavior_binding_verified"])
         self.assertTrue(summary["runtime_analyzer_dependencies_verified"])
 
     def test_missing_runtime_analyzer_dependency_is_rejected(self):
@@ -334,6 +360,19 @@ class CaptureKitVerifierTests(unittest.TestCase):
             self._refresh_manifest(root)
             errors, _ = validate_package(root)
         self.assertIn("capture template behavior_samples must be an empty list until real measurements exist", errors)
+
+
+    def test_phase123_cannot_claim_a_physical_ps3_capture(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            write_package(root)
+            report_path = root / "Reports" / "PHASE123_VALIDATION.json"
+            report = json.loads(report_path.read_text(encoding="utf-8"))
+            report["runtime_boundary"]["physical_ps3_tested"] = True
+            report_path.write_text(json.dumps(report), encoding="utf-8")
+            self._refresh_manifest(root)
+            errors, _ = validate_package(root)
+        self.assertTrue(any("Phase 123" in error and "physical PS3" in error for error in errors))
 
 
 if __name__ == "__main__":

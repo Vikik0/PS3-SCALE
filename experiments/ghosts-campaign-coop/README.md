@@ -579,3 +579,10 @@ The Phase 79 handoff package is Ghosts_TU116_Capture_Kit_Phase79.zip (8 payload 
 ### Phase 122 CI verification
 
 Workflow run 1674 completed successfully: all seven jobs passed, including 637 Python tests, PS3 PRX builds, GSC compilation, Worker tests, protocol checks, and capture-kit packaging. This verifies the host-side evidence gate and build pipeline only; no physical PS3 runtime capture was performed.
+
+
+### Phase 123 — DualShock-to-behavior evidence binder
+
+The new tools/ps3mapi/build_behavior_samples.py binds measured user-command/player observations to unique samples from the read-only Campaign DualShock Input Probe v1 log. It requires a complete 30-sample Campaign log, both ports readable in each frame, a moving target controller, and a fully neutral other controller. It checks the native entity-to-port mapping and runs the Phase 122 validator before writing a new capture file.
+
+The binder records input-log and measurement-file SHA-256 values. It does not collect PS3 memory automatically or authenticate the measurement source. Player 2 remains NOT_PROVEN; no retail game files or mission handlers are modified. See docs/phase123-input-behavior-binding.md.

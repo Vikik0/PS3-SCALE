@@ -24,6 +24,8 @@ PS3MAPI_FILES = (
     "CAMPAIGN_NATIVE_PLAYER_CAPTURE_TEMPLATE.json",
     "campaign_capture_binding.py",
     "validate_campaign_player_pair_capture.py",
+    "build_behavior_samples.py",
+    "CAMPAIGN_BEHAVIOR_MEASUREMENTS_TEMPLATE.json",
     "compare_runtime_strings.py",
     "diff_runtime_elfs.py",
     "dump_campaign_tu116.bat",
@@ -209,6 +211,10 @@ def build_capture_kit(
             phase122_doc,
             root / "Docs" / "PHASE122_BEHAVIORAL_EVIDENCE_GATE.md",
         )
+        phase123_doc = project_root / "docs" / "phase123-input-behavior-binding.md"
+        if not phase123_doc.is_file():
+            raise FileNotFoundError(f"missing Phase 123 input behavior binding document: {phase123_doc}")
+        shutil.copy2(phase123_doc, root / "Docs" / "PHASE123_INPUT_BEHAVIOR_BINDING.md")
 
         quickstart = (
             project_root / "docs" / "phase116-ps3-runtime-capture-quickstart-ar.md"
@@ -301,6 +307,8 @@ def build_capture_kit(
             "PHASE121_VALIDATION.json",
             "PHASE122_REPORT_AR.md",
             "PHASE122_VALIDATION.json",
+            "PHASE123_REPORT_AR.md",
+            "PHASE123_VALIDATION.json",
         ):
             source = project_root / "reports" / filename
             if source.is_file():
@@ -336,7 +344,7 @@ The Phase 118 call-site inventory is validated with:
 - Campaign and Multiplayer probe mode files.
 - PS3MAPI memory-dump scripts and TU1.16 runtime analyzers.
 - Experimental GSC source and GSCBIN under Experimental_GSC_Not_Installed only.
-- Selected Phase 84–90 and Phase 112–122 reports, event-lock map, activator-lineage audit, mission refactor graph, complete Campaign/Multiplayer analyzer dependency set, native player-pair capture template/validator, cross-platform Python import shim, Phase 122 behavioral evidence gate, Arabic runtime capture quick start, validated trigger call-site inventory and MANIFEST.json with per-file SHA-256 checksums.
+- Selected Phase 84–90 and Phase 112–123 reports, event-lock map, activator-lineage audit, mission refactor graph, complete Campaign/Multiplayer analyzer dependency set, native player-pair capture template/validator, Phase 123 DualShock-to-behavior evidence binder and measurement template, cross-platform Python import shim, Arabic runtime capture quick start, validated trigger call-site inventory and MANIFEST.json with per-file SHA-256 checksums.
 
 ## Recommended offline test
 
@@ -371,6 +379,12 @@ The lowercase tools/__init__.py shim maps Python's tools.* imports to the user-f
 The package includes the stricter player-pair validator and the behavioral evidence instructions. A structural PASS alone does not validate independent control. If measured runtime samples are available, add behavior_samples for both controller ports to the capture JSON and run the validator. Each port must move only its mapped player; camera/HUD owners and non-overlapping viewports must also match.
 
 A behavioral validation PASS is still unauthenticated operator-supplied evidence. It does not prove physical PS3 execution, independent camera motion, HUD prompt behavior, or native Campaign Player 2. The report deliberately keeps native_campaign_player_two_proven false and Player 2 at NOT_PROVEN.
+
+## Phase 123 input-to-behavior evidence binder
+
+The package includes Tools/ps3mapi/build_behavior_samples.py and CAMPAIGN_BEHAVIOR_MEASUREMENTS_TEMPLATE.json. The binder correlates measured usercmd/player observations with unique samples from the completed Campaign DualShock Input Probe v1 log. It requires both ports to be readable, the tested controller to have left-stick activity, and the other controller to be neutral. It checks the native entity-to-port mapping and runs the Phase 122 validator.
+
+Use the Phase 123 document for the full workflow. The binder records SHA-256 hashes but does not authenticate the measurement source or prove a physical PS3 capture. Player 2 remains NOT_PROVEN.
 
 ## Not yet proven
 

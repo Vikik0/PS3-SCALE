@@ -19,6 +19,11 @@ REQUIRED_FILES = (
     "Docs/PHASE122_BEHAVIORAL_EVIDENCE_GATE.md",
     "Reports/PHASE122_REPORT_AR.md",
     "Reports/PHASE122_VALIDATION.json",
+    "Docs/PHASE123_INPUT_BEHAVIOR_BINDING.md",
+    "Reports/PHASE123_REPORT_AR.md",
+    "Reports/PHASE123_VALIDATION.json",
+    "Tools/ps3mapi/build_behavior_samples.py",
+    "Tools/ps3mapi/CAMPAIGN_BEHAVIOR_MEASUREMENTS_TEMPLATE.json",
 )
 
 RUNTIME_ANALYZER_REQUIRED_FILES = (
@@ -35,6 +40,8 @@ RUNTIME_ANALYZER_REQUIRED_FILES = (
     "Tools/ps3mapi/campaign_capture_binding.py",
     "Tools/ps3mapi/validate_campaign_player_pair_capture.py",
     "Tools/ps3mapi/CAMPAIGN_NATIVE_PLAYER_CAPTURE_TEMPLATE.json",
+    "Tools/ps3mapi/build_behavior_samples.py",
+    "Tools/ps3mapi/CAMPAIGN_BEHAVIOR_MEASUREMENTS_TEMPLATE.json",
     "Tools/ps3mapi/compare_runtime_strings.py",
     "Tools/ps3mapi/diff_runtime_elfs.py",
     "Tools/ps3mapi/reconstruct_elf_from_ps3mapi_dumps.py",
@@ -259,6 +266,41 @@ def _validate_phase122_behavior_gate(root: Path) -> list[str]:
 
 
 
+
+def _validate_phase123_boundary(root: Path) -> list[str]:
+    report_path = root / "Reports" / "PHASE123_VALIDATION.json"
+    doc_path = root / "Docs" / "PHASE123_INPUT_BEHAVIOR_BINDING.md"
+    template_path = root / "Tools" / "ps3mapi" / "CAMPAIGN_BEHAVIOR_MEASUREMENTS_TEMPLATE.json"
+    if not any(path.exists() for path in (report_path, doc_path, template_path)):
+        return []
+    paths = (report_path, doc_path, template_path)
+    missing = [str(path.relative_to(root)) for path in paths if not path.is_file()]
+    if missing:
+        return ["Phase 123 package is incomplete: " + ", ".join(missing)]
+    try:
+        report = json.loads(report_path.read_text(encoding="utf-8"))
+        template = json.loads(template_path.read_text(encoding="utf-8"))
+        doc = doc_path.read_text(encoding="utf-8")
+    except (OSError, json.JSONDecodeError) as exc:
+        return [f"Phase 123 package could not be read: {exc}"]
+    errors = []
+    if report.get("phase") != 123 or report.get("status") != "IMPLEMENTED":
+        errors.append("Phase 123 report must identify the implemented phase")
+    boundary = report.get("runtime_boundary", {})
+    if boundary.get("physical_ps3_tested") is not False:
+        errors.append("Phase 123 must not claim a physical PS3 test")
+    if boundary.get("native_campaign_player_two_proven") is not False or boundary.get("player_two") != "NOT_PROVEN":
+        errors.append("Phase 123 must keep Campaign Player 2 at NOT_PROVEN")
+    if template.get("schema_version") != 1 or template.get("mode") != "CAMPAIGN" or template.get("sample_period_ms") != 1000:
+        errors.append("Phase 123 measurement template schema/mode/sample period is invalid")
+    if template.get("measurements") != []:
+        errors.append("Phase 123 measurement template must remain empty until real runtime measurements exist")
+    if "NOT_PROVEN" not in doc or "unauthenticated" not in doc.lower():
+        errors.append("Phase 123 document must preserve the NOT_PROVEN and unauthenticated evidence boundary")
+    return errors
+
+
+
 def validate_package(root: Path) -> tuple[list[str], dict]:
     root = Path(root).resolve()
     manifest_path = root / "MANIFEST.json"
@@ -344,6 +386,13 @@ def validate_package(root: Path) -> tuple[list[str], dict]:
         and (root / "Docs" / "PHASE122_BEHAVIORAL_EVIDENCE_GATE.md").is_file()
         and not phase122_errors
     )
+    phase123_errors = _validate_phase123_boundary(root)
+    errors.extend(phase123_errors)
+    phase123_verified = (
+        (root / "Reports" / "PHASE123_VALIDATION.json").is_file()
+        and (root / "Docs" / "PHASE123_INPUT_BEHAVIOR_BINDING.md").is_file()
+        and not phase123_errors
+    )
 
     summary = {
         "package": manifest.get("package"),
@@ -357,6 +406,7 @@ def validate_package(root: Path) -> tuple[list[str], dict]:
         and (root / "Tools" / "mission_event_activator_audit.py").is_file(),
         "phase118_trigger_inventory_verified": phase118_verified,
         "phase122_behavioral_evidence_gate_verified": phase122_verified,
+        "phase123_input_behavior_binding_verified": phase123_verified,
         "runtime_analyzer_dependencies_verified": runtime_analyzer_verified,
     }
     return errors, summary
