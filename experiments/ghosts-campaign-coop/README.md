@@ -564,3 +564,13 @@ The Phase 79 handoff package is Ghosts_TU116_Capture_Kit_Phase79.zip (8 payload 
 - Replaced placeholder analyzer modules in the builder test fixture with real project files and added an extracted-ZIP analyzer import smoke test.
 - This is a portability fix only. No PS3 runtime proof or mission integration is claimed; Player 2 remains NOT_PROVEN and shared interactions remain 0/4.
 - See docs/phase121-cross-platform-kit-import-shim.md and reports/PHASE121_REPORT_AR.md.
+
+
+### Phase 122 — behavioral evidence gate for Campaign Player 2
+
+- Separated stable native-player structure from actual two-controller behavior; a structural PASS alone no longer sets the camera/HUD independence field.
+- Added directed isolation samples for controller ports 0 and 1. Each sample must map the active port to the correct native player, show that player moving, and show the other player remaining stationary.
+- Added per-player camera/HUD owner and local-client checks plus non-overlapping viewport validation.
+- A behavioral validation PASS remains unauthenticated operator-supplied evidence. It does not prove physical PS3 execution, independent camera motion, HUD prompt behavior, or native Campaign Player 2. The explicit native_campaign_player_two_proven output remains false.
+- No mission handlers, retail EBOOT, SELF, or FastFile were modified.
+- See docs/phase122-behavioral-evidence-gate.md.

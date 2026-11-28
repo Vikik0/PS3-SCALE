@@ -2,13 +2,15 @@
 """Validate operator-supplied native Campaign player-pair runtime observations.
 
 This tool validates evidence; it does not collect PS3 memory or infer missing
-addresses. A PASS requires a stable pair with distinct native clients, input
-ports, player structures, camera/HUD ownership, and Campaign aliases.
+addresses. A structural PASS requires a stable pair with distinct native clients, input
+ports, player structures, camera/HUD ownership, and Campaign aliases. Optional
+behavior samples are evaluated separately and never authenticate their source.
 """
 from __future__ import annotations
 
 import argparse
 import json
+import math
 import re
 import sys
 from pathlib import Path
@@ -17,6 +19,7 @@ from typing import Any
 EXPECTED_TITLE_ID = "BLUS31270"
 EXPECTED_TITLE_UPDATE = "01.16"
 DEFAULT_MAX_SAMPLE_GAP_MS = 1000
+DEFAULT_MOVEMENT_EPSILON = 0.01
 ADDRESS_RE = re.compile(r"^0x[0-9a-fA-F]{8,16}$")
 REQUIRED_PLAYER_FIELDS = (
     "entity_id",
@@ -145,6 +148,224 @@ def _valid_observation(observation: dict[str, Any]) -> tuple[bool, str, tuple | 
     return True, "valid_native_pair", signature
 
 
+
+def _vector3(value: Any) -> tuple[float, float, float] | None:
+    if not isinstance(value, list) or len(value) != 3:
+        return None
+    coordinates = []
+    for component in value:
+        if isinstance(component, bool) or not isinstance(component, (int, float)):
+            return None
+        if not math.isfinite(float(component)):
+            return None
+        coordinates.append(float(component))
+    return tuple(coordinates)
+
+
+def _viewport_bounds(value: Any) -> tuple[float, float, float, float] | None:
+    if not isinstance(value, dict):
+        return None
+    values = []
+    for field in ("x", "y", "width", "height"):
+        component = value.get(field)
+        if isinstance(component, bool) or not isinstance(component, (int, float)):
+            return None
+        if not math.isfinite(float(component)):
+            return None
+        values.append(float(component))
+    x, y, width, height = values
+    if x < 0 or y < 0 or width <= 0 or height <= 0:
+        return None
+    return (x, y, x + width, y + height)
+
+
+def _viewports_overlap(first: tuple, second: tuple) -> bool:
+    return (
+        min(first[2], second[2]) > max(first[0], second[0])
+        and min(first[3], second[3]) > max(first[1], second[1])
+    )
+
+
+def _distance(first: tuple, second: tuple) -> float:
+    return math.sqrt(sum((a - b) ** 2 for a, b in zip(first, second)))
+
+
+def _validate_behavior_samples(
+    samples: Any,
+    pair_signature: tuple | None,
+    movement_epsilon: float = DEFAULT_MOVEMENT_EPSILON,
+) -> dict[str, Any]:
+    result = {
+        "status": "NOT_PROVIDED" if samples is None else "INCOMPLETE_OR_INVALID_BEHAVIORAL_EVIDENCE",
+        "sample_count": len(samples) if isinstance(samples, list) else 0,
+        "movement_epsilon": movement_epsilon,
+        "controller_ports_tested": [],
+        "camera_hud_ports_tested": [],
+        "independent_controller_behavior_validated": False,
+        "camera_hud_ownership_and_viewports_validated": False,
+        "behavioral_independence_validated": False,
+        "errors": [],
+    }
+    if samples is None:
+        return result
+    if not isinstance(samples, list) or not samples:
+        result["errors"].append({"index": None, "category": "general", "reason": "behavior_samples_must_be_a_non_empty_array"})
+        return result
+    if pair_signature is None:
+        result["errors"].append({"index": None, "category": "general", "reason": "stable_native_pair_required_before_behavior_validation"})
+        return result
+
+    expected_by_port = {
+        row[1]: {"entity_id": row[2], "local_client_index": row[0]}
+        for row in pair_signature
+    }
+    expected_by_entity = {row[2]: row[0] for row in pair_signature}
+    controller_ports = set()
+    camera_hud_ports = set()
+    controller_errors = []
+    camera_errors = []
+    general_errors = []
+    previous_timestamp = -1
+
+    def add_error(target: list, index: int, reason: str) -> None:
+        target.append({"index": index, "reason": reason})
+
+    for index, sample in enumerate(samples):
+        if not isinstance(sample, dict):
+            add_error(general_errors, index, "behavior_sample_not_object")
+            continue
+
+        timestamp = sample.get("timestamp_ms")
+        if type(timestamp) is not int or timestamp < 0:
+            add_error(general_errors, index, "timestamp_ms_must_be_non_negative_integer")
+        elif timestamp <= previous_timestamp:
+            add_error(general_errors, index, "behavior_timestamps_must_be_strictly_increasing")
+        else:
+            previous_timestamp = timestamp
+
+        port = sample.get("controller_port")
+        expected = expected_by_port.get(port) if type(port) is int else None
+        if expected is None:
+            add_error(controller_errors, index, "controller_port_not_mapped_to_stable_pair")
+        else:
+            input_buttons = sample.get("input_buttons")
+            forwardmove = sample.get("input_forwardmove")
+            rightmove = sample.get("input_rightmove")
+            if type(input_buttons) is not int or input_buttons < 0:
+                add_error(controller_errors, index, "input_buttons_must_be_non_negative_integer")
+            if type(forwardmove) is not int or not -127 <= forwardmove <= 127:
+                add_error(controller_errors, index, "input_forwardmove_must_be_int8")
+            if type(rightmove) is not int or not -127 <= rightmove <= 127:
+                add_error(controller_errors, index, "input_rightmove_must_be_int8")
+            if type(forwardmove) is int and type(rightmove) is int and forwardmove == 0 and rightmove == 0:
+                add_error(controller_errors, index, "controller_sample_has_no_movement_input")
+
+            controlled_id = sample.get("controlled_entity_id")
+            other_id = sample.get("other_entity_id")
+            other = next(
+                (value for value in expected_by_port.values() if value["entity_id"] != expected["entity_id"]),
+                None,
+            )
+            if controlled_id != expected["entity_id"]:
+                add_error(controller_errors, index, "controller_port_to_controlled_entity_mismatch")
+            if other is None or other_id != other["entity_id"]:
+                add_error(controller_errors, index, "other_entity_id_mismatch")
+
+            vectors = (
+                _vector3(sample.get("controlled_origin_before")),
+                _vector3(sample.get("controlled_origin_after")),
+                _vector3(sample.get("other_origin_before")),
+                _vector3(sample.get("other_origin_after")),
+            )
+            if any(value is None for value in vectors):
+                add_error(controller_errors, index, "origin_vectors_must_be_finite_xyz")
+            else:
+                controlled_before, controlled_after, other_before, other_after = vectors
+                if _distance(controlled_before, controlled_after) <= movement_epsilon:
+                    add_error(controller_errors, index, "controlled_player_did_not_move")
+                if _distance(other_before, other_after) > movement_epsilon:
+                    add_error(controller_errors, index, "other_player_moved_during_isolation_test")
+
+            if not any(error["index"] == index for error in controller_errors):
+                controller_ports.add(port)
+
+        players = sample.get("players")
+        if not isinstance(players, list) or len(players) != 2:
+            add_error(camera_errors, index, "behavior_players_must_contain_exactly_two_records")
+            continue
+
+        seen_entities = set()
+        viewports = []
+        camera_sample_valid = True
+        for player in players:
+            if not isinstance(player, dict):
+                add_error(camera_errors, index, "behavior_player_record_not_object")
+                camera_sample_valid = False
+                continue
+            entity_id = player.get("entity_id")
+            expected_local_index = expected_by_entity.get(entity_id)
+            if expected_local_index is None or entity_id in seen_entities:
+                add_error(camera_errors, index, "behavior_player_entity_missing_or_duplicated")
+                camera_sample_valid = False
+                continue
+            seen_entities.add(entity_id)
+            if type(player.get("local_client_index")) is not int or player["local_client_index"] != expected_local_index:
+                add_error(camera_errors, index, "behavior_player_local_client_index_mismatch")
+                camera_sample_valid = False
+            if player.get("camera_owner_entity_id") != entity_id:
+                add_error(camera_errors, index, "behavior_camera_owner_mismatch")
+                camera_sample_valid = False
+            if type(player.get("camera_local_client_index")) is not int or player["camera_local_client_index"] != expected_local_index:
+                add_error(camera_errors, index, "behavior_camera_local_client_index_mismatch")
+                camera_sample_valid = False
+            if player.get("hud_owner_entity_id") != entity_id:
+                add_error(camera_errors, index, "behavior_hud_owner_mismatch")
+                camera_sample_valid = False
+            if type(player.get("hud_local_client_index")) is not int or player["hud_local_client_index"] != expected_local_index:
+                add_error(camera_errors, index, "behavior_hud_local_client_index_mismatch")
+                camera_sample_valid = False
+            bounds = _viewport_bounds(player.get("viewport"))
+            if bounds is None:
+                add_error(camera_errors, index, "behavior_viewport_invalid")
+                camera_sample_valid = False
+            else:
+                viewports.append(bounds)
+
+        if seen_entities != set(expected_by_entity):
+            add_error(camera_errors, index, "behavior_player_set_does_not_match_stable_pair")
+            camera_sample_valid = False
+        if len(viewports) == 2 and _viewports_overlap(viewports[0], viewports[1]):
+            add_error(camera_errors, index, "behavior_viewports_overlap")
+            camera_sample_valid = False
+        if camera_sample_valid and type(port) is int and port in (0, 1):
+            camera_hud_ports.add(port)
+
+    if controller_ports != {0, 1}:
+        missing = sorted({0, 1} - controller_ports)
+        if missing:
+            controller_errors.append({"index": None, "reason": "missing_controller_isolation_samples:" + ",".join(map(str, missing))})
+    if camera_hud_ports != {0, 1}:
+        missing = sorted({0, 1} - camera_hud_ports)
+        if missing:
+            camera_errors.append({"index": None, "reason": "missing_camera_hud_samples:" + ",".join(map(str, missing))})
+
+    controller_valid = not controller_errors and not general_errors and controller_ports == {0, 1}
+    camera_valid = not camera_errors and not general_errors and camera_hud_ports == {0, 1}
+    result["controller_ports_tested"] = sorted(controller_ports)
+    result["camera_hud_ports_tested"] = sorted(camera_hud_ports)
+    result["independent_controller_behavior_validated"] = controller_valid
+    result["camera_hud_ownership_and_viewports_validated"] = camera_valid
+    result["behavioral_independence_validated"] = controller_valid and camera_valid
+    result["errors"] = (
+        [{"index": item["index"], "category": "general", "reason": item["reason"]} for item in general_errors]
+        + [{"index": item["index"], "category": "controller", "reason": item["reason"]} for item in controller_errors]
+        + [{"index": item["index"], "category": "camera_hud", "reason": item["reason"]} for item in camera_errors]
+    )
+    if result["behavioral_independence_validated"]:
+        result["status"] = "PASS_BEHAVIORAL_EVIDENCE_VALIDATION"
+    return result
+
+
 def validate_capture(
     data: dict[str, Any],
     required_stable_samples: int = 5,
@@ -266,6 +487,7 @@ def validate_capture(
 
     stable = best_run >= required_stable_samples
     reconnect = best_reconnect_run >= required_stable_samples
+    behavior = _validate_behavior_samples(data.get("behavior_samples"), best_signature if stable else None)
     best_pair_mapping = []
     if best_signature is not None:
         for row in best_signature:
@@ -296,7 +518,14 @@ def validate_capture(
         "auto_rebind_cycle_observed_in_supplied_data": reconnect,
         "native_local_client_fields_consistent": stable,
         "controller_to_player_mapping_fields_consistent": stable,
-        "independent_camera_hud_fields_consistent": stable,
+        "distinct_camera_hud_state_fields_consistent": stable,
+        "independent_camera_hud_fields_consistent": behavior["camera_hud_ownership_and_viewports_validated"],
+        "independent_controller_behavior_validated": behavior["independent_controller_behavior_validated"],
+        "camera_hud_ownership_and_viewports_validated": behavior["camera_hud_ownership_and_viewports_validated"],
+        "independent_camera_hud_behavior_proven": False,
+        "native_campaign_player_two_proven": False,
+        "player_two_evidence_status": ("BEHAVIORAL_EVIDENCE_UNAUTHENTICATED" if behavior["behavioral_independence_validated"] else "NOT_PROVEN"),
+        "behavioral_evidence_validation": behavior,
         "campaign_alias_fields_consistent": stable,
         "best_pair_signature": best_signature,
         "best_pair_mapping": best_pair_mapping,
@@ -306,6 +535,9 @@ def validate_capture(
             "The validator checks supplied observations; it does not read PS3 memory or authenticate the operator's capture source.",
             "A structural validation error is not treated as proof of a disconnect; reconnect requires an explicit split-screen loss or sub-two-player array observation.",
             "Stable samples must be no more than max_sample_gap_ms apart; widely separated snapshots cannot be combined into one stable run.",
+            "A structural pair PASS alone does not validate independent controller movement; behavior_samples must contain directed isolation tests for both controller ports.",
+            "Behavior samples are operator-supplied and unauthenticated. Even a behavioral validation PASS does not prove that the observations came from a physical PS3.",
+            "Separate camera/HUD ownership fields and non-overlapping viewports do not prove independent camera motion or HUD prompt behavior; those remain unproven.",
             "A passing pair capture does not by itself prove that the original mission handlers are safe to patch.",
             "A reconnect cycle is reported separately and requires an explicit pair-loss observation followed by a new stable run; the best qualifying post-loss run is retained even if later samples break continuity.",
         ],

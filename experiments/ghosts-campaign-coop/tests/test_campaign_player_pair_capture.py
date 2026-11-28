@@ -34,6 +34,43 @@ def observation(timestamp: int, *, connected: bool = True) -> dict:
     }
 
 
+
+def behavior_sample(timestamp: int, port: int, *, other_moves: bool = False, overlapping: bool = False, camera_owner_mismatch: bool = False, no_input: bool = False) -> dict:
+    controlled_index = port
+    other_index = 1 - port
+    controlled_before = [float(controlled_index * 10), 0.0, 0.0]
+    controlled_after = [controlled_before[0] + 1.0, 0.0, 0.0]
+    other_before = [float(other_index * 10), 0.0, 0.0]
+    other_after = [other_before[0] + (1.0 if other_moves else 0.0), 0.0, 0.0]
+    players = []
+    for index in (0, 1):
+        entity = f"entity-{index}"
+        viewport_x = 500 if overlapping and index == 1 else index * 960
+        players.append({
+            "entity_id": entity,
+            "local_client_index": index,
+            "camera_owner_entity_id": "wrong-owner" if camera_owner_mismatch and index == 1 else entity,
+            "camera_local_client_index": index,
+            "hud_owner_entity_id": entity,
+            "hud_local_client_index": index,
+            "viewport": {"x": viewport_x, "y": 0, "width": 960, "height": 1080},
+        })
+    return {
+        "timestamp_ms": timestamp,
+        "controller_port": port,
+        "input_buttons": 0,
+        "input_forwardmove": 0 if no_input else (127 if port == 0 else -127),
+        "input_rightmove": 0,
+        "controlled_entity_id": f"entity-{controlled_index}",
+        "other_entity_id": f"entity-{other_index}",
+        "controlled_origin_before": controlled_before,
+        "controlled_origin_after": controlled_after,
+        "other_origin_before": other_before,
+        "other_origin_after": other_after,
+        "players": players,
+    }
+
+
 def valid_capture() -> dict:
     return {
         "schema_version": 1,
@@ -47,13 +84,17 @@ def valid_capture() -> dict:
 
 
 class CampaignPlayerPairCaptureTests(unittest.TestCase):
-    def test_five_stable_samples_prove_native_pair_contract(self):
+    def test_five_stable_samples_validate_structural_pair_only(self):
         result = validate_capture(valid_capture())
         self.assertEqual(result["status"], "PASS_STRUCTURAL_CAPTURE_VALIDATION")
         self.assertTrue(result["stable_pair_observation_validated"])
         self.assertTrue(result["native_local_client_fields_consistent"])
         self.assertTrue(result["controller_to_player_mapping_fields_consistent"])
-        self.assertTrue(result["independent_camera_hud_fields_consistent"])
+        self.assertTrue(result["distinct_camera_hud_state_fields_consistent"])
+        self.assertFalse(result["independent_camera_hud_fields_consistent"])
+        self.assertFalse(result["independent_controller_behavior_validated"])
+        self.assertFalse(result["native_campaign_player_two_proven"])
+        self.assertEqual(result["player_two_evidence_status"], "NOT_PROVEN")
         self.assertEqual(result["best_stable_run"], 5)
         self.assertFalse(result["explicit_pair_loss_observed"])
         self.assertFalse(result["auto_rebind_cycle_observed_in_supplied_data"])
@@ -119,6 +160,81 @@ class CampaignPlayerPairCaptureTests(unittest.TestCase):
         self.assertEqual(result["reconnect_stable_run_after_pair_loss"], 5)
         self.assertEqual(result["reconnect_current_run_after_last_break"], 1)
         self.assertTrue(result["auto_rebind_cycle_observed_in_supplied_data"])
+
+
+
+    def test_both_controllers_must_move_only_their_mapped_player(self):
+        data = valid_capture()
+        data["behavior_samples"] = [behavior_sample(1500, 0), behavior_sample(1750, 1)]
+        result = validate_capture(data)
+        self.assertTrue(result["independent_controller_behavior_validated"])
+        self.assertTrue(result["camera_hud_ownership_and_viewports_validated"])
+        self.assertTrue(result["behavioral_evidence_validation"]["behavioral_independence_validated"])
+        self.assertTrue(result["independent_camera_hud_fields_consistent"])
+        self.assertFalse(result["independent_camera_hud_behavior_proven"])
+        self.assertFalse(result["native_campaign_player_two_proven"])
+        self.assertEqual(result["player_two_evidence_status"], "BEHAVIORAL_EVIDENCE_UNAUTHENTICATED")
+
+    def test_behavioral_gate_requires_both_controller_ports(self):
+        data = valid_capture()
+        data["behavior_samples"] = [behavior_sample(1500, 0)]
+        result = validate_capture(data)
+        self.assertFalse(result["independent_controller_behavior_validated"])
+        self.assertFalse(result["camera_hud_ownership_and_viewports_validated"])
+        self.assertIn("missing_controller_isolation_samples:1", [item["reason"] for item in result["behavioral_evidence_validation"]["errors"]])
+
+    def test_controller_port_must_move_its_mapped_player(self):
+        data = valid_capture()
+        sample = behavior_sample(1500, 0)
+        sample["controlled_entity_id"] = "entity-1"
+        data["behavior_samples"] = [sample, behavior_sample(1750, 1)]
+        result = validate_capture(data)
+        self.assertFalse(result["independent_controller_behavior_validated"])
+        self.assertIn("controller_port_to_controlled_entity_mismatch", [item["reason"] for item in result["behavioral_evidence_validation"]["errors"]])
+
+    def test_other_player_must_remain_stationary_during_isolation_sample(self):
+        data = valid_capture()
+        data["behavior_samples"] = [behavior_sample(1500, 0, other_moves=True), behavior_sample(1750, 1)]
+        result = validate_capture(data)
+        self.assertFalse(result["independent_controller_behavior_validated"])
+        self.assertIn("other_player_moved_during_isolation_test", [item["reason"] for item in result["behavioral_evidence_validation"]["errors"]])
+
+    def test_camera_hud_owners_and_viewports_must_be_per_player(self):
+        data = valid_capture()
+        data["behavior_samples"] = [behavior_sample(1500, 0, camera_owner_mismatch=True), behavior_sample(1750, 1)]
+        result = validate_capture(data)
+        self.assertFalse(result["camera_hud_ownership_and_viewports_validated"])
+        self.assertIn("behavior_camera_owner_mismatch", [item["reason"] for item in result["behavioral_evidence_validation"]["errors"]])
+
+    def test_split_viewports_must_not_overlap(self):
+        data = valid_capture()
+        data["behavior_samples"] = [behavior_sample(1500, 0, overlapping=True), behavior_sample(1750, 1)]
+        result = validate_capture(data)
+        self.assertFalse(result["camera_hud_ownership_and_viewports_validated"])
+        self.assertIn("behavior_viewports_overlap", [item["reason"] for item in result["behavioral_evidence_validation"]["errors"]])
+
+    def test_behavior_sample_requires_actual_directional_input(self):
+        data = valid_capture()
+        data["behavior_samples"] = [behavior_sample(1500, 0, no_input=True), behavior_sample(1750, 1)]
+        result = validate_capture(data)
+        self.assertFalse(result["independent_controller_behavior_validated"])
+        self.assertIn("controller_sample_has_no_movement_input", [item["reason"] for item in result["behavioral_evidence_validation"]["errors"]])
+
+    def test_behavior_sample_rejects_non_finite_origin_values(self):
+        data = valid_capture()
+        sample = behavior_sample(1500, 0)
+        sample["controlled_origin_after"][0] = float("nan")
+        data["behavior_samples"] = [sample, behavior_sample(1750, 1)]
+        result = validate_capture(data)
+        self.assertFalse(result["independent_controller_behavior_validated"])
+        self.assertIn("origin_vectors_must_be_finite_xyz", [item["reason"] for item in result["behavioral_evidence_validation"]["errors"]])
+
+    def test_behavior_timestamps_must_be_strictly_increasing(self):
+        data = valid_capture()
+        data["behavior_samples"] = [behavior_sample(1750, 0), behavior_sample(1500, 1)]
+        result = validate_capture(data)
+        self.assertFalse(result["independent_controller_behavior_validated"])
+        self.assertIn("behavior_timestamps_must_be_strictly_increasing", [item["reason"] for item in result["behavioral_evidence_validation"]["errors"]])
 
     def test_missing_required_observation_field_fails_closed(self):
         data = valid_capture()
