@@ -28,7 +28,7 @@ test("host Netplay nickname is derived from the server-issued launch identity",(
  const native=fs.readFileSync(path.join(root,"..","source","online_menu.c"),"utf8");
  assert.match(api,/String\(room\.netplayId\)\.slice\(0, 16\)/);
  assert.match(native,/CB-%\.16s-HOST/);
- const start=native.indexOf("cb_online_mark_game_started(&session, &view");
+ const start=native.indexOf("cb_online_mark_game_started(&task->session, &task->view");
  const nickname=native.indexOf("make_netplay_nickname",start);
  const launch=native.indexOf("cb_launch_game(discs[launch_disc].path, 1",nickname);
  assert.ok(start>=0&&nickname>start&&launch>nickname,"host must use the server-issued identity before launching RetroArch");
