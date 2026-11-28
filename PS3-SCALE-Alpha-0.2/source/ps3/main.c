@@ -3045,7 +3045,7 @@ static void service_game_launch(void)
 
     if (g_game_launch_result == 0) {
         set_details_message(g_game_launch_profile_skipped ?
-            "PS3MAPI NOT ACTIVE. GAME STARTED WITHOUT PROFILE." :
+            "PS3MAPI COULD NOT START. GAME STARTED WITHOUT PROFILE." :
             "WEBMAN ACCEPTED START REQUEST.");
         g_exit_requested = 1;
     } else if (g_game_launch_result == PS3SCALE_GAME_LAUNCH_ERROR_IDENTITY) {
