@@ -356,6 +356,7 @@ int ps3scale_profile_is_auto_apply_eligible(const ps3scale_profile_t *profile)
     return profile &&
            strcmp(profile->trust, "A_HARDWARE_TESTED") == 0 &&
            profile->patch_count == 1u &&
+           profile->patches[0] != '\0' &&
            profile->delay_seconds <= 600u;
 }
 
