@@ -8479,9 +8479,6 @@ int main(int argc, char *argv[])
                                     "NO VERIFIED ENC CONFIG FOR THIS TITLE ID.");
                             }
                         }
-                        /* PS2 config action handled above. */
-                        if (0) {
-                        }
                     }
                 }
                 if (((cross && !old_cross) || (start && !old_start)) &&
