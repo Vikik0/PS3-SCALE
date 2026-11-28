@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "phase": 123,
+  "title": "DualShock input to Campaign behavior evidence binding",
+  "status": "IMPLEMENTED",
+  "checks": {
+    "campaign_mode_required": true,
+    "complete_read_only_input_probe_required": true,
+    "all_30_probe_samples_and_both_ports_required": true,
+    "unique_ordered_probe_sample_binding": true,
+    "inactive_controller_must_be_neutral": true,
+    "measured_usercmd_values_required": true,
+    "native_entity_to_controller_mapping_required": true,
+    "phase122_behavior_validator_must_pass": true,
+    "input_and_measurement_sha256_recorded": true,
+    "evidence_authenticity_boundary_preserved": true,
+    "no_retail_game_files_modified": true
+  },
+  "runtime_boundary": {
+    "physical_ps3_tested": false,
+    "real_behavior_measurements_collected": false,
+    "native_campaign_player_two_proven": false,
+    "player_two": "NOT_PROVEN",
+    "retail_eboot_modified": false,
+    "retail_self_modified": false,
+    "retail_fastfiles_modified": false,
+    "original_mission_handlers_modified": false
+  },
+  "ci": {
+    "expected_tests": "GitHub Actions runs the full Python regression suite, PS3 PRX builds, GSC compile/round-trip, Worker checks and capture-kit packaging on commit."
+  }
+}

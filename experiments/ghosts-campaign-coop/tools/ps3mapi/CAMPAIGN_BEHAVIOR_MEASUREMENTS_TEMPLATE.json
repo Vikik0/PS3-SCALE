@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "mode": "CAMPAIGN",
+  "sample_period_ms": 1000,
+  "measurement_source": "REPLACE_WITH_ACTUAL_PS3MAPI_OR_GSC_CAPTURE_METHOD",
+  "measurements": []
+}
