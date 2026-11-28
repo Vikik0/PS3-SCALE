@@ -270,9 +270,25 @@ async function api(path,method="GET",body=null,auth=true,authToken=state.token){
   }
   throw new Error("Room request failed after retrying.");
 }
+const EXPECTED_LOBBY_API={
+  version:"0.8.8",
+  startedMatchDiscRetry:"same-confirmed-fingerprint-only",
+  gameplayTransport:"retroarch-netplay",
+  psnRequired:false,
+  maxPlayersPerRoom:4
+};
 async function checkHealth(){
-  try{const h=await api("/api/health");const ok=h.ok&&h.storageConfigured&&h.tokenConfigured;setHealth(ok,ok?"LOBBY READY":"API SETUP INCOMPLETE");}
-  catch(e){setHealth(false,"SERVICE OFFLINE");}
+  try{
+    const h=await api("/api/health");
+    const compatible=h.version===EXPECTED_LOBBY_API.version&&
+      h.startedMatchDiscRetry===EXPECTED_LOBBY_API.startedMatchDiscRetry&&
+      h.gameplayTransport===EXPECTED_LOBBY_API.gameplayTransport&&
+      h.psnRequired===EXPECTED_LOBBY_API.psnRequired&&
+      h.maxPlayersPerRoom===EXPECTED_LOBBY_API.maxPlayersPerRoom;
+    const configured=h.ok&&h.storageConfigured&&h.tokenConfigured;
+    const ok=configured&&compatible;
+    setHealth(ok,ok?"LOBBY READY":compatible?"API SETUP INCOMPLETE":"CLIENT UPDATE REQUIRED");
+  }catch(e){setHealth(false,"SERVICE OFFLINE");}
 }
 function createPublicRoom(){$("privateRoom").checked=false;createRoom();}
 function createPrivateRoom(){$("privateRoom").checked=true;createRoom();}

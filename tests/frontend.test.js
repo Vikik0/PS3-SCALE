@@ -14,6 +14,19 @@ test("browser lobby has one syntactically valid inline application script", () =
   assert.doesNotThrow(() => new Function(script));
 });
 
+test("browser lobby health requires the same native API contract", () => {
+  const health = script.slice(script.indexOf("const EXPECTED_LOBBY_API"), script.indexOf("function createPublicRoom"));
+  for (const contract of [
+    'version:"0.8.8"',
+    'startedMatchDiscRetry:"same-confirmed-fingerprint-only"',
+    'gameplayTransport:"retroarch-netplay"',
+    "psnRequired:false",
+    "maxPlayersPerRoom:4"
+  ]) assert.ok(health.includes(contract), "missing browser health contract: " + contract);
+  assert.match(health, /CLIENT UPDATE REQUIRED/);
+  assert.match(health, /configured&&compatible/);
+});
+
 test("browser room writes retry only safe operations after explicit version conflicts", () => {
   const retryCode = script.slice(script.indexOf("const ROOM_RETRY_ACTIONS"), script.indexOf("async function checkHealth"));
   assert.match(retryCode, /response.status===409/);
