@@ -198,9 +198,10 @@ assert "screen = SCREEN_ROOM;" in started_back.group(1)
 assert "LOBBY_WORK_CLEAR_DISC" not in started_back.group(1), "A started match must preserve its immutable disc confirmation"
 assert "Press START to reopen the same CUE and retry joining." in started_back.group(1)
 assert "LOBBY_WORK_CLEAR_DISC" in circle_back.group(1), "Pre-start back navigation must still clear its disc confirmation"
+navigation = disc_picker[disc_picker.index("if (up &&"):disc_picker.index("if (square &&")]
 started_navigation = re.findall(
     r"if \(view\.game_started\) \{(.*?)\} else if \(player_has_disc_confirmation",
-    disc_picker,
+    navigation,
     re.S,
 )
 assert len(started_navigation) == 2, "Both UP and DOWN must support local selection after match start"
