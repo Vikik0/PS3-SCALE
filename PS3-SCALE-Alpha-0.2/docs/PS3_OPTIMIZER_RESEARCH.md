@@ -80,7 +80,7 @@ Notable manual-only decisions:
 
 When the user chooses CROSS on a PS2 ISO:
 1. Find a CONFIG entry for the exact disc serial and detected hardware type.
-2. If a valid CONFIG is already installed, launch with it.
+2. If a syntactically valid CONFIG of the selected hardware type is already installed, preserve and use it. This is a validity check, not a byte-for-byte proof that the file is identical to the current catalogue download.
 3. Otherwise download the exact CONFIG, validate it, create/verify the original backup and install atomically.
 4. Launch the ISO only after a successful install.
 5. If ordinary network/download/validation fails, preserve the original and fall back to the original/default netemu CONFIG. If the CONFIG/rollback state changed unexpectedly, stop and ask for review.
