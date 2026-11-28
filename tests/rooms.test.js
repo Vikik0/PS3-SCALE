@@ -855,7 +855,16 @@ test("clearing a disc selection blocks launch until the player confirms again", 
   const started = await call("POST", { action: "game_start" }, host.body.token);
   assert.equal(started.statusCode, 200);
   const locked = await call("POST", { action: "clear_disc" }, guest.body.token);
-  assert.equal(locked.statusCode, 409);
+  assert.equal(locked.statusCode, 200);
+  assert.equal(locked.body.ok, true);
+  assert.equal(locked.body.alreadyLocked, true);
+  assert.equal(locked.body.gameStarted, true);
+  assert.equal(locked.body.discMatch, true);
+  const persisted = await call("GET", {}, guest.body.token, { code: host.body.room.code });
+  assert.equal(
+    persisted.body.room.players.find((player) => player.id === guest.body.player.id).discFingerprint,
+    "0123456789ABCDEF"
+  );
 });
 
 test("marking a player not ready clears their previous disc confirmation", async () => {
