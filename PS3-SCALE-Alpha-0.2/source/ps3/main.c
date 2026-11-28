@@ -8445,12 +8445,13 @@ int main(int argc, char *argv[])
                     } else if (game && game_is_ps3(game)) {
                         if (!profile) {
                             set_details_message("NO EXACT FPS PROFILE FOR THIS GAME UPDATE.");
-                        } else if (strcmp(profile->trust, "B_COMMUNITY_MANUAL") == 0 ||
-                                   profile->patch_count != 1) {
-                            set_details_message("PROFILE IS MANUAL-ONLY OR MULTI-WRITE. OPEN FPS CONTROL.");
+                        } else if (!ps3scale_profile_is_auto_apply_eligible(profile)) {
+                            set_details_message(
+                                "MANUAL-ONLY OR NOT REAL-PS3-TESTED. REVIEW IN FPS CONTROL.");
                         } else {
                             g_profile_confirm_pending = 1;
-                            set_details_message("COMMUNITY PATCH. TRIANGLE AGAIN TO CONFIRM APPLY.");
+                            set_details_message(
+                                "COMMUNITY HARDWARE-TESTED PATCH. TRIANGLE AGAIN TO CONFIRM.");
                         }
                     } else if (game &&
                                (game->kind == PS3SCALE_GAME_PS2_ISO ||
@@ -8554,10 +8555,9 @@ int main(int argc, char *argv[])
                     }
                 } else if (!profile) {
                     set_details_message("NO EXACT FPS PROFILE FOR THIS TITLE ID + APP VERSION.");
-                } else if (strcmp(profile->trust, "B_COMMUNITY_MANUAL") == 0) {
-                    set_details_message("MANUAL-ONLY PROFILE. AUTOMATIC APPLY IS DISABLED.");
-                } else if (profile->patch_count != 1) {
-                    set_details_message("MULTI-WRITE PROFILE. AUTOMATIC APPLY IS DISABLED.");
+                } else if (!ps3scale_profile_is_auto_apply_eligible(profile)) {
+                    set_details_message(
+                        "AUTO APPLY DISABLED: COMMUNITY REAL-PS3-TESTED SINGLE-WRITE PROFILES ONLY.");
                 } else {
                     state = profile_script_state_for_game(game, profile);
                     if (state == 1) {
@@ -8568,7 +8568,8 @@ int main(int argc, char *argv[])
                         set_details_message("STALE SCRIPT FOUND. PRESS SQUARE TO REMOVE IT FIRST.");
                     } else {
                         g_profile_confirm_pending = 1;
-                        set_details_message("COMMUNITY FPS PATCH. TRIANGLE TO CONFIRM APPLY.");
+                        set_details_message(
+                            "COMMUNITY HARDWARE-TESTED PATCH. TRIANGLE TO CONFIRM APPLY.");
                     }
                 }
             }
