@@ -8,6 +8,7 @@
 #include <errno.h>
 #include <fcntl.h>
 #include <stdio.h>
+#include <stdarg.h>
 #include <stdlib.h>
 #include <string.h>
 #include <sys/stat.h>
@@ -23,7 +24,8 @@
 
 #define PS3SCALE_SCRIPT_HEADER_V1 "# PS3 SCALE AUTO PROFILE V1"
 #define PS3SCALE_SCRIPT_HEADER_V2 "# PS3 SCALE AUTO PROFILE V2"
-#define PS3SCALE_PROFILE_SCRIPT_MAX 1024u
+#define PS3SCALE_SCRIPT_HEADER_V3 "# PS3 SCALE AUTO PROFILE V3"
+#define PS3SCALE_PROFILE_SCRIPT_MAX 8192u
 #define PS3SCALE_PROFILE_SEARCH_WINDOW 0x20ul
 #define PS3SCALE_PROFILE_SEARCH_STEP 64ul
 
@@ -160,7 +162,8 @@ static int header_has_marker(const char *header, const char *marker)
 static int header_is_owned(const char *header)
 {
     return header_has_marker(header, PS3SCALE_SCRIPT_HEADER_V1) ||
-           header_has_marker(header, PS3SCALE_SCRIPT_HEADER_V2);
+           header_has_marker(header, PS3SCALE_SCRIPT_HEADER_V2) ||
+           header_has_marker(header, PS3SCALE_SCRIPT_HEADER_V3);
 }
 
 static int valid_hex_string(const char *value, size_t max_length, int even)
@@ -250,18 +253,41 @@ int ps3scale_profile_patch_preview(char *output, size_t capacity,
  * With signatures limited to 1-16 bytes, stop=address+0x20 and step=64
  * leave exactly one candidate start address: the requested address.
  */
+static int append_script_text(char *output, size_t capacity,
+                               size_t *used, const char *format, ...)
+{
+    va_list args;
+    int written;
+
+    if (!output || !used || !format || *used >= capacity)
+        return -1;
+    va_start(args, format);
+    written = vsnprintf(output + *used, capacity - *used, format, args);
+    va_end(args);
+    if (written < 0 || (size_t)written >= capacity - *used)
+        return -1;
+    *used += (size_t)written;
+    return 0;
+}
+
+/*
+ * webMAN's patch.ps3 search is guarded by the exact original bytes. A short
+ * per-profile wait gives the title time to populate process memory. Waiting
+ * is split into two-second chunks so abort-if-XMB can stop a stale launch.
+ */
 static int format_profile_script(char *output, size_t capacity,
                                  const char *title_id, const char *app_ver,
-                                 const char *patches)
+                                 const char *patches, unsigned delay_seconds)
 {
     char path[256];
     char header[384];
     char expected[34];
     char replacement[34];
     unsigned long address;
-    int written;
+    unsigned remaining;
+    size_t used = 0;
 
-    if (!output || !capacity ||
+    if (!output || !capacity || delay_seconds > 600u ||
         !valid_title_id(title_id) || !valid_app_version(app_ver) ||
         parse_single_patch_string(patches, &address, expected,
                                   sizeof(expected), replacement,
@@ -270,38 +296,51 @@ static int format_profile_script(char *output, size_t capacity,
         return -1;
 
     if (snprintf(header, sizeof(header),
-            PS3SCALE_SCRIPT_HEADER_V2
-            " TITLE_ID=%s APP_VER=%s PATCHES=%s",
-            title_id, app_ver, patches) >= (int)sizeof(header))
+            PS3SCALE_SCRIPT_HEADER_V3
+            " TITLE_ID=%s APP_VER=%s PATCHES=%s DELAY=%u",
+            title_id, app_ver, patches, delay_seconds) >= (int)sizeof(header))
         return -1;
 
-    /*
-     * The source URL stays in the catalogue/UI, not in the executable script.
-     * This makes the complete generated script deterministic so its full body
-     * can be compared before PS3 SCALE allows the game to launch.
-     */
-    written = snprintf(output, capacity,
-        "%s\n"
-        "# One launch only. No success notification is shown because this "
-        "batch command cannot verify the post-write memory value.\n"
-        "if titleid %s\n"
-        "if ingame\n"
-        "/patch.ps3?addr=%08lX&stop=%08lX&step=%lu&find=%s&rep=1&val=%s\n"
-        "end if\n"
-        "end if\n"
-        "del %s\n\n",
-        header, title_id, address, address + PS3SCALE_PROFILE_SEARCH_WINDOW,
-        PS3SCALE_PROFILE_SEARCH_STEP, expected, replacement, path);
-    return written < 0 || (size_t)written >= capacity ? -1 : 0;
+    output[0] = '\0';
+    if (append_script_text(output, capacity, &used,
+            "%s\n"
+            "# One launch only. The memory signature is checked before writing.\n"
+            "# The webMAN endpoint does not report a post-write memory readback.\n"
+            "logfile /dev_hdd0/game/PS3SCALE1/USRDIR/profile_apply.log\n"
+            "log PS3 SCALE: %s %s profile queued; delay=%u seconds.\n"
+            "if titleid %s\n"
+            "if ingame\n",
+            header, title_id, app_ver, delay_seconds, title_id) != 0)
+        return -1;
+
+    remaining = delay_seconds;
+    while (remaining > 0u) {
+        unsigned chunk = remaining > 2u ? 2u : remaining;
+        if (append_script_text(output, capacity, &used,
+                "wait %u\n"
+                "abort if xmb\n", chunk) != 0)
+            return -1;
+        remaining -= chunk;
+    }
+
+    if (append_script_text(output, capacity, &used,
+            "log PS3 SCALE: submitting guarded memory patch request.\n"
+            "/patch.ps3?addr=%08lX&stop=%08lX&step=%lu&find=%s&rep=1&val=%s\n"
+            "log PS3 SCALE: request sent; verify actual gameplay and frame pacing.\n"
+            "end if\n"
+            "end if\n"
+            "del %s\n\n",
+            address, address + PS3SCALE_PROFILE_SEARCH_WINDOW,
+            PS3SCALE_PROFILE_SEARCH_STEP, expected, replacement, path) != 0)
+        return -1;
+
+    return 0;
 }
 
-/*
- * Returns 1 only when the entire installed script exactly matches the
- * deterministic PS3 SCALE V2 script for this Title ID, APP_VER and patch.
- * A stale, legacy or modified PS3 SCALE script returns -2.
- */
-int ps3scale_profile_script_state(const char *title_id, const char *app_ver,
-                                  const char *patches)
+static int profile_script_state_internal(const char *title_id,
+                                         const char *app_ver,
+                                         const char *patches,
+                                         unsigned delay_seconds)
 {
     char path[256];
     char header[384];
@@ -320,11 +359,14 @@ int ps3scale_profile_script_state(const char *title_id, const char *app_ver,
         return -1;
 
     if (strncmp(header, PS3SCALE_SCRIPT_HEADER_V1,
-                strlen(PS3SCALE_SCRIPT_HEADER_V1)) == 0)
+                strlen(PS3SCALE_SCRIPT_HEADER_V1)) == 0 ||
+        strncmp(header, PS3SCALE_SCRIPT_HEADER_V2,
+                strlen(PS3SCALE_SCRIPT_HEADER_V2)) == 0)
         return -2;
 
     if (format_profile_script(expected_script, sizeof(expected_script),
-                              title_id, app_ver, patches) != 0)
+                              title_id, app_ver, patches,
+                              delay_seconds) != 0)
         return -2;
 
     content_state = read_script_contents(path, actual_script,
@@ -333,6 +375,22 @@ int ps3scale_profile_script_state(const char *title_id, const char *app_ver,
         return -2;
 
     return strcmp(actual_script, expected_script) == 0 ? 1 : -2;
+}
+
+int ps3scale_profile_script_state(const char *title_id, const char *app_ver,
+                                  const char *patches)
+{
+    return profile_script_state_internal(title_id, app_ver, patches, 120u);
+}
+
+int ps3scale_profile_script_state_for_profile(
+    const ps3scale_profile_t *profile)
+{
+    if (!profile)
+        return -1;
+    return profile_script_state_internal(profile->title_id, profile->app_ver,
+                                         profile->patches,
+                                         profile->delay_seconds);
 }
 
 int ps3scale_profile_script_install(const ps3scale_profile_t *profile)
@@ -344,20 +402,21 @@ int ps3scale_profile_script_install(const ps3scale_profile_t *profile)
     size_t script_length;
     int state;
 
-    if (!profile || strcmp(profile->trust, "B_COMMUNITY") != 0 ||
+    if (!profile || strcmp(profile->trust, "A_HARDWARE_TESTED") != 0 ||
         !valid_title_id(profile->title_id) ||
         !valid_app_version(profile->app_ver) ||
-        !valid_source_url(profile->source_url))
+        !valid_source_url(profile->source_url) ||
+        profile->delay_seconds > 600u)
         return -1;
     if (profile->patch_count != 1)
         return -3; /* Multi-write profiles remain manual-only in this build. */
     if (format_profile_script(script, sizeof(script), profile->title_id,
-                              profile->app_ver, profile->patches) != 0 ||
+                              profile->app_ver, profile->patches,
+                              profile->delay_seconds) != 0 ||
         make_script_path(path, sizeof(path), profile->title_id) != 0)
         return -4;
 
-    state = ps3scale_profile_script_state(profile->title_id, profile->app_ver,
-                                          profile->patches);
+    state = ps3scale_profile_script_state_for_profile(profile);
     if (state == 1)
         return 1;
     if (state == -1)
