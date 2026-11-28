@@ -83,7 +83,7 @@ const state={token:"",code:"",player:null,room:null,ready:false,poll:null,heartb
 const $=id=>document.getElementById(id);
 function setHealth(ok,text,detail){$("healthDot").className="dot"+(ok?" ok":"");$("healthText").textContent=text;$("serviceStatus").textContent=ok?"ONLINE":"OFFLINE";$("serviceDetail").textContent=detail;}
 function setRoomNotice(message,warn=true){$("roomNotice").textContent=message;$("roomNotice").className="notice"+(warn?" warnbox":"");}
-const ROOM_RETRY_ACTIONS=new Set(["join","heartbeat","set_ready","set_disc","clear_disc","game_start"]);
+const ROOM_RETRY_ACTIONS=new Set(["join","heartbeat","set_ready","set_disc","clear_disc","game_start","game_start_cancel"]);
 function retryableRoomConflict(response,data,body,attempt){
   return attempt<2&&response.status===409&&body&&ROOM_RETRY_ACTIONS.has(body.action)&&
     typeof data.error==="string"&&

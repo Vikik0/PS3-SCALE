@@ -307,12 +307,12 @@ module.exports = async function handler(req, res) {
 
     if (action === "game_start_cancel") {
       if (player.id !== room.hostPlayerId) return reply(res, 403, { error: "Only the room host can cancel the launch." });
-      if (!room.gameStarted) return reply(res, 409, { error: "There is no active launch lock to cancel." });
+      if (!room.gameStarted) return reply(res, 200, { ok: true, alreadyUnlocked: true });
       if (now - Number(room.gameStartedAt || 0) > 30000) return reply(res, 409, { error: "The 30-second launch recovery window has expired; the match remains locked." });
       invalidateMatch(room);
       room.updatedAt = now;
       await saveRoom(code, room, record.etag);
-      return reply(res, 200, { ok: true });
+      return reply(res, 200, { ok: true, alreadyUnlocked: false });
     }
 
     if (action === "netplay") {

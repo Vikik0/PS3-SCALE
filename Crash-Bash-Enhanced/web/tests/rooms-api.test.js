@@ -160,6 +160,34 @@ test("room launch locks membership and returns the exact host identity used by N
   }
 });
 
+test("host launch cancellation is idempotent so a retry cannot leave a room stuck", async () => {
+  const host = await createPlayer("Launch Host");
+  const guest = await joinPlayer(host.code, "Launch Guest");
+  assert.equal((await ready(host)).statusCode, 200);
+  assert.equal((await ready(guest)).statusCode, 200);
+  assert.equal((await confirmDisc(host, "AAAAAAAAAAAAAAAA")).statusCode, 200);
+  assert.equal((await confirmDisc(guest, "AAAAAAAAAAAAAAAA")).statusCode, 200);
+
+  const started = await call({ action: "game_start" }, host.token);
+  assert.equal(started.statusCode, 200);
+  assert.equal(started.body.room.gameStarted, true);
+  assert.equal((await call({ action: "game_start_cancel" }, guest.token)).statusCode, 403);
+
+  const cancelled = await call({ action: "game_start_cancel" }, host.token);
+  assert.equal(cancelled.statusCode, 200);
+  assert.equal(cancelled.body.alreadyUnlocked, false);
+
+  const repeated = await call({ action: "game_start_cancel" }, host.token);
+  assert.equal(repeated.statusCode, 200);
+  assert.equal(repeated.body.alreadyUnlocked, true);
+
+  const refreshed = await call(null, host.token, "GET", { code: host.code });
+  assert.equal(refreshed.statusCode, 200);
+  assert.equal(refreshed.body.room.gameStarted, false);
+  assert.equal(refreshed.body.room.netplayId, "");
+  assert.equal(refreshed.body.room.discMatch, true);
+});
+
 test("an expired host is pruned and the first active player is promoted", async () => {
   const host = await createPlayer("Expired Host");
   const guest = await joinPlayer(host.code, "Active Guest");
