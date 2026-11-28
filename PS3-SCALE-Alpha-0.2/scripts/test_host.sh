@@ -125,6 +125,7 @@ cc -std=c99 -Wall -Wextra -Werror \
   -DPS3SCALE_WEBMAN_TMP_DIR='"/tmp/ps3scale-profile-apply-test"' \
   -DPS3SCALE_WEBMAN_SCRIPT_DIR='"/tmp/ps3scale-profile-apply-test/wm_ingame"' \
   -I"$ROOT/include" \
+  "$ROOT/source/core/catalog.c" \
   "$ROOT/source/ps3/profile_apply.c" \
   "$ROOT/tests/test_profile_apply.c" \
   -o "$OUT/test_profile_apply"
