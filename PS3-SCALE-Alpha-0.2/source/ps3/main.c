@@ -6617,8 +6617,10 @@ static void draw_details(void)
                                     "TRIANGLE: DOWNLOAD CONFIG") :
                                    "NO CONFIG MATCH"), 1);
     draw_soft_button(282.0f, 400.0f, 250.0f, 44.0f,
-                     game_is_ps3(game) ? "SQUARE: FPS CONTROL" :
-                                         "SQUARE: PS2 ENHANCER", 0);
+                     game_is_ps3(game) ?
+                     (profile_native_60 ? "NATIVE 60 FPS INFO" :
+                                         "SQUARE: FPS CONTROL") :
+                     "SQUARE: PS2 ENHANCER", 0);
     draw_soft_button(544.0f, 400.0f, 290.0f, 44.0f,
                      start_label, 0);
     set_ui_font_size(7, 11);
@@ -8444,7 +8446,10 @@ int main(int argc, char *argv[])
                     const ps3scale_profile_t *profile =
                         profile_for_game(selected_game());
                     g_profile_confirm_pending = 0;
-                    if (profile)
+                    if (profile && ps3scale_profile_is_native_60(profile))
+                        set_details_message(
+                            "NATIVE 60 FPS TITLE ADVISORY. NO PATCH REQUIRED.");
+                    else if (profile)
                         set_details_message("EXACT ONLINE PROFILE FOUND. REVIEW BEFORE INSTALL.");
                     else if (selected_game() &&
                              (selected_game()->kind == PS3SCALE_GAME_PS2_ISO ||
@@ -8490,9 +8495,16 @@ int main(int argc, char *argv[])
             } else {
                 if (square && !old_square && game) {
                     if (game_is_ps3(game)) {
-                        g_profile_confirm_pending = 0;
-                        g_fps_control_selection = 0;
-                        g_screen = SCREEN_FPS_CONTROL;
+                        if (profile && ps3scale_profile_is_native_60(profile)) {
+                            set_details_message(
+                                "NATIVE 60 FPS TITLE ADVISORY. NO PATCH CONTROLS REQUIRED.");
+                        } else if (profile) {
+                            g_profile_confirm_pending = 0;
+                            g_fps_control_selection = 0;
+                            g_screen = SCREEN_FPS_CONTROL;
+                        } else {
+                            set_details_message("NO EXACT FPS PROFILE FOR THIS GAME UPDATE.");
+                        }
                     } else if (game->kind == PS3SCALE_GAME_PS2_ISO ||
                                game->kind == PS3SCALE_GAME_PS2_CLASSIC) {
                         g_ps2_config_manager_selection = 0;
@@ -8511,6 +8523,9 @@ int main(int argc, char *argv[])
                     } else if (game && game_is_ps3(game)) {
                         if (!profile) {
                             set_details_message("NO EXACT FPS PROFILE FOR THIS GAME UPDATE.");
+                        } else if (ps3scale_profile_is_native_60(profile)) {
+                            set_details_message(
+                                "NATIVE 60 FPS TITLE ADVISORY. NO MEMORY PATCH REQUIRED.");
                         } else if (!ps3scale_profile_is_auto_apply_eligible(profile)) {
                             set_details_message(
                                 "MANUAL-ONLY OR NOT REAL-PS3-TESTED. REVIEW IN FPS CONTROL.");
