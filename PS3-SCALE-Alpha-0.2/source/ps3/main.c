@@ -3578,6 +3578,11 @@ static void apply_ps2_local_profile(void)
         return;
     }
 
+    if (g_ps2_config_manager_selection == 11) {
+        export_ps2_hardware_test_report();
+        return;
+    }
+
     refresh_ps2_config_manager_cache();
     if (g_ps2_cache_mismatch) {
         snprintf(g_ps2_config_manager_message,
@@ -3992,6 +3997,7 @@ static void export_ps2_hardware_test_report(void)
     const char *rollback_state;
     const char *cache_state;
     const char *serial;
+    char elf_hash_text[16];
     const char *fps_state;
     const char *widescreen_state;
     const char *p480_state;
@@ -4019,6 +4025,11 @@ static void export_ps2_hardware_test_report(void)
          "NO MISMATCH DETECTED; CACHE MAY NOT EXIST YET");
     serial = g_ps2_patch_probe_valid == 1 ? g_ps2_patch_serial :
         (game->disc_id[0] ? game->disc_id : "NOT AVAILABLE");
+    if (g_ps2_patch_probe_valid == 1)
+        snprintf(elf_hash_text, sizeof(elf_hash_text), "%08lX",
+                 (unsigned long)g_ps2_patch_elf_hash);
+    else
+        snprintf(elf_hash_text, sizeof(elf_hash_text), "NOT AVAILABLE");
     fps_state = g_ps2_patch_probe_valid == 1 ?
         (g_ps2_patch_fps_available ? "EXACT MATCH" : "NO EXACT MATCH") :
         "UNAVAILABLE";
@@ -4093,7 +4104,7 @@ static void export_ps2_hardware_test_report(void)
             g_hardware_info.build_number : 0u),
         ps2_netemu_iso_supported() ? "ENABLED" : "DISABLED",
         serial,
-        g_ps2_patch_probe_valid == 1 ? "AVAILABLE" : "NOT AVAILABLE",
+        elf_hash_text,
         fps_state, widescreen_state, p480_state,
         config_state,
         (unsigned long)g_ps2_config_manager_target_size,
@@ -4224,11 +4235,6 @@ static void perform_ps2_config_manager_action(void)
             start_ps2_config_download();
         }
         refresh_ps2_config_manager_cache();
-        return;
-    }
-
-    if (g_ps2_config_manager_selection == 11) {
-        export_ps2_hardware_test_report();
         return;
     }
 
