@@ -3156,7 +3156,7 @@ static void start_selected_game(void)
         script_state = profile_script_state_for_game(game, profile);
 
         if (script_state == -2) {
-            /* Remove only a PS3 SCALE-owned stale V1/V2 script. */
+            /* Remove only a PS3 SCALE-owned stale V1/V2/V3 script. */
             cleanup_result = ps3scale_profile_script_remove(game->title_id);
             if (cleanup_result == -2) {
                 set_details_message(
@@ -3200,6 +3200,12 @@ static void start_selected_game(void)
         if (ps2_config && ps2_config_target_exists(game, ps2_config))
             set_details_message(
                 "VERIFIED PS2 CONFIG READY. MOUNTING ISO WITH NETEMU.");
+        else if (ps2_config && skip_ps2_auto_config)
+            set_details_message(
+                "CONFIG NOT INSTALLED. MOUNTING WITH ORIGINAL/DEFAULT NETEMU CONFIG.");
+        else if (ps2_config)
+            set_details_message(
+                "EXACT CONFIG NOT INSTALLED. MOUNTING WITH DEFAULT NETEMU CONFIG.");
         else
             set_details_message(
                 "NO EXACT PS2 CONFIG. MOUNTING WITH DEFAULT NETEMU CONFIG.");
@@ -8456,13 +8462,25 @@ int main(int argc, char *argv[])
                     } else if (game &&
                                (game->kind == PS3SCALE_GAME_PS2_ISO ||
                                 game->kind == PS3SCALE_GAME_PS2_CLASSIC)) {
-                        if (ps2_config_for_game(game))
-                            start_ps2_config_download();
-                        else if (game->kind == PS3SCALE_GAME_PS2_ISO) {
-                            g_config_preview = !g_config_preview;
-                            set_details_message("NO VERIFIED CONFIG. THIS IS PREVIEW ONLY.");
-                        } else {
-                            set_details_message("NO VERIFIED ENC CONFIG FOR THIS TITLE ID.");
+                        {
+                            const ps3scale_ps2_config_entry_t *entry =
+                                ps2_config_for_game(game);
+                            if (entry && ps2_config_target_exists(game, entry)) {
+                                set_details_message(
+                                    "EXACT PS2 CONFIG ALREADY INSTALLED. USE CROSS TO START.");
+                            } else if (entry) {
+                                start_ps2_config_download();
+                            } else if (game->kind == PS3SCALE_GAME_PS2_ISO) {
+                                g_config_preview = !g_config_preview;
+                                set_details_message(
+                                    "NO VERIFIED CONFIG. THIS IS PREVIEW ONLY.");
+                            } else {
+                                set_details_message(
+                                    "NO VERIFIED ENC CONFIG FOR THIS TITLE ID.");
+                            }
+                        }
+                        /* PS2 config action handled above. */
+                        if (0) {
                         }
                     }
                 }
