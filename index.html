@@ -275,7 +275,8 @@ const EXPECTED_LOBBY_API={
   startedMatchDiscRetry:"same-confirmed-fingerprint-only",
   gameplayTransport:"retroarch-netplay",
   psnRequired:false,
-  maxPlayersPerRoom:4
+  maxPlayersPerRoom:4,
+  roomNamespace:"preview-isolated"
 };
 async function checkHealth(){
   try{
@@ -284,7 +285,8 @@ async function checkHealth(){
       h.startedMatchDiscRetry===EXPECTED_LOBBY_API.startedMatchDiscRetry&&
       h.gameplayTransport===EXPECTED_LOBBY_API.gameplayTransport&&
       h.psnRequired===EXPECTED_LOBBY_API.psnRequired&&
-      h.maxPlayersPerRoom===EXPECTED_LOBBY_API.maxPlayersPerRoom;
+      h.maxPlayersPerRoom===EXPECTED_LOBBY_API.maxPlayersPerRoom&&
+      h.roomNamespace===EXPECTED_LOBBY_API.roomNamespace;
     const configured=h.ok&&h.storageConfigured&&h.tokenConfigured;
     const ok=configured&&compatible;
     setHealth(ok,ok?"LOBBY READY":compatible?"API SETUP INCOMPLETE":"CLIENT UPDATE REQUIRED");

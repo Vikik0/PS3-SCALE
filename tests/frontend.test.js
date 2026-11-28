@@ -21,7 +21,8 @@ test("browser lobby health requires the same native API contract", () => {
     'startedMatchDiscRetry:"same-confirmed-fingerprint-only"',
     'gameplayTransport:"retroarch-netplay"',
     "psnRequired:false",
-    "maxPlayersPerRoom:4"
+    "maxPlayersPerRoom:4",
+    'roomNamespace:"preview-isolated"'
   ]) assert.ok(health.includes(contract), "missing browser health contract: " + contract);
   assert.match(health, /CLIENT UPDATE REQUIRED/);
   assert.match(health, /configured&&compatible/);

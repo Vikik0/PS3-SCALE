@@ -60,6 +60,10 @@ int main(void)
     expect_rejected(altered, "storage or guest-token");
 
     snprintf(altered, sizeof(altered), "%s", valid_health);
+    replace_once(altered, sizeof(altered), "\"roomNamespace\":\"preview-isolated\"", "\"roomNamespace\":\"default\"");
+    expect_rejected(altered, "isolated Preview room namespace");
+
+    snprintf(altered, sizeof(altered), "%s", valid_health);
     replace_once(altered, sizeof(altered), "\"psnRequired\":false", "\"psnRequired\":true");
     expect_rejected(altered, "account requirements");
 

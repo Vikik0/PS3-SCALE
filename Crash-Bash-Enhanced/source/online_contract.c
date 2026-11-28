@@ -20,7 +20,7 @@ static int read_string(const char *json, const cb_json_token *tokens, int count,
 int cb_online_health_contract_valid(const char *json, char *error, size_t error_size)
 {
     cb_json_token tokens[CB_HEALTH_TOKEN_COUNT];
-    char version[16], retry_contract[64], transport[32];
+    char version[16], retry_contract[64], transport[32], room_namespace[32];
     int count, ok, storage, secret, psn_required, max_players;
 
     if (!json) {
@@ -62,6 +62,13 @@ int cb_online_health_contract_valid(const char *json, char *error, size_t error_
         strcmp(transport, CB_ONLINE_GAMEPLAY_TRANSPORT) != 0) {
         contract_error(error, error_size,
                        "Lobby API gameplay transport is incompatible with this PS3 package.");
+        return -1;
+    }
+    if (read_string(json, tokens, count, "roomNamespace",
+                    room_namespace, sizeof(room_namespace)) < 0 ||
+        strcmp(room_namespace, CB_ONLINE_ROOM_NAMESPACE) != 0) {
+        contract_error(error, error_size,
+                       "This PS3 preview package requires the isolated Preview room namespace.");
         return -1;
     }
 

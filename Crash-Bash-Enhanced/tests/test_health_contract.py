@@ -26,10 +26,13 @@ for macro, field in (
 assert "cb_online_health_contract_valid(response, error, error_size)" in online
 assert "CB_ONLINE_EXPECTED_MAX_PLAYERS 4" in contract
 assert "psnRequired: false" in health
+assert 'roomNamespace: process.env.VERCEL_ENV === "preview" ? "preview-isolated" : "default"' in health
+assert 'CB_ONLINE_ROOM_NAMESPACE "preview-isolated"' in contract
 for field, value in (
     ("version", version.group(1)),
     ("startedMatchDiscRetry", re.search(r'#define CB_ONLINE_STARTED_DISC_RETRY_CONTRACT "([^"]+)"', contract).group(1)),
     ("gameplayTransport", re.search(r'#define CB_ONLINE_GAMEPLAY_TRANSPORT "([^"]+)"', contract).group(1)),
+    ("roomNamespace", re.search(r'#define CB_ONLINE_ROOM_NAMESPACE "([^"]+)"', contract).group(1)),
 ):
     assert f'{field}:"{value}"' in frontend, f"Browser {field} contract must match the native package"
 assert "psnRequired:false" in frontend
