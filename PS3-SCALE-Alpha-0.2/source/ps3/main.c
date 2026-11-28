@@ -3091,6 +3091,7 @@ static void start_selected_game(void)
     const ps3scale_profile_t *profile = NULL;
     const ps3scale_ps2_config_entry_t *ps2_config = NULL;
     int script_state = 0;
+    int native_60_advisory = 0;
     int rc;
     int cleanup_result;
     int force_unmodified = g_force_unmodified_launch;
@@ -3157,6 +3158,7 @@ static void start_selected_game(void)
 
     if (!is_ps2_iso && !force_unmodified) {
         profile = profile_for_game(game);
+        native_60_advisory = ps3scale_profile_is_native_60(profile);
         script_state = profile_script_state_for_game(game, profile);
 
         if (script_state == -2) {
@@ -3176,8 +3178,12 @@ static void start_selected_game(void)
 
         if (profile && !ps3scale_profile_is_auto_apply_eligible(profile)) {
             profile = NULL;
-            set_details_message(
-                "PROFILE NEEDS MANUAL REVIEW. STARTING GAME WITHOUT AUTO PATCH.");
+            if (native_60_advisory)
+                set_details_message(
+                    "TITLE LISTED AS NATIVE 60 FPS. NO MEMORY PATCH REQUIRED.");
+            else
+                set_details_message(
+                    "PROFILE NEEDS MANUAL REVIEW. STARTING GAME WITHOUT AUTO PATCH.");
         }
 
         /* CROSS/START arms only exact-version, community-tested single-write
@@ -3215,6 +3221,9 @@ static void start_selected_game(void)
                 "NO EXACT PS2 CONFIG. MOUNTING WITH DEFAULT NETEMU CONFIG.");
     } else if (script_state == 1) {
         set_details_message("STARTING GAME WITH ONE-LAUNCH PROFILE.");
+    } else if (native_60_advisory) {
+        set_details_message(
+            "NATIVE 60 FPS TITLE ADVISORY. STARTING WITHOUT MEMORY PATCH.");
     } else if (force_unmodified) {
         set_details_message("PROFILE NOT APPLIED. STARTING GAME UNMODIFIED.");
     } else if (profile) {
