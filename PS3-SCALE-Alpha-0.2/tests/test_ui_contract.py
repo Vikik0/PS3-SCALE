@@ -648,7 +648,25 @@ catalog_src = catalog_source.read_text(encoding="utf-8")
 assert "valid_title_id" in catalog_src
 assert "valid_app_version" in catalog_src
 assert "valid_patch_list" in catalog_src
+assert "A_HARDWARE_TESTED" in catalog_src
+assert "B_COMMUNITY_MANUAL" in catalog_src
+assert "parse_delay_seconds" in catalog_src
+assert "profile->delay_seconds <= 600u" in catalog_src
 assert "Duplicate exact identity is ambiguous" in catalog_src
+
+profile_db_path = source_path.parent.parent.parent / "data" / "online_profiles.tsv"
+profile_rows = [line.split("\\t") for line in
+                profile_db_path.read_text(encoding="utf-8").splitlines()
+                if line and not line.startswith("#")]
+assert len(profile_rows) == 51
+assert all(len(row) == 9 for row in profile_rows)
+assert sum(row[4] == "A_HARDWARE_TESTED" for row in profile_rows) == 34
+assert sum(row[4] == "B_COMMUNITY_MANUAL" for row in profile_rows) == 17
+assert any(row[0] == "BLUS30262" and row[1] == "01.01" and
+           row[4] == "A_HARDWARE_TESTED" for row in profile_rows)
+assert any(row[0] == "BLUS31201" and row[1] == "01.03" and
+           row[4] == "B_COMMUNITY_MANUAL" and row[5].count(";") == 1
+           for row in profile_rows)
 
 profile_source = source_path.with_name("profile_apply.c").read_text(encoding="utf-8")
 assert "PS3SCALE_SCRIPT_HEADER_V1" in profile_source
