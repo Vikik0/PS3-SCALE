@@ -234,8 +234,8 @@ static int parse_profile_line(char *line, ps3scale_profile_t *profile)
             return -1;
     } else if (strcmp(fields[4], "B_COMMUNITY_MANUAL") != 0 &&
                strcmp(fields[4], "NATIVE_60_ADVISORY") != 0) {
-        /* Reference-only rows may advertise a known route without inventing
-           expected bytes. They can never be eligible for automatic apply. */
+        /* Manual reference and native-60 advisory rows may omit a guarded
+           signature. Neither trust tier can ever be auto-applied. */
         return -1;
     }
 
