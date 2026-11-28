@@ -384,6 +384,7 @@ assert "CROSS: START GAME" in library_ui
 assert "SQUARE: FPS CONTROL" in library_ui
 assert "NATIVE 60 FPS ADVISORY - NO PATCH" in library_ui
 assert "NATIVE 60 FPS INFO" in library_ui
+assert "TITLE ID-LEVEL NATIVE FPS ADVISORY" in library_ui
 assert "NATIVE 60 FPS TITLE ADVISORY. NO MEMORY PATCH REQUIRED." in src
 assert "ps3scale_profile_is_native_60" in src
 
