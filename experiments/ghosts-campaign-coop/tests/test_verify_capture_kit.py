@@ -24,6 +24,9 @@ REQUIRED = (
     "Reports/PHASE123_VALIDATION.json",
     "Tools/ps3mapi/build_behavior_samples.py",
     "Tools/ps3mapi/CAMPAIGN_BEHAVIOR_MEASUREMENTS_TEMPLATE.json",
+    "Docs/PHASE124_CAMERA_HUD_BEHAVIOR_GATE.md",
+    "Reports/PHASE124_REPORT_AR.md",
+    "Reports/PHASE124_VALIDATION.json",
 )
 
 
@@ -120,6 +123,18 @@ def write_package(root: Path):
         root / "Reports" / "PHASE123_VALIDATION.json",
     )
     shutil.copy2(
+        source_root / "docs" / "phase124-camera-hud-behavior-gate.md",
+        docs / "PHASE124_CAMERA_HUD_BEHAVIOR_GATE.md",
+    )
+    shutil.copy2(
+        source_root / "reports" / "PHASE124_REPORT_AR.md",
+        root / "Reports" / "PHASE124_REPORT_AR.md",
+    )
+    shutil.copy2(
+        source_root / "reports" / "PHASE124_VALIDATION.json",
+        root / "Reports" / "PHASE124_VALIDATION.json",
+    )
+    shutil.copy2(
         source_root / "reports" / "PHASE122_REPORT_AR.md",
         root / "Reports" / "PHASE122_REPORT_AR.md",
     )
@@ -175,6 +190,7 @@ class CaptureKitVerifierTests(unittest.TestCase):
         self.assertTrue(summary["phase118_trigger_inventory_verified"])
         self.assertTrue(summary["phase122_behavioral_evidence_gate_verified"])
         self.assertTrue(summary["phase123_input_behavior_binding_verified"])
+        self.assertTrue(summary["phase124_camera_hud_behavior_gate_verified"])
         self.assertTrue(summary["runtime_analyzer_dependencies_verified"])
 
     def test_missing_runtime_analyzer_dependency_is_rejected(self):
@@ -373,6 +389,19 @@ class CaptureKitVerifierTests(unittest.TestCase):
             self._refresh_manifest(root)
             errors, _ = validate_package(root)
         self.assertTrue(any("Phase 123" in error and "physical PS3" in error for error in errors))
+
+
+    def test_phase124_cannot_claim_native_campaign_player_two(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            write_package(root)
+            report_path = root / "Reports" / "PHASE124_VALIDATION.json"
+            report = json.loads(report_path.read_text(encoding="utf-8"))
+            report["runtime_boundary"]["native_campaign_player_two_proven"] = True
+            report_path.write_text(json.dumps(report), encoding="utf-8")
+            self._refresh_manifest(root)
+            errors, _ = validate_package(root)
+        self.assertIn("Phase 124 must keep Campaign Player 2 at NOT_PROVEN", errors)
 
 
 if __name__ == "__main__":

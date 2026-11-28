@@ -24,6 +24,9 @@ REQUIRED_FILES = (
     "Reports/PHASE123_VALIDATION.json",
     "Tools/ps3mapi/build_behavior_samples.py",
     "Tools/ps3mapi/CAMPAIGN_BEHAVIOR_MEASUREMENTS_TEMPLATE.json",
+    "Docs/PHASE124_CAMERA_HUD_BEHAVIOR_GATE.md",
+    "Reports/PHASE124_REPORT_AR.md",
+    "Reports/PHASE124_VALIDATION.json",
 )
 
 RUNTIME_ANALYZER_REQUIRED_FILES = (
@@ -301,6 +304,54 @@ def _validate_phase123_boundary(root: Path) -> list[str]:
 
 
 
+
+def _validate_phase124_camera_hud_gate(root: Path) -> list[str]:
+    report_path = root / "Reports" / "PHASE124_VALIDATION.json"
+    doc_path = root / "Docs" / "PHASE124_CAMERA_HUD_BEHAVIOR_GATE.md"
+    validator_path = root / "Tools" / "ps3mapi" / "validate_campaign_player_pair_capture.py"
+    paths = (report_path, doc_path, validator_path)
+    if not any(path.exists() for path in paths):
+        return []
+    missing = [str(path.relative_to(root)) for path in paths if not path.is_file()]
+    if missing:
+        return ["Phase 124 camera/HUD gate package is incomplete: " + ", ".join(missing)]
+    try:
+        report = json.loads(report_path.read_text(encoding="utf-8"))
+        doc = doc_path.read_text(encoding="utf-8")
+        validator = validator_path.read_text(encoding="utf-8")
+    except (OSError, json.JSONDecodeError) as exc:
+        return [f"Phase 124 camera/HUD gate could not be read: {exc}"]
+
+    errors = []
+    if report.get("phase") != 124 or report.get("status") != "IMPLEMENTED":
+        errors.append("Phase 124 report must identify the implemented phase")
+    checks = report.get("checks", {})
+    for key in (
+        "camera_origin_vectors_required_for_camera_gate",
+        "controlled_players_camera_must_move",
+        "other_players_camera_must_remain_stationary",
+        "hud_prompt_owner_and_local_client_checked",
+        "hud_prompt_visible_only_for_controlled_player",
+        "missing_measurements_fail_closed",
+        "legacy_capture_compatibility_preserved",
+        "native_campaign_player_two_never_auto_proven",
+        "evidence_authenticity_boundary_preserved",
+    ):
+        if checks.get(key) is not True:
+            errors.append(f"Phase 124 report check must be true: {key}")
+    boundary = report.get("runtime_boundary", {})
+    if boundary.get("physical_ps3_tested") is not False:
+        errors.append("Phase 124 must not claim a physical PS3 test")
+    if boundary.get("native_campaign_player_two_proven") is not False or boundary.get("player_two") != "NOT_PROVEN":
+        errors.append("Phase 124 must keep Campaign Player 2 at NOT_PROVEN")
+    if "independent_camera_motion_validated" not in validator or "independent_hud_prompt_behavior_validated" not in validator:
+        errors.append("Phase 124 validator outputs are missing from the packaged code")
+    if "NOT_PROVEN" not in doc or "does not authenticate" not in doc.lower():
+        errors.append("Phase 124 document must preserve the NOT_PROVEN and unauthenticated evidence boundary")
+    return errors
+
+
+
 def validate_package(root: Path) -> tuple[list[str], dict]:
     root = Path(root).resolve()
     manifest_path = root / "MANIFEST.json"
@@ -393,6 +444,13 @@ def validate_package(root: Path) -> tuple[list[str], dict]:
         and (root / "Docs" / "PHASE123_INPUT_BEHAVIOR_BINDING.md").is_file()
         and not phase123_errors
     )
+    phase124_errors = _validate_phase124_camera_hud_gate(root)
+    errors.extend(phase124_errors)
+    phase124_verified = (
+        (root / "Reports" / "PHASE124_VALIDATION.json").is_file()
+        and (root / "Docs" / "PHASE124_CAMERA_HUD_BEHAVIOR_GATE.md").is_file()
+        and not phase124_errors
+    )
 
     summary = {
         "package": manifest.get("package"),
@@ -407,6 +465,7 @@ def validate_package(root: Path) -> tuple[list[str], dict]:
         "phase118_trigger_inventory_verified": phase118_verified,
         "phase122_behavioral_evidence_gate_verified": phase122_verified,
         "phase123_input_behavior_binding_verified": phase123_verified,
+        "phase124_camera_hud_behavior_gate_verified": phase124_verified,
         "runtime_analyzer_dependencies_verified": runtime_analyzer_verified,
     }
     return errors, summary

@@ -89,6 +89,8 @@ def make_project(root: Path):
         "PHASE122_VALIDATION.json",
         "PHASE123_REPORT_AR.md",
         "PHASE123_VALIDATION.json",
+        "PHASE124_REPORT_AR.md",
+        "PHASE124_VALIDATION.json",
     ):
         shutil.copy2(source_root / "reports" / filename, reports / filename)
     docs = root / "docs"
@@ -101,6 +103,7 @@ def make_project(root: Path):
         "phase121-cross-platform-kit-import-shim.md",
         "phase122-behavioral-evidence-gate.md",
         "phase123-input-behavior-binding.md",
+        "phase124-camera-hud-behavior-gate.md",
     ):
         shutil.copy2(source_root / "docs" / filename, docs / filename)
     for filename in (
@@ -218,6 +221,9 @@ class CaptureKitBuilderTests(unittest.TestCase):
                 self.assertTrue(any(name.endswith("/Docs/PHASE123_INPUT_BEHAVIOR_BINDING.md") for name in names))
                 self.assertTrue(any(name.endswith("/Reports/PHASE123_REPORT_AR.md") for name in names))
                 self.assertTrue(any(name.endswith("/Reports/PHASE123_VALIDATION.json") for name in names))
+                self.assertTrue(any(name.endswith("/Docs/PHASE124_CAMERA_HUD_BEHAVIOR_GATE.md") for name in names))
+                self.assertTrue(any(name.endswith("/Reports/PHASE124_REPORT_AR.md") for name in names))
+                self.assertTrue(any(name.endswith("/Reports/PHASE124_VALIDATION.json") for name in names))
                 self.assertTrue(any(name.endswith("/Tools/ps3mapi/build_behavior_samples.py") for name in names))
                 self.assertTrue(any(name.endswith("/Tools/ps3mapi/CAMPAIGN_BEHAVIOR_MEASUREMENTS_TEMPLATE.json") for name in names))
                 self.assertTrue(any(name.endswith("/Reports/PHASE122_REPORT_AR.md") for name in names))
