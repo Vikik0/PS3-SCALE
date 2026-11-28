@@ -62,7 +62,8 @@ The log records a request, not proof of a successful memory write. webMAN's patc
 ### Profile database
 
 - 34 single-write profiles are marked `A_HARDWARE_TESTED`: community-reported real-PS3 test, exact ID/version and usable expected bytes.
-- 17 entries are marked `B_COMMUNITY_MANUAL`: version/source conflicts, reported side effects, missing real-hardware confirmation, or multi-write requirements.
+- 33 entries are marked `B_COMMUNITY_MANUAL`: version/source conflicts, reported side effects, missing expected-original bytes, or multi-write requirements.
+- Reference-only entries with no published original-byte signature are retained for visibility but cannot be automatically applied.
 - Legacy eight-column catalog rows remain readable and default to a 120-second delay.
 - New nine-column rows carry an explicit delay from 0 to 600 seconds.
 - Multi-write profiles are never automatically applied in this build.
