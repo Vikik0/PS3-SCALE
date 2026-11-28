@@ -8,9 +8,10 @@ const {
   cleanDisplayName,
   bearerToken
 } = require("./_lib/security");
+const { roomPrefixForEnvironment } = require("./_lib/room-namespace");
 
 const ACCESS = "private";
-const PREFIX = "cb-rooms/";
+const PREFIX = roomPrefixForEnvironment(process.env);
 const ROOM_TTL_MS = 30 * 60 * 1000;
 const PLAYER_TTL_MS = 10 * 60 * 1000;
 const READY_TTL_MS = 90 * 1000;

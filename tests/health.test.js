@@ -44,4 +44,27 @@ test("health endpoint reports lobby readiness without claiming gameplay transpor
   assert.equal(response.body.psnRequired, false);
   assert.equal(response.body.maxPlayersPerRoom, 4);
   assert.equal(response.body.gameplayTransport, "retroarch-netplay");
+  assert.equal(response.body.roomNamespace, "default");
+});
+
+test("health endpoint identifies an isolated Preview room namespace", () => {
+  const previous = process.env.VERCEL_ENV;
+  process.env.VERCEL_ENV = "preview";
+  const response = {
+    statusCode: 0,
+    headers: {},
+    body: null,
+    setHeader(key, value) { this.headers[key] = value; return this; },
+    status(code) { this.statusCode = code; return this; },
+    json(value) { this.body = value; return this; }
+  };
+
+  try {
+    handler({}, response);
+    assert.equal(response.statusCode, 200);
+    assert.equal(response.body.roomNamespace, "preview-isolated");
+  } finally {
+    if (previous === undefined) delete process.env.VERCEL_ENV;
+    else process.env.VERCEL_ENV = previous;
+  }
 });

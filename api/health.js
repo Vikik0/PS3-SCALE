@@ -6,6 +6,7 @@ module.exports = function handler(_req, res) {
     ok: true,
     service: "Crash Bash Enhanced lobby",
     version: "0.8.8",
+    roomNamespace: process.env.VERCEL_ENV === "preview" ? "preview-isolated" : "default",
     roomTtlMinutes: 30,
     playerTtlMinutes: 10,
     minimumReadyPlayers: 2,
