@@ -322,7 +322,7 @@ int ps3scale_webman_ensure_ps3mapi(void)
                         response, sizeof(response), 0) != 0)
         return -1;
 
-    for (attempt = 0; attempt < 24; attempt++) {
+    for (attempt = 0; attempt < 12; attempt++) {
         if (ps3scale_webman_ps3mapi_available() == 0)
             return 0;
         usleep(250000);
