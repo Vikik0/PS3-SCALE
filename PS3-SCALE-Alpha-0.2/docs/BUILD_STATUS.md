@@ -1,13 +1,28 @@
-# Build status — PS3 SCALE Alpha 0.37
+# Build status — PS3 SCALE Alpha 0.39
 
 ## Current development head
 
 - Branch: `feature/ps2-enhancement-engine`
 - Pull request: Draft PR #20, targeting `design/splash-transitions-ui-v6`
-- Application version shown in the UI: `ALPHA 0.37`
-- Package metadata: `APP_VER=00.37`, `VERSION=00.37`
+- Application version shown in the UI: `ALPHA 0.39`
+- Package metadata: `APP_VER=00.39`, `VERSION=00.39`
 - Package title ID: `PS3SCALE1`
-- Source commit used for the Alpha 0.37 package: `80cf76b2c962bbde392bc14e20ce9ef7cbf166e5`
+- Source branch: `feature/ps2-enhancement-engine`
+- Current source head: `2204c540452416143d35a9f2b76625e21523ddc8`
+- CI build: pending; do not distribute this revision until Host tests and ELF/SELF/PKG validation pass.
+
+## Alpha 0.39 — one-button optimizer pipeline (validation pending)
+
+- Automatic PS3 profile eligibility now requires `A_HARDWARE_TESTED`, exact Title ID + APP_VER and exactly one guarded write.
+- 34 community real-PS3-tested profiles are eligible; 17 conflicting, unverified or multi-write profiles remain manual-only.
+- Added a 120-second delayed one-launch webMAN script, split into two-second waits, with XMB and active-Title-ID abort guards.
+- Added a profile apply log. It records that the guarded request was sent; it does not claim post-write memory verification.
+- PS3MAPI is started through webMAN automatically when it is not already active.
+- CROSS on a PS2 ISO now downloads the exact serial/hardware CONFIG, validates it, backs up the original and installs atomically before launching. Unexpected CONFIG/rollback changes stop the launch.
+- Added the PSUF real-PS3-tested Need for Speed Rivals 01.03 two-write profile as manual-only; Wheelman 01.01 is promoted to the one-write trusted tier.
+- Added ten exact-version community-tested profiles and documented source conflicts/manual-only decisions.
+- Research notes: `docs/PS3_OPTIMIZER_RESEARCH.md`.
+- Host tests and full PS3 build: **PENDING**. Physical-console testing: **NOT DONE**.
 
 ## Alpha 0.37 — PS2 hardware-test report export
 
