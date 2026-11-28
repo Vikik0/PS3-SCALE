@@ -6584,7 +6584,7 @@ static void draw_details(void)
                                  "TRIANGLE: REVIEW PROFILE") :
                                 "NO EXACT FPS PROFILE") :
                      (ps2_config ? (ps2_config_exists ?
-                                    "CONFIG ALREADY INSTALLED" :
+                                    "EXISTING CONFIG PRESERVED" :
                                     "TRIANGLE: DOWNLOAD CONFIG") :
                                    "NO CONFIG MATCH"), 1);
     draw_soft_button(282.0f, 400.0f, 250.0f, 44.0f,
