@@ -150,7 +150,7 @@ assert "service_profile_arm();" in main
 assert "sysThreadCreate(&g_profile_arm_thread" in src
 assert "find_installed_game(&g_profile_arm_game_target)" in src
 assert "find_installed_game(&g_game_launch_target)" in src
-assert "NO EXACT PROFILE. STARTING GAME UNMODIFIED." in src
+assert "NO SAFE EXACT PROFILE. STARTING GAME UNMODIFIED." in src
 assert "STARTING GAME UNMODIFIED" in src
 assert "APP VERSION:" in src
 assert "if (g_music_enabled) {" in main
