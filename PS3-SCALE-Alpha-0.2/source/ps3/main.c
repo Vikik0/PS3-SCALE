@@ -4883,12 +4883,43 @@ static void service_ps2_config_download(void)
     }
 }
 
-static int ps2_config_target_exists(const ps3scale_game_t *game,const ps3scale_ps2_config_entry_t *entry){
- char target[PS3SCALE_PATH_MAX],backup[PS3SCALE_PATH_MAX],bt[PS3SCALE_PATH_MAX],rollback[PS3SCALE_PATH_MAX],rt[PS3SCALE_PATH_MAX],dt[PS3SCALE_PATH_MAX];
- size_t max=PS3SCALE_PS2_CONFIG_MAX_BYTES;(void)entry;
- if(ps2_config_paths_for_game(game,target,sizeof(target),backup,sizeof(backup),bt,sizeof(bt),rollback,sizeof(rollback),rt,sizeof(rt),dt,sizeof(dt),&max)!=0)return 0;
- if(game&&game->kind==PS3SCALE_GAME_PS2_ISO&&!ps2_iso_cached_copy_matches_source(game))return 0;
- return ps3scale_ps2_config_store_probe(target,max,NULL)==1;
+static int ps2_config_target_exists(const ps3scale_game_t *game,
+                                    const ps3scale_ps2_config_entry_t *entry)
+{
+    char target[PS3SCALE_PATH_MAX];
+    char backup[PS3SCALE_PATH_MAX];
+    char backup_temp[PS3SCALE_PATH_MAX];
+    char rollback[PS3SCALE_PATH_MAX];
+    char rollback_temp[PS3SCALE_PATH_MAX];
+    char download_temp[PS3SCALE_PATH_MAX];
+    unsigned char config_data[PS3SCALE_PS2_CONFIG_MAX_BYTES];
+    size_t max_bytes = PS3SCALE_PS2_CONFIG_MAX_BYTES;
+    size_t config_size = 0;
+
+    if (!game || !entry ||
+        ps2_config_paths_for_game(game, target, sizeof(target),
+            backup, sizeof(backup), backup_temp, sizeof(backup_temp),
+            rollback, sizeof(rollback), rollback_temp, sizeof(rollback_temp),
+            download_temp, sizeof(download_temp), &max_bytes) != 0)
+        return 0;
+
+    if (game->kind == PS3SCALE_GAME_PS2_ISO &&
+        !ps2_iso_cached_copy_matches_source(game))
+        return 0;
+
+    if (ps3scale_ps2_config_store_probe(target, max_bytes,
+                                        &config_size) != 1 ||
+        config_size == 0 || config_size > sizeof(config_data))
+        return 0;
+
+    if (ps3scale_ps2_config_store_read(target, config_data,
+            sizeof(config_data), max_bytes, &config_size) != 0)
+        return 0;
+
+    /* A non-empty file is not enough: preserve only a syntactically valid
+       CONFIG of the exact hardware-selected database type. */
+    return ps3scale_ps2_config_validate_external(
+        config_data, config_size, entry->type) == 0;
 }
 
 static void refresh_details_cache(void)
