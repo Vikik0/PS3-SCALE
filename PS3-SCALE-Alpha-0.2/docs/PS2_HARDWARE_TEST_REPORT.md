@@ -4,6 +4,10 @@
 
 This report is the acceptance record for the PS2 Enhancer. A successful host test, ELF/SELF/PKG build, CONFIG write or exact game match is not proof of a working enhancement.
 
+## Exporting the report from PS3 SCALE
+
+Alpha 0.37 adds `EXPORT HARDWARE TEST REPORT` to the PS2 Enhancer menu. It writes a text report to `/dev_hdd0/game/PS3SCALE1/USRDIR/PS2_HARDWARE_TEST_REPORT.txt`. The file includes the detected console family/platform/firmware, selected ISO serial and ELF hash, candidate-match states, CONFIG/backup/rollback state, and blank fields for manual baseline-versus-patched measurements and regression checks. Copy the file from the PS3 HDD and fill in the measured results after testing. The application does not measure in-game FPS automatically; all candidates remain NOT TESTED until the physical acceptance procedure below is completed.
+
 ## Planned target device (reported project setup; not yet physically tested)
 
 - Device family: PS3 Slim.
