@@ -658,12 +658,14 @@ profile_db_path = source_path.parent.parent.parent / "data" / "online_profiles.t
 profile_rows = [line.split("\t") for line in
                 profile_db_path.read_text(encoding="utf-8").splitlines()
                 if line and not line.startswith("#")]
-assert len(profile_rows) == 51
+assert len(profile_rows) == 67
 assert all(len(row) == 9 for row in profile_rows)
 assert sum(row[4] == "A_HARDWARE_TESTED" for row in profile_rows) == 34
-assert sum(row[4] == "B_COMMUNITY_MANUAL" for row in profile_rows) == 17
+assert sum(row[4] == "B_COMMUNITY_MANUAL" for row in profile_rows) == 33
 assert any(row[0] == "BLUS30262" and row[1] == "01.01" and
            row[4] == "A_HARDWARE_TESTED" for row in profile_rows)
+assert any(row[0] == "BLES00759" and row[1] == "01.02" and
+           row[4] == "B_COMMUNITY_MANUAL" and row[5] == "" for row in profile_rows)
 assert any(row[0] == "BLUS31201" and row[1] == "01.03" and
            row[4] == "B_COMMUNITY_MANUAL" and row[5].count(";") == 1
            for row in profile_rows)
