@@ -6558,6 +6558,8 @@ static void draw_details(void)
     set_ui_font_size(6, 9);
     if (game_is_ps3(game) && profile) {
         draw_text(544.0f, 285.0f, 0x26794bff,
+                  profile_native_60 ?
+                  "TITLE ID-LEVEL NATIVE FPS ADVISORY" :
                   "EXACT TITLE ID / APP VERSION MATCH");
         snprintf(line, sizeof(line), "Profile: %.27s", profile->effect);
         draw_text(544.0f, 304.0f, 0x514b69ff, line);
