@@ -360,7 +360,7 @@ async function refreshRoom(){
     renderRoom();
     return true;
   }catch(e){
-    if(epoch!==state.sessionEpoch||token!==state.token||code!==state.code)return false;
+    if(epoch!==state.sessionEpoch||token!==state.token||code!==state.code||mutationSeq!==state.roomMutationSeq)return false;
     if([401,403,404,410].includes(e.status)){
       expireRoomSession(e.message||"Your room session expired. Join or create another battle.");
     }else{

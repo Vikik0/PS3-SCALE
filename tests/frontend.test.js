@@ -48,6 +48,8 @@ test("stale room refreshes cannot overwrite a newer READY or heartbeat response"
   assert.match(script, /roomMutationSeq:0/);
   assert.match(refresh, /const mutationSeq=state\.roomMutationSeq/);
   assert.match(refresh, /mutationSeq!==state\.roomMutationSeq/);
+  const refreshCatch = refresh.slice(refresh.indexOf("}catch(e){"));
+  assert.match(refreshCatch, /mutationSeq!==state\.roomMutationSeq/, "stale refresh errors must not expire or overwrite a newer room session");
   assert.match(mutation, /const mutationSeq=\+\+state\.roomMutationSeq/);
   assert.match(mutation, /state\.roomMutationSeq\+\+/);
 });
