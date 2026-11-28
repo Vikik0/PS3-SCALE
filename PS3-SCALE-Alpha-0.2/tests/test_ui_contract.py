@@ -132,8 +132,11 @@ assert "g_auto_launch_after_profile_arm" in src
 assert "g_auto_launch_target" in src
 auto_start = section("static void start_selected_game(void)\n{", "static void load_app_settings(void)")
 assert "confirm_profile_install();" in auto_start
-assert "B_COMMUNITY" in auto_start
-assert "profile->patch_count != 1" in auto_start
+assert "ps3scale_profile_is_auto_apply_eligible(profile)" in auto_start
+assert "g_ps2_auto_launch_after_config = 1" in auto_start
+assert "start_ps2_config_download();" in auto_start
+assert "ps2_config_target_exists(game, ps2_config)" in auto_start
+assert "NO EXACT PS2 CONFIG. MOUNTING WITH DEFAULT NETEMU CONFIG." in auto_start
 auto_service = section("static void service_profile_arm(void)\n{", "static void confirm_profile_install(void)")
 assert "start_selected_game();" in auto_service
 assert "ps3scale_profile_script_remove" in auto_service
@@ -142,6 +145,7 @@ assert "game_launch_worker" in src
 assert "service_game_launch();" in main
 assert "sysThreadCreate(&g_game_launch_thread" in src
 assert "profile_arm_worker" in src
+assert "ps3scale_webman_ensure_ps3mapi()" in src
 assert "service_profile_arm();" in main
 assert "sysThreadCreate(&g_profile_arm_thread" in src
 assert "find_installed_game(&g_profile_arm_game_target)" in src
@@ -524,16 +528,17 @@ assert "EXACT ONLINE PROFILE FOUND" in src
 assert "ONE-LAUNCH PROFILE ARMED. START THIS GAME." in src
 assert "CHECKING GAME VERSION, WEBMAN AND ARMING PROFILE." in src
 assert "APPLY: REVIEW + CONFIRM IN DETAILS" in src
-assert "STALE PROFILE SCRIPT. REMOVE IT BEFORE STARTING." in src
+assert "Old PS3 SCALE script will be cleaned." in src
 assert "MULTI-WRITE PROFILE DISABLED FOR AUTO APPLY SAFETY" in src
+assert "PS3MAPI COULD NOT START. PROFILE NOT ARMED." in src
 assert "cache_selected_online_profile" not in src
 assert "cache_all_online_profiles" not in src
 assert "profile_script_state_for_game" in src
-assert "profile ? profile->patches : NULL" in src
+assert "ps3scale_profile_script_state_for_profile(profile)" in src
 assert "EXACT GAME VERSION NOT FOUND. RESCAN OR MOUNT THE GAME." in src
-assert "MANUAL-ONLY PROFILE. ONE-LAUNCH APPLY IS NOT SUPPORTED." in src
-assert "B_COMMUNITY_MANUAL" in src
-assert 'profile && strcmp(profile->trust, "B_COMMUNITY") != 0' in src
+assert "MANUAL-ONLY OR NOT REAL-PS3-TESTED. REVIEW IN FPS CONTROL." in src
+assert "COMMUNITY HW-TESTED - AUTO APPLY ON CROSS" in src
+assert "ps3scale_profile_is_auto_apply_eligible(profile)" in src
 assert "WAIT FOR ONLINE DATABASE SYNC TO FINISH BEFORE STARTING." in src
 assert "WAIT FOR ONLINE DATABASE OR GAME ACTION TO FINISH." in src
 assert "WAIT FOR ONLINE DATABASE SYNC TO FINISH BEFORE STARTING." in src
@@ -1056,14 +1061,28 @@ details_cache = section("static void refresh_details_cache(void)",
                         "static int file_contains_text_readonly")
 assert "ps2_config_target_exists(game, ps2_config)" in details_cache
 assert "profile_script_state_for_game(game, profile)" in details_cache
+assert "selected_ps2_game_matches_target" in src
 assert "g_details_cache_valid = 1;" in details_cache
 assert "ps2_config_target_exists(game, ps2_config)" not in details_ui
 assert "profile_script_state_for_game(game, profile)" not in details_ui
 assert "CIRCLE / SELECT / LEFT: BACK" in details_ui
 assert "g_ps2_config_download_running" in details_ui
 assert "PS2 CONFIG: %u%%" in details_ui
+assert "CROSS: OPTIMIZE + START" in details_ui
+assert "CROSS: INSTALL CONFIG + START" in details_ui
+assert "Guarded patch delay" in details_ui
+assert "CROSS / START: OPTIMIZE + PLAY WHEN SAFE MATCHED" in details_ui
 
 # PS2 Enhancer uses only reviewed netemu CONFIG options and keeps the ISO read-only.
+ps2_auto_service = section("static void service_ps2_config_download(void)",
+                          "static int ps2_config_target_exists(")
+for token in ("selected_ps2_game_matches_target",
+              "g_ps2_auto_launch_after_config = 0",
+              "g_ps2_skip_auto_config_once = 1",
+              "start_selected_game();",
+              "CONFIG STATE NEEDS REVIEW"):
+    assert token in ps2_auto_service
+
 ps2_enhancer_ui = section("static void draw_ps2_config_manager(void)",
                           "static void draw_fps_control(void)")
 for token in ("PS2 ENHANCER", "NETEMU HARDWARE REQUIRED", "L2H PERFORMANCE (0x46)",
@@ -1100,6 +1119,9 @@ assert "ps3scale_atomic_file_write" in report_export
 fps_ui = section("static void draw_fps_control(void)",
                  "static void draw_settings(void)")
 assert "ps3scale_profile_patch_preview(line, sizeof(line), profile)" in fps_ui
+assert "ps3scale_profile_is_auto_apply_eligible(profile)" in fps_ui
+assert "delay %u sec." in fps_ui
+assert "AUTO APPLY DISABLED: NOT REAL-PS3-TESTED OR MULTI-WRITE." in fps_ui
 assert "PATCH PREVIEW: MULTI-WRITE / INVALID DATA - MANUAL ONLY." in fps_ui
 ps2_action = section("static void perform_ps2_config_manager_action(void)\n{",
                      "static int community_extension_is")
