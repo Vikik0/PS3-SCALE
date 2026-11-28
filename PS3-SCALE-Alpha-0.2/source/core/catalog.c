@@ -56,8 +56,28 @@ static int valid_source_url(const char *value)
 static int valid_trust(const char *value)
 {
     return value &&
-           (strcmp(value, "B_COMMUNITY") == 0 ||
+           (strcmp(value, "A_HARDWARE_TESTED") == 0 ||
+            strcmp(value, "B_COMMUNITY") == 0 ||
             strcmp(value, "B_COMMUNITY_MANUAL") == 0);
+}
+
+static int parse_delay_seconds(const char *value, unsigned *delay_seconds)
+{
+    unsigned long parsed;
+    char *end = NULL;
+    size_t i;
+
+    if (!value || !value[0] || !delay_seconds)
+        return -1;
+    for (i = 0; value[i]; i++) {
+        if (!isdigit((unsigned char)value[i]))
+            return -1;
+    }
+    parsed = strtoul(value, &end, 10);
+    if (!end || *end || parsed > 600ul)
+        return -1;
+    *delay_seconds = (unsigned)parsed;
+    return 0;
 }
 
 static int valid_app_version(const char *value)
@@ -165,46 +185,53 @@ static int valid_patch_list(const char *value, unsigned *patch_count)
 
 static int parse_profile_line(char *line, ps3scale_profile_t *profile)
 {
-    char *fields[8];
-    char *cursor = line;
-    size_t i;
+    char *fields[9];
+    char *cursor;
+    char *tab;
+    size_t count = 0;
+    unsigned patch_count = 0;
 
     if (!line || !profile)
         return -1;
 
-    for (i = 0; i < 7; i++) {
-        char *tab;
-        fields[i] = cursor;
-        tab = strchr(cursor, '\t');
-        if (!tab)
+    cursor = line;
+    fields[count++] = cursor;
+    while ((tab = strchr(cursor, '\t')) != NULL) {
+        if (count >= sizeof(fields) / sizeof(fields[0]))
             return -1;
         *tab = '\0';
         cursor = tab + 1;
+        fields[count++] = cursor;
     }
-    fields[7] = cursor;
-    if (strchr(fields[7], '\t'))
+
+    /* Eight-column legacy catalogs default to the safe two-minute load wait. */
+    if (count != 8 && count != 9)
+        return -1;
+    if (!valid_title_id(fields[0]) || !valid_app_version(fields[1]) ||
+        !valid_trust(fields[4]) || !valid_source_url(fields[7]) ||
+        valid_patch_list(fields[5], &patch_count) != 0)
         return -1;
 
     memset(profile, 0, sizeof(*profile));
-    if (copy_field(profile->title_id, sizeof(profile->title_id), fields[0]) ||
-        copy_field(profile->app_ver, sizeof(profile->app_ver), fields[1]) ||
-        copy_field(profile->title, sizeof(profile->title), fields[2]) ||
-        copy_field(profile->effect, sizeof(profile->effect), fields[3]) ||
-        copy_field(profile->trust, sizeof(profile->trust), fields[4]) ||
-        copy_field(profile->patches, sizeof(profile->patches), fields[5]) ||
-        copy_field(profile->notes, sizeof(profile->notes), fields[6]) ||
-        copy_field(profile->source_url, sizeof(profile->source_url), fields[7]))
+    if (copy_field(profile->title_id, sizeof(profile->title_id), fields[0]) != 0 ||
+        copy_field(profile->app_ver, sizeof(profile->app_ver), fields[1]) != 0 ||
+        copy_field(profile->title, sizeof(profile->title), fields[2]) != 0 ||
+        copy_field(profile->effect, sizeof(profile->effect), fields[3]) != 0 ||
+        copy_field(profile->trust, sizeof(profile->trust), fields[4]) != 0 ||
+        copy_field(profile->patches, sizeof(profile->patches), fields[5]) != 0 ||
+        copy_field(profile->notes, sizeof(profile->notes), fields[6]) != 0 ||
+        copy_field(profile->source_url, sizeof(profile->source_url), fields[7]) != 0)
         return -1;
 
-    strncpy(profile->region, ps3scale_game_region_name(profile->title_id),
-            sizeof(profile->region) - 1);
-    if (!valid_title_id(profile->title_id) ||
-        !valid_app_version(profile->app_ver) ||
-        !valid_trust(profile->trust) ||
-        !valid_source_url(profile->source_url) ||
-        valid_patch_list(profile->patches, &profile->patch_count) != 0)
-        return -1;
+    if (count == 9) {
+        if (parse_delay_seconds(fields[8], &profile->delay_seconds) != 0)
+            return -1;
+    } else {
+        profile->delay_seconds = 120u;
+    }
 
+    profile->patch_count = patch_count;
+    derive_region(profile->title_id, profile->region, sizeof(profile->region));
     return 0;
 }
 
@@ -314,6 +341,14 @@ const ps3scale_profile_t *ps3scale_catalog_match_game(
     if (!profile || strcmp(profile->region, game->region) != 0)
         return NULL;
     return profile;
+}
+
+int ps3scale_profile_is_auto_apply_eligible(const ps3scale_profile_t *profile)
+{
+    return profile &&
+           strcmp(profile->trust, "A_HARDWARE_TESTED") == 0 &&
+           profile->patch_count == 1u &&
+           profile->delay_seconds <= 600u;
 }
 
 size_t ps3scale_catalog_count_matches(
