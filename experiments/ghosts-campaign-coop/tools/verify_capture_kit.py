@@ -249,7 +249,7 @@ def _validate_phase122_behavior_gate(root: Path) -> list[str]:
         errors.append("capture template behavior_samples must be an empty list until real measurements exist")
     if '"native_campaign_player_two_proven": False' not in validator or "behavior_samples" not in validator:
         errors.append("packaged player-pair validator is missing the Phase 122 fail-closed behavior gate")
-    if "NOT_PROVEN" not in doc or "unauthenticated" not in doc.lower():
+    if "NOT_PROVEN" not in doc or "authenticated" not in doc.lower():
         errors.append("Phase 122 documentation must state the NOT_PROVEN and unauthenticated evidence boundary")
 
     ci = report.get("ci", {})

@@ -16,6 +16,9 @@ REQUIRED = (
     "Experimental_GSC_Not_Installed/ghc_campaign_local_session.gscbin",
     "PS3/dump_campaign_tu116.bat",
     "PS3/dump_multiplayer_tu116.bat",
+    "Docs/PHASE122_BEHAVIORAL_EVIDENCE_GATE.md",
+    "Reports/PHASE122_REPORT_AR.md",
+    "Reports/PHASE122_VALIDATION.json",
 )
 
 
@@ -95,6 +98,28 @@ def write_package(root: Path):
         source_root / "docs" / "phase118-trigger-callsite-inventory.md",
         docs / "PHASE118_TRIGGER_CALLSITE_INVENTORY.md",
     )
+    shutil.copy2(
+        source_root / "docs" / "phase122-behavioral-evidence-gate.md",
+        docs / "PHASE122_BEHAVIORAL_EVIDENCE_GATE.md",
+    )
+    shutil.copy2(
+        source_root / "reports" / "PHASE122_REPORT_AR.md",
+        root / "Reports" / "PHASE122_REPORT_AR.md",
+    )
+    shutil.copy2(
+        source_root / "reports" / "PHASE122_VALIDATION.json",
+        root / "Reports" / "PHASE122_VALIDATION.json",
+    )
+    ps3mapi = root / "Tools" / "ps3mapi"
+    ps3mapi.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(
+        source_root / "tools" / "ps3mapi" / "CAMPAIGN_NATIVE_PLAYER_CAPTURE_TEMPLATE.json",
+        ps3mapi / "CAMPAIGN_NATIVE_PLAYER_CAPTURE_TEMPLATE.json",
+    )
+    shutil.copy2(
+        source_root / "tools" / "ps3mapi" / "validate_campaign_player_pair_capture.py",
+        ps3mapi / "validate_campaign_player_pair_capture.py",
+    )
 
     files = {}
     for path in sorted(p for p in root.rglob("*") if p.is_file() and p.name != "MANIFEST.json"):
@@ -123,6 +148,7 @@ class CaptureKitVerifierTests(unittest.TestCase):
         self.assertTrue(summary["event_activator_audit_verified"])
         self.assertTrue(summary["event_refactor_graph_verified"])
         self.assertTrue(summary["phase118_trigger_inventory_verified"])
+        self.assertTrue(summary["phase122_behavioral_evidence_gate_verified"])
         self.assertTrue(summary["runtime_analyzer_dependencies_verified"])
 
     def test_missing_runtime_analyzer_dependency_is_rejected(self):
@@ -283,6 +309,31 @@ class CaptureKitVerifierTests(unittest.TestCase):
             (root / "Tools" / "verify_phase118_trigger_inventory.py").unlink()
             errors, _ = validate_package(root)
         self.assertTrue(any("Phase 118 inventory package is incomplete" in e for e in errors))
+
+
+    def test_phase122_cannot_claim_native_campaign_player_two(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            write_package(root)
+            report_path = root / "Reports" / "PHASE122_VALIDATION.json"
+            report = json.loads(report_path.read_text(encoding="utf-8"))
+            report["runtime_boundary"]["native_campaign_player_two_proven"] = True
+            report_path.write_text(json.dumps(report), encoding="utf-8")
+            self._refresh_manifest(root)
+            errors, _ = validate_package(root)
+        self.assertIn("Phase 122 must keep native_campaign_player_two_proven false", errors)
+
+    def test_phase122_template_must_not_ship_fabricated_behavior_samples(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            write_package(root)
+            template_path = root / "Tools" / "ps3mapi" / "CAMPAIGN_NATIVE_PLAYER_CAPTURE_TEMPLATE.json"
+            template = json.loads(template_path.read_text(encoding="utf-8"))
+            template["behavior_samples"] = [{"controller_port": 0}]
+            template_path.write_text(json.dumps(template), encoding="utf-8")
+            self._refresh_manifest(root)
+            errors, _ = validate_package(root)
+        self.assertIn("capture template behavior_samples must be an empty list until real measurements exist", errors)
 
 
 if __name__ == "__main__":
