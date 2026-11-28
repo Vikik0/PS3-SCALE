@@ -9,6 +9,7 @@
 - [x] Start PS3MAPI through webMAN when it is not already active.
 - [x] Add a local log that distinguishes “request sent” from a verified memory write.
 - [x] Add ten exact-version community-tested profiles and a separate manual-only NFS Rivals 01.03 two-write profile.
+- [x] Add six Title ID-level native-60 advisories; exact-version profiles take precedence and native entries never write memory.
 - [x] Automatically download, validate, back up and atomically install an exact PS2 ISO CONFIG before CROSS launches the game.
 - [ ] Run Host tests and full PS3 ELF/SELF/PKG build for Alpha 0.39.
 - [ ] Validate delayed profile timing, title-abort behavior and log output on CECH-2504A.
