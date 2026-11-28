@@ -22,6 +22,20 @@ static int copy_field(char *destination, size_t capacity, const char *source)
     return 0;
 }
 
+static int copy_field_allow_empty(char *destination, size_t capacity,
+                                  const char *source)
+{
+    size_t length;
+
+    if (!destination || !capacity || !source)
+        return -1;
+    length = strlen(source);
+    if (length >= capacity)
+        return -1;
+    memcpy(destination, source, length + 1);
+    return 0;
+}
+
 static int valid_title_id(const char *value)
 {
     size_t i;
@@ -226,7 +240,7 @@ static int parse_profile_line(char *line, ps3scale_profile_t *profile)
         copy_field(profile->title, sizeof(profile->title), fields[2]) != 0 ||
         copy_field(profile->effect, sizeof(profile->effect), fields[3]) != 0 ||
         copy_field(profile->trust, sizeof(profile->trust), fields[4]) != 0 ||
-        copy_field(profile->patches, sizeof(profile->patches), fields[5]) != 0 ||
+        copy_field_allow_empty(profile->patches, sizeof(profile->patches), fields[5]) != 0 ||
         copy_field(profile->notes, sizeof(profile->notes), fields[6]) != 0 ||
         copy_field(profile->source_url, sizeof(profile->source_url), fields[7]) != 0)
         return -1;
