@@ -42,6 +42,15 @@ test("session restoration re-enters the room screen before refreshing its seat",
   assert.match(script, /if\(token&&code\)\{[\s\S]*?showRoomScreen\(\);[\s\S]*?const restored=await refreshRoom\(\)/);
 });
 
+test("stale room refreshes cannot overwrite a newer READY or heartbeat response", () => {
+  const refresh = script.slice(script.indexOf("async function refreshRoom"), script.indexOf("function renderRoom"));
+  const mutation = script.slice(script.indexOf("async function updateRoomPresence"), script.indexOf("async function sendHeartbeat"));
+  assert.match(script, /roomMutationSeq:0/);
+  assert.match(refresh, /const mutationSeq=state\.roomMutationSeq/);
+  assert.match(refresh, /mutationSeq!==state\.roomMutationSeq/);
+  assert.match(mutation, /const mutationSeq=\+\+state\.roomMutationSeq/);
+  assert.match(mutation, /state\.roomMutationSeq\+\+/);
+});
 test("browser room status distinguishes lobby presence from PS3 gameplay", () => {
   assert.match(script, /this browser page only tracks the room/i);
   assert.match(script, /this browser lobby does not run gameplay/);

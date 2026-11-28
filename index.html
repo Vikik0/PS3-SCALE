@@ -175,7 +175,7 @@ body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0%,#343
 <input id="privateRoom" type="checkbox" hidden>
 
 <script>
-const state={token:"",code:"",player:null,room:null,ready:false,poll:null,heartbeat:null,heartbeatInFlight:false,entryInFlight:false,sessionEpoch:0,refreshInFlight:null,refreshQueued:false,roomsRequestId:0,screen:"main",menuIndex:0};
+const state={token:"",code:"",player:null,room:null,ready:false,poll:null,heartbeat:null,heartbeatInFlight:false,entryInFlight:false,sessionEpoch:0,refreshInFlight:null,refreshQueued:false,roomsRequestId:0,roomMutationSeq:0,screen:"main",menuIndex:0};
 const $=id=>document.getElementById(id);
 const screenIds={main:"mainMenu",battle:"battleMenu",options:"optionsMenu"};
 function setHealth(ok,text){$("healthDot").className="dot"+(ok?" ok":"");$("healthText").textContent=text;}
@@ -341,11 +341,12 @@ async function enterRoom(data){
 async function refreshRoom(){
   if(!state.token||!state.code)return false;
   const epoch=state.sessionEpoch,token=state.token,code=state.code;
+  const mutationSeq=state.roomMutationSeq;
   if(state.refreshInFlight===epoch){state.refreshQueued=true;return false;}
   state.refreshInFlight=epoch;
   try{
     const data=await api("/api/rooms?code="+encodeURIComponent(code),"GET",null,true,token);
-    if(epoch!==state.sessionEpoch||token!==state.token||code!==state.code)return false;
+    if(epoch!==state.sessionEpoch||token!==state.token||code!==state.code||mutationSeq!==state.roomMutationSeq)return false;
     state.room=data.room;
     const playerId=state.player?.id||data.room.selfPlayerId||sessionStorage.getItem("cb_player_id");
     const me=data.room.players.find(player=>player.id===playerId);
@@ -401,6 +402,7 @@ function renderRoom(){
 async function updateRoomPresence(action,ready){
   if(!state.token||!state.code||state.heartbeatInFlight||(action==="set_ready"&&state.room?.gameStarted))return false;
   const epoch=state.sessionEpoch,token=state.token;
+  const mutationSeq=++state.roomMutationSeq;
   state.heartbeatInFlight=true;
   try{
     const payload=action==="set_ready"?{action,ready}:{action};
@@ -429,7 +431,10 @@ async function updateRoomPresence(action,ready){
     }
     return false;
   }finally{
-    if(epoch===state.sessionEpoch&&token===state.token)state.heartbeatInFlight=false;
+    if(epoch===state.sessionEpoch&&token===state.token){
+      if(state.roomMutationSeq===mutationSeq)state.roomMutationSeq++;
+      state.heartbeatInFlight=false;
+    }
   }
 }
 async function sendHeartbeat(){
