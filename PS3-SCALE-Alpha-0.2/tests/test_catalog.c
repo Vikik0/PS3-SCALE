@@ -60,6 +60,10 @@ int main(void)
         "BLUS30464\t01.05\tSkate 3\t60 FPS\tA_HARDWARE_TESTED\t"
         "94713A,06,00\tDelay exceeds limit.\t"
         "https://github.com/example/profiles\t601\n";
+    static const char invalid_empty_auto[] =
+        "BLUS30464\t01.05\tSkate 3\t60 FPS\tA_HARDWARE_TESTED\t"
+        "\tNo guarded signature.\t"
+        "https://github.com/example/profiles\t120\n";
     const char *path = "/tmp/ps3scale_catalog_test.tsv";
     ps3scale_catalog_t catalog;
     ps3scale_game_list_t games;
@@ -119,43 +123,50 @@ int main(void)
         return 10;
     if (ps3scale_catalog_load(path, &catalog) >= 0)
         return 11;
-    if (catalog.count != 4)
+    if (catalog.count != 5)
         return 12;
 
     if (write_catalog(path, invalid_zero_address) != 0)
         return 13;
     if (ps3scale_catalog_load(path, &catalog) >= 0)
         return 14;
-    if (catalog.count != 4)
+    if (catalog.count != 5)
         return 15;
 
     if (write_catalog(path, invalid_noop) != 0)
         return 16;
     if (ps3scale_catalog_load(path, &catalog) >= 0)
         return 17;
-    if (catalog.count != 4)
+    if (catalog.count != 5)
         return 18;
 
     if (write_catalog(path, invalid_high_address) != 0)
         return 19;
     if (ps3scale_catalog_load(path, &catalog) >= 0)
         return 20;
-    if (catalog.count != 4)
+    if (catalog.count != 5)
         return 21;
 
     if (write_catalog(path, invalid_source_url) != 0)
         return 22;
     if (ps3scale_catalog_load(path, &catalog) >= 0)
         return 23;
-    if (catalog.count != 4)
+    if (catalog.count != 5)
         return 24;
 
     if (write_catalog(path, invalid_delay) != 0)
         return 28;
     if (ps3scale_catalog_load(path, &catalog) >= 0)
         return 29;
-    if (catalog.count != 4)
+    if (catalog.count != 5)
         return 30;
+
+    if (write_catalog(path, invalid_empty_auto) != 0)
+        return 31;
+    if (ps3scale_catalog_load(path, &catalog) >= 0)
+        return 32;
+    if (catalog.count != 5)
+        return 33;
 
     unlink(path);
     puts("PS3 SCALE online catalog tests: PASS");
