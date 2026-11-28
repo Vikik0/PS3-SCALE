@@ -42,6 +42,13 @@ test("public room listing follows Blob cursors",()=>{
 });
 
 const retryClient=html.slice(html.indexOf("const ROOM_RETRY_ACTIONS"),html.indexOf("async function checkHealth"));
+test("browser heartbeats only refresh seats and READY uses an explicit action",()=>{
+ const heartbeat=html.slice(html.indexOf("async function sendHeartbeat"),html.indexOf("function renderRoom"));
+ const toggle=html.slice(html.indexOf("async function toggleReady"),html.indexOf("async function leaveRoom"));
+ assert.match(heartbeat,/action:"heartbeat"/);
+ assert.doesNotMatch(heartbeat,/ready:/);
+ assert.match(toggle,/action:"set_ready"/);
+});
 test("browser lobby retries only safe writes after explicit room-version conflicts",()=>{
  assert.match(retryClient,/attempt<2/);
  assert.match(retryClient,/response\.status===409/);

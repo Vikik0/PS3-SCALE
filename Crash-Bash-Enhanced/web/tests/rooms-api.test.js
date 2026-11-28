@@ -160,6 +160,31 @@ test("room launch locks membership and returns the exact host identity used by N
   }
 });
 
+test("heartbeats never restore or cancel READY after a membership change", async () => {
+  const host = await createPlayer("Ready Host");
+  const guest = await joinPlayer(host.code, "Ready Guest");
+  assert.equal((await ready(host)).statusCode, 200);
+  assert.equal((await ready(guest)).statusCode, 200);
+
+  let heartbeat = await call({ action: "heartbeat", ready: false }, host.token);
+  assert.equal(heartbeat.statusCode, 200);
+  assert.equal(heartbeat.body.players.find((player) => player.id === host.id).ready, true,
+    "a heartbeat must not cancel an explicit READY state");
+
+  const newcomer = await joinPlayer(host.code, "New Player");
+  heartbeat = await call({ action: "heartbeat", ready: true }, host.token);
+  assert.equal(heartbeat.statusCode, 200);
+  assert.equal(heartbeat.body.players.length, 3);
+  assert.ok(heartbeat.body.players.every((player) => player.ready === false),
+    "a stale heartbeat must not restore READY after membership changes");
+
+  const explicitReady = await ready(host);
+  assert.equal(explicitReady.statusCode, 200);
+  assert.equal(explicitReady.body.players.find((player) => player.id === host.id).ready, true);
+  assert.equal(explicitReady.body.players.find((player) => player.id === guest.id).ready, false);
+  assert.equal(explicitReady.body.players.find((player) => player.id === newcomer.id).ready, false);
+});
+
 test("host launch cancellation is idempotent so a retry cannot leave a room stuck", async () => {
   const host = await createPlayer("Launch Host");
   const guest = await joinPlayer(host.code, "Launch Guest");

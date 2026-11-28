@@ -254,7 +254,7 @@ module.exports = async function handler(req, res) {
       if (action === "set_ready" && room.gameStarted) return reply(res, 409, { error: "The match has already started; READY is locked." });
       if (action === "set_ready" && typeof body.ready !== "boolean") return reply(res, 400, { error: "READY state must be true or false." });
       player.lastSeen = now;
-      if (!room.gameStarted && typeof body.ready === "boolean" && player.ready !== body.ready) {
+      if (action === "set_ready" && !room.gameStarted && player.ready !== body.ready) {
         player.ready = body.ready;
         invalidateMatch(room, { clearDisc: true });
       }
