@@ -6318,6 +6318,8 @@ static void draw_details(void)
     const ps3scale_ps2_config_entry_t *ps2_config = ps2_config_for_game(game);
     int ps2_config_exists = g_details_cache_valid ? g_details_ps2_config_exists : 0;
     int script_state = g_details_cache_valid ? g_details_script_state : 0;
+    int profile_auto_apply = ps3scale_profile_is_auto_apply_eligible(profile);
+    const char *start_label = "CROSS: START GAME";
 
     draw_page_header("Game Details", "Review compatibility and available enhancements");
     if (!game) {
@@ -6326,6 +6328,21 @@ static void draw_details(void)
         draw_text(52.0f, PS3SCALE_UI_FOOTER_SINGLE_Y, 0x77718fff, "CIRCLE / SELECT / LEFT: BACK");
         set_ui_font_size(14, 22);
         return;
+    }
+
+    if (game_is_ps3(game) && profile) {
+        if (profile_auto_apply) {
+            start_label = script_state == -1 ? "CROSS: USER SCRIPT PROTECTED" :
+                (script_state == 1 ? "CROSS: START WITH PROFILE" :
+                                     "CROSS: OPTIMIZE + START");
+        } else {
+            start_label = "CROSS: START UNMODIFIED";
+        }
+    } else if (game->kind == PS3SCALE_GAME_PS2_ISO && ps2_config) {
+        start_label = ps2_config_exists ? "CROSS: START WITH CONFIG" :
+                                          "CROSS: INSTALL CONFIG + START";
+    } else if (game->kind == PS3SCALE_GAME_PS2_CLASSIC) {
+        start_label = "START PS2 CLASSIC FROM XMB";
     }
 
     draw_soft_card(20.0f, 92.0f, 154.0f, 292.0f, 0);
@@ -6344,15 +6361,16 @@ static void draw_details(void)
     draw_soft_card(186.0f, 92.0f, 326.0f, 292.0f, 0);
     /* Status pill tells the user what is actually available. */
     draw_rounded_rect(203.0f, 270.0f, 290.0f, 21.0f, 7.0f,
-                      (profile || ps2_config) ? 0xe5f5eaff : 0xfff3e5ff);
+                      (profile_auto_apply || ps2_config) ? 0xe5f5eaff : 0xfff3e5ff);
     set_ui_font_size(7, 11);
     draw_text(212.0f, 275.0f,
-              (profile || ps2_config) ? 0x26794bff : 0xb27b35ff,
-              profile ? ((strcmp(profile->trust, "B_COMMUNITY") == 0 &&
-                           profile->patch_count == 1) ?
-                          "MATCHED PROFILE - AUTO APPLY ON CROSS" :
+              (profile_auto_apply || ps2_config) ? 0x26794bff : 0xb27b35ff,
+              profile ? (profile_auto_apply ?
+                          "COMMUNITY HW-TESTED - AUTO APPLY ON CROSS" :
                           "MANUAL PROFILE - REVIEW FIRST") :
-              ps2_config ? "MATCHED PS2 CONFIG - REVIEW FIRST" :
+              ps2_config ? (ps2_config_exists ?
+                          "PS2 CONFIG READY - START WITH CROSS" :
+                          "PS2 CONFIG - AUTO INSTALL ON CROSS") :
               (game->kind == PS3SCALE_GAME_PS2_ISO &&
                !ps2_config_preferred_type() ? "HARDWARE NOT IDENTIFIED" :
                                               "NO MATCHED FILE - PLAY UNMODIFIED"));
@@ -6383,13 +6401,16 @@ static void draw_details(void)
             snprintf(line, sizeof(line), "Profile: %.30s", profile->effect);
             draw_text(204.0f, 320.0f, 0x2c9f8eff, line);
             if (script_state == -2)
-                draw_text(204.0f, 346.0f, 0xffcc66ff, "Profile script is stale.");
+                draw_text(204.0f, 346.0f, 0xffcc66ff,
+                          "Old PS3 SCALE script will be cleaned.");
             else if (script_state == -1)
                 draw_text(204.0f, 346.0f, 0xffcc66ff, "User script is protected.");
-            else if (profile->patch_count != 1)
-                draw_text(204.0f, 346.0f, 0xffcc66ff, "Manual-only profile.");
+            else if (!profile_auto_apply)
+                draw_text(204.0f, 346.0f, 0xffcc66ff,
+                          "Manual-only / source needs review.");
             else
-                draw_text(204.0f, 346.0f, 0x2c9f8eff, "Exact profile available.");
+                draw_text(204.0f, 346.0f, 0x2c9f8eff,
+                          "Community-tested; this console is not verified.");
         } else {
             /* NO PROFILE FOR THIS TITLE. GAME WILL START UNMODIFIED. */
             draw_text(204.0f, 320.0f, 0xffcc66ff,
@@ -6403,7 +6424,7 @@ static void draw_details(void)
         draw_text(204.0f, 346.0f,
                   ps2_config_exists ? 0xffcc66ff : 0x2c9f8eff,
                   ps2_config_exists ? "Config already installed." :
-                                      "Verified config available.");
+                                      "Cross installs it before launch.");
     } else if (game->kind == PS3SCALE_GAME_PS2_ISO &&
                !ps2_config_preferred_type()) {
         draw_text(204.0f, 320.0f, 0xffcc66ff,
@@ -6481,11 +6502,15 @@ static void draw_details(void)
         snprintf(line, sizeof(line), "Profile: %.27s", profile->effect);
         draw_text(544.0f, 304.0f, 0x514b69ff, line);
         draw_text(544.0f, 323.0f, 0x514b69ff,
-                  "Results depend on the exact game version.");
-        draw_text(544.0f, 342.0f, 0x875be8ff,
-                  g_preview_before_texture && g_preview_after_texture ?
-                  "Before/after pair loaded." :
-                  "No matched before/after images are available.");
+                  profile_auto_apply ?
+                  "Community real-PS3 test; this console not tested." :
+                  "Manual-only, unverified or multi-write profile.");
+        if (profile_auto_apply)
+            snprintf(line, sizeof(line), "Guarded patch delay: %u seconds after launch.",
+                     profile->delay_seconds);
+        else
+            snprintf(line, sizeof(line), "Automatic apply is disabled for this profile.");
+        draw_text(544.0f, 342.0f, 0x875be8ff, line);
     } else if (!game_is_ps3(game) && ps2_config) {
         draw_text(544.0f, 285.0f, 0x26794bff,
                   "PS2 CONFIG / ENHANCEMENT AVAILABLE");
@@ -6517,28 +6542,26 @@ static void draw_details(void)
 
     draw_soft_button(20.0f, 400.0f, 250.0f, 44.0f,
                      game_is_ps3(game) ?
-                     (profile ? "TRIANGLE: ARM PROFILE" : "NO EXACT FPS PROFILE") :
-                     (ps2_config ? "TRIANGLE: DOWNLOAD CONFIG" : "NO CONFIG MATCH"),
-                     1);
+                     (profile ? (profile_auto_apply ?
+                                 "TRIANGLE: ARM PROFILE" :
+                                 "TRIANGLE: REVIEW PROFILE") :
+                                "NO EXACT FPS PROFILE") :
+                     (ps2_config ? (ps2_config_exists ?
+                                    "CONFIG ALREADY INSTALLED" :
+                                    "TRIANGLE: DOWNLOAD CONFIG") :
+                                   "NO CONFIG MATCH"), 1);
     draw_soft_button(282.0f, 400.0f, 250.0f, 44.0f,
                      game_is_ps3(game) ? "SQUARE: FPS CONTROL" :
                                          "SQUARE: PS2 ENHANCER", 0);
     draw_soft_button(544.0f, 400.0f, 290.0f, 44.0f,
-                     (game_is_ps3(game) && profile) ?
-                      ((strcmp(profile->trust, "B_COMMUNITY") == 0 &&
-                        profile->patch_count == 1) ?
-                       ((script_state == -1 || script_state == -2) ?
-                        "CROSS: PROFILE BLOCKED" :
-                        (script_state == 1 ? "CROSS: START WITH PROFILE" :
-                                             "CROSS: APPLY + START")) :
-                       "CROSS: MANUAL REVIEW") : "CROSS: START GAME", 0);
+                     start_label, 0);
     set_ui_font_size(7, 11);
     draw_text(24.0f, PS3SCALE_UI_FOOTER_PRIMARY_Y, 0x77718fff,
               g_profile_confirm_pending ?
               "COMMUNITY PATCH: TRIANGLE CONFIRMS; CIRCLE CANCELS." :
               g_details_message);
     draw_text(24.0f, PS3SCALE_UI_FOOTER_SECONDARY_Y, 0x875be8ff,
-              "CROSS / START: AUTO APPLY + PLAY WHEN MATCHED | TRIANGLE: ARM PROFILE | CIRCLE / SELECT / LEFT: BACK");
+              "CROSS / START: OPTIMIZE + PLAY WHEN SAFE MATCHED | TRIANGLE: REVIEW / ARM | CIRCLE / SELECT / LEFT: BACK");
     set_ui_font_size(14, 22);
 }
 
@@ -6889,9 +6912,7 @@ static void draw_fps_control(void)
     const ps3scale_game_t *game = selected_game();
     const ps3scale_profile_t *profile = profile_for_game(game);
     int script_state = g_details_cache_valid ? g_details_script_state : 0;
-    int can_apply = profile &&
-        strcmp(profile->trust, "B_COMMUNITY") == 0 &&
-        profile->patch_count == 1;
+    int can_apply = ps3scale_profile_is_auto_apply_eligible(profile);
 
     draw_page_header("FPS Control",
         "Choose an exact game-version profile; PS3 SCALE never guesses patch addresses.");
@@ -6938,11 +6959,10 @@ static void draw_fps_control(void)
         draw_text(444.0f, 176.0f, 0x29243fff, line);
         set_ui_font_size(7, 11);
         draw_text(444.0f, 202.0f, 0x514b69ff,
-                  strcmp(profile->trust, "B_COMMUNITY") == 0 ?
-                  "COMMUNITY-REPORTED PROFILE" :
-                  "MANUAL-ONLY COMMUNITY PROFILE");
-        snprintf(line, sizeof(line), "%u memory write(s); exact version match.",
-                 profile->patch_count);
+                  can_apply ? "COMMUNITY REAL-PS3-TESTED PROFILE" :
+                              "MANUAL-ONLY / COMMUNITY-REPORTED");
+        snprintf(line, sizeof(line), "%u write(s); exact version; delay %u sec.",
+                 profile->patch_count, profile->delay_seconds);
         draw_text(444.0f, 222.0f, 0x77718fff, line);
     } else {
         set_ui_font_size(10, 15);
@@ -6974,10 +6994,12 @@ static void draw_fps_control(void)
     }
     if (profile && !can_apply) {
         draw_text(56.0f, 322.0f, 0xc58a4dff,
-                  "AUTO APPLY DISABLED: MANUAL-ONLY OR MULTI-WRITE PROFILE.");
-    } else {
-        draw_text(56.0f, 322.0f, 0x77718fff,
-                  "Community data is not hardware-verified; 60 FPS is not guaranteed.");
+                  "AUTO APPLY DISABLED: NOT REAL-PS3-TESTED OR MULTI-WRITE.");
+    } else if (profile) {
+        snprintf(line, sizeof(line),
+                 "Community test only; guarded apply waits %u sec after launch.",
+                 profile->delay_seconds);
+        draw_text(56.0f, 322.0f, 0x77718fff, line);
     }
 
     if (profile) {
@@ -6993,9 +7015,9 @@ static void draw_fps_control(void)
     }
 
     draw_soft_button(38.0f, 374.0f, 244.0f, 42.0f,
-                     "CROSS: PREPARE PROFILE", 0);
+                     can_apply ? "CROSS: PREPARE PROFILE" : "CROSS: REVIEW ONLY", 0);
     draw_soft_button(294.0f, 374.0f, 244.0f, 42.0f,
-                     "TRIANGLE: CONFIRM APPLY",
+                     can_apply ? "TRIANGLE: CONFIRM APPLY" : "TRIANGLE: DISABLED",
                      g_profile_confirm_pending);
     draw_soft_button(550.0f, 374.0f, 266.0f, 42.0f,
                      "SQUARE: REMOVE PROFILE", 0);
