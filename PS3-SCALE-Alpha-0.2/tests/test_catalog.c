@@ -32,7 +32,10 @@ int main(void)
         "https://github.com/example/profiles\t0\n"
         "BLUS30127\t01.00\tGrand Theft Auto IV\t60 FPS\tB_COMMUNITY\t"
         "F18830,3D,00\tLegacy eight-column row.\t"
-        "https://github.com/example/profiles\n";
+        "https://github.com/example/profiles\n"
+        "BLUS30262\t01.00\tWheelman\tUpdate to 01.01 first\tB_COMMUNITY_MANUAL\t"
+        "\tPSUF reports 01.00 is not supported; update to 01.01.\t"
+        "https://github.com/example/profiles\t120\n";
     static const char invalid[] =
         "BLUS30464\t01.05\tSkate 3\t60 FPS\tB_COMMUNITY\t"
         "94713A,06,GG\tBad replacement byte.\t"
@@ -65,19 +68,22 @@ int main(void)
     memset(&catalog, 0, sizeof(catalog));
     if (write_catalog(path, valid) != 0)
         return 1;
-    if (ps3scale_catalog_load(path, &catalog) != 4)
+    if (ps3scale_catalog_load(path, &catalog) != 5)
         return 2;
-    if (catalog.count != 4 || catalog.items[0].patch_count != 1 ||
+    if (catalog.count != 5 || catalog.items[0].patch_count != 1 ||
         catalog.items[1].patch_count != 2 ||
         strcmp(catalog.items[2].trust, "B_COMMUNITY_MANUAL") != 0 ||
         catalog.items[0].delay_seconds != 120 ||
         catalog.items[2].delay_seconds != 0 ||
-        catalog.items[3].delay_seconds != 120)
+        catalog.items[3].delay_seconds != 120 ||
+        catalog.items[4].patch_count != 0 ||
+        catalog.items[4].delay_seconds != 120)
         return 3;
     if (!ps3scale_profile_is_auto_apply_eligible(&catalog.items[0]) ||
         ps3scale_profile_is_auto_apply_eligible(&catalog.items[1]) ||
         ps3scale_profile_is_auto_apply_eligible(&catalog.items[2]) ||
-        ps3scale_profile_is_auto_apply_eligible(&catalog.items[3]))
+        ps3scale_profile_is_auto_apply_eligible(&catalog.items[3]) ||
+        ps3scale_profile_is_auto_apply_eligible(&catalog.items[4]))
         return 27;
     if (!ps3scale_catalog_match(&catalog, "BLUS30464", "01.05"))
         return 4;
