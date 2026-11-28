@@ -366,6 +366,157 @@ def _validate_behavior_samples(
     return result
 
 
+
+def _validate_camera_hud_runtime_samples(
+    samples: Any,
+    pair_signature: tuple | None,
+    movement_epsilon: float = DEFAULT_MOVEMENT_EPSILON,
+) -> dict[str, Any]:
+    result = {
+        "status": "NOT_PROVIDED" if samples is None else "INCOMPLETE_OR_INVALID_CAMERA_HUD_BEHAVIOR",
+        "sample_count": len(samples) if isinstance(samples, list) else 0,
+        "movement_epsilon": movement_epsilon,
+        "camera_ports_tested": [],
+        "hud_prompt_ports_tested": [],
+        "independent_camera_motion_validated": False,
+        "independent_hud_prompt_behavior_validated": False,
+        "camera_hud_runtime_behavior_validated": False,
+        "camera_errors": [],
+        "hud_prompt_errors": [],
+    }
+    if samples is None:
+        return result
+    if not isinstance(samples, list) or not samples:
+        result["camera_errors"].append({"index": None, "reason": "camera_hud_behavior_samples_must_be_a_non_empty_array"})
+        result["hud_prompt_errors"].append({"index": None, "reason": "camera_hud_behavior_samples_must_be_a_non_empty_array"})
+        return result
+    if pair_signature is None:
+        result["camera_errors"].append({"index": None, "reason": "stable_native_pair_required_before_camera_validation"})
+        result["hud_prompt_errors"].append({"index": None, "reason": "stable_native_pair_required_before_hud_validation"})
+        return result
+
+    expected_by_port = {
+        row[1]: {"entity_id": row[2], "local_client_index": row[0]}
+        for row in pair_signature
+    }
+    expected_by_entity = {row[2]: row[0] for row in pair_signature}
+    camera_ports = set()
+    hud_ports = set()
+
+    for index, sample in enumerate(samples):
+        if not isinstance(sample, dict):
+            result["camera_errors"].append({"index": index, "reason": "behavior_sample_not_object"})
+            result["hud_prompt_errors"].append({"index": index, "reason": "behavior_sample_not_object"})
+            continue
+        port = sample.get("controller_port")
+        expected = expected_by_port.get(port) if type(port) is int else None
+        if expected is None:
+            result["camera_errors"].append({"index": index, "reason": "controller_port_not_mapped_to_stable_pair"})
+            result["hud_prompt_errors"].append({"index": index, "reason": "controller_port_not_mapped_to_stable_pair"})
+            continue
+
+        players = sample.get("players")
+        if not isinstance(players, list) or len(players) != 2:
+            result["camera_errors"].append({"index": index, "reason": "camera_hud_players_must_contain_exactly_two_records"})
+            result["hud_prompt_errors"].append({"index": index, "reason": "camera_hud_players_must_contain_exactly_two_records"})
+            continue
+
+        camera_sample_valid = True
+        hud_sample_valid = True
+        seen_entities = set()
+        camera_vectors = {}
+        for player in players:
+            if not isinstance(player, dict):
+                result["camera_errors"].append({"index": index, "reason": "camera_player_record_not_object"})
+                result["hud_prompt_errors"].append({"index": index, "reason": "hud_player_record_not_object"})
+                camera_sample_valid = False
+                hud_sample_valid = False
+                continue
+            entity_id = player.get("entity_id")
+            local_index = expected_by_entity.get(entity_id)
+            if local_index is None or entity_id in seen_entities:
+                result["camera_errors"].append({"index": index, "reason": "camera_player_entity_missing_or_duplicated"})
+                result["hud_prompt_errors"].append({"index": index, "reason": "hud_player_entity_missing_or_duplicated"})
+                camera_sample_valid = False
+                hud_sample_valid = False
+                continue
+            seen_entities.add(entity_id)
+            before = _vector3(player.get("camera_origin_before"))
+            after = _vector3(player.get("camera_origin_after"))
+            if before is None or after is None:
+                result["camera_errors"].append({"index": index, "reason": "camera_origin_vectors_must_be_finite_xyz"})
+                camera_sample_valid = False
+            else:
+                camera_vectors[entity_id] = (before, after)
+
+            if player.get("hud_prompt_owner_entity_id") != entity_id:
+                result["hud_prompt_errors"].append({"index": index, "reason": "hud_prompt_owner_mismatch"})
+                hud_sample_valid = False
+            if type(player.get("hud_prompt_local_client_index")) is not int or player["hud_prompt_local_client_index"] != local_index:
+                result["hud_prompt_errors"].append({"index": index, "reason": "hud_prompt_local_client_index_mismatch"})
+                hud_sample_valid = False
+            visible = player.get("hud_prompt_visible")
+            if type(visible) is not bool:
+                result["hud_prompt_errors"].append({"index": index, "reason": "hud_prompt_visible_must_be_boolean"})
+                hud_sample_valid = False
+            prompt_id = player.get("hud_prompt_id")
+            is_controlled = entity_id == expected["entity_id"]
+            if is_controlled:
+                if visible is not True:
+                    result["hud_prompt_errors"].append({"index": index, "reason": "controlled_player_hud_prompt_not_visible"})
+                    hud_sample_valid = False
+                if not isinstance(prompt_id, str) or not prompt_id.strip():
+                    result["hud_prompt_errors"].append({"index": index, "reason": "controlled_player_hud_prompt_id_missing"})
+                    hud_sample_valid = False
+            else:
+                if visible is not False:
+                    result["hud_prompt_errors"].append({"index": index, "reason": "inactive_player_hud_prompt_visible_during_isolation_test"})
+                    hud_sample_valid = False
+                if prompt_id not in (None, ""):
+                    result["hud_prompt_errors"].append({"index": index, "reason": "inactive_player_hud_prompt_id_must_be_empty"})
+                    hud_sample_valid = False
+
+        if seen_entities != set(expected_by_entity):
+            result["camera_errors"].append({"index": index, "reason": "camera_player_set_does_not_match_stable_pair"})
+            result["hud_prompt_errors"].append({"index": index, "reason": "hud_player_set_does_not_match_stable_pair"})
+            camera_sample_valid = False
+            hud_sample_valid = False
+
+        controlled_id = expected["entity_id"]
+        other_id = next(entity for entity in expected_by_entity if entity != controlled_id)
+        if controlled_id in camera_vectors and other_id in camera_vectors:
+            controlled_before, controlled_after = camera_vectors[controlled_id]
+            other_before, other_after = camera_vectors[other_id]
+            if _distance(controlled_before, controlled_after) <= movement_epsilon:
+                result["camera_errors"].append({"index": index, "reason": "controlled_player_camera_did_not_move"})
+                camera_sample_valid = False
+            if _distance(other_before, other_after) > movement_epsilon:
+                result["camera_errors"].append({"index": index, "reason": "other_camera_moved_during_isolation_test"})
+                camera_sample_valid = False
+        else:
+            camera_sample_valid = False
+
+        if camera_sample_valid:
+            camera_ports.add(port)
+        if hud_sample_valid:
+            hud_ports.add(port)
+
+    if camera_ports != {0, 1}:
+        result["camera_errors"].append({"index": None, "reason": "camera_motion_samples_required_for_both_controller_ports"})
+    if hud_ports != {0, 1}:
+        result["hud_prompt_errors"].append({"index": None, "reason": "hud_prompt_isolation_samples_required_for_both_controller_ports"})
+
+    camera_valid = not result["camera_errors"] and camera_ports == {0, 1}
+    hud_valid = not result["hud_prompt_errors"] and hud_ports == {0, 1}
+    result["camera_ports_tested"] = sorted(camera_ports)
+    result["hud_prompt_ports_tested"] = sorted(hud_ports)
+    result["independent_camera_motion_validated"] = camera_valid
+    result["independent_hud_prompt_behavior_validated"] = hud_valid
+    result["camera_hud_runtime_behavior_validated"] = camera_valid and hud_valid
+    if result["camera_hud_runtime_behavior_validated"]:
+        result["status"] = "PASS_CAMERA_HUD_RUNTIME_VALIDATION"
+    return result
+
 def validate_capture(
     data: dict[str, Any],
     required_stable_samples: int = 5,
@@ -488,6 +639,10 @@ def validate_capture(
     stable = best_run >= required_stable_samples
     reconnect = best_reconnect_run >= required_stable_samples
     behavior = _validate_behavior_samples(data.get("behavior_samples"), best_signature if stable else None)
+    camera_hud_runtime = _validate_camera_hud_runtime_samples(
+        data.get("behavior_samples"),
+        best_signature if stable else None,
+    )
     best_pair_mapping = []
     if best_signature is not None:
         for row in best_signature:
@@ -526,6 +681,10 @@ def validate_capture(
         "native_campaign_player_two_proven": False,
         "player_two_evidence_status": ("BEHAVIORAL_EVIDENCE_UNAUTHENTICATED" if behavior["behavioral_independence_validated"] else "NOT_PROVEN"),
         "behavioral_evidence_validation": behavior,
+        "independent_camera_motion_validated": camera_hud_runtime["independent_camera_motion_validated"],
+        "independent_hud_prompt_behavior_validated": camera_hud_runtime["independent_hud_prompt_behavior_validated"],
+        "camera_hud_runtime_behavior_validated": camera_hud_runtime["camera_hud_runtime_behavior_validated"],
+        "camera_hud_runtime_behavior_validation": camera_hud_runtime,
         "campaign_alias_fields_consistent": stable,
         "best_pair_signature": best_signature,
         "best_pair_mapping": best_pair_mapping,
@@ -537,7 +696,8 @@ def validate_capture(
             "Stable samples must be no more than max_sample_gap_ms apart; widely separated snapshots cannot be combined into one stable run.",
             "A structural pair PASS alone does not validate independent controller movement; behavior_samples must contain directed isolation tests for both controller ports.",
             "Behavior samples are operator-supplied and unauthenticated. Even a behavioral validation PASS does not prove that the observations came from a physical PS3.",
-            "Separate camera/HUD ownership fields and non-overlapping viewports do not prove independent camera motion or HUD prompt behavior; those remain unproven.",
+            "Phase 124 camera/HUD runtime validation requires measured camera origins and a per-player prompt isolation test; a PASS still does not authenticate the measurement source.",
+            "A Phase 124 camera/HUD runtime PASS does not prove physical PS3 execution or make native Campaign Player 2 proven.",
             "A passing pair capture does not by itself prove that the original mission handlers are safe to patch.",
             "A reconnect cycle is reported separately and requires an explicit pair-loss observation followed by a new stable run; the best qualifying post-loss run is retained even if later samples break continuity.",
         ],

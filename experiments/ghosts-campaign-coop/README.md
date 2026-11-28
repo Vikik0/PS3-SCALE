@@ -586,3 +586,8 @@ Workflow run 1674 completed successfully: all seven jobs passed, including 637 P
 The new tools/ps3mapi/build_behavior_samples.py binds measured user-command/player observations to unique samples from the read-only Campaign DualShock Input Probe v1 log. It requires a complete 30-sample Campaign log, both ports readable in each frame, a moving target controller, and a fully neutral other controller. It checks the native entity-to-port mapping and runs the Phase 122 validator before writing a new capture file.
 
 The binder records input-log and measurement-file SHA-256 values. It does not collect PS3 memory automatically or authenticate the measurement source. Player 2 remains NOT_PROVEN; no retail game files or mission handlers are modified. See docs/phase123-input-behavior-binding.md.
+
+
+### Phase 124 — independent camera and HUD prompt behavior gate
+
+The Campaign player-pair validator now has optional runtime checks for camera isolation and HUD prompt ownership. For each controller port, the active player's camera must move while the other camera stays within the movement tolerance, and the interaction prompt must be visible only on the active player's HUD. Missing camera/HUD measurements remain incomplete rather than passing. These are operator-supplied measurements, not authenticated PS3 evidence; Player 2 remains NOT_PROVEN. See docs/phase124-camera-hud-behavior-gate.md.

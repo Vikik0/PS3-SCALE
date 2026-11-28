@@ -35,7 +35,7 @@ def observation(timestamp: int, *, connected: bool = True) -> dict:
 
 
 
-def behavior_sample(timestamp: int, port: int, *, other_moves: bool = False, overlapping: bool = False, camera_owner_mismatch: bool = False, no_input: bool = False) -> dict:
+def behavior_sample(timestamp: int, port: int, *, other_moves: bool = False, overlapping: bool = False, camera_owner_mismatch: bool = False, no_input: bool = False, include_camera_hud: bool = False, camera_other_moves: bool = False, camera_target_static: bool = False, hud_wrong_owner: bool = False, hud_both_visible: bool = False) -> dict:
     controlled_index = port
     other_index = 1 - port
     controlled_before = [float(controlled_index * 10), 0.0, 0.0]
@@ -46,7 +46,7 @@ def behavior_sample(timestamp: int, port: int, *, other_moves: bool = False, ove
     for index in (0, 1):
         entity = f"entity-{index}"
         viewport_x = 500 if overlapping and index == 1 else index * 960
-        players.append({
+        record = {
             "entity_id": entity,
             "local_client_index": index,
             "camera_owner_entity_id": "wrong-owner" if camera_owner_mismatch and index == 1 else entity,
@@ -54,7 +54,24 @@ def behavior_sample(timestamp: int, port: int, *, other_moves: bool = False, ove
             "hud_owner_entity_id": entity,
             "hud_local_client_index": index,
             "viewport": {"x": viewport_x, "y": 0, "width": 960, "height": 1080},
-        })
+        }
+        if include_camera_hud:
+            camera_before = [float(index * 10), 0.0, 0.0]
+            camera_delta = (
+                0.0 if index == port and camera_target_static
+                else 1.0 if index == port or (index != port and camera_other_moves)
+                else 0.0
+            )
+            prompt_visible = index == port or (hud_both_visible and index != port)
+            record.update({
+                "camera_origin_before": camera_before,
+                "camera_origin_after": [camera_before[0] + camera_delta, 0.0, 0.0],
+                "hud_prompt_owner_entity_id": "wrong-owner" if hud_wrong_owner and index == port else entity,
+                "hud_prompt_local_client_index": index,
+                "hud_prompt_visible": prompt_visible,
+                "hud_prompt_id": f"prompt-{index}" if prompt_visible else None,
+            })
+        players.append(record)
     return {
         "timestamp_ms": timestamp,
         "controller_port": port,
@@ -235,6 +252,81 @@ class CampaignPlayerPairCaptureTests(unittest.TestCase):
         result = validate_capture(data)
         self.assertFalse(result["independent_controller_behavior_validated"])
         self.assertIn("behavior_timestamps_must_be_strictly_increasing", [item["reason"] for item in result["behavioral_evidence_validation"]["errors"]])
+
+
+
+    def test_independent_camera_motion_and_hud_prompt_isolation_validate(self):
+        data = valid_capture()
+        data["behavior_samples"] = [
+            behavior_sample(1500, 0, include_camera_hud=True),
+            behavior_sample(1750, 1, include_camera_hud=True),
+        ]
+        result = validate_capture(data)
+        self.assertTrue(result["independent_camera_motion_validated"])
+        self.assertTrue(result["independent_hud_prompt_behavior_validated"])
+        self.assertTrue(result["camera_hud_runtime_behavior_validated"])
+        self.assertEqual(result["camera_hud_runtime_behavior_validation"]["status"], "PASS_CAMERA_HUD_RUNTIME_VALIDATION")
+        self.assertFalse(result["independent_camera_hud_behavior_proven"])
+        self.assertFalse(result["native_campaign_player_two_proven"])
+
+    def test_other_camera_must_remain_stationary_during_player_isolation(self):
+        data = valid_capture()
+        data["behavior_samples"] = [
+            behavior_sample(1500, 0, include_camera_hud=True, camera_other_moves=True),
+            behavior_sample(1750, 1, include_camera_hud=True),
+        ]
+        result = validate_capture(data)
+        self.assertFalse(result["independent_camera_motion_validated"])
+        self.assertIn(
+            "other_camera_moved_during_isolation_test",
+            [item["reason"] for item in result["camera_hud_runtime_behavior_validation"]["camera_errors"]],
+        )
+
+    def test_controlled_camera_must_move_with_its_player(self):
+        data = valid_capture()
+        data["behavior_samples"] = [
+            behavior_sample(1500, 0, include_camera_hud=True, camera_target_static=True),
+            behavior_sample(1750, 1, include_camera_hud=True),
+        ]
+        result = validate_capture(data)
+        self.assertFalse(result["independent_camera_motion_validated"])
+        self.assertIn(
+            "controlled_player_camera_did_not_move",
+            [item["reason"] for item in result["camera_hud_runtime_behavior_validation"]["camera_errors"]],
+        )
+
+    def test_hud_prompt_owner_must_match_the_controlled_player(self):
+        data = valid_capture()
+        data["behavior_samples"] = [
+            behavior_sample(1500, 0, include_camera_hud=True, hud_wrong_owner=True),
+            behavior_sample(1750, 1, include_camera_hud=True),
+        ]
+        result = validate_capture(data)
+        self.assertFalse(result["independent_hud_prompt_behavior_validated"])
+        self.assertIn(
+            "hud_prompt_owner_mismatch",
+            [item["reason"] for item in result["camera_hud_runtime_behavior_validation"]["hud_prompt_errors"]],
+        )
+
+    def test_inactive_player_must_not_show_the_active_players_hud_prompt(self):
+        data = valid_capture()
+        data["behavior_samples"] = [
+            behavior_sample(1500, 0, include_camera_hud=True, hud_both_visible=True),
+            behavior_sample(1750, 1, include_camera_hud=True),
+        ]
+        result = validate_capture(data)
+        self.assertFalse(result["independent_hud_prompt_behavior_validated"])
+        self.assertIn(
+            "inactive_player_hud_prompt_visible_during_isolation_test",
+            [item["reason"] for item in result["camera_hud_runtime_behavior_validation"]["hud_prompt_errors"]],
+        )
+
+    def test_camera_hud_runtime_behavior_remains_not_provided_without_measurements(self):
+        data = valid_capture()
+        data["behavior_samples"] = [behavior_sample(1500, 0), behavior_sample(1750, 1)]
+        result = validate_capture(data)
+        self.assertFalse(result["camera_hud_runtime_behavior_validated"])
+        self.assertEqual(result["camera_hud_runtime_behavior_validation"]["status"], "INCOMPLETE_OR_INVALID_CAMERA_HUD_BEHAVIOR")
 
     def test_missing_required_observation_field_fails_closed(self):
         data = valid_capture()

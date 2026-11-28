@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "phase": 124,
+  "title": "Independent camera and HUD prompt behavior gate",
+  "status": "IMPLEMENTED",
+  "checks": {
+    "camera_origin_vectors_required_for_camera_gate": true,
+    "controlled_players_camera_must_move": true,
+    "other_players_camera_must_remain_stationary": true,
+    "hud_prompt_owner_and_local_client_checked": true,
+    "hud_prompt_visible_only_for_controlled_player": true,
+    "missing_measurements_fail_closed": true,
+    "legacy_capture_compatibility_preserved": true,
+    "native_campaign_player_two_never_auto_proven": true,
+    "evidence_authenticity_boundary_preserved": true
+  },
+  "runtime_boundary": {
+    "physical_ps3_tested": false,
+    "real_camera_measurements_collected": false,
+    "real_hud_prompt_measurements_collected": false,
+    "native_campaign_player_two_proven": false,
+    "player_two": "NOT_PROVEN",
+    "retail_eboot_modified": false,
+    "retail_self_modified": false,
+    "retail_fastfiles_modified": false,
+    "original_mission_handlers_modified": false
+  }
+}
