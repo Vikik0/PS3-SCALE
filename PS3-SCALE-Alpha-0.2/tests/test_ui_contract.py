@@ -487,6 +487,7 @@ assert "strchr(body, '}')" in ps3mapi_check
 assert "ONLINE GAME DATABASE" in src
 assert "SCREEN_ONLINE_DB" in src
 assert "PS3SCALE_CATALOG_URL" in src
+assert "feature/ps2-enhancement-engine/PS3-SCALE-Alpha-0.2/data/online_profiles.tsv" in src
 assert "PS3SCALE_COMMUNITY_INDEX_URL" in src
 assert "ps3scale_community_index_load" in src
 assert "ps3scale_community_file_matches_game" in src
