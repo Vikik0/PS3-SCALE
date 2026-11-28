@@ -176,6 +176,27 @@ assert "cb_online_clear_disc_fingerprint" in online_source
 assert "player_has_disc_confirmation(" in source
 assert source.count("player_has_disc_confirmation(&session, &view)") >= 4
 
+# Once the host starts Netplay, the confirmed disc identity is immutable.
+# Clients must be able to return to the room without attempting the forbidden
+# clear_disc operation, then reopen the picker and retry the same CUE.
+disc_picker = source[source.index("} else if (screen == SCREEN_DISC_SELECT) {"):source.index("} else {", source.index("} else if (screen == SCREEN_DISC_SELECT) {"))]
+circle_back = re.search(
+    r"if \(circle && !old_circle && !worker_active\) \{(.*?)\n            \}\n            draw_disc_select",
+    disc_picker,
+    re.S,
+)
+assert circle_back, "Disc-picker CIRCLE handler is missing"
+assert re.search(
+    r"if \(view\.game_started\) \{.*?screen = SCREEN_ROOM;.*?\} else if \(player_has_disc_confirmation",
+    circle_back.group(1),
+    re.S,
+), "A started client match must return to the room without clearing its locked disc"
+assert "Press START to reopen the same CUE and retry joining." in circle_back.group(1)
+assert "LOBBY_WORK_CLEAR_DISC" in circle_back.group(1), "Pre-start back navigation must still clear its disc confirmation"
+assert "Match started. Only the same confirmed CUE can be retried." in disc_picker
+assert "Match started. Disc selection is locked; press CIRCLE to return." in disc_picker
+
+
 # Room lifecycle HTTP requests are dispatched to the worker, never called on
 # the frame/render loop. This prevents 9-second HTTP timeouts from freezing UI.
 menu_loop = source[source.index("int cb_online_menu"):]
