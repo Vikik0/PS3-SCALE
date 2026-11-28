@@ -183,7 +183,7 @@ static char g_cover_path[PS3SCALE_PATH_MAX] = "";
 /* Replace with the URL of the separate PS3 SCALE Supabase project after deployment. */
 #define PS3SCALE_SUPPORT_URL "https://YOUR_PROJECT.supabase.co/functions/v1/ps3scale-support"
 #define PS3SCALE_SUPPORT_API_KEY "YOUR_PUBLISHABLE_KEY"
-#define PS3SCALE_APP_VERSION "ALPHA 0.37"
+#define PS3SCALE_APP_VERSION "ALPHA 0.38"
 #define PS3SCALE_PS2_CONFIG_INDEX_PATH "/dev_hdd0/game/PS3SCALE1/USRDIR/ps2_config_index.tsv"
 #define PS3SCALE_PS2_TEST_REPORT_PATH "/dev_hdd0/game/PS3SCALE1/USRDIR/PS2_HARDWARE_TEST_REPORT.txt"
 #define PS3SCALE_PS2_CLASSICS_CONFIG_DIR "/dev_hdd0/game/PS2CONFIG/USRDIR/CONFIG/ENC"
@@ -6786,6 +6786,57 @@ static void draw_ps2_config_manager(void)
     set_ui_font_size(14, 22);
 }
 
+static int format_profile_patch_preview(char *out, size_t capacity,
+                                        const ps3scale_profile_t *profile)
+{
+    const char *address_end;
+    const char *expected_end;
+    const char *replacement;
+    size_t address_length;
+    size_t expected_length;
+    size_t replacement_length;
+    size_t i;
+    int written;
+
+    if (!out || capacity == 0 || !profile || profile->patch_count != 1 ||
+        !profile->patches[0])
+        return -1;
+
+    address_end = strchr(profile->patches, ',');
+    if (!address_end)
+        return -1;
+    expected_end = strchr(address_end + 1, ',');
+    if (!expected_end || strchr(expected_end + 1, ',') ||
+        strchr(expected_end + 1, ';'))
+        return -1;
+
+    replacement = expected_end + 1;
+    address_length = (size_t)(address_end - profile->patches);
+    expected_length = (size_t)(expected_end - address_end - 1);
+    replacement_length = strlen(replacement);
+    if (address_length == 0 || address_length > 8 ||
+        expected_length < 2 || expected_length > 32 ||
+        (expected_length & 1u) != 0 ||
+        replacement_length != expected_length)
+        return -1;
+
+    for (i = 0; i < address_length; i++)
+        if (!isxdigit((unsigned char)profile->patches[i]))
+            return -1;
+    for (i = 0; i < expected_length; i++) {
+        if (!isxdigit((unsigned char)address_end[1 + i]) ||
+            !isxdigit((unsigned char)replacement[i]))
+            return -1;
+    }
+
+    written = snprintf(out, capacity,
+        "PATCH PREVIEW: 0x%.*s | EXPECT %.*s | REPLACE %.*s",
+        (int)address_length, profile->patches,
+        (int)expected_length, address_end + 1,
+        (int)replacement_length, replacement);
+    return written < 0 || (size_t)written >= capacity ? -1 : 0;
+}
+
 static void draw_fps_control(void)
 {
     char line[192];
@@ -6881,6 +6932,18 @@ static void draw_fps_control(void)
     } else {
         draw_text(56.0f, 322.0f, 0x77718fff,
                   "Community data is not hardware-verified; 60 FPS is not guaranteed.");
+    }
+
+    if (profile) {
+        set_ui_font_size(6, 9);
+        if (profile->patch_count == 1 &&
+            format_profile_patch_preview(line, sizeof(line), profile) == 0) {
+            draw_text(56.0f, 342.0f, 0x514b69ff, line);
+        } else {
+            draw_text(56.0f, 342.0f, 0xc58a4dff,
+                      "PATCH PREVIEW: MULTI-WRITE / INVALID DATA - MANUAL ONLY.");
+        }
+        set_ui_font_size(7, 11);
     }
 
     draw_soft_button(38.0f, 374.0f, 244.0f, 42.0f,
