@@ -1,13 +1,25 @@
-# Build status — PS3 SCALE Alpha 0.36
+# Build status — PS3 SCALE Alpha 0.37
 
 ## Current development head
 
 - Branch: `feature/ps2-enhancement-engine`
 - Pull request: Draft PR #20, targeting `design/splash-transitions-ui-v6`
-- Application version shown in the UI: `ALPHA 0.36`
-- Package metadata: `APP_VER=00.36`, `VERSION=00.36`
+- Application version shown in the UI: `ALPHA 0.37`
+- Package metadata: `APP_VER=00.37`, `VERSION=00.37`
 - Package title ID: `PS3SCALE1`
-- Source commit used for the Alpha 0.35 package: `261da5906c68bf3fbf406efe9a669ec7b9388e77`
+- Source commit used for the Alpha 0.37 package: `80cf76b2c962bbde392bc14e20ce9ef7cbf166e5`
+
+## Alpha 0.37 — PS2 hardware-test report export
+
+- Added `EXPORT HARDWARE TEST REPORT` to the PS2 Enhancer menu.
+- The app atomically writes `/dev_hdd0/game/PS3SCALE1/USRDIR/PS2_HARDWARE_TEST_REPORT.txt`.
+- The report records detected console family/platform/firmware, selected game serial and ELF hash, FPS/16:9/480p candidate-match states, CONFIG size/state, backup and rollback state, and USB cache mismatch status.
+- It includes manual test fields for baseline and patched FPS, output mode, gameplay timing, audio, FMVs, controller inputs, long-session stability, save/load, backup restore and ISO integrity. It does not measure FPS automatically.
+- The report export is available even when the USB cache check detects a mismatch, so the user can capture diagnostics without allowing a patch write.
+- GitHub Actions run #1039 on the source commit above: **PASS** — Host-side tests, Support Edge Function checks, PS3 ELF/SELF/standard PKG/GNPDRM PKG build and package validation.
+- Run: https://github.com/Vikik0/PS3-SCALE/actions/runs/46193572244
+- Artifact: [PS3-SCALE-Alpha-0.37-build-with-embedded-theme](https://github.com/Vikik0/PS3-SCALE/actions/runs/46193572244/artifacts/15282861396) — 25,466,149 bytes; SHA-256 `d51108c62d27f98c35a3b96bd27e0371e88969f4dfe1b2e002bec0505bd18df4`.
+- Physical-console testing remains **NOT DONE**. This build does not prove that any FPS, widescreen or 480p patch works on hardware.
 
 ## Alpha 0.36 — USB CONFIG cache routing and explicit netemu launch
 
