@@ -13,6 +13,10 @@
 int ps3scale_profile_script_state(const char *title_id, const char *app_ver,
                                   const char *patches);
 
+/* Formats the exact address, expected bytes and replacement bytes for a single-write profile. */
+int ps3scale_profile_patch_preview(char *output, size_t capacity,
+                                    const ps3scale_profile_t *profile);
+
 /*
  * Installs a one-launch webMAN script after explicit user confirmation.
  * Only one-write B_COMMUNITY profiles are supported in this build.
