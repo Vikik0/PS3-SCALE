@@ -14,6 +14,17 @@ test("browser lobby has one syntactically valid inline application script", () =
   assert.doesNotThrow(() => new Function(script));
 });
 
+test("browser room writes retry only safe operations after explicit version conflicts", () => {
+  const retryCode = script.slice(script.indexOf("const ROOM_RETRY_ACTIONS"), script.indexOf("async function checkHealth"));
+  assert.match(retryCode, /response.status===409/);
+  assert.match(retryCode, /attempt<2/);
+  assert.match(retryCode, /ROOM_RETRY_ACTIONS.has\(body.action\)/);
+  for (const action of ["join", "heartbeat", "set_ready", "set_disc", "clear_disc", "game_start", "game_start_cancel"]) {
+    assert.ok(retryCode.includes('"'+action+'"'), "missing retry-safe action: " + action);
+  }
+  assert.doesNotMatch(retryCode, /"leave"/);
+});
+
 test("keyboard focus is routed to room controls while a room is active", () => {
   assert.match(script, /if\(state\.screen==="room"\)/);
   assert.match(script, /function showRoomScreen\(\)/);

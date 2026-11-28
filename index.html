@@ -248,17 +248,27 @@ function setEntryBusy(busy){
   state.entryInFlight=busy;
   ["anyBattleBtn","joinBtn","publicBtn","privateBtn"].forEach(id=>{const button=$(id);if(button)button.disabled=busy;});
 }
+const ROOM_RETRY_ACTIONS=new Set(["join","heartbeat","set_ready","set_disc","clear_disc","game_start","game_start_cancel"]);
+function retryableRoomConflict(response,data,body,attempt){
+  return attempt<2&&response.status===409&&body&&ROOM_RETRY_ACTIONS.has(body.action)&&
+    typeof data.error==="string"&&
+    (data.error.includes("The room changed at the same time")||data.error.includes("Room changed while joining"));
+}
 async function api(path,method="GET",body=null,auth=true,authToken=state.token){
   const headers={"Content-Type":"application/json"};
   if(auth&&authToken)headers.Authorization="Bearer "+authToken;
-  const response=await fetch(path,{method,headers,body:body?JSON.stringify(body):undefined,cache:"no-store"});
-  const data=await response.json().catch(()=>({error:"Invalid server response"}));
-  if(!response.ok){
-    const error=new Error(data.error||"Request failed");
-    error.status=response.status;
-    throw error;
+  for(let attempt=0;attempt<=2;attempt++){
+    const response=await fetch(path,{method,headers,body:body?JSON.stringify(body):undefined,cache:"no-store"});
+    const data=await response.json().catch(()=>({error:"Invalid server response"}));
+    if(retryableRoomConflict(response,data,body,attempt))continue;
+    if(!response.ok){
+      const error=new Error(data.error||"Request failed");
+      error.status=response.status;
+      throw error;
+    }
+    return data;
   }
-  return data;
+  throw new Error("Room request failed after retrying.");
 }
 async function checkHealth(){
   try{const h=await api("/api/health");const ok=h.ok&&h.storageConfigured&&h.tokenConfigured;setHealth(ok,ok?"LOBBY READY":"API SETUP INCOMPLETE");}

@@ -598,6 +598,7 @@ module.exports = async function handler(req, res) {
             error: selection.discMismatch ? "Players selected different disc images." : "Every player must confirm the same disc image before starting.",
             state: selection.discMismatch ? "disc_mismatch" : "waiting_for_disc_selection", ...selection
           } };
+          delete room.gameStartCancelledAt;
           if (!room.gameStartedAt) room.gameStartedAt = now;
           if (!Number.isFinite(room.gameStartCancelUntil)) {
             // Older active rooms may predate the explicit recovery-window field.
@@ -609,6 +610,13 @@ module.exports = async function handler(req, res) {
         }
 
         if (!room.gameStartedAt) {
+          const cancelledAt = Number(room.gameStartCancelledAt);
+          if (Number.isFinite(cancelledAt) && now >= cancelledAt && now - cancelledAt <= 30 * 1000) {
+            return { write: false, status: 200, body: {
+              ok: true, gameStartCancelled: true, alreadyUnlocked: true,
+              room: roomView(room, active, claims.sub)
+            } };
+          }
           return { write: false, status: 409, body: {
             error: "There is no active launch lock to cancel."
           } };
@@ -620,8 +628,12 @@ module.exports = async function handler(req, res) {
         }
         delete room.gameStartedAt;
         delete room.gameStartCancelUntil;
+        room.gameStartCancelledAt = now;
         room.updatedAt = now;
-        return { status: 200, body: { ok: true, gameStartCancelled: true, room: roomView(room, active, claims.sub) } };
+        return { status: 200, body: {
+          ok: true, gameStartCancelled: true, alreadyUnlocked: false,
+          room: roomView(room, active, claims.sub)
+        } };
       });
       if (!outcome.found) return reply(res, 404, { error: "Room not found." });
       return reply(res, outcome.outcome.status || 200, outcome.outcome.body);

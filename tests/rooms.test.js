@@ -1155,6 +1155,17 @@ test("host can roll back the room lock when RetroArch fails to launch", async ()
   const cancelled = await call("POST", { action: "game_start_cancel" }, host.body.token);
   assert.equal(cancelled.statusCode, 200);
   assert.equal(cancelled.body.gameStartCancelled, true);
+  assert.equal(cancelled.body.alreadyUnlocked, false);
+
+  const repeatedCancel = await call("POST", { action: "game_start_cancel" }, host.body.token);
+  assert.equal(repeatedCancel.statusCode, 200);
+  assert.equal(repeatedCancel.body.alreadyUnlocked, true);
+
+  const restarted = await call("POST", { action: "game_start" }, host.body.token);
+  assert.equal(restarted.statusCode, 200);
+  const cancelledAgain = await call("POST", { action: "game_start_cancel" }, host.body.token);
+  assert.equal(cancelledAgain.statusCode, 200);
+  assert.equal(cancelledAgain.body.alreadyUnlocked, false);
 
   const afterCancel = await call("GET", {}, guest.body.token, { code: host.body.room.code });
   assert.equal(afterCancel.body.room.gameStarted, false);
