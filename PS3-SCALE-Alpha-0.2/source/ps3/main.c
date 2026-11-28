@@ -137,6 +137,9 @@ static volatile size_t g_ps2_config_downloaded = 0;
 static volatile size_t g_ps2_config_download_total = 0;
 static volatile int g_ps2_config_download_done = 0;
 static volatile int g_ps2_config_download_result = 0;
+static int g_ps2_auto_launch_after_config = 0;
+static int g_ps2_skip_auto_config_once = 0;
+static ps3scale_game_t g_ps2_auto_launch_target;
 static char g_ps2_config_download_url[512];
 static char g_ps2_config_download_path[PS3SCALE_PATH_MAX];
 static char g_ps2_config_download_temp_path[PS3SCALE_PATH_MAX];
@@ -385,6 +388,8 @@ static void start_community_file_download(const ps3scale_community_file_t *entry
                                           const ps3scale_game_t *game);
 static const ps3scale_ps2_config_entry_t *ps2_config_for_game(const ps3scale_game_t *game);
 static const char *ps2_config_preferred_type(void);
+static int ps2_config_target_exists(const ps3scale_game_t *game,
+                                    const ps3scale_ps2_config_entry_t *entry);
 
 static void app_sysutil_callback(u64 status, u64 param, void *userdata)
 {
@@ -2418,10 +2423,9 @@ static int profile_script_state_for_game(const ps3scale_game_t *game,
 {
     if (!game || !game_is_ps3(game) || !game->title_id[0])
         return 0;
-    if (profile && strcmp(profile->trust, "B_COMMUNITY") != 0)
-        return ps3scale_profile_script_state(game->title_id, game->app_ver, NULL);
-    return ps3scale_profile_script_state(
-        game->title_id, game->app_ver, profile ? profile->patches : NULL);
+    if (profile && ps3scale_profile_is_auto_apply_eligible(profile))
+        return ps3scale_profile_script_state_for_profile(profile);
+    return ps3scale_profile_script_state(game->title_id, game->app_ver, NULL);
 }
 
 static const char *online_filter_label(void)
@@ -2761,7 +2765,7 @@ static void profile_arm_worker(void *arg)
         g_profile_arm_result = -102;
     } else if (ps3scale_webman_available() != 0) {
         g_profile_arm_result = -100;
-    } else if (ps3scale_webman_ps3mapi_available() != 0) {
+    } else if (ps3scale_webman_ensure_ps3mapi() != 0) {
         g_profile_arm_result = -101;
     } else {
         g_profile_arm_result =
@@ -2779,6 +2783,16 @@ static int selected_game_matches_target(const ps3scale_game_t *target)
     return target && g_screen == SCREEN_DETAILS && current &&
            strcmp(current->title_id, target->title_id) == 0 &&
            strcmp(current->app_ver, target->app_ver) == 0 &&
+           strcmp(current->path, target->path) == 0;
+}
+
+static int selected_ps2_game_matches_target(const ps3scale_game_t *target)
+{
+    const ps3scale_game_t *current = selected_game();
+    return target && g_screen == SCREEN_DETAILS && current &&
+           current->kind == target->kind &&
+           strcmp(current->disc_id, target->disc_id) == 0 &&
+           strcmp(current->title_id, target->title_id) == 0 &&
            strcmp(current->path, target->path) == 0;
 }
 
@@ -2852,7 +2866,7 @@ static void service_profile_arm(void)
     } else if (result == -100) {
         set_details_message("WEBMAN MOD NOT RESPONDING. PROFILE NOT ARMED.");
     } else if (result == -101) {
-        set_details_message("PS3MAPI NOT ACTIVE. PROFILE NOT ARMED.");
+        set_details_message("PS3MAPI COULD NOT START. PROFILE NOT ARMED.");
     } else if (result == -102) {
         set_details_message("EXACT GAME VERSION NOT FOUND. RESCAN OR MOUNT THE GAME.");
     } else if (result == -2) {
@@ -2875,18 +2889,9 @@ static void confirm_profile_install(void)
         g_profile_confirm_pending = 0;
         return;
     }
-    if (strcmp(profile->trust, "B_COMMUNITY_MANUAL") == 0) {
-        set_details_message("MANUAL-ONLY PROFILE. ONE-LAUNCH APPLY IS NOT SUPPORTED.");
-        g_profile_confirm_pending = 0;
-        return;
-    }
-    if (strcmp(profile->trust, "B_COMMUNITY") != 0) {
-        set_details_message("PROFILE TRUST LEVEL DOES NOT ALLOW AUTO APPLY.");
-        g_profile_confirm_pending = 0;
-        return;
-    }
-    if (profile->patch_count != 1) {
-        set_details_message("MULTI-WRITE PROFILE DISABLED FOR AUTO APPLY SAFETY.");
+    if (!ps3scale_profile_is_auto_apply_eligible(profile)) {
+        set_details_message(
+            "AUTO APPLY REQUIRES A COMMUNITY REAL-PS3-TESTED SINGLE-WRITE PROFILE.");
         g_profile_confirm_pending = 0;
         return;
     }
@@ -3080,13 +3085,16 @@ static void start_selected_game(void)
 {
     const ps3scale_game_t *game = selected_game();
     const ps3scale_profile_t *profile = NULL;
+    const ps3scale_ps2_config_entry_t *ps2_config = NULL;
     int script_state = 0;
     int rc;
     int cleanup_result;
     int force_unmodified = g_force_unmodified_launch;
+    int skip_ps2_auto_config = g_ps2_skip_auto_config_once;
     int is_ps2_iso = game && game->kind == PS3SCALE_GAME_PS2_ISO;
 
     g_force_unmodified_launch = 0;
+    g_ps2_skip_auto_config_once = 0;
 
     if (!game || (!game_is_ps3(game) && !is_ps2_iso)) {
         set_details_message("PS2 CLASSICS MUST BE STARTED WITH THEIR COMPATIBLE LAUNCHER.");
@@ -3117,28 +3125,57 @@ static void start_selected_game(void)
         return;
     }
 
+    /*
+     * A PS2 ISO gets its exact, hardware-type-matched netemu CONFIG before
+     * launch. The installer validates the download and preserves a backup.
+     * No ISO/EBOOT bytes are changed. If no exact entry exists, launch with
+     * the emulator's default CONFIG instead.
+     */
+    if (is_ps2_iso && !force_unmodified && !skip_ps2_auto_config) {
+        ps2_config = ps2_config_for_game(game);
+        if (ps2_config && !ps2_config_target_exists(game, ps2_config)) {
+            g_ps2_auto_launch_target = *game;
+            g_ps2_auto_launch_after_config = 1;
+            start_ps2_config_download();
+            if (g_ps2_config_download_running) {
+                set_details_message(
+                    "OPTIMIZING PS2 GAME: DOWNLOADING EXACT CONFIG BEFORE START.");
+                return;
+            }
+            g_ps2_auto_launch_after_config = 0;
+            /* A validation/cache/backup refusal must stop rather than launch
+               against a CONFIG file whose state could not be established. */
+            return;
+        }
+    }
+
     if (!is_ps2_iso && !force_unmodified) {
         profile = profile_for_game(game);
         script_state = profile_script_state_for_game(game, profile);
+
         if (script_state == -2) {
-            set_details_message("STALE PROFILE SCRIPT. REMOVE IT BEFORE STARTING.");
-            return;
+            /* Remove only a PS3 SCALE-owned stale V1/V2 script. */
+            cleanup_result = ps3scale_profile_script_remove(game->title_id);
+            if (cleanup_result == -2) {
+                set_details_message(
+                    "PS3 SCALE SCRIPT CANNOT BE VERIFIED. LAUNCH CANCELLED.");
+                return;
+            }
+            script_state = 0;
         }
-        if (profile && script_state == -1) {
+        if (script_state == -1) {
             set_details_message("USER WEBMAN SCRIPT EXISTS. PROFILE NOT OVERWRITTEN.");
             return;
         }
-        if (profile && strcmp(profile->trust, "B_COMMUNITY") != 0) {
-            set_details_message("PROFILE IS NOT ELIGIBLE FOR AUTOMATIC APPLY.");
-            return;
-        }
-        if (profile && profile->patch_count != 1) {
-            set_details_message("MULTI-WRITE PROFILE DISABLED FOR AUTO APPLY SAFETY.");
-            return;
+
+        if (profile && !ps3scale_profile_is_auto_apply_eligible(profile)) {
+            profile = NULL;
+            set_details_message(
+                "PROFILE NEEDS MANUAL REVIEW. STARTING GAME WITHOUT AUTO PATCH.");
         }
 
-        /* CROSS/START is explicit consent to arm an exact one-write profile
-           and launch only after the one-launch script has been installed. */
+        /* CROSS/START arms only exact-version, community-tested single-write
+           profiles, then launches after PS3MAPI and the one-launch script are ready. */
         if (profile && script_state == 0) {
             g_auto_launch_target = *game;
             g_auto_launch_after_profile_arm = 1;
@@ -3147,8 +3184,6 @@ static void start_selected_game(void)
                 g_auto_launch_after_profile_arm = 0;
             return;
         }
-
-        /* The launch worker revalidates the exact identity off the UI thread. */
     }
 
     g_game_launch_target = *game;
@@ -3159,16 +3194,22 @@ static void start_selected_game(void)
     g_game_launch_running = 1;
     g_network_task_running = 1;
 
-    if (is_ps2_iso)
-        set_details_message("MOUNTING PS2 ISO WITH NETEMU. USB CACHE COPY MAY TAKE SEVERAL MINUTES.");
-    else if (script_state == 1)
+    if (is_ps2_iso) {
+        if (ps2_config && ps2_config_target_exists(game, ps2_config))
+            set_details_message(
+                "VERIFIED PS2 CONFIG READY. MOUNTING ISO WITH NETEMU.");
+        else
+            set_details_message(
+                "NO EXACT PS2 CONFIG. MOUNTING WITH DEFAULT NETEMU CONFIG.");
+    } else if (script_state == 1) {
         set_details_message("STARTING GAME WITH ONE-LAUNCH PROFILE.");
-    else if (force_unmodified)
+    } else if (force_unmodified) {
         set_details_message("PROFILE NOT APPLIED. STARTING GAME UNMODIFIED.");
-    else if (profile)
+    } else if (profile) {
         set_details_message("PROFILE NOT ARMED. STARTING GAME UNMODIFIED.");
-    else
-        set_details_message("NO EXACT PROFILE. STARTING GAME UNMODIFIED.");
+    } else {
+        set_details_message("NO SAFE EXACT PROFILE. STARTING GAME UNMODIFIED.");
+    }
 
     rc = sysThreadCreate(&g_game_launch_thread, game_launch_worker, NULL,
                          1500, 0x8000, THREAD_JOINABLE,
