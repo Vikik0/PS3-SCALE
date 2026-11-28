@@ -34,7 +34,8 @@ static int retryable_room_action(const char *body) {
         "\"action\":\"set_ready\"",
         "\"action\":\"set_disc\"",
         "\"action\":\"clear_disc\"",
-        "\"action\":\"game_start\""
+        "\"action\":\"game_start\"",
+        "\"action\":\"game_start_cancel\""
     };
     size_t i;
     if (!body) return 0;
