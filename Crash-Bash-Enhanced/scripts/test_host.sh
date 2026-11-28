@@ -8,8 +8,9 @@ tmp_netcode="${TMPDIR:-/tmp}/cb-netcode-test-$$"
 tmp_peer="${TMPDIR:-/tmp}/cb-peer-test-$$"
 tmp_disc="${TMPDIR:-/tmp}/cb-disc-test-$$"
 tmp_launch="${TMPDIR:-/tmp}/cb-launch-test-$$"
-tmp_fingerprint="${TMPDIR:-/tmp}/cb-fingerprint-test-$$"
-trap 'rm -f "$tmp" "$tmp_json" "$tmp_archive" "$tmp_netcode" "$tmp_peer" "$tmp_disc" "$tmp_launch" "$ROOT/cb_archive_test.dat" "$tmp_fingerprint"' EXIT
+tmp_fingerprint="${TMPDIR:-/tmp}/cb-fingerprint-test-$"
+tmp_contract="${TMPDIR:-/tmp}/cb-contract-test-$"
+trap 'rm -f "$tmp" "$tmp_json" "$tmp_archive" "$tmp_netcode" "$tmp_peer" "$tmp_disc" "$tmp_launch" "$ROOT/cb_archive_test.dat" "$tmp_fingerprint" "$tmp_contract"' EXIT
 
 cc -std=c11 -Wall -Wextra -Werror "$ROOT/tests/test_protocol.c" -o "$tmp"
 "$tmp"
@@ -35,10 +36,14 @@ cc -std=c11 -Wall -Wextra -Werror -I"$ROOT/include" "$ROOT/source/game_launch_ar
 cc -std=c11 -Wall -Wextra -Werror -I"$ROOT/include" "$ROOT/source/disc_fingerprint.c" "$ROOT/tests/test_disc_fingerprint.c" -o "$tmp_fingerprint"
 "$tmp_fingerprint"
 
+cc -std=c11 -Wall -Wextra -Werror -I"$ROOT/include" "$ROOT/source/json_min.c" "$ROOT/source/online_contract.c" "$ROOT/tests/test_online_contract.c" -o "$tmp_contract"
+"$tmp_contract"
+
+python3 "$ROOT/tests/test_health_contract.py"
 python3 "$ROOT/tests/test_extract_disc.py"
 python3 "$ROOT/tests/test_stage_game_disc.py"
 python3 "$ROOT/scripts/test_stage_game_disc.py"
 python3 "$ROOT/tests/test_online_menu_source.py"
 python3 -m py_compile "$ROOT/scripts/verify_pkg_contents.py"
 python3 "$ROOT/tests/test_pkg_contents.py"
-echo "Host protocol, JSON, archive, netcode, UDP peer, disc browser, disc fingerprint, game launch args, disc extractor, BIN/CUE staging and native lobby tests passed."
+echo "Host protocol, JSON, archive, netcode, UDP peer, disc browser, disc fingerprint, online API health contract, game launch args, disc extractor, BIN/CUE staging and native lobby tests passed."

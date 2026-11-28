@@ -2,6 +2,7 @@ struct timeval;
 #include <sys/time.h>
 #include "online.h"
 #include "json_min.h"
+#include "online_contract.h"
 #include <curl/curl.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -216,21 +217,10 @@ static void json_escape(const char *input, char *output, size_t size) {
 int cb_online_init(void) { CURLcode rc; if (g_curl_ready) return 0; rc = curl_global_init(CURL_GLOBAL_DEFAULT); if (rc != CURLE_OK) return -1; g_curl_ready = 1; return 0; }
 void cb_online_shutdown(void) { if (g_curl_ready) { curl_global_cleanup(); g_curl_ready = 0; } }
 int cb_online_health(char *error, size_t error_size) {
-    char response[CB_HTTP_BUFFER]; cb_json_token tokens[CB_JSON_TOKEN_COUNT]; int count, ok, storage, secret;
-    if (http_request("GET", "/api/health", NULL, NULL, response, sizeof(response), error, error_size) < 0) return -1;
-    count = cb_json_parse(response, tokens, CB_JSON_TOKEN_COUNT); if (count <= 0) { set_error(error, error_size, "Invalid health response"); return -1; }
-    ok = cb_json_object_get(response, tokens, count, 0, "ok");
-    storage = cb_json_object_get(response, tokens, count, 0, "storageConfigured");
-    secret = cb_json_object_get(response, tokens, count, 0, "tokenConfigured");
-    if (!cb_json_bool(response, ok >= 0 ? &tokens[ok] : NULL, 0) ||
-        !cb_json_bool(response, storage >= 0 ? &tokens[storage] : NULL, 0) ||
-        !cb_json_bool(response, secret >= 0 ? &tokens[secret] : NULL, 0)) {
-        set_error(error, error_size, "Lobby API is reachable but cloud storage or guest-token setup is missing"); return -1;
-    }
-    if (error && error_size) {
-        error[0] = '\0';
-    }
-    return 0;
+    char response[CB_HTTP_BUFFER];
+    if (http_request("GET", "/api/health", NULL, NULL,
+                     response, sizeof(response), error, error_size) < 0) return -1;
+    return cb_online_health_contract_valid(response, error, error_size);
 }
 int cb_online_list_rooms(CBOnlineRoom *rooms, size_t capacity, size_t *count_out, char *error, size_t error_size) {
     char response[CB_HTTP_BUFFER]; cb_json_token tokens[CB_JSON_TOKEN_COUNT]; int count, array, n, i; size_t written = 0;
