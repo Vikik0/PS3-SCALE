@@ -6383,7 +6383,9 @@ static void draw_details(void)
 
     if (game_is_ps3(game) && profile) {
         if (profile_native_60) {
-            start_label = "CROSS: START NATIVE 60 FPS";
+            start_label = script_state == -1 ?
+                "CROSS: USER SCRIPT PROTECTED" :
+                "CROSS: START NATIVE 60 FPS";
         } else if (profile_auto_apply) {
             start_label = script_state == -1 ? "CROSS: USER SCRIPT PROTECTED" :
                 (script_state == 1 ? "CROSS: START WITH PROFILE" :
