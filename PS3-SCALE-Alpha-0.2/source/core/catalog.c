@@ -208,9 +208,17 @@ static int parse_profile_line(char *line, ps3scale_profile_t *profile)
     if (count != 8 && count != 9)
         return -1;
     if (!valid_title_id(fields[0]) || !valid_app_version(fields[1]) ||
-        !valid_trust(fields[4]) || !valid_source_url(fields[7]) ||
-        valid_patch_list(fields[5], &patch_count) != 0)
+        !valid_trust(fields[4]) || !valid_source_url(fields[7]))
         return -1;
+
+    if (fields[5][0]) {
+        if (valid_patch_list(fields[5], &patch_count) != 0)
+            return -1;
+    } else if (strcmp(fields[4], "B_COMMUNITY_MANUAL") != 0) {
+        /* Reference-only rows may advertise a known route without inventing
+           expected bytes. They can never be eligible for automatic apply. */
+        return -1;
+    }
 
     memset(profile, 0, sizeof(*profile));
     if (copy_field(profile->title_id, sizeof(profile->title_id), fields[0]) != 0 ||
