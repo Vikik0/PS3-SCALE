@@ -2694,7 +2694,11 @@ static void open_selected_online_match(void)
         if (found_local_game) {
             g_profile_confirm_pending = 0;
             g_config_preview = 0;
-            set_details_message("MATCHED PS2 CONFIG FOUND. CROSS TO AUTO-INSTALL + START.");
+            if (selected_game() &&
+                ps2_config_target_exists(selected_game(), ps2_config))
+                set_details_message("VALID EXISTING PS2 CONFIG FOUND. CROSS TO START.");
+            else
+                set_details_message("MATCHED PS2 CONFIG FOUND. CROSS TO AUTO-INSTALL + START.");
             g_screen = SCREEN_DETAILS;
         } else {
             snprintf(g_online_message, sizeof(g_online_message),
