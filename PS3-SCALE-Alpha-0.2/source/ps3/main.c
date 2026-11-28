@@ -4892,7 +4892,7 @@ static int ps2_config_target_exists(const ps3scale_game_t *game,
     char rollback[PS3SCALE_PATH_MAX];
     char rollback_temp[PS3SCALE_PATH_MAX];
     char download_temp[PS3SCALE_PATH_MAX];
-    unsigned char config_data[PS3SCALE_PS2_CONFIG_MAX_BYTES];
+    unsigned char config_data[PS3SCALE_PS2_CONFIG_DOWNLOAD_LIMIT];
     size_t max_bytes = PS3SCALE_PS2_CONFIG_MAX_BYTES;
     size_t config_size = 0;
 
