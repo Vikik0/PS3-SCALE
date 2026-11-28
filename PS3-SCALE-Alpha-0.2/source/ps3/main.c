@@ -2694,7 +2694,7 @@ static void open_selected_online_match(void)
         if (found_local_game) {
             g_profile_confirm_pending = 0;
             g_config_preview = 0;
-            set_details_message("VERIFIED PS2 CONFIG FOUND. TRIANGLE TO DOWNLOAD.");
+            set_details_message("MATCHED PS2 CONFIG FOUND. CROSS TO AUTO-INSTALL + START.");
             g_screen = SCREEN_DETAILS;
         } else {
             snprintf(g_online_message, sizeof(g_online_message),
@@ -3199,7 +3199,7 @@ static void start_selected_game(void)
     if (is_ps2_iso) {
         if (ps2_config && ps2_config_target_exists(game, ps2_config))
             set_details_message(
-                "VERIFIED PS2 CONFIG READY. MOUNTING ISO WITH NETEMU.");
+                "EXISTING VALID PS2 CONFIG FOUND. PRESERVING IT.");
         else if (ps2_config && skip_ps2_auto_config)
             set_details_message(
                 "CONFIG NOT INSTALLED. MOUNTING WITH ORIGINAL/DEFAULT NETEMU CONFIG.");
@@ -6376,7 +6376,7 @@ static void draw_details(void)
             start_label = "CROSS: START UNMODIFIED";
         }
     } else if (game->kind == PS3SCALE_GAME_PS2_ISO && ps2_config) {
-        start_label = ps2_config_exists ? "CROSS: START WITH CONFIG" :
+        start_label = ps2_config_exists ? "CROSS: START WITH EXISTING CONFIG" :
                                           "CROSS: INSTALL CONFIG + START";
     } else if (game->kind == PS3SCALE_GAME_PS2_CLASSIC) {
         start_label = "START PS2 CLASSIC FROM XMB";
@@ -6406,7 +6406,7 @@ static void draw_details(void)
                           "COMMUNITY HW-TESTED - AUTO APPLY ON CROSS" :
                           "MANUAL PROFILE - REVIEW FIRST") :
               ps2_config ? (ps2_config_exists ?
-                          "PS2 CONFIG READY - START WITH CROSS" :
+                          "VALID CONFIG FOUND - PRESERVED" :
                           "PS2 CONFIG - AUTO INSTALL ON CROSS") :
               (game->kind == PS3SCALE_GAME_PS2_ISO &&
                !ps2_config_preferred_type() ? "HARDWARE NOT IDENTIFIED" :
@@ -6460,7 +6460,7 @@ static void draw_details(void)
         draw_text(204.0f, 320.0f, 0x2c9f8eff, line);
         draw_text(204.0f, 346.0f,
                   ps2_config_exists ? 0xffcc66ff : 0x2c9f8eff,
-                  ps2_config_exists ? "Config already installed." :
+                  ps2_config_exists ? "Existing valid CONFIG preserved." :
                                       "Cross installs it before launch.");
     } else if (game->kind == PS3SCALE_GAME_PS2_ISO &&
                !ps2_config_preferred_type()) {
@@ -8421,8 +8421,8 @@ int main(int argc, char *argv[])
                              (selected_game()->kind == PS3SCALE_GAME_PS2_ISO ||
                               selected_game()->kind == PS3SCALE_GAME_PS2_CLASSIC))
                         set_details_message(ps2_config_for_game(selected_game()) ?
-                            "VERIFIED PS2 CONFIG FOUND. TRIANGLE TO DOWNLOAD." :
-                            "NO VERIFIED PS2 CONFIG FOUND FOR THIS GAME ID.");
+                            "MATCHED PS2 CONFIG FOUND. CROSS TO AUTO-INSTALL + START." :
+                            "NO MATCHED PS2 CONFIG FOUND FOR THIS GAME ID.");
                     else
                         set_details_message("NO EXACT ONLINE PROFILE FOR THIS GAME UPDATE.");
                     g_screen = SCREEN_DETAILS;
@@ -8498,7 +8498,7 @@ int main(int argc, char *argv[])
                                 ps2_config_for_game(game);
                             if (entry && ps2_config_target_exists(game, entry)) {
                                 set_details_message(
-                                    "EXACT PS2 CONFIG ALREADY INSTALLED. USE CROSS TO START.");
+                                    "VALID EXISTING CONFIG FOUND. USE CROSS TO START.");
                             } else if (entry) {
                                 start_ps2_config_download();
                             } else if (game->kind == PS3SCALE_GAME_PS2_ISO) {
