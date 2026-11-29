@@ -33,7 +33,7 @@
     {
       "id": 2,
       "name": "cornered.weapon_hide_global_state",
-      "description": "Shared weapon-hide state bundle: hidden-weapon flag, global gun-down trigger flag and aim-assist range dvar",
+      "description": "Shared weapon-hide state bundle: hidden-weapon flag, global gun_down_trigger flag and aim-assist range dvar",
       "event_ids": [
         2
       ]
