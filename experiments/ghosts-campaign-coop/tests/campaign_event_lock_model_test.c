@@ -252,9 +252,6 @@ static void test_cornered_event_2_and_3_share_global_resource_leases(void)
     ) == GHC_CAMPAIGN_EVENT_LOCK_RESOURCE_BUSY);
 
     assert(ghc_campaign_event_lock_model_resource_acquire(
-        &state, 1u, 1u, 1, 3, GHC_CAMPAIGN_RESOURCE_UPLOAD_DEVICE_STATE
-    ) == GHC_CAMPAIGN_EVENT_LOCK_OK);
-    assert(ghc_campaign_event_lock_model_resource_acquire(
         &state, 1u, 1u, 0, 2, GHC_CAMPAIGN_RESOURCE_AIM_ASSIST_RANGE
     ) == GHC_CAMPAIGN_EVENT_LOCK_OK);
 
@@ -275,6 +272,9 @@ static void test_cornered_event_2_and_3_share_global_resource_leases(void)
     ) == GHC_CAMPAIGN_EVENT_LOCK_OK);
     assert(ghc_campaign_event_lock_model_resource_acquire(
         &state, 1u, 1u, 1, 3, GHC_CAMPAIGN_RESOURCE_ALLOW_FIRE
+    ) == GHC_CAMPAIGN_EVENT_LOCK_OK);
+    assert(ghc_campaign_event_lock_model_resource_acquire(
+        &state, 1u, 1u, 1, 3, GHC_CAMPAIGN_RESOURCE_UPLOAD_DEVICE_STATE
     ) == GHC_CAMPAIGN_EVENT_LOCK_OK);
     assert(ghc_campaign_event_lock_model_validate(&state) == GHC_CAMPAIGN_EVENT_LOCK_OK);
 }

@@ -213,6 +213,7 @@ class CampaignEventLockTests(unittest.TestCase):
         self.assertIn("ghc_campaign_event_lock_event_allows_resource( event_id, resource_id )", acquire)
         self.assertIn("resource_owner[resource_id] != -1", acquire)
         self.assertIn("resource_event[resource_id] = event_id", acquire)
+        self.assertIn("var_1 > resource_id", acquire)
         self.assertIn("resource_owner[resource_id] != var_0", release)
         self.assertIn("resource_event[resource_id] != event_id", release)
         self.assertNotIn("wait", acquire.lower())

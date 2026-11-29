@@ -61,7 +61,7 @@ class Phase125SharedResourceMapTests(unittest.TestCase):
         state3 = " ".join(event3["shared_state"]).lower()
         self.assertIn("ammocounterhide", state2)
         self.assertIn("level.allow_fire", state2)
-        self.assertIn("aim_aimassis t", state2.replace("_", ""))
+        self.assertIn("aimaimassistrange", state2.replace("_", ""))
         self.assertIn("ammocounterhide", state3)
         self.assertIn("level.allow_fire", state3)
         self.assertIn("level.device", state3)
