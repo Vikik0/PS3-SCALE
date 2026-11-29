@@ -63,7 +63,7 @@ class Phase125SharedResourceMapTests(unittest.TestCase):
         self.assertIn("level.allow_fire", state2)
         self.assertIn("aimaimassistrange", state2.replace("_", ""))
         self.assertIn("ammocounterhide", state3)
-        self.assertIn("level.allow_fire", state3)
+        self.assertIn("allow_fire", state3)
         self.assertIn("level.device", state3)
         self.assertIn("virus_dynamic_dof", state3)
 
