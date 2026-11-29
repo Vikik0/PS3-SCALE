@@ -17,8 +17,8 @@ Added six explicit resource IDs:
 |---:|---|---|
 | 0 | Cornered `ammoCounterHide` | 2, 3 |
 | 1 | Cornered `level.allow_fire` | 2, 3 |
-| 2 | Cornered `aim_aimAssistRangeScale` | 2 |
-| 3 | Cornered upload device/animation/DOF/phone state | 3 |
+| 2 | Cornered weapon-hide bundle: hidden-weapon flag, global `gun_down_trigger` flag, and `aim_aimAssistRangeScale` | 2 |
+| 3 | Cornered upload bundle: device, animation arrays, dynamic DOF, shadow-phone state, and global upload flags | 3 |
 | 4 | Black Ice flare-stack timeline | 0 |
 | 5 | Carrier rope animation/hint state | 1 |
 

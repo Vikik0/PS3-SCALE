@@ -252,7 +252,7 @@ static void test_cornered_event_2_and_3_share_global_resource_leases(void)
     ) == GHC_CAMPAIGN_EVENT_LOCK_RESOURCE_BUSY);
 
     assert(ghc_campaign_event_lock_model_resource_acquire(
-        &state, 1u, 1u, 0, 2, GHC_CAMPAIGN_RESOURCE_AIM_ASSIST_RANGE
+        &state, 1u, 1u, 0, 2, GHC_CAMPAIGN_RESOURCE_WEAPON_HIDE_STATE
     ) == GHC_CAMPAIGN_EVENT_LOCK_OK);
 
     assert(ghc_campaign_event_lock_model_release(&state, 1u, 1u, 0, 2, 0u) ==
@@ -264,7 +264,7 @@ static void test_cornered_event_2_and_3_share_global_resource_leases(void)
         &state, 1u, 1u, 0, 2, GHC_CAMPAIGN_RESOURCE_ALLOW_FIRE
     ) == GHC_CAMPAIGN_EVENT_LOCK_OK);
     assert(ghc_campaign_event_lock_model_resource_release(
-        &state, 1u, 1u, 0, 2, GHC_CAMPAIGN_RESOURCE_AIM_ASSIST_RANGE
+        &state, 1u, 1u, 0, 2, GHC_CAMPAIGN_RESOURCE_WEAPON_HIDE_STATE
     ) == GHC_CAMPAIGN_EVENT_LOCK_OK);
 
     assert(ghc_campaign_event_lock_model_resource_acquire(
@@ -274,7 +274,7 @@ static void test_cornered_event_2_and_3_share_global_resource_leases(void)
         &state, 1u, 1u, 1, 3, GHC_CAMPAIGN_RESOURCE_ALLOW_FIRE
     ) == GHC_CAMPAIGN_EVENT_LOCK_OK);
     assert(ghc_campaign_event_lock_model_resource_acquire(
-        &state, 1u, 1u, 1, 3, GHC_CAMPAIGN_RESOURCE_UPLOAD_DEVICE_STATE
+        &state, 1u, 1u, 1, 3, GHC_CAMPAIGN_RESOURCE_VIRUS_UPLOAD_STATE
     ) == GHC_CAMPAIGN_EVENT_LOCK_OK);
     assert(ghc_campaign_event_lock_model_validate(&state) == GHC_CAMPAIGN_EVENT_LOCK_OK);
 }
@@ -284,7 +284,7 @@ static void test_resource_acquisition_order_prevents_lock_inversion(void)
     reset_state();
     assert(ghc_campaign_event_lock_model_acquire(&state, 1u, 1u, 0, 2) == GHC_CAMPAIGN_EVENT_LOCK_OK);
     assert(ghc_campaign_event_lock_model_resource_acquire(
-        &state, 1u, 1u, 0, 2, GHC_CAMPAIGN_RESOURCE_AIM_ASSIST_RANGE
+        &state, 1u, 1u, 0, 2, GHC_CAMPAIGN_RESOURCE_WEAPON_HIDE_STATE
     ) == GHC_CAMPAIGN_EVENT_LOCK_OK);
     assert(ghc_campaign_event_lock_model_resource_acquire(
         &state, 1u, 1u, 0, 2, GHC_CAMPAIGN_RESOURCE_AMMO_COUNTER_HIDE

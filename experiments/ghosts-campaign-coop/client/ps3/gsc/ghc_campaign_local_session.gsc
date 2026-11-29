@@ -866,9 +866,10 @@ ghc_campaign_event_lock_slot_is_valid( slot )
 
 /*
  * Shared resource IDs:
- * 0 ammoCounterHide, 1 level.allow_fire, 2 aim_aimAssistRangeScale,
- * 3 upload device/animation/DOF/phone state, 4 flare-stack timeline,
- * 5 Carrier rope animation/hint state.
+ * 0 ammoCounterHide, 1 level.allow_fire,
+ * 2 Cornered weapon-hide bundle (hidden-weapon/gun-down flags and aim-assist dvar),
+ * 3 Cornered virus-upload bundle (device, animations, DOF, phone and upload flags),
+ * 4 flare-stack timeline, 5 Carrier rope animation/hint state.
  */
 ghc_campaign_event_lock_resource_id_is_valid( resource_id )
 {

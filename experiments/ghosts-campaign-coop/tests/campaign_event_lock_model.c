@@ -22,10 +22,10 @@ static int event_allows_resource(int event_id, int resource_id)
     if (event_id == 1 && resource_id == GHC_CAMPAIGN_RESOURCE_CARRIER_ROPE_STATE) return 1;
     if (event_id == 2 && (resource_id == GHC_CAMPAIGN_RESOURCE_AMMO_COUNTER_HIDE ||
                           resource_id == GHC_CAMPAIGN_RESOURCE_ALLOW_FIRE ||
-                          resource_id == GHC_CAMPAIGN_RESOURCE_AIM_ASSIST_RANGE)) return 1;
+                          resource_id == GHC_CAMPAIGN_RESOURCE_WEAPON_HIDE_STATE)) return 1;
     if (event_id == 3 && (resource_id == GHC_CAMPAIGN_RESOURCE_AMMO_COUNTER_HIDE ||
                           resource_id == GHC_CAMPAIGN_RESOURCE_ALLOW_FIRE ||
-                          resource_id == GHC_CAMPAIGN_RESOURCE_UPLOAD_DEVICE_STATE)) return 1;
+                          resource_id == GHC_CAMPAIGN_RESOURCE_VIRUS_UPLOAD_STATE)) return 1;
     return 0;
 }
 

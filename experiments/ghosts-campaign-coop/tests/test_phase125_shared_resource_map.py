@@ -30,6 +30,10 @@ class Phase125SharedResourceMapTests(unittest.TestCase):
         self.assertEqual(mapping[1], [5])
         self.assertEqual(mapping[2], [0, 1, 2])
         self.assertEqual(mapping[3], [0, 1, 3])
+        resources = {item["id"]: item for item in self.data["resources"]}
+        self.assertIn("weapon_hide", resources[2]["name"])
+        self.assertIn("gun_down_trigger", resources[2]["description"])
+        self.assertIn("upload flags", resources[3]["description"])
 
     def test_only_cornered_events_two_and_three_share_resources(self):
         mapping = {item["event_lock_id"]: set(item["resource_ids"]) for item in self.data["event_resource_map"]}

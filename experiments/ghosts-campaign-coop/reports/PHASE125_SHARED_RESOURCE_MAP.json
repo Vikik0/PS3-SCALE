@@ -32,16 +32,16 @@
     },
     {
       "id": 2,
-      "name": "cornered.aim_aimAssistRangeScale",
-      "description": "Shared aim-assist range dvar used by weapon-hide",
+      "name": "cornered.weapon_hide_global_state",
+      "description": "Shared weapon-hide state bundle: hidden-weapon flag, global gun-down trigger flag and aim-assist range dvar",
       "event_ids": [
         2
       ]
     },
     {
       "id": 3,
-      "name": "cornered.upload_device_animation_dof_phone",
-      "description": "Upload device, animation arrays, dynamic DOF and shadow phone state",
+      "name": "cornered.virus_upload_global_state",
+      "description": "Shared upload state bundle: device, animation arrays, dynamic DOF, shadow phone state and global upload flags",
       "event_ids": [
         3
       ]
