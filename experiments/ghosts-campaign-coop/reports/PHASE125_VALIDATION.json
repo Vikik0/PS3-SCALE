@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "phase": 125,
+  "title": "Shared mission resource lease arbitration",
+  "status": "IMPLEMENTED_STATIC_AND_HOST_MODEL",
+  "checks": {
+    "six_shared_resource_ids_defined": true,
+    "event_0_flarestack_resource_mapped": true,
+    "event_1_carrier_rope_resource_mapped": true,
+    "event_2_weapon_hide_resources_mapped": true,
+    "event_3_virus_upload_resources_mapped": true,
+    "events_2_and_3_share_ammo_counter_and_allow_fire": true,
+    "resource_leases_bound_to_active_event_owner": true,
+    "resource_acquisition_order_prevents_lock_inversion": true,
+    "event_release_requires_all_resource_leases_released": true,
+    "abort_releases_all_slot_resources": true,
+    "stale_session_cleanup_releases_all_slot_resources": true,
+    "resource_state_included_in_lock_invariants": true,
+    "no_wait_or_yield_inside_resource_critical_section": true,
+    "original_mission_handlers_modified": false,
+    "native_campaign_player_two_auto_proven": false
+  },
+  "runtime_boundary": {
+    "physical_ps3_tested": false,
+    "native_campaign_player_two_proven": false,
+    "player_two": "NOT_PROVEN",
+    "shared_interactions_ready": "0/4",
+    "original_mission_handlers_modified": false,
+    "retail_eboot_modified": false,
+    "retail_self_modified": false,
+    "retail_fastfiles_modified": false
+  }
+}

@@ -205,6 +205,45 @@ class CampaignEventLockTests(unittest.TestCase):
             body.index("ghc_campaign_event_lock_state_is_valid()"),
         )
 
+    def test_shared_resource_lease_api_is_player_and_event_scoped(self):
+        acquire = function_body(self.source, "ghc_campaign_event_lock_resource_acquire")
+        release = function_body(self.source, "ghc_campaign_event_lock_resource_release")
+        self.assertIn("ghc_campaign_event_lock_player_slot( player )", acquire)
+        self.assertIn("ghc_campaign_event_lock_owner[event_id] != var_0", acquire)
+        self.assertIn("ghc_campaign_event_lock_event_allows_resource( event_id, resource_id )", acquire)
+        self.assertIn("resource_owner[resource_id] != -1", acquire)
+        self.assertIn("resource_event[resource_id] = event_id", acquire)
+        self.assertIn("resource_owner[resource_id] != var_0", release)
+        self.assertIn("resource_event[resource_id] != event_id", release)
+        self.assertNotIn("wait", acquire.lower())
+        self.assertNotIn("waittill", acquire.lower())
+
+    def test_cornered_event_2_and_3_share_only_the_declared_global_resources(self):
+        allowed = function_body(self.source, "ghc_campaign_event_lock_event_allows_resource")
+        self.assertIn("event_id == 2", allowed)
+        self.assertIn("event_id == 3", allowed)
+        for resource_id in (0, 1):
+            self.assertIn(f"resource_id == {resource_id}", allowed)
+        self.assertIn("resource_id == 2", allowed)
+        self.assertIn("resource_id == 3", allowed)
+
+    def test_event_release_requires_resource_leases_to_be_released(self):
+        release = function_body(self.source, "ghc_campaign_event_lock_release")
+        self.assertIn("ghc_campaign_event_lock_resource_slot_has_active_for_event", release)
+
+    def test_abort_releases_resource_leases_and_session_cleanup_uses_abort(self):
+        abort = function_body(self.source, "ghc_campaign_event_lock_abort_slot")
+        release_all = function_body(self.source, "ghc_campaign_event_lock_resource_release_all_for_slot")
+        self.assertIn("ghc_campaign_event_lock_resource_release_all_for_slot( slot )", abort)
+        self.assertIn("resource_owner[var_0] = -1", release_all)
+        self.assertIn("resource_event[var_0] = -1", release_all)
+
+    def test_resource_state_is_part_of_the_lock_invariant(self):
+        body = function_body(self.source, "ghc_campaign_event_lock_state_is_valid")
+        self.assertIn("resource_owner.size != 6", body)
+        self.assertIn("resource_event.size != 6", body)
+        self.assertIn("event_allows_resource( var_5, var_3 )", body)
+
     def test_event_lock_never_creates_players_or_polls_controller_input(self):
         source = self.source.lower()
         for token in (
@@ -240,6 +279,7 @@ class CampaignEventLockTests(unittest.TestCase):
         self.assertEqual(manifest["compiler"], "GSC Tool 1.6.2.364")
         self.assertIn("never spawns or clones a player", manifest["behavior"])
         self.assertIn("reusable 16-ID shared mission event lock", manifest["behavior"])
+        self.assertIn("shared-resource leases", manifest["behavior"])
         if manifest.get("compiled_gscbin_sha256"):
             self.assertRegex(manifest["compiled_gscbin_sha256"], r"^[0-9a-f]{64}$")
 

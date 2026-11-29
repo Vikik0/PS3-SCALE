@@ -5,9 +5,19 @@
 
 #define GHC_CAMPAIGN_EVENT_LOCK_COUNT 16u
 #define GHC_CAMPAIGN_EVENT_LOCK_PLAYER_COUNT 2u
+#define GHC_CAMPAIGN_EVENT_LOCK_RESOURCE_COUNT 6u
 #define GHC_CAMPAIGN_EVENT_LOCK_NO_OWNER ((int8_t)-1)
 #define GHC_CAMPAIGN_EVENT_LOCK_NO_EVENT ((int8_t)-1)
-#define GHC_CAMPAIGN_EVENT_LOCK_MODEL_INITIALIZER { 0u, { 0 }, { 0 }, { 0 } }
+#define GHC_CAMPAIGN_EVENT_LOCK_MODEL_INITIALIZER { 0u, { 0 }, { 0 }, { 0 }, { 0 }, { 0 } }
+
+typedef enum {
+    GHC_CAMPAIGN_RESOURCE_AMMO_COUNTER_HIDE = 0,
+    GHC_CAMPAIGN_RESOURCE_ALLOW_FIRE = 1,
+    GHC_CAMPAIGN_RESOURCE_AIM_ASSIST_RANGE = 2,
+    GHC_CAMPAIGN_RESOURCE_UPLOAD_DEVICE_STATE = 3,
+    GHC_CAMPAIGN_RESOURCE_FLARESTACK_TIMELINE = 4,
+    GHC_CAMPAIGN_RESOURCE_CARRIER_ROPE_STATE = 5
+} GhcCampaignSharedResource;
 
 typedef enum {
     GHC_CAMPAIGN_EVENT_LOCK_OK = 0,
@@ -23,7 +33,12 @@ typedef enum {
     GHC_CAMPAIGN_EVENT_LOCK_NOT_OWNER = 10,
     GHC_CAMPAIGN_EVENT_LOCK_NO_ACTIVE_EVENT = 11,
     GHC_CAMPAIGN_EVENT_LOCK_RESET_BUSY = 12,
-    GHC_CAMPAIGN_EVENT_LOCK_STATE_CORRUPT = 13
+    GHC_CAMPAIGN_EVENT_LOCK_STATE_CORRUPT = 13,
+    GHC_CAMPAIGN_EVENT_LOCK_RESOURCE_BUSY = 14,
+    GHC_CAMPAIGN_EVENT_LOCK_RESOURCE_NOT_ALLOWED = 15,
+    GHC_CAMPAIGN_EVENT_LOCK_RESOURCE_NOT_OWNER = 16,
+    GHC_CAMPAIGN_EVENT_LOCK_RESOURCE_ACTIVE = 17,
+    GHC_CAMPAIGN_EVENT_LOCK_RESOURCE_ORDER_VIOLATION = 18
 } GhcCampaignEventLockStatus;
 
 /*
@@ -38,6 +53,8 @@ typedef struct {
     int8_t owner_by_event[GHC_CAMPAIGN_EVENT_LOCK_COUNT];
     int8_t active_event_by_player[GHC_CAMPAIGN_EVENT_LOCK_PLAYER_COUNT];
     uint8_t completed_by_event[GHC_CAMPAIGN_EVENT_LOCK_COUNT];
+    int8_t resource_owner_by_resource[GHC_CAMPAIGN_EVENT_LOCK_RESOURCE_COUNT];
+    int8_t resource_event_by_resource[GHC_CAMPAIGN_EVENT_LOCK_RESOURCE_COUNT];
 } GhcCampaignEventLockModel;
 
 GhcCampaignEventLockStatus ghc_campaign_event_lock_model_init(
@@ -59,6 +76,29 @@ GhcCampaignEventLockStatus ghc_campaign_event_lock_model_release(
     int player_slot,
     int event_id,
     uint8_t completed
+);
+
+GhcCampaignEventLockStatus ghc_campaign_event_lock_model_resource_acquire(
+    GhcCampaignEventLockModel *state,
+    uint8_t session_ready,
+    uint8_t native_pair_current,
+    int player_slot,
+    int event_id,
+    int resource_id
+);
+
+GhcCampaignEventLockStatus ghc_campaign_event_lock_model_resource_release(
+    GhcCampaignEventLockModel *state,
+    uint8_t session_ready,
+    uint8_t native_pair_current,
+    int player_slot,
+    int event_id,
+    int resource_id
+);
+
+int8_t ghc_campaign_event_lock_model_resource_owner(
+    const GhcCampaignEventLockModel *state,
+    int resource_id
 );
 
 GhcCampaignEventLockStatus ghc_campaign_event_lock_model_abort_player(

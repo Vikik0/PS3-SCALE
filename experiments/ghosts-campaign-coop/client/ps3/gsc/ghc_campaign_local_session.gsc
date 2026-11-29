@@ -864,18 +864,104 @@ ghc_campaign_event_lock_slot_is_valid( slot )
     return 0;
 }
 
+/*
+ * Shared resource IDs:
+ * 0 ammoCounterHide, 1 level.allow_fire, 2 aim_aimAssistRangeScale,
+ * 3 upload device/animation/DOF/phone state, 4 flare-stack timeline,
+ * 5 Carrier rope animation/hint state.
+ */
+ghc_campaign_event_lock_resource_id_is_valid( resource_id )
+{
+    if ( !isdefined( resource_id ) )
+        return 0;
+
+    if ( resource_id == 0 || resource_id == 1 || resource_id == 2
+        || resource_id == 3 || resource_id == 4 || resource_id == 5 )
+        return 1;
+
+    return 0;
+}
+
+ghc_campaign_event_lock_event_allows_resource( event_id, resource_id )
+{
+    if ( !ghc_campaign_event_lock_event_id_is_valid( event_id )
+        || !ghc_campaign_event_lock_resource_id_is_valid( resource_id ) )
+        return 0;
+
+    if ( event_id == 0 && resource_id == 4 )
+        return 1;
+
+    if ( event_id == 1 && resource_id == 5 )
+        return 1;
+
+    if ( event_id == 2
+        && ( resource_id == 0 || resource_id == 1 || resource_id == 2 ) )
+        return 1;
+
+    if ( event_id == 3
+        && ( resource_id == 0 || resource_id == 1 || resource_id == 3 ) )
+        return 1;
+
+    return 0;
+}
+
+ghc_campaign_event_lock_resource_release_all_for_slot( slot )
+{
+    if ( !ghc_campaign_event_lock_slot_is_valid( slot )
+        || !isdefined( level.ghc_campaign_event_lock_resource_owner )
+        || !isdefined( level.ghc_campaign_event_lock_resource_event )
+        || level.ghc_campaign_event_lock_resource_owner.size != 6
+        || level.ghc_campaign_event_lock_resource_event.size != 6 )
+        return 0;
+
+    for ( var_0 = 0; var_0 < 6; var_0++ )
+    {
+        if ( level.ghc_campaign_event_lock_resource_owner[var_0] == slot )
+        {
+            level.ghc_campaign_event_lock_resource_owner[var_0] = -1;
+            level.ghc_campaign_event_lock_resource_event[var_0] = -1;
+        }
+    }
+
+    return 1;
+}
+
+ghc_campaign_event_lock_resource_slot_has_active_for_event( slot, event_id )
+{
+    if ( !ghc_campaign_event_lock_slot_is_valid( slot )
+        || !ghc_campaign_event_lock_event_id_is_valid( event_id )
+        || !isdefined( level.ghc_campaign_event_lock_resource_owner )
+        || !isdefined( level.ghc_campaign_event_lock_resource_event )
+        || level.ghc_campaign_event_lock_resource_owner.size != 6
+        || level.ghc_campaign_event_lock_resource_event.size != 6 )
+        return 1;
+
+    for ( var_0 = 0; var_0 < 6; var_0++ )
+    {
+        if ( level.ghc_campaign_event_lock_resource_owner[var_0] == slot
+            && level.ghc_campaign_event_lock_resource_event[var_0] == event_id )
+            return 1;
+    }
+
+    return 0;
+}
+
 ghc_campaign_event_lock_state_is_valid()
 {
     if ( !isdefined( level.ghc_campaign_event_lock_initialized )
         || !level.ghc_campaign_event_lock_initialized
         || !isdefined( level.ghc_campaign_event_lock_owner )
         || !isdefined( level.ghc_campaign_event_lock_active )
-        || !isdefined( level.ghc_campaign_event_lock_complete ) )
+        || !isdefined( level.ghc_campaign_event_lock_complete )
+        || !isdefined( level.ghc_campaign_event_lock_resource_owner )
+        || !isdefined( level.ghc_campaign_event_lock_resource_event ) )
         return 0;
 
     if ( level.ghc_campaign_event_lock_owner.size != 16
         || level.ghc_campaign_event_lock_active.size != 2
-        || level.ghc_campaign_event_lock_complete.size != 16 )
+        || level.ghc_campaign_event_lock_complete.size != 16
+        || level.ghc_campaign_event_lock_resource_owner.size != 6
+        || level.ghc_campaign_event_lock_resource_event.size != 6 )
         return 0;
 
     if ( !isdefined( level.ghc_campaign_event_lock_active[0] )
@@ -908,6 +994,31 @@ ghc_campaign_event_lock_state_is_valid()
             return 0;
     }
 
+    for ( var_3 = 0; var_3 < 6; var_3++ )
+    {
+        var_4 = level.ghc_campaign_event_lock_resource_owner[var_3];
+        var_5 = level.ghc_campaign_event_lock_resource_event[var_3];
+
+        if ( var_4 != -1 && var_4 != 0 && var_4 != 1 )
+            return 0;
+
+        if ( var_4 == -1 )
+        {
+            if ( var_5 != -1 )
+                return 0;
+        }
+        else
+        {
+            if ( !ghc_campaign_event_lock_event_id_is_valid( var_5 )
+                || !ghc_campaign_event_lock_event_allows_resource( var_5, var_3 ) )
+                return 0;
+
+            if ( level.ghc_campaign_event_lock_owner[var_5] != var_4
+                || level.ghc_campaign_event_lock_active[var_4] != var_5 )
+                return 0;
+        }
+    }
+
     for ( var_1 = 0; var_1 < 2; var_1++ )
     {
         var_2 = level.ghc_campaign_event_lock_active[var_1];
@@ -934,6 +1045,8 @@ ghc_campaign_event_lock_init()
     level.ghc_campaign_event_lock_owner = [];
     level.ghc_campaign_event_lock_active = [];
     level.ghc_campaign_event_lock_complete = [];
+    level.ghc_campaign_event_lock_resource_owner = [];
+    level.ghc_campaign_event_lock_resource_event = [];
 
     for ( var_0 = 0; var_0 < 16; var_0++ )
     {
@@ -943,6 +1056,12 @@ ghc_campaign_event_lock_init()
 
     for ( var_1 = 0; var_1 < 2; var_1++ )
         level.ghc_campaign_event_lock_active[var_1] = -1;
+
+    for ( var_2 = 0; var_2 < 6; var_2++ )
+    {
+        level.ghc_campaign_event_lock_resource_owner[var_2] = -1;
+        level.ghc_campaign_event_lock_resource_event[var_2] = -1;
+    }
 
     level.ghc_campaign_event_lock_initialized = 1;
     return ghc_campaign_event_lock_state_is_valid();
@@ -962,6 +1081,87 @@ ghc_campaign_event_lock_player_slot( player )
         return 1;
 
     return -1;
+}
+
+/*
+ * Resource leases are short, non-yielding critical sections. Callers acquire
+ * resource IDs in ascending order, release them before any wait/thread, and
+ * release all leases before completing an event. Abort clears every lease
+ * owned by the player slot.
+ */
+ghc_campaign_event_lock_resource_acquire( player, event_id, resource_id )
+{
+    if ( !isdefined( level.ghc_campaign_session_ready )
+        || !level.ghc_campaign_session_ready )
+        return 0;
+
+    if ( !ghc_campaign_native_pair_is_current() )
+        return ghc_campaign_invalidate_local_session();
+
+    if ( !isdefined( level.ghc_campaign_event_lock_initialized )
+        || !level.ghc_campaign_event_lock_initialized )
+        return 0;
+
+    if ( !ghc_campaign_event_lock_state_is_valid() )
+        return 0;
+
+    var_0 = ghc_campaign_event_lock_player_slot( player );
+    if ( !ghc_campaign_event_lock_slot_is_valid( var_0 )
+        || !ghc_campaign_event_lock_event_id_is_valid( event_id )
+        || !ghc_campaign_event_lock_resource_id_is_valid( resource_id )
+        || !ghc_campaign_event_lock_event_allows_resource( event_id, resource_id ) )
+        return 0;
+
+    if ( level.ghc_campaign_event_lock_owner[event_id] != var_0
+        || level.ghc_campaign_event_lock_active[var_0] != event_id )
+        return 0;
+
+    for ( var_1 = 0; var_1 < 6; var_1++ )
+    {
+        if ( level.ghc_campaign_event_lock_resource_owner[var_1] == var_0
+            && level.ghc_campaign_event_lock_resource_event[var_1] == event_id
+            && var_1 > resource_id )
+            return 0;
+    }
+
+    if ( level.ghc_campaign_event_lock_resource_owner[resource_id] != -1 )
+        return 0;
+
+    /* Critical section: no scheduler yield between validation and assignment. */
+    level.ghc_campaign_event_lock_resource_owner[resource_id] = var_0;
+    level.ghc_campaign_event_lock_resource_event[resource_id] = event_id;
+    return 1;
+}
+
+ghc_campaign_event_lock_resource_release( player, event_id, resource_id )
+{
+    if ( !isdefined( level.ghc_campaign_session_ready )
+        || !level.ghc_campaign_session_ready )
+        return 0;
+
+    if ( !ghc_campaign_native_pair_is_current() )
+        return ghc_campaign_invalidate_local_session();
+
+    if ( !isdefined( level.ghc_campaign_event_lock_initialized )
+        || !level.ghc_campaign_event_lock_initialized
+        || !ghc_campaign_event_lock_state_is_valid() )
+        return 0;
+
+    var_0 = ghc_campaign_event_lock_player_slot( player );
+    if ( !ghc_campaign_event_lock_slot_is_valid( var_0 )
+        || !ghc_campaign_event_lock_event_id_is_valid( event_id )
+        || !ghc_campaign_event_lock_resource_id_is_valid( resource_id ) )
+        return 0;
+
+    if ( level.ghc_campaign_event_lock_owner[event_id] != var_0
+        || level.ghc_campaign_event_lock_active[var_0] != event_id
+        || level.ghc_campaign_event_lock_resource_owner[resource_id] != var_0
+        || level.ghc_campaign_event_lock_resource_event[resource_id] != event_id )
+        return 0;
+
+    level.ghc_campaign_event_lock_resource_owner[resource_id] = -1;
+    level.ghc_campaign_event_lock_resource_event[resource_id] = -1;
+    return 1;
 }
 
 ghc_campaign_event_lock_acquire( player, event_id )
@@ -1028,6 +1228,9 @@ ghc_campaign_event_lock_release( player, event_id, completed )
         || level.ghc_campaign_event_lock_active[var_0] != event_id )
         return 0;
 
+    if ( ghc_campaign_event_lock_resource_slot_has_active_for_event( var_0, event_id ) )
+        return 0;
+
     if ( completed )
         level.ghc_campaign_event_lock_complete[event_id] = 1;
 
@@ -1051,7 +1254,10 @@ ghc_campaign_event_lock_abort_slot( slot )
     if ( level.ghc_campaign_event_lock_owner[var_0] != slot )
         return 0;
 
-    /* Abort releases ownership but never marks a shared event complete. */
+    /* Abort releases every resource lease and never marks the event complete. */
+    if ( !ghc_campaign_event_lock_resource_release_all_for_slot( slot ) )
+        return 0;
+
     level.ghc_campaign_event_lock_owner[var_0] = -1;
     level.ghc_campaign_event_lock_active[slot] = -1;
     return 1;

@@ -23,6 +23,8 @@ static void test_init_sets_all_sentinels(void)
     }
     for (i = 0; i < GHC_CAMPAIGN_EVENT_LOCK_PLAYER_COUNT; ++i)
         assert(ghc_campaign_event_lock_model_active_for_player(&state, (int)i) == GHC_CAMPAIGN_EVENT_LOCK_NO_EVENT);
+    for (i = 0; i < GHC_CAMPAIGN_EVENT_LOCK_RESOURCE_COUNT; ++i)
+        assert(ghc_campaign_event_lock_model_resource_owner(&state, (int)i) == GHC_CAMPAIGN_EVENT_LOCK_NO_OWNER);
 }
 
 static void test_init_is_idempotent_and_preserves_completed_history(void)
@@ -217,6 +219,128 @@ static void test_phase_90_event_ids_zero_through_three_are_supported(void)
     }
 }
 
+static void test_resource_lease_requires_active_event_owner_and_valid_mapping(void)
+{
+    reset_state();
+    assert(ghc_campaign_event_lock_model_resource_acquire(
+        &state, 1u, 1u, 0, 2, GHC_CAMPAIGN_RESOURCE_AMMO_COUNTER_HIDE
+    ) == GHC_CAMPAIGN_EVENT_LOCK_RESOURCE_NOT_OWNER);
+    assert(ghc_campaign_event_lock_model_acquire(&state, 1u, 1u, 0, 0) == GHC_CAMPAIGN_EVENT_LOCK_OK);
+    assert(ghc_campaign_event_lock_model_resource_acquire(
+        &state, 1u, 1u, 0, 0, GHC_CAMPAIGN_RESOURCE_AMMO_COUNTER_HIDE
+    ) == GHC_CAMPAIGN_EVENT_LOCK_RESOURCE_NOT_ALLOWED);
+}
+
+static void test_cornered_event_2_and_3_share_global_resource_leases(void)
+{
+    reset_state();
+    assert(ghc_campaign_event_lock_model_acquire(&state, 1u, 1u, 0, 2) == GHC_CAMPAIGN_EVENT_LOCK_OK);
+    assert(ghc_campaign_event_lock_model_acquire(&state, 1u, 1u, 1, 3) == GHC_CAMPAIGN_EVENT_LOCK_OK);
+
+    assert(ghc_campaign_event_lock_model_resource_acquire(
+        &state, 1u, 1u, 0, 2, GHC_CAMPAIGN_RESOURCE_AMMO_COUNTER_HIDE
+    ) == GHC_CAMPAIGN_EVENT_LOCK_OK);
+    assert(ghc_campaign_event_lock_model_resource_acquire(
+        &state, 1u, 1u, 1, 3, GHC_CAMPAIGN_RESOURCE_AMMO_COUNTER_HIDE
+    ) == GHC_CAMPAIGN_EVENT_LOCK_RESOURCE_BUSY);
+
+    assert(ghc_campaign_event_lock_model_resource_acquire(
+        &state, 1u, 1u, 0, 2, GHC_CAMPAIGN_RESOURCE_ALLOW_FIRE
+    ) == GHC_CAMPAIGN_EVENT_LOCK_OK);
+    assert(ghc_campaign_event_lock_model_resource_acquire(
+        &state, 1u, 1u, 1, 3, GHC_CAMPAIGN_RESOURCE_ALLOW_FIRE
+    ) == GHC_CAMPAIGN_EVENT_LOCK_RESOURCE_BUSY);
+
+    assert(ghc_campaign_event_lock_model_resource_acquire(
+        &state, 1u, 1u, 1, 3, GHC_CAMPAIGN_RESOURCE_UPLOAD_DEVICE_STATE
+    ) == GHC_CAMPAIGN_EVENT_LOCK_OK);
+    assert(ghc_campaign_event_lock_model_resource_acquire(
+        &state, 1u, 1u, 0, 2, GHC_CAMPAIGN_RESOURCE_AIM_ASSIST_RANGE
+    ) == GHC_CAMPAIGN_EVENT_LOCK_OK);
+
+    assert(ghc_campaign_event_lock_model_release(&state, 1u, 1u, 0, 2, 0u) ==
+           GHC_CAMPAIGN_EVENT_LOCK_RESOURCE_ACTIVE);
+    assert(ghc_campaign_event_lock_model_resource_release(
+        &state, 1u, 1u, 0, 2, GHC_CAMPAIGN_RESOURCE_AMMO_COUNTER_HIDE
+    ) == GHC_CAMPAIGN_EVENT_LOCK_OK);
+    assert(ghc_campaign_event_lock_model_resource_release(
+        &state, 1u, 1u, 0, 2, GHC_CAMPAIGN_RESOURCE_ALLOW_FIRE
+    ) == GHC_CAMPAIGN_EVENT_LOCK_OK);
+    assert(ghc_campaign_event_lock_model_resource_release(
+        &state, 1u, 1u, 0, 2, GHC_CAMPAIGN_RESOURCE_AIM_ASSIST_RANGE
+    ) == GHC_CAMPAIGN_EVENT_LOCK_OK);
+
+    assert(ghc_campaign_event_lock_model_resource_acquire(
+        &state, 1u, 1u, 1, 3, GHC_CAMPAIGN_RESOURCE_AMMO_COUNTER_HIDE
+    ) == GHC_CAMPAIGN_EVENT_LOCK_OK);
+    assert(ghc_campaign_event_lock_model_resource_acquire(
+        &state, 1u, 1u, 1, 3, GHC_CAMPAIGN_RESOURCE_ALLOW_FIRE
+    ) == GHC_CAMPAIGN_EVENT_LOCK_OK);
+    assert(ghc_campaign_event_lock_model_validate(&state) == GHC_CAMPAIGN_EVENT_LOCK_OK);
+}
+
+static void test_resource_acquisition_order_prevents_lock_inversion(void)
+{
+    reset_state();
+    assert(ghc_campaign_event_lock_model_acquire(&state, 1u, 1u, 0, 2) == GHC_CAMPAIGN_EVENT_LOCK_OK);
+    assert(ghc_campaign_event_lock_model_resource_acquire(
+        &state, 1u, 1u, 0, 2, GHC_CAMPAIGN_RESOURCE_AIM_ASSIST_RANGE
+    ) == GHC_CAMPAIGN_EVENT_LOCK_OK);
+    assert(ghc_campaign_event_lock_model_resource_acquire(
+        &state, 1u, 1u, 0, 2, GHC_CAMPAIGN_RESOURCE_AMMO_COUNTER_HIDE
+    ) == GHC_CAMPAIGN_EVENT_LOCK_RESOURCE_ORDER_VIOLATION);
+}
+
+static void test_abort_and_stale_session_clear_resource_leases(void)
+{
+    reset_state();
+    assert(ghc_campaign_event_lock_model_acquire(&state, 1u, 1u, 0, 3) == GHC_CAMPAIGN_EVENT_LOCK_OK);
+    assert(ghc_campaign_event_lock_model_resource_acquire(
+        &state, 1u, 1u, 0, 3, GHC_CAMPAIGN_RESOURCE_AMMO_COUNTER_HIDE
+    ) == GHC_CAMPAIGN_EVENT_LOCK_OK);
+    assert(ghc_campaign_event_lock_model_resource_acquire(
+        &state, 1u, 1u, 0, 3, GHC_CAMPAIGN_RESOURCE_ALLOW_FIRE
+    ) == GHC_CAMPAIGN_EVENT_LOCK_OK);
+    assert(ghc_campaign_event_lock_model_abort_player(&state, 0) == GHC_CAMPAIGN_EVENT_LOCK_OK);
+    assert(ghc_campaign_event_lock_model_resource_owner(&state, GHC_CAMPAIGN_RESOURCE_AMMO_COUNTER_HIDE) ==
+           GHC_CAMPAIGN_EVENT_LOCK_NO_OWNER);
+    assert(ghc_campaign_event_lock_model_resource_owner(&state, GHC_CAMPAIGN_RESOURCE_ALLOW_FIRE) ==
+           GHC_CAMPAIGN_EVENT_LOCK_NO_OWNER);
+    assert(ghc_campaign_event_lock_model_validate(&state) == GHC_CAMPAIGN_EVENT_LOCK_OK);
+
+    assert(ghc_campaign_event_lock_model_acquire(&state, 1u, 1u, 0, 2) == GHC_CAMPAIGN_EVENT_LOCK_OK);
+    assert(ghc_campaign_event_lock_model_resource_acquire(
+        &state, 1u, 1u, 0, 2, GHC_CAMPAIGN_RESOURCE_AMMO_COUNTER_HIDE
+    ) == GHC_CAMPAIGN_EVENT_LOCK_OK);
+    assert(ghc_campaign_event_lock_model_resource_acquire(
+        &state, 1u, 0u, 0, 2, GHC_CAMPAIGN_RESOURCE_ALLOW_FIRE
+    ) == GHC_CAMPAIGN_EVENT_LOCK_SESSION_STALE);
+    assert(ghc_campaign_event_lock_model_resource_owner(&state, GHC_CAMPAIGN_RESOURCE_AMMO_COUNTER_HIDE) ==
+           GHC_CAMPAIGN_EVENT_LOCK_NO_OWNER);
+    assert(ghc_campaign_event_lock_model_validate(&state) == GHC_CAMPAIGN_EVENT_LOCK_OK);
+}
+
+static void test_resource_state_validator_rejects_orphan_lease(void)
+{
+    reset_state();
+    state.resource_owner_by_resource[GHC_CAMPAIGN_RESOURCE_AMMO_COUNTER_HIDE] = 0;
+    state.resource_event_by_resource[GHC_CAMPAIGN_RESOURCE_AMMO_COUNTER_HIDE] = 2;
+    assert(ghc_campaign_event_lock_model_validate(&state) == GHC_CAMPAIGN_EVENT_LOCK_STATE_CORRUPT);
+}
+
+static void test_resource_lease_release_is_owner_only(void)
+{
+    reset_state();
+    assert(ghc_campaign_event_lock_model_acquire(&state, 1u, 1u, 0, 2) == GHC_CAMPAIGN_EVENT_LOCK_OK);
+    assert(ghc_campaign_event_lock_model_resource_acquire(
+        &state, 1u, 1u, 0, 2, GHC_CAMPAIGN_RESOURCE_AMMO_COUNTER_HIDE
+    ) == GHC_CAMPAIGN_EVENT_LOCK_OK);
+    assert(ghc_campaign_event_lock_model_resource_release(
+        &state, 1u, 1u, 1, 2, GHC_CAMPAIGN_RESOURCE_AMMO_COUNTER_HIDE
+    ) == GHC_CAMPAIGN_EVENT_LOCK_RESOURCE_NOT_OWNER);
+    assert(ghc_campaign_event_lock_model_resource_owner(&state, GHC_CAMPAIGN_RESOURCE_AMMO_COUNTER_HIDE) == 0);
+}
+
 int main(void)
 {
     test_init_sets_all_sentinels();
@@ -240,6 +364,12 @@ int main(void)
     test_invariant_checker_rejects_owner_active_mismatch();
     test_invariant_checker_rejects_invalid_completion_flag();
     test_phase_90_event_ids_zero_through_three_are_supported();
-    puts("Campaign event-lock model tests: 21/21 PASS");
+    test_resource_lease_requires_active_event_owner_and_valid_mapping();
+    test_cornered_event_2_and_3_share_global_resource_leases();
+    test_resource_acquisition_order_prevents_lock_inversion();
+    test_abort_and_stale_session_clear_resource_leases();
+    test_resource_state_validator_rejects_orphan_lease();
+    test_resource_lease_release_is_owner_only();
+    puts("Campaign event-lock model tests: 27/27 PASS");
     return 0;
 }

@@ -1,0 +1,121 @@
+{
+  "schema_version": 1,
+  "phase": 125,
+  "title": "Campaign shared-state resource lease map",
+  "source_dependency_graph": "reports/PHASE90_MISSION_EVENT_REFACTOR_GRAPH.json",
+  "source_archive_sha256": "ca4c0fb46a12b6179b406bc6f7ee5e10729c66ac7a7d2664bf9c3d3cfa14a77a",
+  "resource_policy": {
+    "owner": "one active local player/event pair per shared resource",
+    "acquisition": "non-blocking; acquire resource IDs in ascending order",
+    "critical_section": "must not yield, wait, or start a thread while holding a lease",
+    "release": "release every lease before completing the event",
+    "abort": "event abort and session invalidation clear all leases for that player slot"
+  },
+  "resources": [
+    {
+      "id": 0,
+      "name": "cornered.ammoCounterHide",
+      "description": "Shared HUD ammunition counter visibility dvar",
+      "event_ids": [
+        2,
+        3
+      ]
+    },
+    {
+      "id": 1,
+      "name": "cornered.level.allow_fire",
+      "description": "Shared allow-fire state used by weapon-hide and upload handlers",
+      "event_ids": [
+        2,
+        3
+      ]
+    },
+    {
+      "id": 2,
+      "name": "cornered.aim_aimAssistRangeScale",
+      "description": "Shared aim-assist range dvar used by weapon-hide",
+      "event_ids": [
+        2
+      ]
+    },
+    {
+      "id": 3,
+      "name": "cornered.upload_device_animation_dof_phone",
+      "description": "Upload device, animation arrays, dynamic DOF and shadow phone state",
+      "event_ids": [
+        3
+      ]
+    },
+    {
+      "id": 4,
+      "name": "black_ice.flarestack_timeline",
+      "description": "Flare-stack console progression and animation timeline",
+      "event_ids": [
+        0
+      ]
+    },
+    {
+      "id": 5,
+      "name": "carrier.rope_animation_hint",
+      "description": "Rope entity animation and shared cut-rope hint state",
+      "event_ids": [
+        1
+      ]
+    }
+  ],
+  "event_resource_map": [
+    {
+      "event_lock_id": 0,
+      "mission": "Black Ice",
+      "interaction": "event_player_turns_key",
+      "resource_ids": [
+        4
+      ]
+    },
+    {
+      "event_lock_id": 1,
+      "mission": "Carrier",
+      "interaction": "cut_the_rope",
+      "resource_ids": [
+        5
+      ]
+    },
+    {
+      "event_lock_id": 2,
+      "mission": "Cornered",
+      "interaction": "gun_down_trigger_internal",
+      "resource_ids": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "event_lock_id": 3,
+      "mission": "Cornered",
+      "interaction": "upload_virus_enter",
+      "resource_ids": [
+        0,
+        1,
+        3
+      ]
+    }
+  ],
+  "conflicts": [
+    {
+      "events": [
+        2,
+        3
+      ],
+      "resource_ids": [
+        0,
+        1
+      ]
+    }
+  ],
+  "limitations": [
+    "Resource names and overlap are derived from the Phase 90 static mission dependency graph, not from new runtime observations.",
+    "The lease API serializes short shared-state critical sections only; it does not implement or migrate any original mission handler.",
+    "The lease API does not establish that native Campaign Player 2 exists."
+  ]
+}
