@@ -234,6 +234,118 @@ GhcCampaignEventLockStatus ghc_campaign_event_lock_model_resource_release(
     return GHC_CAMPAIGN_EVENT_LOCK_OK;
 }
 
+GhcCampaignEventLockStatus ghc_campaign_event_lock_model_resource_set_acquire(
+    GhcCampaignEventLockModel *state,
+    uint8_t session_ready,
+    uint8_t native_pair_current,
+    int player_slot,
+    int event_id,
+    const int *resource_ids,
+    uint32_t resource_count
+)
+{
+    uint32_t i;
+    uint32_t j;
+
+    if (!state || !valid_flag(session_ready) || !valid_flag(native_pair_current) ||
+        !resource_ids || resource_count == 0u ||
+        resource_count > GHC_CAMPAIGN_EVENT_LOCK_RESOURCE_COUNT)
+        return GHC_CAMPAIGN_EVENT_LOCK_INVALID_ARGUMENT;
+    if (!session_ready) return GHC_CAMPAIGN_EVENT_LOCK_SESSION_NOT_READY;
+    if (!native_pair_current) {
+        if (state->initialized == 1u)
+            (void)ghc_campaign_event_lock_model_clear_active(state);
+        return GHC_CAMPAIGN_EVENT_LOCK_SESSION_STALE;
+    }
+    if (state->initialized != 1u) return GHC_CAMPAIGN_EVENT_LOCK_NOT_INITIALIZED;
+    if (ghc_campaign_event_lock_model_validate(state) != GHC_CAMPAIGN_EVENT_LOCK_OK)
+        return GHC_CAMPAIGN_EVENT_LOCK_STATE_CORRUPT;
+    if (!valid_player(player_slot)) return GHC_CAMPAIGN_EVENT_LOCK_INVALID_PLAYER;
+    if (!valid_event(event_id)) return GHC_CAMPAIGN_EVENT_LOCK_INVALID_EVENT;
+    if (state->owner_by_event[event_id] != player_slot ||
+        state->active_event_by_player[player_slot] != event_id)
+        return GHC_CAMPAIGN_EVENT_LOCK_RESOURCE_NOT_OWNER;
+
+    for (i = 0; i < resource_count; ++i) {
+        int resource_id = resource_ids[i];
+        if (!valid_resource(resource_id))
+            return GHC_CAMPAIGN_EVENT_LOCK_INVALID_ARGUMENT;
+        if (!event_allows_resource(event_id, resource_id))
+            return GHC_CAMPAIGN_EVENT_LOCK_RESOURCE_NOT_ALLOWED;
+        if (i > 0u && resource_id <= resource_ids[i - 1u])
+            return GHC_CAMPAIGN_EVENT_LOCK_RESOURCE_ORDER_VIOLATION;
+        if (state->resource_owner_by_resource[resource_id] != GHC_CAMPAIGN_EVENT_LOCK_NO_OWNER)
+            return GHC_CAMPAIGN_EVENT_LOCK_RESOURCE_BUSY;
+        for (j = 0; j < GHC_CAMPAIGN_EVENT_LOCK_RESOURCE_COUNT; ++j) {
+            if (state->resource_owner_by_resource[j] == player_slot &&
+                state->resource_event_by_resource[j] == event_id &&
+                (int)j > resource_id)
+                return GHC_CAMPAIGN_EVENT_LOCK_RESOURCE_ORDER_VIOLATION;
+        }
+    }
+
+    /* Commit only after every requested resource has passed validation. */
+    for (i = 0; i < resource_count; ++i) {
+        int resource_id = resource_ids[i];
+        state->resource_owner_by_resource[resource_id] = (int8_t)player_slot;
+        state->resource_event_by_resource[resource_id] = (int8_t)event_id;
+    }
+    return GHC_CAMPAIGN_EVENT_LOCK_OK;
+}
+
+GhcCampaignEventLockStatus ghc_campaign_event_lock_model_resource_set_release(
+    GhcCampaignEventLockModel *state,
+    uint8_t session_ready,
+    uint8_t native_pair_current,
+    int player_slot,
+    int event_id,
+    const int *resource_ids,
+    uint32_t resource_count
+)
+{
+    uint32_t i;
+
+    if (!state || !valid_flag(session_ready) || !valid_flag(native_pair_current) ||
+        !resource_ids || resource_count == 0u ||
+        resource_count > GHC_CAMPAIGN_EVENT_LOCK_RESOURCE_COUNT)
+        return GHC_CAMPAIGN_EVENT_LOCK_INVALID_ARGUMENT;
+    if (!session_ready) return GHC_CAMPAIGN_EVENT_LOCK_SESSION_NOT_READY;
+    if (!native_pair_current) {
+        if (state->initialized == 1u)
+            (void)ghc_campaign_event_lock_model_clear_active(state);
+        return GHC_CAMPAIGN_EVENT_LOCK_SESSION_STALE;
+    }
+    if (state->initialized != 1u) return GHC_CAMPAIGN_EVENT_LOCK_NOT_INITIALIZED;
+    if (ghc_campaign_event_lock_model_validate(state) != GHC_CAMPAIGN_EVENT_LOCK_OK)
+        return GHC_CAMPAIGN_EVENT_LOCK_STATE_CORRUPT;
+    if (!valid_player(player_slot)) return GHC_CAMPAIGN_EVENT_LOCK_INVALID_PLAYER;
+    if (!valid_event(event_id)) return GHC_CAMPAIGN_EVENT_LOCK_INVALID_EVENT;
+    if (state->owner_by_event[event_id] != player_slot ||
+        state->active_event_by_player[player_slot] != event_id)
+        return GHC_CAMPAIGN_EVENT_LOCK_RESOURCE_NOT_OWNER;
+
+    for (i = 0; i < resource_count; ++i) {
+        int resource_id = resource_ids[i];
+        if (!valid_resource(resource_id))
+            return GHC_CAMPAIGN_EVENT_LOCK_INVALID_ARGUMENT;
+        if (!event_allows_resource(event_id, resource_id))
+            return GHC_CAMPAIGN_EVENT_LOCK_RESOURCE_NOT_ALLOWED;
+        if (i > 0u && resource_id <= resource_ids[i - 1u])
+            return GHC_CAMPAIGN_EVENT_LOCK_RESOURCE_ORDER_VIOLATION;
+        if (state->resource_owner_by_resource[resource_id] != player_slot ||
+            state->resource_event_by_resource[resource_id] != event_id)
+            return GHC_CAMPAIGN_EVENT_LOCK_RESOURCE_NOT_OWNER;
+    }
+
+    /* No partial release: all ownership checks happen before this loop. */
+    for (i = 0; i < resource_count; ++i) {
+        int resource_id = resource_ids[i];
+        state->resource_owner_by_resource[resource_id] = GHC_CAMPAIGN_EVENT_LOCK_NO_OWNER;
+        state->resource_event_by_resource[resource_id] = GHC_CAMPAIGN_EVENT_LOCK_NO_EVENT;
+    }
+    return GHC_CAMPAIGN_EVENT_LOCK_OK;
+}
+
 int8_t ghc_campaign_event_lock_model_resource_owner(
     const GhcCampaignEventLockModel *state,
     int resource_id

@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "phase": 126,
+  "title": "Atomic shared-resource set acquisition and release",
+  "status": "IMPLEMENTED_STATIC_AND_HOST_MODEL",
+  "checks": {
+    "gsc_atomic_resource_set_acquire_added": true,
+    "gsc_atomic_resource_set_release_added": true,
+    "resource_arrays_require_one_to_six_entries": true,
+    "resource_ids_must_be_sorted_and_unique": true,
+    "full_acquire_validation_precedes_all_owner_mutations": true,
+    "busy_resource_causes_zero_partial_acquisition": true,
+    "full_release_ownership_validation_precedes_all_clears": true,
+    "owner_mismatch_causes_zero_partial_release": true,
+    "no_wait_or_yield_inside_set_operations": true,
+    "c_host_model_mirrors_batch_semantics": true,
+    "c_model_regression_cases_added": 4,
+    "original_mission_handlers_modified": false
+  },
+  "runtime_boundary": {
+    "physical_ps3_tested": false,
+    "native_campaign_player_two_proven": false,
+    "player_two": "NOT_PROVEN",
+    "shared_interactions_ready": "0/4",
+    "original_mission_handlers_modified": false,
+    "retail_eboot_modified": false,
+    "retail_self_modified": false,
+    "retail_fastfiles_modified": false
+  }
+}

@@ -96,6 +96,26 @@ GhcCampaignEventLockStatus ghc_campaign_event_lock_model_resource_release(
     int resource_id
 );
 
+GhcCampaignEventLockStatus ghc_campaign_event_lock_model_resource_set_acquire(
+    GhcCampaignEventLockModel *state,
+    uint8_t session_ready,
+    uint8_t native_pair_current,
+    int player_slot,
+    int event_id,
+    const int *resource_ids,
+    uint32_t resource_count
+);
+
+GhcCampaignEventLockStatus ghc_campaign_event_lock_model_resource_set_release(
+    GhcCampaignEventLockModel *state,
+    uint8_t session_ready,
+    uint8_t native_pair_current,
+    int player_slot,
+    int event_id,
+    const int *resource_ids,
+    uint32_t resource_count
+);
+
 int8_t ghc_campaign_event_lock_model_resource_owner(
     const GhcCampaignEventLockModel *state,
     int resource_id

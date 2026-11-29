@@ -245,6 +245,22 @@ class CampaignEventLockTests(unittest.TestCase):
         self.assertIn("resource_event.size != 6", body)
         self.assertIn("event_allows_resource( var_5, var_3 )", body)
 
+    def test_resource_set_acquire_validates_entire_set_before_assignment(self):
+        acquire = function_body(self.source, "ghc_campaign_event_lock_resource_set_acquire")
+        self.assertIn("resource_ids.size < 1 || resource_ids.size > 6", acquire)
+        self.assertIn("var_2 <= var_3", acquire)
+        self.assertIn("resource_owner[var_2] != -1", acquire)
+        self.assertIn("resource_owner[var_2] = var_0", acquire)
+        self.assertNotIn("wait", acquire.lower())
+        self.assertNotIn("waittill", acquire.lower())
+
+    def test_resource_set_release_validates_all_owners_before_clearing(self):
+        release = function_body(self.source, "ghc_campaign_event_lock_resource_set_release")
+        self.assertIn("resource_owner[var_2] != var_0", release)
+        self.assertIn("resource_event[var_2] != event_id", release)
+        self.assertIn("resource_owner[var_2] = -1", release)
+        self.assertNotIn("wait", release.lower())
+
     def test_event_lock_never_creates_players_or_polls_controller_input(self):
         source = self.source.lower()
         for token in (

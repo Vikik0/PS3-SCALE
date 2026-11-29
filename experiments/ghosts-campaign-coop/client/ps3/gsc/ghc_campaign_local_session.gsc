@@ -1165,6 +1165,121 @@ ghc_campaign_event_lock_resource_release( player, event_id, resource_id )
     return 1;
 }
 
+/*
+ * Atomic resource-set operations validate the complete sorted set before
+ * mutating any owner slot. Arrays must be strictly ascending and unique.
+ */
+ghc_campaign_event_lock_resource_set_acquire( player, event_id, resource_ids )
+{
+    if ( !isdefined( level.ghc_campaign_session_ready )
+        || !level.ghc_campaign_session_ready )
+        return 0;
+
+    if ( !ghc_campaign_native_pair_is_current() )
+        return ghc_campaign_invalidate_local_session();
+
+    if ( !isdefined( level.ghc_campaign_event_lock_initialized )
+        || !level.ghc_campaign_event_lock_initialized
+        || !ghc_campaign_event_lock_state_is_valid() )
+        return 0;
+
+    var_0 = ghc_campaign_event_lock_player_slot( player );
+    if ( !ghc_campaign_event_lock_slot_is_valid( var_0 )
+        || !ghc_campaign_event_lock_event_id_is_valid( event_id )
+        || !isdefined( resource_ids )
+        || resource_ids.size < 1 || resource_ids.size > 6 )
+        return 0;
+
+    if ( level.ghc_campaign_event_lock_owner[event_id] != var_0
+        || level.ghc_campaign_event_lock_active[var_0] != event_id )
+        return 0;
+
+    var_3 = -1;
+    for ( var_1 = 0; var_1 < resource_ids.size; var_1++ )
+    {
+        var_2 = resource_ids[var_1];
+        if ( !ghc_campaign_event_lock_resource_id_is_valid( var_2 )
+            || !ghc_campaign_event_lock_event_allows_resource( event_id, var_2 )
+            || var_2 <= var_3 )
+            return 0;
+
+        if ( level.ghc_campaign_event_lock_resource_owner[var_2] != -1 )
+            return 0;
+
+        for ( var_4 = 0; var_4 < 6; var_4++ )
+        {
+            if ( level.ghc_campaign_event_lock_resource_owner[var_4] == var_0
+                && level.ghc_campaign_event_lock_resource_event[var_4] == event_id
+                && var_4 > var_2 )
+                return 0;
+        }
+
+        var_3 = var_2;
+    }
+
+    /* All checks passed: commit the complete set without yielding. */
+    for ( var_5 = 0; var_5 < resource_ids.size; var_5++ )
+    {
+        var_2 = resource_ids[var_5];
+        level.ghc_campaign_event_lock_resource_owner[var_2] = var_0;
+        level.ghc_campaign_event_lock_resource_event[var_2] = event_id;
+    }
+
+    return 1;
+}
+
+ghc_campaign_event_lock_resource_set_release( player, event_id, resource_ids )
+{
+    if ( !isdefined( level.ghc_campaign_session_ready )
+        || !level.ghc_campaign_session_ready )
+        return 0;
+
+    if ( !ghc_campaign_native_pair_is_current() )
+        return ghc_campaign_invalidate_local_session();
+
+    if ( !isdefined( level.ghc_campaign_event_lock_initialized )
+        || !level.ghc_campaign_event_lock_initialized
+        || !ghc_campaign_event_lock_state_is_valid() )
+        return 0;
+
+    var_0 = ghc_campaign_event_lock_player_slot( player );
+    if ( !ghc_campaign_event_lock_slot_is_valid( var_0 )
+        || !ghc_campaign_event_lock_event_id_is_valid( event_id )
+        || !isdefined( resource_ids )
+        || resource_ids.size < 1 || resource_ids.size > 6 )
+        return 0;
+
+    if ( level.ghc_campaign_event_lock_owner[event_id] != var_0
+        || level.ghc_campaign_event_lock_active[var_0] != event_id )
+        return 0;
+
+    var_3 = -1;
+    for ( var_1 = 0; var_1 < resource_ids.size; var_1++ )
+    {
+        var_2 = resource_ids[var_1];
+        if ( !ghc_campaign_event_lock_resource_id_is_valid( var_2 )
+            || !ghc_campaign_event_lock_event_allows_resource( event_id, var_2 )
+            || var_2 <= var_3 )
+            return 0;
+
+        if ( level.ghc_campaign_event_lock_resource_owner[var_2] != var_0
+            || level.ghc_campaign_event_lock_resource_event[var_2] != event_id )
+            return 0;
+
+        var_3 = var_2;
+    }
+
+    /* Validate first, then release all entries together. */
+    for ( var_5 = 0; var_5 < resource_ids.size; var_5++ )
+    {
+        var_2 = resource_ids[var_5];
+        level.ghc_campaign_event_lock_resource_owner[var_2] = -1;
+        level.ghc_campaign_event_lock_resource_event[var_2] = -1;
+    }
+
+    return 1;
+}
+
 ghc_campaign_event_lock_acquire( player, event_id )
 {
     if ( !isdefined( level.ghc_campaign_session_ready )

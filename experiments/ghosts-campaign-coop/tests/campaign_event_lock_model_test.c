@@ -328,6 +328,103 @@ static void test_resource_state_validator_rejects_orphan_lease(void)
     assert(ghc_campaign_event_lock_model_validate(&state) == GHC_CAMPAIGN_EVENT_LOCK_STATE_CORRUPT);
 }
 
+static void test_resource_set_acquire_is_atomic_on_conflict(void)
+{
+    const int player0_resources[] = {
+        GHC_CAMPAIGN_RESOURCE_AMMO_COUNTER_HIDE,
+        GHC_CAMPAIGN_RESOURCE_ALLOW_FIRE,
+        GHC_CAMPAIGN_RESOURCE_WEAPON_HIDE_STATE
+    };
+    const int player1_resources[] = {
+        GHC_CAMPAIGN_RESOURCE_AMMO_COUNTER_HIDE,
+        GHC_CAMPAIGN_RESOURCE_ALLOW_FIRE,
+        GHC_CAMPAIGN_RESOURCE_VIRUS_UPLOAD_STATE
+    };
+    reset_state();
+    assert(ghc_campaign_event_lock_model_acquire(&state, 1u, 1u, 0, 2) == GHC_CAMPAIGN_EVENT_LOCK_OK);
+    assert(ghc_campaign_event_lock_model_acquire(&state, 1u, 1u, 1, 3) == GHC_CAMPAIGN_EVENT_LOCK_OK);
+    assert(ghc_campaign_event_lock_model_resource_set_acquire(
+        &state, 1u, 1u, 0, 2, player0_resources, 3u
+    ) == GHC_CAMPAIGN_EVENT_LOCK_OK);
+    assert(ghc_campaign_event_lock_model_resource_set_acquire(
+        &state, 1u, 1u, 1, 3, player1_resources, 3u
+    ) == GHC_CAMPAIGN_EVENT_LOCK_RESOURCE_BUSY);
+    assert(ghc_campaign_event_lock_model_resource_owner(&state, GHC_CAMPAIGN_RESOURCE_AMMO_COUNTER_HIDE) == 0);
+    assert(ghc_campaign_event_lock_model_resource_owner(&state, GHC_CAMPAIGN_RESOURCE_ALLOW_FIRE) == 0);
+    assert(ghc_campaign_event_lock_model_resource_owner(&state, GHC_CAMPAIGN_RESOURCE_VIRUS_UPLOAD_STATE) ==
+           GHC_CAMPAIGN_EVENT_LOCK_NO_OWNER);
+
+    assert(ghc_campaign_event_lock_model_resource_set_release(
+        &state, 1u, 1u, 0, 2, player0_resources, 3u
+    ) == GHC_CAMPAIGN_EVENT_LOCK_OK);
+    assert(ghc_campaign_event_lock_model_resource_set_acquire(
+        &state, 1u, 1u, 1, 3, player1_resources, 3u
+    ) == GHC_CAMPAIGN_EVENT_LOCK_OK);
+    assert(ghc_campaign_event_lock_model_resource_owner(&state, GHC_CAMPAIGN_RESOURCE_VIRUS_UPLOAD_STATE) == 1);
+}
+
+static void test_resource_set_rejects_unsorted_or_duplicate_ids_without_mutation(void)
+{
+    const int unsorted[] = {GHC_CAMPAIGN_RESOURCE_ALLOW_FIRE, GHC_CAMPAIGN_RESOURCE_AMMO_COUNTER_HIDE};
+    const int duplicate[] = {GHC_CAMPAIGN_RESOURCE_AMMO_COUNTER_HIDE, GHC_CAMPAIGN_RESOURCE_AMMO_COUNTER_HIDE};
+    reset_state();
+    assert(ghc_campaign_event_lock_model_acquire(&state, 1u, 1u, 0, 2) == GHC_CAMPAIGN_EVENT_LOCK_OK);
+    assert(ghc_campaign_event_lock_model_resource_set_acquire(
+        &state, 1u, 1u, 0, 2, unsorted, 2u
+    ) == GHC_CAMPAIGN_EVENT_LOCK_RESOURCE_ORDER_VIOLATION);
+    assert(ghc_campaign_event_lock_model_resource_set_acquire(
+        &state, 1u, 1u, 0, 2, duplicate, 2u
+    ) == GHC_CAMPAIGN_EVENT_LOCK_RESOURCE_ORDER_VIOLATION);
+    assert(ghc_campaign_event_lock_model_resource_owner(&state, GHC_CAMPAIGN_RESOURCE_AMMO_COUNTER_HIDE) ==
+           GHC_CAMPAIGN_EVENT_LOCK_NO_OWNER);
+    assert(ghc_campaign_event_lock_model_resource_owner(&state, GHC_CAMPAIGN_RESOURCE_ALLOW_FIRE) ==
+           GHC_CAMPAIGN_EVENT_LOCK_NO_OWNER);
+}
+
+static void test_resource_set_release_is_atomic_on_owner_mismatch(void)
+{
+    const int complete_set[] = {
+        GHC_CAMPAIGN_RESOURCE_AMMO_COUNTER_HIDE,
+        GHC_CAMPAIGN_RESOURCE_ALLOW_FIRE
+    };
+    const int partial_wrong_set[] = {
+        GHC_CAMPAIGN_RESOURCE_AMMO_COUNTER_HIDE,
+        GHC_CAMPAIGN_RESOURCE_WEAPON_HIDE_STATE
+    };
+    reset_state();
+    assert(ghc_campaign_event_lock_model_acquire(&state, 1u, 1u, 0, 2) == GHC_CAMPAIGN_EVENT_LOCK_OK);
+    assert(ghc_campaign_event_lock_model_resource_set_acquire(
+        &state, 1u, 1u, 0, 2, complete_set, 2u
+    ) == GHC_CAMPAIGN_EVENT_LOCK_OK);
+    assert(ghc_campaign_event_lock_model_resource_set_release(
+        &state, 1u, 1u, 0, 2, partial_wrong_set, 2u
+    ) == GHC_CAMPAIGN_EVENT_LOCK_RESOURCE_NOT_OWNER);
+    assert(ghc_campaign_event_lock_model_resource_owner(&state, GHC_CAMPAIGN_RESOURCE_AMMO_COUNTER_HIDE) == 0);
+    assert(ghc_campaign_event_lock_model_resource_owner(&state, GHC_CAMPAIGN_RESOURCE_ALLOW_FIRE) == 0);
+    assert(ghc_campaign_event_lock_model_resource_set_release(
+        &state, 1u, 1u, 0, 2, complete_set, 2u
+    ) == GHC_CAMPAIGN_EVENT_LOCK_OK);
+}
+
+static void test_resource_set_rejects_empty_oversized_and_null_inputs(void)
+{
+    const int one[] = {GHC_CAMPAIGN_RESOURCE_AMMO_COUNTER_HIDE};
+    int many[] = {0, 1, 2, 3, 4, 5, 6};
+    reset_state();
+    assert(ghc_campaign_event_lock_model_acquire(&state, 1u, 1u, 0, 2) == GHC_CAMPAIGN_EVENT_LOCK_OK);
+    assert(ghc_campaign_event_lock_model_resource_set_acquire(
+        &state, 1u, 1u, 0, 2, one, 0u
+    ) == GHC_CAMPAIGN_EVENT_LOCK_INVALID_ARGUMENT);
+    assert(ghc_campaign_event_lock_model_resource_set_acquire(
+        &state, 1u, 1u, 0, 2, many, 7u
+    ) == GHC_CAMPAIGN_EVENT_LOCK_INVALID_ARGUMENT);
+    assert(ghc_campaign_event_lock_model_resource_set_acquire(
+        &state, 1u, 1u, 0, 2, NULL, 1u
+    ) == GHC_CAMPAIGN_EVENT_LOCK_INVALID_ARGUMENT);
+    assert(ghc_campaign_event_lock_model_resource_owner(&state, GHC_CAMPAIGN_RESOURCE_AMMO_COUNTER_HIDE) ==
+           GHC_CAMPAIGN_EVENT_LOCK_NO_OWNER);
+}
+
 static void test_resource_lease_release_is_owner_only(void)
 {
     reset_state();
@@ -369,7 +466,11 @@ int main(void)
     test_resource_acquisition_order_prevents_lock_inversion();
     test_abort_and_stale_session_clear_resource_leases();
     test_resource_state_validator_rejects_orphan_lease();
+    test_resource_set_acquire_is_atomic_on_conflict();
+    test_resource_set_rejects_unsorted_or_duplicate_ids_without_mutation();
+    test_resource_set_release_is_atomic_on_owner_mismatch();
+    test_resource_set_rejects_empty_oversized_and_null_inputs();
     test_resource_lease_release_is_owner_only();
-    puts("Campaign event-lock model tests: 27/27 PASS");
+    puts("Campaign event-lock model tests: 31/31 PASS");
     return 0;
 }
