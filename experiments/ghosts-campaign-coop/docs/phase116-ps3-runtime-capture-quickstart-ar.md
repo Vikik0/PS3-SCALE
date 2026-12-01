@@ -118,3 +118,24 @@ python tools/ps3mapi/analyze_tu116_runtime_capture.py --campaign-self "C:\Ghosts
 5. استمرار الزوج بعد الموت والـcheckpoint وإعادة تحميل المهمة.
 
 إذا لم يظهر Native Campaign Local Client ثانٍ، فالتعديلات على GSC وحدها لن تصنعه، وسنعود لتحليل engine initialization قبل أي حقن.
+
+
+## 6. ربط أدلة Campaign وMultiplayer بجلسة واحدة — Phase 128
+
+قبل أول التقاط، أنشئ UUID v4 على الكمبيوتر:
+
+~~~powershell
+python -c "import uuid; print(uuid.uuid4())"
+~~~
+
+ضع القيمة نفسها في حقل capture_session_id داخل ملفي metadata: واحد لـ Campaign وآخر لـ Multiplayer. سجّل وقت الالتقاط الحقيقي لكل وضع. لا تستخدم UUID مختلفاً بين الملفين.
+
+إذا التقطت Player Pair لاحقاً، ضع UUID نفسه في ملف campaign_player_pair_capture.json أيضاً. هذا المعرف يربط الملفات منطقياً فقط؛ لا يثبت هوية الجهاز ولا يصادق على مصدر القياسات.
+
+بعد اكتمال ملفات probes وملفي dump وملفي metadata، شغّل الأمر التالي من مجلد المشروع كسطر واحد:
+
+~~~powershell
+python tools/ps3mapi/build_runtime_evidence_bundle.py --campaign-self "C:\Ghosts\TU116\default.self" --campaign-dumps "C:\Ghosts\captures\campaign_dumps" --multiplayer-self "C:\Ghosts\TU116\default_mp.self" --multiplayer-dumps "C:\Ghosts\captures\multiplayer_dumps" --campaign-metadata "C:\Ghosts\captures\campaign_capture_metadata.txt" --multiplayer-metadata "C:\Ghosts\captures\multiplayer_capture_metadata.txt" --campaign-pad-log "C:\Ghosts\logs\ghosts_campaign_pad_probe.log" --multiplayer-pad-log "C:\Ghosts\logs\ghosts_multiplayer_pad_probe.log" --campaign-input-log "C:\Ghosts\logs\ghosts_campaign_pad_input_probe.log" --multiplayer-input-log "C:\Ghosts\logs\ghosts_multiplayer_pad_input_probe.log" --output "C:\Ghosts\analysis\phase128_runtime_evidence_bundle.json"
+~~~
+
+تأكد أن التقرير يسجل PASS_SESSION_BUNDLE_INTEGRITY. هذا نجاح في مطابقة الملفات وفهرستها فقط، وليس إثباتاً لوجود لاعب ثانٍ.
