@@ -3786,6 +3786,12 @@ static void apply_ps2_game_patch(ps3scale_ps2_patch_kind_t patch_kind)
                   "NO EXACT 480P PATCH MATCH FOR THIS GAME SERIAL / ELF HASH."));
         goto cleanup;
     }
+    if (!ps3scale_ps2_game_patch_elf_addresses_valid(
+            catalog_patch, elf_data, elf_size)) {
+        snprintf(g_ps2_config_manager_message, sizeof(g_ps2_config_manager_message),
+                 "PATCH IS ALREADY PRESENT OR HAS INVALID / DUPLICATE EXECUTABLE OFFSETS.");
+        goto cleanup;
+    }
     for (i = 0; i < catalog_patch->word_count; ++i) {
         uint32_t original_word = 0;
         if (ps3scale_ps2_elf_read_exec_word(elf_data, elf_size,
