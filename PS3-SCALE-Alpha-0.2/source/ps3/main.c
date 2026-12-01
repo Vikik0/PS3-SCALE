@@ -3373,6 +3373,18 @@ static int ps2_netemu_iso_supported(void)
         ps3scale_hardware_supports_netemu_ps2_iso(&g_hardware_info);
 }
 
+static int ps2_netemu_supports_frame_pacing(void)
+{
+    return ps2_netemu_iso_supported() &&
+        ps3scale_hardware_firmware_at_least(&g_hardware_info, 4u, 45u);
+}
+
+static int ps2_netemu_supports_pressure_sensitivity(void)
+{
+    return ps2_netemu_iso_supported() &&
+        ps3scale_hardware_firmware_at_least(&g_hardware_info, 4u, 78u);
+}
+
 static const char *ps2_config_preferred_type(void)
 {
     if (!g_hardware_info_valid)
@@ -3630,6 +3642,20 @@ static void apply_ps2_local_profile(void)
         snprintf(g_ps2_config_manager_message,
                  sizeof(g_ps2_config_manager_message),
                  "LOCAL PROFILES REQUIRE CONFIRMED PS2 NETEMU HARDWARE (SLIM / SUPER SLIM).");
+        return;
+    }
+    if ((g_ps2_enhancement_flags & PS3SCALE_PS2_CFG_FRAME_PACING) &&
+        !ps2_netemu_supports_frame_pacing()) {
+        snprintf(g_ps2_config_manager_message,
+                 sizeof(g_ps2_config_manager_message),
+                 "FRAME PACING REQUIRES FIRMWARE 4.45 OR NEWER.");
+        return;
+    }
+    if ((g_ps2_enhancement_flags & PS3SCALE_PS2_CFG_ENABLE_PRESSURE) &&
+        !ps2_netemu_supports_pressure_sensitivity()) {
+        snprintf(g_ps2_config_manager_message,
+                 sizeof(g_ps2_config_manager_message),
+                 "PRESSURE SENSITIVITY REQUIRES FIRMWARE 4.78 OR NEWER.");
         return;
     }
 
@@ -4245,6 +4271,20 @@ static void perform_ps2_config_manager_action(void)
             snprintf(g_ps2_config_manager_message,
                      sizeof(g_ps2_config_manager_message),
                      "NETEMU OPTIONS ARE DISABLED: CONFIRM A PS3 SLIM / SUPER SLIM FIRST.");
+            return;
+        }
+        if (flag == PS3SCALE_PS2_CFG_FRAME_PACING &&
+            !ps2_netemu_supports_frame_pacing()) {
+            snprintf(g_ps2_config_manager_message,
+                     sizeof(g_ps2_config_manager_message),
+                     "FRAME PACING REQUIRES FIRMWARE 4.45 OR NEWER.");
+            return;
+        }
+        if (flag == PS3SCALE_PS2_CFG_ENABLE_PRESSURE &&
+            !ps2_netemu_supports_pressure_sensitivity()) {
+            snprintf(g_ps2_config_manager_message,
+                     sizeof(g_ps2_config_manager_message),
+                     "PRESSURE SENSITIVITY REQUIRES FIRMWARE 4.78 OR NEWER.");
             return;
         }
 
@@ -6709,6 +6749,10 @@ static void draw_ps2_config_manager(void)
         game && game->kind == PS3SCALE_GAME_PS2_ISO;
     const int netemu_supported = ps2_netemu_iso_supported();
     const int local_profile_supported = can_generate && netemu_supported;
+    const int frame_pacing_supported =
+        local_profile_supported && ps2_netemu_supports_frame_pacing();
+    const int pressure_supported =
+        local_profile_supported && ps2_netemu_supports_pressure_sensitivity();
     const char *fps_patch_label =
         g_ps2_patch_confirm_pending &&
         g_ps2_patch_confirm_kind == PS3SCALE_PS2_PATCH_FPS ?
@@ -6853,25 +6897,33 @@ static void draw_ps2_config_manager(void)
 
     draw_soft_card(48.0f, 318.0f, 352.0f, 38.0f,
                    g_ps2_config_manager_selection == 2);
-    draw_text(62.0f, 324.0f, local_profile_supported ? 0x29243fff : 0x77718fff, "FRAME PACING (0x48)");
+    draw_text(62.0f, 324.0f, frame_pacing_supported ? 0x29243fff : 0x77718fff, "FRAME PACING (0x48)");
     draw_text(62.0f, 339.0f, 0x77718fff,
-              "Conservative VSYNC timing; experimental.");
+              frame_pacing_supported ?
+              "Conservative VSYNC timing; experimental." :
+              "Requires firmware 4.45+.");
     draw_text(350.0f, 330.0f,
-              local_profile_supported && (g_ps2_enhancement_flags & PS3SCALE_PS2_CFG_FRAME_PACING) ?
-              0xb27b35ff : 0x77718fff,
+              frame_pacing_supported &&
               (g_ps2_enhancement_flags & PS3SCALE_PS2_CFG_FRAME_PACING) ?
-              "ON" : "OFF");
+              0xb27b35ff : 0x77718fff,
+              frame_pacing_supported ?
+              ((g_ps2_enhancement_flags & PS3SCALE_PS2_CFG_FRAME_PACING) ?
+               "ON" : "OFF") : "LOCKED");
 
     draw_soft_card(48.0f, 361.0f, 352.0f, 38.0f,
                    g_ps2_config_manager_selection == 3);
-    draw_text(62.0f, 367.0f, local_profile_supported ? 0x29243fff : 0x77718fff, "PRESSURE SENSITIVITY (0x50)");
+    draw_text(62.0f, 367.0f, pressure_supported ? 0x29243fff : 0x77718fff, "PRESSURE SENSITIVITY (0x50)");
     draw_text(62.0f, 382.0f, 0x77718fff,
-              "Enables analog pressure-sensitive button input.");
+              pressure_supported ?
+              "Enables analog pressure-sensitive button input." :
+              "Requires firmware 4.78+.");
     draw_text(350.0f, 373.0f,
-              local_profile_supported && (g_ps2_enhancement_flags & PS3SCALE_PS2_CFG_ENABLE_PRESSURE) ?
-              0x26794bff : 0x77718fff,
+              pressure_supported &&
               (g_ps2_enhancement_flags & PS3SCALE_PS2_CFG_ENABLE_PRESSURE) ?
-              "ON" : "OFF");
+              0x26794bff : 0x77718fff,
+              pressure_supported ?
+              ((g_ps2_enhancement_flags & PS3SCALE_PS2_CFG_ENABLE_PRESSURE) ?
+               "ON" : "OFF") : "LOCKED");
 
     draw_soft_button(430.0f, 218.0f, 350.0f, 22.0f,
                      can_generate ?
