@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "phase": 130,
+  "title": "Mission handler migration plan consistency gate",
+  "status": "PASS_STATIC_MIGRATION_PLAN",
+  "checks": {
+    "source_archive_hash_is_consistent_across_pinned_reports": true,
+    "phase89_and_phase90_source_hash_maps_match": true,
+    "four_interactions_match_phase125_resource_profiles": true,
+    "four_phase90_refactor_chains_are_present": true,
+    "handler_nodes_match_source_and_definition_lines": true,
+    "all_handlers_remain_blocked_pending_player_context": true,
+    "patch_authorization_remains_false": true,
+    "native_campaign_player_two_remains_unproven": true
+  },
+  "errors": []
+}
