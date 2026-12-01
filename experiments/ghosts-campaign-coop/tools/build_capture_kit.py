@@ -25,6 +25,7 @@ PS3MAPI_FILES = (
     "campaign_capture_binding.py",
     "validate_campaign_player_pair_capture.py",
     "build_behavior_samples.py",
+    "build_runtime_evidence_bundle.py",
     "CAMPAIGN_BEHAVIOR_MEASUREMENTS_TEMPLATE.json",
     "compare_runtime_strings.py",
     "diff_runtime_elfs.py",
@@ -220,6 +221,11 @@ def build_capture_kit(
             raise FileNotFoundError(f"missing Phase 124 camera/HUD behavior gate document: {phase124_doc}")
         shutil.copy2(phase124_doc, root / "Docs" / "PHASE124_CAMERA_HUD_BEHAVIOR_GATE.md")
 
+        phase128_doc = project_root / "docs" / "phase128-runtime-evidence-bundle.md"
+        if not phase128_doc.is_file():
+            raise FileNotFoundError(f"missing Phase 128 evidence bundle document: {phase128_doc}")
+        shutil.copy2(phase128_doc, root / "Docs" / "PHASE128_RUNTIME_EVIDENCE_BUNDLE.md")
+
         quickstart = (
             project_root / "docs" / "phase116-ps3-runtime-capture-quickstart-ar.md"
         )
@@ -315,6 +321,15 @@ def build_capture_kit(
             "PHASE123_VALIDATION.json",
             "PHASE124_REPORT_AR.md",
             "PHASE124_VALIDATION.json",
+            "PHASE125_REPORT_AR.md",
+            "PHASE125_SHARED_RESOURCE_MAP.json",
+            "PHASE125_VALIDATION.json",
+            "PHASE126_REPORT_AR.md",
+            "PHASE126_VALIDATION.json",
+            "PHASE127_REPORT_AR.md",
+            "PHASE127_VALIDATION.json",
+            "PHASE128_REPORT_AR.md",
+            "PHASE128_VALIDATION.json",
         ):
             source = project_root / "reports" / filename
             if source.is_file():
@@ -350,6 +365,7 @@ The Phase 118 call-site inventory is validated with:
 - Campaign and Multiplayer probe mode files.
 - PS3MAPI memory-dump scripts and TU1.16 runtime analyzers.
 - Experimental GSC source and GSCBIN under Experimental_GSC_Not_Installed only.
+- Phase 128 session-bound evidence bundler and hash-indexed Campaign/Multiplayer capture intake.
 - Selected Phase 84–90 and Phase 112–124 reports, event-lock map, activator-lineage audit, mission refactor graph, complete Campaign/Multiplayer analyzer dependency set, native player-pair capture template/validator, Phase 123 DualShock-to-behavior evidence binder, Phase 124 camera/HUD behavior gate, cross-platform Python import shim, Arabic runtime capture quick start, validated trigger call-site inventory and MANIFEST.json with per-file SHA-256 checksums.
 
 ## Recommended offline test
