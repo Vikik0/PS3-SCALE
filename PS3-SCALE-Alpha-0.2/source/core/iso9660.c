@@ -764,6 +764,11 @@ int ps3scale_ps2_iso_load_boot_elf(const char *iso_path,
         validate_ps2_elf(elf, boot_file.total_size) != 0)
         goto cleanup;
 
+    /*
+     * Match PCSX2's ElfObject::GetCRC(): despite the historical name,
+     * this is a 32-bit XOR of little-endian words, not polynomial CRC32.
+     * Replacing it with a standard CRC would break every pinned .pnach hash.
+     */
     for (pos = 0; pos + 4u <= boot_file.total_size; pos += 4u)
         hash ^= read_le32(elf + pos);
 
