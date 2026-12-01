@@ -165,16 +165,16 @@ The PS2 Enhancer now has a one-action automatic path for PS2 ISO titles on confi
 
 1. The app reads the boot ELF from the selected ISO and takes the serial from the executable, rather than trusting the filename or scanner's guessed disc ID.
 2. It looks up that serial in the hardware-specific `NET` config catalogue.
-3. When an exact NET entry exists, automatic mode downloads the source at the pinned webMAN-MOD commit `9e2952e131d6fc7ccc717d9d224a74644328a591`.
+3. When an exact NET entry exists, automatic mode prefers it; otherwise it may use the indexed CUSTOM fallback. Both are downloaded from the pinned webMAN-MOD commit `9e2952e131d6fc7ccc717d9d224a74644328a591`.
 4. Before install, the download must match both the indexed file size and the Git blob SHA-1. A mismatch deletes the temporary file and blocks installation.
 5. If no verified NET config exists, automatic mode builds the conservative local L2H profile (`0x46`) only when firmware 4.40 or newer is detected.
 6. If a CONFIG already exists, automatic mode preserves it. It does not silently replace a user's configuration.
 
 ### Verified source coverage
 
-The pinned webMAN-MOD PS2CONFIG index contains **131 NET entries**. Their exact file sizes and Git blob SHA-1 values are stored in `data/ps2_config_index.tsv`; host tests check that every NET row has unique identity and complete integrity metadata. Hardware-specific selection now prefers NET over a generic CUSTOM fallback when both exist.
+The pinned webMAN-MOD PS2CONFIG index contains **131 NET records and 1,275 CUSTOM records** for **1,385 unique PS2 ISO serials**. All 1,406 records have exact file sizes and Git blob SHA-1 values stored in `data/ps2_config_index.tsv`; host tests load the full index through the C parser and validate every NET/CUSTOM integrity record. Hardware-specific selection prefers NET over CUSTOM when both exist, and uses CUSTOM only as a fallback.
 
-The source URL is immutable for this release; it no longer follows the moving `master` branch. Manual NET downloads use the same hash verification as automatic mode.
+The source URL is immutable for this release; it no longer follows the moving `master` branch. Manual NET and CUSTOM downloads use the same hash verification as automatic mode.
 
 ### What automatic mode does not claim
 
