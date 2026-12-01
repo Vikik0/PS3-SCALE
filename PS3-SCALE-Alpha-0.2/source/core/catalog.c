@@ -258,7 +258,9 @@ static int parse_profile_line(char *line, ps3scale_profile_t *profile)
     }
 
     profile->patch_count = patch_count;
-    derive_region(profile->title_id, profile->region, sizeof(profile->region));
+    if (copy_field(profile->region, sizeof(profile->region),
+                   ps3scale_game_region_name(profile->title_id)) != 0)
+        return -1;
     return 0;
 }
 
