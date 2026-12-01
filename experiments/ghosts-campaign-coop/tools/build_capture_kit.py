@@ -237,6 +237,11 @@ def build_capture_kit(
             raise FileNotFoundError(f"missing Phase 130 mission migration plan document: {phase130_doc}")
         shutil.copy2(phase130_doc, root / "Docs" / "PHASE130_MISSION_HANDLER_MIGRATION_PLAN.md")
 
+        phase131_doc = project_root / "docs" / "phase131-player-state-ownership-matrix.md"
+        if not phase131_doc.is_file():
+            raise FileNotFoundError(f"missing Phase 131 player-state ownership matrix document: {phase131_doc}")
+        shutil.copy2(phase131_doc, root / "Docs" / "PHASE131_PLAYER_STATE_OWNERSHIP_MATRIX.md")
+
         quickstart = (
             project_root / "docs" / "phase116-ps3-runtime-capture-quickstart-ar.md"
         )
@@ -259,6 +264,7 @@ def build_capture_kit(
             "mission_event_activator_audit.py",
             "verify_phase118_trigger_inventory.py",
             "verify_phase130_mission_migration_plan.py",
+            "verify_phase131_player_state_ownership.py",
             "compare_ppu_function_inventories.py",
             "compare_splitscreen_builtin_xrefs.py",
             "ps3_elf_inspect.py",
@@ -347,6 +353,9 @@ def build_capture_kit(
             "PHASE130_REPORT_AR.md",
             "PHASE130_MISSION_HANDLER_MIGRATION_PLAN.json",
             "PHASE130_VALIDATION.json",
+            "PHASE131_REPORT_AR.md",
+            "PHASE131_PLAYER_STATE_OWNERSHIP_PLAN.json",
+            "PHASE131_VALIDATION.json",
         ):
             source = project_root / "reports" / filename
             if source.is_file():
@@ -385,8 +394,9 @@ The Phase 118 call-site inventory is validated with:
 - Phase 128 session-bound evidence bundler and hash-indexed Campaign/Multiplayer capture intake.
 - Phase 129 evidence-bundle re-verifier for post-copy SHA-256 and session-integrity checks.
 - Phase 130 mission-handler migration plan with pinned source, activator-lineage and resource-map consistency checks.
+- Phase 131 per-player state ownership matrix, trigger-activator migration steps and resource-lock review.
 - Phase 129 evidence-bundle re-verifier for post-copy SHA-256 and session-integrity checks.
-- Selected Phase 84–90 and Phase 112–130 reports, event-lock map, activator-lineage audit, mission refactor graph, complete Campaign/Multiplayer analyzer dependency set, native player-pair capture template/validator, Phase 123 DualShock-to-behavior evidence binder, Phase 124 camera/HUD behavior gate, Phase 128 session-bound evidence bundler, cross-platform Python import shim, Arabic runtime capture quick start, validated trigger call-site inventory and MANIFEST.json with per-file SHA-256 checksums.
+- Selected Phase 84–90 and Phase 112–131 reports, event-lock map, activator-lineage audit, mission refactor graph, complete Campaign/Multiplayer analyzer dependency set, native player-pair capture template/validator, Phase 123 DualShock-to-behavior evidence binder, Phase 124 camera/HUD behavior gate, Phase 128 session-bound evidence bundler, cross-platform Python import shim, Arabic runtime capture quick start, validated trigger call-site inventory and MANIFEST.json with per-file SHA-256 checksums.
 
 ## Recommended offline test
 
