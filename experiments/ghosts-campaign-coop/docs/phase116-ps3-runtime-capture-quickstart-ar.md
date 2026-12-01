@@ -245,3 +245,20 @@ python tools/verify_phase134_resource_table_implementation.py --overwrite
 - reports/PHASE134_VALIDATION.json
 
 النجاح هنا لا يثبت سلوك الأقفال على جهاز حقيقي ولا يفعّل أي handler أصلي.
+
+
+## 13. تدقيق Native Campaign Pair Binding — Phase 135
+
+شغّل:
+
+~~~powershell
+python tools/verify_phase135_native_pair_binding_contract.py --overwrite
+~~~
+
+يقرأ ملف ghc_campaign_local_session.gsc وتقارير Phase 85 و88 و134، وينشئ:
+- reports/PHASE135_NATIVE_PAIR_BINDING_PLAN.json
+- reports/PHASE135_VALIDATION.json
+
+يفحص وجود لاعبين native فقط، Primary/Secondary identity، ربط aliases، إعادة التحقق من اللاعبين، وإبطال الجلسة وتنظيف الحالة.
+
+هذا فحص ساكن ولا يثبت وجود Local Client 1 داخل Campaign على جهاز PS3. لا تعتبر Player 2 مثبتاً حتى تكتمل تجربة الجهاز الحقيقية.
