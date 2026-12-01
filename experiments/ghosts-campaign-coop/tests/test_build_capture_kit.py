@@ -91,6 +91,15 @@ def make_project(root: Path):
         "PHASE123_VALIDATION.json",
         "PHASE124_REPORT_AR.md",
         "PHASE124_VALIDATION.json",
+        "PHASE125_REPORT_AR.md",
+        "PHASE125_SHARED_RESOURCE_MAP.json",
+        "PHASE125_VALIDATION.json",
+        "PHASE126_REPORT_AR.md",
+        "PHASE126_VALIDATION.json",
+        "PHASE127_REPORT_AR.md",
+        "PHASE127_VALIDATION.json",
+        "PHASE128_REPORT_AR.md",
+        "PHASE128_VALIDATION.json",
     ):
         shutil.copy2(source_root / "reports" / filename, reports / filename)
     docs = root / "docs"
@@ -104,6 +113,7 @@ def make_project(root: Path):
         "phase122-behavioral-evidence-gate.md",
         "phase123-input-behavior-binding.md",
         "phase124-camera-hud-behavior-gate.md",
+        "phase128-runtime-evidence-bundle.md",
     ):
         shutil.copy2(source_root / "docs" / filename, docs / filename)
     for filename in (
@@ -224,6 +234,10 @@ class CaptureKitBuilderTests(unittest.TestCase):
                 self.assertTrue(any(name.endswith("/Docs/PHASE124_CAMERA_HUD_BEHAVIOR_GATE.md") for name in names))
                 self.assertTrue(any(name.endswith("/Reports/PHASE124_REPORT_AR.md") for name in names))
                 self.assertTrue(any(name.endswith("/Reports/PHASE124_VALIDATION.json") for name in names))
+                self.assertTrue(any(name.endswith("/Docs/PHASE128_RUNTIME_EVIDENCE_BUNDLE.md") for name in names))
+                self.assertTrue(any(name.endswith("/Reports/PHASE128_REPORT_AR.md") for name in names))
+                self.assertTrue(any(name.endswith("/Reports/PHASE128_VALIDATION.json") for name in names))
+                self.assertTrue(any(name.endswith("/Tools/ps3mapi/build_runtime_evidence_bundle.py") for name in names))
                 self.assertTrue(any(name.endswith("/Tools/ps3mapi/build_behavior_samples.py") for name in names))
                 self.assertTrue(any(name.endswith("/Tools/ps3mapi/CAMPAIGN_BEHAVIOR_MEASUREMENTS_TEMPLATE.json") for name in names))
                 self.assertTrue(any(name.endswith("/Reports/PHASE122_REPORT_AR.md") for name in names))
