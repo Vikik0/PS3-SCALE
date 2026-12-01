@@ -16,8 +16,8 @@ static ps3scale_ps2_auto_plan_t evaluate(
     input.identity_valid = identity;
     input.target_valid = target;
     input.existing_config = existing;
-    input.net_config_available = net_available;
-    input.net_config_verified = net_verified;
+    input.game_config_available = game_available;
+    input.game_config_verified = game_verified;
     input.l2h_supported = l2h;
     assert(ps3scale_ps2_auto_plan_build(&input, &plan) == 0);
     return plan;
