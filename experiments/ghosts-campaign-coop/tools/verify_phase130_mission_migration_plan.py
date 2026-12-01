@@ -140,7 +140,7 @@ def validate_migration_plan(
         if not isinstance(resource_ids, list) or not resource_ids or resource_ids != sorted(set(resource_ids)):
             errors.append(f"event {event_id} resource IDs must be non-empty, sorted and unique")
         elif resource_ids != EXPECTED_RESOURCE_MAP[event_id]:
-            errors.append(f"event {event_id} Phase 125 resource profile differs from the pinned migration plan")
+            errors.append(f"event {event_id} does not match the Phase 125 resource profile pinned for this interaction")
 
         plan_interactions.append({
             "event_lock_id": event_id,
