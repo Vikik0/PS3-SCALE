@@ -211,10 +211,22 @@ def _reports_dir(root: Path) -> Path:
     return lower if lower.is_dir() else upper if upper.is_dir() else lower
 
 
+def _gsc_source_path(project_root: Path) -> Path:
+    root = Path(project_root)
+    candidates = (
+        root / "client" / "ps3" / "gsc" / "ghc_campaign_local_session.gsc",
+        root / "Experimental_GSC_Not_Installed" / "ghc_campaign_local_session.gsc",
+    )
+    for candidate in candidates:
+        if candidate.is_file():
+            return candidate
+    return candidates[0]
+
+
 def load_inputs(project_root: Path) -> tuple[dict[str, Any], dict[str, Any], dict[str, Any], str]:
     root = Path(project_root)
     reports = _reports_dir(root)
-    source_path = root / "client" / "ps3" / "gsc" / "ghc_campaign_local_session.gsc"
+    source_path = _gsc_source_path(root)
     source = source_path.read_text(encoding="utf-8")
     phase85 = json.loads((reports / "PHASE85_EVENT_LOCK_API.json").read_text(encoding="utf-8"))
     phase88 = json.loads((reports / "PHASE88_MISSION_EVENT_LOCK_MAP.json").read_text(encoding="utf-8"))
@@ -243,7 +255,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     try:
         phase85, phase88, phase132, source = load_inputs(args.project_root)
-        source_path = args.project_root / "client" / "ps3" / "gsc" / "ghc_campaign_local_session.gsc"
+        source_path = _gsc_source_path(args.project_root)
         plan, validation = audit_helper_contract(
             source,
             phase85=phase85,
