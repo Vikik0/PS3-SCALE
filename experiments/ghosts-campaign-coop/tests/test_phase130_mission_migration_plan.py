@@ -82,7 +82,12 @@ class Phase130MissionMigrationPlanTests(unittest.TestCase):
 
     def test_handler_lineage_mismatch_is_rejected(self):
         phase90 = copy.deepcopy(self.inputs["phase90"])
-        phase90["nodes"][0]["line"] += 1
+        target = next(
+            node for node in phase90["nodes"]
+            if node["source"] == "black_ice_flarestack.gsc"
+            and node["function"] == "event_player_turns_key"
+        )
+        target["line"] += 1
         _, validation = self.audit(phase90=phase90)
         self.assertEqual(validation["status"], "FAIL")
         self.assertTrue(any("definition line differs" in item for item in validation["errors"]))
