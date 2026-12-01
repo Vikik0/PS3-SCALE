@@ -173,3 +173,20 @@ python tools/verify_phase131_player_state_ownership.py --overwrite
 - في Carrier لا تخلط self الخاص بحبل الإنزال أو var_0 الخاص بالـmap struct مع player entity.
 
 نجاح التحقق هنا يعني أن الخطة متسقة مع التقارير المثبتة فقط. لا يعني أن Campaign Player 2 يعمل أو أن أي تفاعل أصبح جاهزاً للعب.
+
+
+## 9. مراجعة دورة حياة Event Lock — Phase 132
+
+للتأكد من أن الموارد المشتركة موزعة بشكل صحيح وأن قواعد acquire/release/abort متوافقة مع API:
+
+~~~powershell
+python tools/verify_phase132_event_lock_lifecycle.py --overwrite
+~~~
+
+يقرأ التحقق تقارير Phase 85 و88 و125 و131، ثم ينشئ:
+- reports/PHASE132_EVENT_LOCK_LIFECYCLE_PLAN.json
+- reports/PHASE132_VALIDATION.json
+
+يجب أن يتم الحجز بترتيب resource IDs تصاعدياً، دون انتظار أو yield أثناء القفل، مع تحرير جميع الموارد قبل إكمال الحدث. أحداث Cornered رقم 2 و3 تتشارك الموارد 0 و1.
+
+نجاح هذا الفحص لا يعني أن الأقفال رُبطت بالـmission handlers؛ الربط الأصلي ما زال غير منفذ، ولا يوجد إثبات بعد للاعب Campaign ثانٍ.
