@@ -90,7 +90,7 @@ def validate_resource_table(
         errors.append("resource ID validator must accept exactly resource IDs 0 through 5")
     if "return 0;" not in event_valid or "return 0;" not in resource_valid:
         errors.append("event and resource ID validators must reject all unallocated IDs")
-    if re.search(r"event_id\s*==\s*(?:1[6-9]|[2-9]\d*)\b", event_valid):
+    if re.search(r"event_id\s*==\s*(?:1[6-9]|[2-9]\d+|1\d{2,})\b", event_valid):
         errors.append("event ID validator must reject IDs 16 and above")
     if re.search(r"resource_id\s*==\s*(?:[6-9]|[1-9]\d+)\b", resource_valid):
         errors.append("resource ID validator must reject resource IDs 6 and above")
