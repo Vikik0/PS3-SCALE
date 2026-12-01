@@ -375,6 +375,7 @@ The Phase 118 call-site inventory is validated with:
 - Experimental GSC source and GSCBIN under Experimental_GSC_Not_Installed only.
 - Phase 128 session-bound evidence bundler and hash-indexed Campaign/Multiplayer capture intake.
 - Phase 129 evidence-bundle re-verifier for post-copy SHA-256 and session-integrity checks.
+- Phase 129 evidence-bundle re-verifier for post-copy SHA-256 and session-integrity checks.
 - Selected Phase 84–90 and Phase 112–129 reports, event-lock map, activator-lineage audit, mission refactor graph, complete Campaign/Multiplayer analyzer dependency set, native player-pair capture template/validator, Phase 123 DualShock-to-behavior evidence binder, Phase 124 camera/HUD behavior gate, Phase 128 session-bound evidence bundler, cross-platform Python import shim, Arabic runtime capture quick start, validated trigger call-site inventory and MANIFEST.json with per-file SHA-256 checksums.
 
 ## Recommended offline test
