@@ -717,7 +717,9 @@ assert "select(sock + 1" in webman_source
 assert "ps3scale_webman_build_start_path" in webman_source
 assert "ps3scale_webman_ensure_ps3mapi" in webman_source
 assert "/netstatus.ps3?start-ps3mapi" in webman_source
-assert "nanosleep(&pause, NULL)" in webman_source
+assert "webman_retry_pause" in webman_source
+assert "select(0, NULL, NULL, NULL, &pause)" in webman_source
+assert "nanosleep" not in webman_source
 assert "sleep(1)" not in webman_source
 
 webman_command_source = source_path.parent.parent / "core" / "webman_command.c"
