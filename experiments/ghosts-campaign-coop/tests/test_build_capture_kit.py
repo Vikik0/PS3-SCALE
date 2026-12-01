@@ -141,6 +141,7 @@ def make_project(root: Path):
         "PHASE118_REPORT_AR.md",
         "PHASE118_TRIGGER_CALLSITE_INVENTORY.json",
         "PHASE118_VALIDATION.json",
+        "PHASE85_EVENT_LOCK_API.json",
         "PHASE88_MISSION_EVENT_LOCK_MAP.json",
         "PHASE89_MISSION_EVENT_ACTIVATOR_AUDIT.json",
         "PHASE89_REPORT_AR.md",
