@@ -26,6 +26,7 @@ PS3MAPI_FILES = (
     "validate_campaign_player_pair_capture.py",
     "build_behavior_samples.py",
     "build_runtime_evidence_bundle.py",
+    "verify_runtime_evidence_bundle.py",
     "CAMPAIGN_BEHAVIOR_MEASUREMENTS_TEMPLATE.json",
     "compare_runtime_strings.py",
     "diff_runtime_elfs.py",
@@ -226,6 +227,11 @@ def build_capture_kit(
             raise FileNotFoundError(f"missing Phase 128 evidence bundle document: {phase128_doc}")
         shutil.copy2(phase128_doc, root / "Docs" / "PHASE128_RUNTIME_EVIDENCE_BUNDLE.md")
 
+        phase129_doc = project_root / "docs" / "phase129-runtime-evidence-bundle-verifier.md"
+        if not phase129_doc.is_file():
+            raise FileNotFoundError(f"missing Phase 129 evidence bundle verifier document: {phase129_doc}")
+        shutil.copy2(phase129_doc, root / "Docs" / "PHASE129_RUNTIME_EVIDENCE_BUNDLE_VERIFIER.md")
+
         quickstart = (
             project_root / "docs" / "phase116-ps3-runtime-capture-quickstart-ar.md"
         )
@@ -330,6 +336,8 @@ def build_capture_kit(
             "PHASE127_VALIDATION.json",
             "PHASE128_REPORT_AR.md",
             "PHASE128_VALIDATION.json",
+            "PHASE129_REPORT_AR.md",
+            "PHASE129_VALIDATION.json",
         ):
             source = project_root / "reports" / filename
             if source.is_file():
@@ -366,7 +374,8 @@ The Phase 118 call-site inventory is validated with:
 - PS3MAPI memory-dump scripts and TU1.16 runtime analyzers.
 - Experimental GSC source and GSCBIN under Experimental_GSC_Not_Installed only.
 - Phase 128 session-bound evidence bundler and hash-indexed Campaign/Multiplayer capture intake.
-- Selected Phase 84–90 and Phase 112–128 reports, event-lock map, activator-lineage audit, mission refactor graph, complete Campaign/Multiplayer analyzer dependency set, native player-pair capture template/validator, Phase 123 DualShock-to-behavior evidence binder, Phase 124 camera/HUD behavior gate, Phase 128 session-bound evidence bundler, cross-platform Python import shim, Arabic runtime capture quick start, validated trigger call-site inventory and MANIFEST.json with per-file SHA-256 checksums.
+- Phase 129 evidence-bundle re-verifier for post-copy SHA-256 and session-integrity checks.
+- Selected Phase 84–90 and Phase 112–129 reports, event-lock map, activator-lineage audit, mission refactor graph, complete Campaign/Multiplayer analyzer dependency set, native player-pair capture template/validator, Phase 123 DualShock-to-behavior evidence binder, Phase 124 camera/HUD behavior gate, Phase 128 session-bound evidence bundler, cross-platform Python import shim, Arabic runtime capture quick start, validated trigger call-site inventory and MANIFEST.json with per-file SHA-256 checksums.
 
 ## Recommended offline test
 
