@@ -6,7 +6,7 @@
 
 static ps3scale_ps2_auto_plan_t evaluate(
     int netemu, int identity, int target, int existing,
-    int net_available, int net_verified, int l2h)
+    int game_available, int game_verified, int l2h)
 {
     ps3scale_ps2_auto_input_t input;
     ps3scale_ps2_auto_plan_t plan;
@@ -43,7 +43,7 @@ int main(void)
     assert(plan.config_flags == 0);
 
     plan = evaluate(1, 1, 1, 0, 1, 1, 1);
-    assert(plan.action == PS3SCALE_PS2_AUTO_DOWNLOAD_VERIFIED_NET_CONFIG);
+    assert(plan.action == PS3SCALE_PS2_AUTO_DOWNLOAD_VERIFIED_GAME_CONFIG);
     assert(plan.config_flags == 0);
 
     plan = evaluate(1, 1, 1, 0, 1, 0, 1);
