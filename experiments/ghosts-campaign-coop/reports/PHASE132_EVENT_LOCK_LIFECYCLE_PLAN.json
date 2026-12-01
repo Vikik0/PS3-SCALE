@@ -1,0 +1,233 @@
+{
+  "schema_version": 1,
+  "phase": 132,
+  "title": "Campaign event-lock lease lifecycle and resource-conflict matrix",
+  "status": "STATIC_LEASE_LIFECYCLE_VALIDATED_NOT_WIRED",
+  "event_lock_api": {
+    "source": "client/ps3/gsc/ghc_campaign_local_session.gsc",
+    "event_id_capacity": 16,
+    "player_slots": 2,
+    "one_owner_per_event": true,
+    "one_active_event_per_player": true,
+    "different_event_ids_can_run_concurrently": true,
+    "completed_events_require_explicit_reset": true,
+    "abort_does_not_mark_complete": true,
+    "fail_closed_before_initialization": true,
+    "no_wait_or_yield_in_atomic_lock_operations": true
+  },
+  "resource_policy": {
+    "owner": "one active local player/event pair per shared resource",
+    "acquisition": "non-blocking; acquire resource IDs in ascending order",
+    "critical_section": "must not yield, wait, or start a thread while holding a lease",
+    "release": "release every lease before completing the event",
+    "abort": "event abort and session invalidation clear all leases for that player slot"
+  },
+  "leases": [
+    {
+      "event_lock_id": 0,
+      "mission": "Black Ice",
+      "handler": "event_player_turns_key",
+      "owner_policy": "first_valid_player_to_acquire",
+      "resource_ids_acquire_in_order": [
+        4
+      ],
+      "resources": [
+        {
+          "id": 4,
+          "name": "black_ice.flarestack_timeline",
+          "description": "Flare-stack console progression and animation timeline"
+        }
+      ],
+      "conflicts": [],
+      "lifecycle": {
+        "acquire": "non-blocking, native-pair validated, resource IDs ascending",
+        "critical_section": "no yield, wait or thread creation while any lease is held",
+        "complete": "release every lease before marking event complete; completed event requires explicit reset",
+        "abort": "abort active leases for the player slot; abort does not mark event complete",
+        "session_invalidation": "clear all active leases for the invalidated player slot"
+      },
+      "runtime_status": "LEASE_API_READY_NOT_WIRED_TO_MISSION_HANDLER",
+      "patch_authorized": false
+    },
+    {
+      "event_lock_id": 1,
+      "mission": "Carrier",
+      "handler": "cut_the_rope",
+      "owner_policy": "first_valid_player_to_acquire",
+      "resource_ids_acquire_in_order": [
+        5
+      ],
+      "resources": [
+        {
+          "id": 5,
+          "name": "carrier.rope_animation_hint",
+          "description": "Rope entity animation and shared cut-rope hint state"
+        }
+      ],
+      "conflicts": [],
+      "lifecycle": {
+        "acquire": "non-blocking, native-pair validated, resource IDs ascending",
+        "critical_section": "no yield, wait or thread creation while any lease is held",
+        "complete": "release every lease before marking event complete; completed event requires explicit reset",
+        "abort": "abort active leases for the player slot; abort does not mark event complete",
+        "session_invalidation": "clear all active leases for the invalidated player slot"
+      },
+      "runtime_status": "LEASE_API_READY_NOT_WIRED_TO_MISSION_HANDLER",
+      "patch_authorized": false
+    },
+    {
+      "event_lock_id": 2,
+      "mission": "Cornered",
+      "handler": "gun_down_trigger_internal",
+      "owner_policy": "first_valid_player_to_acquire",
+      "resource_ids_acquire_in_order": [
+        0,
+        1,
+        2
+      ],
+      "resources": [
+        {
+          "id": 0,
+          "name": "cornered.ammoCounterHide",
+          "description": "Shared HUD ammunition counter visibility dvar"
+        },
+        {
+          "id": 1,
+          "name": "cornered.level.allow_fire",
+          "description": "Shared allow-fire state used by weapon-hide and upload handlers"
+        },
+        {
+          "id": 2,
+          "name": "cornered.weapon_hide_global_state",
+          "description": "Shared weapon-hide state bundle: hidden-weapon flag, global gun_down_trigger flag and aim-assist range dvar"
+        }
+      ],
+      "conflicts": [
+        {
+          "events": [
+            2,
+            3
+          ],
+          "resource_ids": [
+            0,
+            1
+          ]
+        }
+      ],
+      "lifecycle": {
+        "acquire": "non-blocking, native-pair validated, resource IDs ascending",
+        "critical_section": "no yield, wait or thread creation while any lease is held",
+        "complete": "release every lease before marking event complete; completed event requires explicit reset",
+        "abort": "abort active leases for the player slot; abort does not mark event complete",
+        "session_invalidation": "clear all active leases for the invalidated player slot"
+      },
+      "runtime_status": "LEASE_API_READY_NOT_WIRED_TO_MISSION_HANDLER",
+      "patch_authorized": false
+    },
+    {
+      "event_lock_id": 3,
+      "mission": "Cornered",
+      "handler": "upload_virus_enter",
+      "owner_policy": "first_valid_player_to_acquire",
+      "resource_ids_acquire_in_order": [
+        0,
+        1,
+        3
+      ],
+      "resources": [
+        {
+          "id": 0,
+          "name": "cornered.ammoCounterHide",
+          "description": "Shared HUD ammunition counter visibility dvar"
+        },
+        {
+          "id": 1,
+          "name": "cornered.level.allow_fire",
+          "description": "Shared allow-fire state used by weapon-hide and upload handlers"
+        },
+        {
+          "id": 3,
+          "name": "cornered.virus_upload_global_state",
+          "description": "Shared upload state bundle: device, animation arrays, dynamic DOF, shadow phone state and global upload flags"
+        }
+      ],
+      "conflicts": [
+        {
+          "events": [
+            2,
+            3
+          ],
+          "resource_ids": [
+            0,
+            1
+          ]
+        }
+      ],
+      "lifecycle": {
+        "acquire": "non-blocking, native-pair validated, resource IDs ascending",
+        "critical_section": "no yield, wait or thread creation while any lease is held",
+        "complete": "release every lease before marking event complete; completed event requires explicit reset",
+        "abort": "abort active leases for the player slot; abort does not mark event complete",
+        "session_invalidation": "clear all active leases for the invalidated player slot"
+      },
+      "runtime_status": "LEASE_API_READY_NOT_WIRED_TO_MISSION_HANDLER",
+      "patch_authorized": false
+    }
+  ],
+  "cross_event_conflicts": [
+    {
+      "events": [
+        2,
+        3
+      ],
+      "resource_ids": [
+        0,
+        1
+      ]
+    }
+  ],
+  "mission_coordinator_only_events": [
+    {
+      "mission": "Black Ice",
+      "routine": "player_fail_finale_instakill",
+      "policy": "MISSION_COORDINATOR_ONLY"
+    },
+    {
+      "mission": "Black Ice",
+      "routine": "ascend_logic",
+      "policy": "MISSION_COORDINATOR_WITH_PLAYER_INPUT_HANDLERS"
+    },
+    {
+      "mission": "Carrier",
+      "routine": "knockback_hesh",
+      "policy": "MISSION_COORDINATOR_ONLY"
+    },
+    {
+      "mission": "Carrier",
+      "routine": "victory_choppers_land",
+      "policy": "MISSION_COORDINATOR_ONLY"
+    },
+    {
+      "mission": "Cornered",
+      "routine": "fall_player",
+      "policy": "MISSION_COORDINATOR_ONLY"
+    }
+  ],
+  "integration_boundary": {
+    "phase88_status": "PLANNED_NOT_WIRED_TO_ORIGINAL_MISSION_HANDLERS",
+    "original_mission_handlers_modified": false,
+    "event_lock_api_wired_to_original_mission_events": false,
+    "physical_ps3_runtime_tested": false,
+    "native_campaign_player_two_proven": false,
+    "player_two": "NOT_PROVEN",
+    "shared_interactions_ready": "0/4",
+    "mission_handler_patch_authorized": false
+  },
+  "limitations": [
+    "The lease lifecycle matrix validates pinned API and static resource metadata only.",
+    "The event-lock API does not create native Campaign Local Client 1 or poll controller input.",
+    "The four original mission handlers remain unwired and unchanged.",
+    "Resource leases serialize short shared-state critical sections; they do not implement player-aware mission logic.",
+    "Cornered events 2 and 3 share resources 0 and 1 and therefore must not mutate those resources concurrently."
+  ]
+}
