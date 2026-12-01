@@ -28,6 +28,16 @@ REQUIRED_FILES = (
     "Docs/PHASE124_CAMERA_HUD_BEHAVIOR_GATE.md",
     "Reports/PHASE124_REPORT_AR.md",
     "Reports/PHASE124_VALIDATION.json",
+    "Docs/PHASE130_MISSION_HANDLER_MIGRATION_PLAN.md",
+    "Reports/PHASE89_MISSION_EVENT_ACTIVATOR_AUDIT.json",
+    "Reports/PHASE90_MISSION_EVENT_REFACTOR_GRAPH.json",
+    "Reports/PHASE125_SHARED_RESOURCE_MAP.json",
+    "Reports/PHASE130_MISSION_HANDLER_MIGRATION_PLAN.json",
+    "Reports/PHASE130_VALIDATION.json",
+    "Docs/PHASE131_PLAYER_STATE_OWNERSHIP_MATRIX.md",
+    "Reports/PHASE131_REPORT_AR.md",
+    "Reports/PHASE131_PLAYER_STATE_OWNERSHIP_PLAN.json",
+    "Reports/PHASE131_VALIDATION.json",
 )
 
 RUNTIME_ANALYZER_REQUIRED_FILES = (
@@ -48,6 +58,7 @@ RUNTIME_ANALYZER_REQUIRED_FILES = (
     "Tools/ps3mapi/build_runtime_evidence_bundle.py",
     "Tools/ps3mapi/verify_runtime_evidence_bundle.py",
     "Tools/verify_phase130_mission_migration_plan.py",
+    "Tools/verify_phase131_player_state_ownership.py",
     "Tools/ps3mapi/CAMPAIGN_BEHAVIOR_MEASUREMENTS_TEMPLATE.json",
     "Tools/ps3mapi/compare_runtime_strings.py",
     "Tools/ps3mapi/diff_runtime_elfs.py",
