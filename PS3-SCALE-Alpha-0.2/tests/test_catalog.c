@@ -89,6 +89,10 @@ int main(void)
         catalog.items[5].delay_seconds != 0 ||
         strcmp(catalog.items[5].trust, "NATIVE_60_ADVISORY") != 0)
         return 3;
+    if (strcmp(catalog.items[0].region, "NORTH AMERICA") != 0 ||
+        strcmp(catalog.items[1].region, "NORTH AMERICA") != 0 ||
+        strcmp(catalog.items[5].region, "NORTH AMERICA") != 0)
+        return 35;
     if (!ps3scale_profile_is_auto_apply_eligible(&catalog.items[0]) ||
         ps3scale_profile_is_auto_apply_eligible(&catalog.items[1]) ||
         ps3scale_profile_is_auto_apply_eligible(&catalog.items[2]) ||
