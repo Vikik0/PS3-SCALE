@@ -116,6 +116,49 @@ class RuntimeEvidenceBundleTests(unittest.TestCase):
         path.write_text("\n".join(lines) + "\n", encoding="utf-8")
         return path
 
+    def write_player_capture(self, *, session_id=None, self_hash=None):
+        observations = []
+        for sample in range(5):
+            players = []
+            for index, primary in ((0, True), (1, False)):
+                entity = f"entity-{index}"
+                base = 0x10000 + index * 0x1000
+                players.append({
+                    "entity_id": entity,
+                    "local_client_index": index,
+                    "controller_port": index,
+                    "is_splitscreen_player": True,
+                    "is_primary": primary,
+                    "gentity_address": f"0x{base:08x}",
+                    "gclient_address": f"0x{base + 0x100:08x}",
+                    "player_state_address": f"0x{base + 0x200:08x}",
+                    "camera_state_address": f"0x{base + 0x300:08x}",
+                    "hud_state_address": f"0x{base + 0x400:08x}",
+                    "camera_owner_entity_id": entity,
+                    "hud_owner_entity_id": entity,
+                })
+            observations.append({
+                "timestamp_ms": sample * 250,
+                "split_screen": True,
+                "player_array_count": 2,
+                "level_player_entity_id": "entity-0",
+                "playengineeffects_entity_id": "entity-1",
+                "players": players,
+            })
+        path = self.root / "campaign_player_pair_capture.json"
+        path.write_text(json.dumps({
+            "schema_version": 1,
+            "capture_id": "phase128-synthetic-player-pair",
+            "capture_session_id": session_id or self.session_id,
+            "title_id": "BLUS31270",
+            "title_update": "01.16",
+            "mode": "CAMPAIGN",
+            "evidence_source": "synthetic-unit-test",
+            "campaign_self_sha256": self_hash or hashlib.sha256(self.campaign_self.read_bytes()).hexdigest(),
+            "observations": observations,
+        }, indent=2), encoding="utf-8")
+        return path
+
     def build(self, **overrides):
         values = {
             "campaign_self": self.campaign_self,
@@ -148,6 +191,26 @@ class RuntimeEvidenceBundleTests(unittest.TestCase):
         self.assertEqual(saved, result)
         campaign_self_record = next(item for item in result["artifacts"] if item["kind"] == "campaign_default_self")
         self.assertEqual(campaign_self_record["sha256"], hashlib.sha256(b"campaign-self").hexdigest())
+
+    def test_optional_player_pair_capture_is_bound_but_never_promotes_player_two(self):
+        capture = self.write_player_capture()
+        result = self.build(campaign_player_capture=capture)
+        pair = result["campaign_player_pair_capture"]
+        self.assertTrue(pair["stable_pair_observation_validated"])
+        self.assertEqual(pair["status"], "PASS_STRUCTURAL_CAPTURE_VALIDATION")
+        self.assertFalse(pair["native_campaign_player_two_proven"])
+        self.assertEqual(pair["evidence_authenticity"], "NOT_AUTHENTICATED_BY_THIS_TOOL")
+        self.assertEqual(len(result["artifacts"]), 13)
+
+    def test_player_pair_capture_with_wrong_session_uuid_is_rejected(self):
+        capture = self.write_player_capture(session_id=str(uuid.uuid4()))
+        with self.assertRaisesRegex(ValueError, "capture_session_id does not match"):
+            self.build(campaign_player_capture=capture)
+
+    def test_player_pair_capture_with_wrong_campaign_self_hash_is_rejected(self):
+        capture = self.write_player_capture(self_hash="0" * 64)
+        with self.assertRaisesRegex(ValueError, "not bound to the supplied Campaign SELF"):
+            self.build(campaign_player_capture=capture)
 
     def test_campaign_and_multiplayer_must_share_uuid_v4(self):
         self.write_metadata(
