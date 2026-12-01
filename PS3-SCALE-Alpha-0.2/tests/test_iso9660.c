@@ -269,6 +269,7 @@ int main(void)
     assert(loaded_elf_size == sizeof(elf));
     assert(memcmp(loaded_elf, elf, sizeof(elf)) == 0);
     assert(elf_hash == pcsx2_hash(elf, sizeof(elf)));
+    assert(elf_hash == 0x4674557Bu); /* PCSX2 ElfObject::GetCRC fixture. */
     assert(ps3scale_ps2_elf_read_exec_word(
         loaded_elf, loaded_elf_size, 0x00100004, &word) == 0);
     assert(word == 0x24030002);
