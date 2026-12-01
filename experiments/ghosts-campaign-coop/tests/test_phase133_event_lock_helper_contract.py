@@ -20,7 +20,7 @@ class Phase133EventLockHelperContractTests(unittest.TestCase):
             phase85=self.phase85,
             phase88=copy.deepcopy(self.phase88) if phase88 is None else phase88,
             phase132=copy.deepcopy(self.phase132) if phase132 is None else phase132,
-            source_path=str(SOURCE_PATH),
+            source_path="client/ps3/gsc/ghc_campaign_local_session.gsc",
             source_sha256=sha256_file(SOURCE_PATH),
         )
 
