@@ -102,6 +102,8 @@ def make_project(root: Path):
         "PHASE128_VALIDATION.json",
         "PHASE129_REPORT_AR.md",
         "PHASE129_VALIDATION.json",
+        "PHASE129_REPORT_AR.md",
+        "PHASE129_VALIDATION.json",
     ):
         shutil.copy2(source_root / "reports" / filename, reports / filename)
     docs = root / "docs"
@@ -116,6 +118,7 @@ def make_project(root: Path):
         "phase123-input-behavior-binding.md",
         "phase124-camera-hud-behavior-gate.md",
         "phase128-runtime-evidence-bundle.md",
+        "phase129-runtime-evidence-bundle-verifier.md",
         "phase129-runtime-evidence-bundle-verifier.md",
     ):
         shutil.copy2(source_root / "docs" / filename, docs / filename)
