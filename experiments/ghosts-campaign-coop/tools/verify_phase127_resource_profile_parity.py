@@ -74,9 +74,9 @@ def _mask_noncode(source: str) -> str:
 def _function_body(source: str, name: str) -> str | None:
     masked = _mask_noncode(source)
     pattern = re.compile(
-        rf"(?m)^[ \t]*(?:static[ \t]+)?"
-        rf"(?:(?:int|void|uint8_t|GhcCampaignEventLockStatus)[ \t]+)?"
-        rf"{re.escape(name)}[ \t]*\([^;{{}}]*\)[ \t]*\{{"
+        rf"(?m)^[ \t]*(?:static\s+)?"
+        rf"(?:(?:int|void|uint8_t|GhcCampaignEventLockStatus)\s+)?"
+        rf"{re.escape(name)}\s*\([^;{{}}]*\)\s*\{{"
     )
     match = pattern.search(masked)
     if not match:
