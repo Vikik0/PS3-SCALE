@@ -26,7 +26,7 @@ From experiments/ghosts-campaign-coop:
 ~~~bash
 python tools/verify_phase127_resource_profile_parity.py \
   --output reports/PHASE127_VALIDATION.json
-python -m unittest tests.test_phase127_resource_profile_parity -v
+python -m unittest discover -s tests -p 'test_phase127_resource_profile_parity.py' -v
 ~~~
 
 The validator is also covered by the repository's normal unittest discover CI job.
