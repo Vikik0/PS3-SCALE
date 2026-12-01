@@ -249,7 +249,7 @@ def main(argv: list[str] | None = None) -> int:
             phase85=phase85,
             phase88=phase88,
             phase132=phase132,
-            source_path=str(source_path),
+            source_path="client/ps3/gsc/ghc_campaign_local_session.gsc",
             source_sha256=sha256_file(source_path),
         )
         if validation["status"] == "PASS_HELPER_CONTRACT_NOT_WIRED":
