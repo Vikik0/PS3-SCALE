@@ -368,7 +368,7 @@ assert "NO MATCHED FILE - PLAY UNMODIFIED" in library_ui
 assert "REAL GAME COMPARISON" in library_ui
 assert "NO MATCHED SCREENSHOTS" in library_ui
 assert "This is NOT an HD texture replacement." in library_ui
-assert "No matched before/after images are available." in library_ui
+assert "Add a real pair to /USRDIR/previews." in library_ui
 assert "ya2d_drawTextureEx(g_preview_before_texture" in library_ui
 assert "ya2d_drawTextureEx(g_preview_after_texture" in library_ui
 assert "update_selected_preview" in src
