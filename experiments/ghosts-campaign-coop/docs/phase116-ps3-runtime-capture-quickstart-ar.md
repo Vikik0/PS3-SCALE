@@ -139,3 +139,16 @@ python tools/ps3mapi/build_runtime_evidence_bundle.py --campaign-self "C:\Ghosts
 ~~~
 
 تأكد أن التقرير يسجل PASS_SESSION_BUNDLE_INTEGRITY. هذا نجاح في مطابقة الملفات وفهرستها فقط، وليس إثباتاً لوجود لاعب ثانٍ.
+
+
+## 7. إعادة التحقق من سلامة حزمة الأدلة — Phase 129
+
+بعد نقل حزمة الأدلة أو قبل إرسالها للمراجعة، أعد فحص الملفات مقابل manifest المحفوظ باستخدام نفس مسارات Phase 128، مع إضافة مسار ملف الحزمة:
+
+~~~powershell
+python tools/ps3mapi/verify_runtime_evidence_bundle.py --bundle "C:\Ghosts\analysis\phase128_runtime_evidence_bundle.json" --campaign-self "C:\Ghosts\TU116\default.self" --campaign-dumps "C:\Ghosts\captures\campaign_dumps" --multiplayer-self "C:\Ghosts\TU116\default_mp.self" --multiplayer-dumps "C:\Ghosts\captures\multiplayer_dumps" --campaign-metadata "C:\Ghosts\captures\campaign_capture_metadata.txt" --multiplayer-metadata "C:\Ghosts\captures\multiplayer_capture_metadata.txt" --campaign-pad-log "C:\Ghosts\logs\ghosts_campaign_pad_probe.log" --multiplayer-pad-log "C:\Ghosts\logs\ghosts_multiplayer_pad_probe.log" --campaign-input-log "C:\Ghosts\logs\ghosts_campaign_pad_input_probe.log" --multiplayer-input-log "C:\Ghosts\logs\ghosts_multiplayer_pad_input_probe.log"
+~~~
+
+إذا كانت الحزمة الأصلية تحتوي على Campaign Player Pair، أضف مسار الملف نفسه باستخدام --campaign-player-capture. يجب أن تظهر النتيجة PASS_BUNDLE_REVERIFICATION.
+
+هذه النتيجة تؤكد تطابق الملفات مع البصمات المسجلة فقط، ولا تثبت مصدرها أو وجود لاعب ثانٍ داخل Campaign.
