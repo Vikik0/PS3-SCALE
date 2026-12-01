@@ -47,6 +47,7 @@ RUNTIME_ANALYZER_REQUIRED_FILES = (
     "Tools/ps3mapi/build_behavior_samples.py",
     "Tools/ps3mapi/build_runtime_evidence_bundle.py",
     "Tools/ps3mapi/verify_runtime_evidence_bundle.py",
+    "Tools/verify_phase130_mission_migration_plan.py",
     "Tools/ps3mapi/CAMPAIGN_BEHAVIOR_MEASUREMENTS_TEMPLATE.json",
     "Tools/ps3mapi/compare_runtime_strings.py",
     "Tools/ps3mapi/diff_runtime_elfs.py",
