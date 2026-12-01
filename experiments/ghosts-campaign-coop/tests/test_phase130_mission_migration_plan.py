@@ -27,6 +27,17 @@ class Phase130MissionMigrationPlanTests(unittest.TestCase):
             [[4], [5], [0, 1, 2], [0, 1, 3]],
         )
 
+    def test_checked_in_plan_and_validation_match_live_report_audit(self):
+        plan, validation = self.audit()
+        checked_plan = __import__("json").loads(
+            (PROJECT / "reports" / "PHASE130_MISSION_HANDLER_MIGRATION_PLAN.json").read_text(encoding="utf-8")
+        )
+        checked_validation = __import__("json").loads(
+            (PROJECT / "reports" / "PHASE130_VALIDATION.json").read_text(encoding="utf-8")
+        )
+        self.assertEqual(plan, checked_plan)
+        self.assertEqual(validation, checked_validation)
+
     def test_source_archive_hash_drift_is_rejected(self):
         phase125 = copy.deepcopy(self.inputs["phase125"])
         phase125["source_archive_sha256"] = "0" * 64
