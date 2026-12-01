@@ -172,7 +172,7 @@ The PS2 Enhancer now has a one-action automatic path for PS2 ISO titles on confi
 
 ### Verified source coverage
 
-The pinned webMAN-MOD PS2CONFIG index contains **131 NET records and 1,275 CUSTOM records** for **1,385 unique PS2 ISO serials**. All 1,406 records have exact file sizes and Git blob SHA-1 values stored in `data/ps2_config_index.tsv`; host tests load the full index through the C parser and validate every NET/CUSTOM integrity record. Hardware-specific selection prefers NET over CUSTOM when both exist, and uses CUSTOM only as a fallback.
+The pinned webMAN-MOD PS2CONFIG index contains **131 NET records and 1,272 CUSTOM records** for **1,385 unique PS2 ISO serials**. All 1,403 records have exact file sizes and Git blob SHA-1 values stored in `data/ps2_config_index.tsv`; host tests load the full index through the C parser and validate every NET/CUSTOM integrity record. Hardware-specific selection prefers NET over CUSTOM when both exist, and uses CUSTOM only as a fallback.
 
 The source URL is immutable for this release; it no longer follows the moving `master` branch. Manual NET and CUSTOM downloads use the same hash verification as automatic mode.
 
