@@ -63,15 +63,21 @@ int main(int argc, char **argv)
     if (argc > 1) {
         size_t i;
         size_t net_count = 0;
+        size_t custom_count = 0;
         assert(ps3scale_ps2_config_db_load(argv[1], &db) == 3529);
         for (i = 0; i < db.count; ++i) {
-            if (strcmp(db.items[i].type, "NET") == 0) {
-                ++net_count;
+            if (strcmp(db.items[i].type, "NET") == 0 ||
+                strcmp(db.items[i].type, "CUSTOM") == 0) {
                 assert(db.items[i].file_size > 0);
                 assert(strlen(db.items[i].git_blob_sha1) == 40u);
+                if (strcmp(db.items[i].type, "NET") == 0)
+                    ++net_count;
+                else
+                    ++custom_count;
             }
         }
         assert(net_count == 131u);
+        assert(custom_count == 1275u);
         found = ps3scale_ps2_config_db_find(&db, "SLPM_657.32", "NET");
         assert(found != NULL && found->file_size == 30u);
         assert(strlen(found->git_blob_sha1) == 40u);
