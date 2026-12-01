@@ -256,6 +256,15 @@ class RuntimeEvidenceBundleTests(unittest.TestCase):
         self.assertEqual(result["status"], "FAIL_BUNDLE_REVERIFICATION")
         self.assertIn("artifacts", result["mismatched_fields"])
 
+    def test_phase129_rejects_malformed_runtime_gate_in_manifest(self):
+        self.build()
+        data = json.loads(self.output.read_text(encoding="utf-8"))
+        data["runtime_gate"] = None
+        self.output.write_text(json.dumps(data), encoding="utf-8")
+        result = self.reverify()
+        self.assertEqual(result["status"], "FAIL_BUNDLE_REVERIFICATION")
+        self.assertTrue(any("runtime_gate must be a JSON object" in error for error in result["errors"]))
+
     def test_phase129_rejects_manifest_that_claims_player_two_proven(self):
         self.build()
         data = json.loads(self.output.read_text(encoding="utf-8"))
