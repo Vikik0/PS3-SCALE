@@ -78,7 +78,7 @@ class Phase135NativePairBindingContractTests(unittest.TestCase):
         self.assertTrue(any("event-lock initialization must succeed" in error for error in validation["errors"]))
 
     def test_native_pair_current_must_reenumerate_live_engine_players(self):
-        start = self.source.index("ghc_campaign_native_pair_is_current(")
+        start = self.source.index("ghc_campaign_native_pair_is_current()\n{")
         end = self.source.index("ghc_campaign_player_for_slot(", start)
         body = self.source[start:end].replace(
             'getentarray( "player", "classname" )',
@@ -97,13 +97,27 @@ class Phase135NativePairBindingContractTests(unittest.TestCase):
         self.assertTrue(any("eight consecutive stale-pair checks" in error for error in validation["errors"]))
 
     def test_invalidation_must_clear_event_locks_and_both_drill_slots(self):
-        source = self.source.replace("ghc_campaign_event_lock_clear_active();", "/* lock cleanup omitted */", 1)
+        start = self.source.index("ghc_campaign_invalidate_local_session()\n{")
+        end = self.source.index("ghc_campaign_native_pair_is_current()\n{", start)
+        body = self.source[start:end].replace(
+            "ghc_campaign_event_lock_clear_active();",
+            "/* lock cleanup omitted */",
+            1,
+        )
+        source = self.source[:start] + body + self.source[end:]
         _, validation = self.audit(source=source)
         self.assertEqual(validation["status"], "FAIL")
         self.assertTrue(any("active event/resource locks" in error for error in validation["errors"]))
 
     def test_session_cleanup_must_rebuild_original_playerpiggyback(self):
-        source = self.source.replace("level.playerpiggyback = var_0;", "level.playerpiggyback = [];", 1)
+        start = self.source.index("ghc_campaign_clear_session_aliases()\n{")
+        end = self.source.index("ghc_campaign_invalidate_local_session()\n{", start)
+        body = self.source[start:end].replace(
+            "level.playerpiggyback = var_0;",
+            "level.playerpiggyback = [];",
+            1,
+        )
+        source = self.source[:start] + body + self.source[end:]
         _, validation = self.audit(source=source)
         self.assertEqual(validation["status"], "FAIL")
         self.assertTrue(any("rebuild the original Campaign playerpiggyback" in error for error in validation["errors"]))
