@@ -41,7 +41,7 @@ REQUIRED_KEYS = (
     "segment0_filename",
     "segment1_filename",
 )
-ALLOWED_KEYS = set(REQUIRED_KEYS) | {"notes", "pad_input_probe_log_filename"}
+ALLOWED_KEYS = set(REQUIRED_KEYS) | {"notes", "pad_input_probe_log_filename", "capture_session_id"}
 KEY_RE = re.compile(r"^[a-z][a-z0-9_]*$")
 
 
@@ -206,6 +206,7 @@ def verify_capture_metadata(
         "app_ver": values["profile_app_ver"],
         "operator_selected_mode": expected["mode"],
         "capture_date_local": values["capture_date_local"],
+        "capture_session_id": values.get("capture_session_id"),
         "ps3mapi_pid": pid,
         "ps3mapi_process_name_verbatim": process_name,
         "process_name_is_diagnostic_only": True,
