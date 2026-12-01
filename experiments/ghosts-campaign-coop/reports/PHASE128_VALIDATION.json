@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "phase": 128,
+  "title": "Cross-mode runtime evidence bundle and session binding",
+  "status": "IMPLEMENTED_HOST_SIDE_VALIDATOR",
+  "checks": {
+    "shared_operator_supplied_uuid_v4_required": true,
+    "campaign_multiplayer_capture_time_window_enforced": true,
+    "campaign_and_multiplayer_profiles_validated": true,
+    "campaign_and_multiplayer_probe_logs_validated": true,
+    "cross_mode_pad_and_input_comparisons_recorded": true,
+    "sha256_index_created_for_all_input_artifacts": true,
+    "optional_player_pair_capture_bound_to_campaign_self_and_session": true,
+    "native_campaign_player_two_promoted_without_authentication": false
+  },
+  "runtime_boundary": {
+    "physical_ps3_tested": false,
+    "native_campaign_player_two_proven": false,
+    "player_two": "NOT_PROVEN",
+    "shared_interactions_ready": "0/4",
+    "retail_eboot_modified": false,
+    "retail_self_modified": false,
+    "retail_fastfiles_modified": false,
+    "original_mission_handlers_modified": false
+  },
+  "errors": []
+}
