@@ -6,6 +6,7 @@ import uuid
 from pathlib import Path
 
 from tools.ps3mapi.build_runtime_evidence_bundle import build_runtime_evidence_bundle
+from tools.ps3mapi.verify_runtime_evidence_bundle import verify_runtime_evidence_bundle
 
 
 class RuntimeEvidenceBundleTests(unittest.TestCase):
@@ -159,6 +160,23 @@ class RuntimeEvidenceBundleTests(unittest.TestCase):
         }, indent=2), encoding="utf-8")
         return path
 
+    def reverify(self, **overrides):
+        values = {
+            "bundle_path": self.output,
+            "campaign_self": self.campaign_self,
+            "campaign_dumps": self.campaign_dumps,
+            "multiplayer_self": self.multiplayer_self,
+            "multiplayer_dumps": self.multiplayer_dumps,
+            "campaign_metadata": self.campaign_metadata,
+            "multiplayer_metadata": self.multiplayer_metadata,
+            "campaign_pad_log": self.campaign_pad,
+            "multiplayer_pad_log": self.multiplayer_pad,
+            "campaign_input_log": self.campaign_input,
+            "multiplayer_input_log": self.multiplayer_input,
+        }
+        values.update(overrides)
+        return verify_runtime_evidence_bundle(**values)
+
     def build(self, **overrides):
         values = {
             "campaign_self": self.campaign_self,
@@ -211,6 +229,42 @@ class RuntimeEvidenceBundleTests(unittest.TestCase):
         capture = self.write_player_capture(self_hash="0" * 64)
         with self.assertRaisesRegex(ValueError, "not bound to the supplied Campaign SELF"):
             self.build(campaign_player_capture=capture)
+
+    def test_phase129_reverifies_unchanged_bundle_and_all_artifact_hashes(self):
+        self.build()
+        result = self.reverify()
+        self.assertEqual(result["status"], "PASS_BUNDLE_REVERIFICATION")
+        self.assertTrue(result["artifact_index_matches"])
+        self.assertTrue(result["session_and_diagnostics_match"])
+        self.assertEqual(result["artifact_count"], 12)
+        self.assertFalse(result["native_campaign_player_two_proven"])
+
+    def test_phase129_detects_changed_source_artifact(self):
+        self.build()
+        (self.campaign_dumps / "GHOSTS_TU116_CAMPAIGN_SEG0.bin").write_bytes(b"changed-after-bundle")
+        result = self.reverify()
+        self.assertEqual(result["status"], "FAIL_BUNDLE_REVERIFICATION")
+        self.assertFalse(result["artifact_index_matches"])
+        self.assertIn("artifacts", result["mismatched_fields"])
+
+    def test_phase129_detects_tampered_manifest_hash(self):
+        self.build()
+        data = json.loads(self.output.read_text(encoding="utf-8"))
+        data["artifacts"][0]["sha256"] = "0" * 64
+        self.output.write_text(json.dumps(data), encoding="utf-8")
+        result = self.reverify()
+        self.assertEqual(result["status"], "FAIL_BUNDLE_REVERIFICATION")
+        self.assertIn("artifacts", result["mismatched_fields"])
+
+    def test_phase129_rejects_manifest_that_claims_player_two_proven(self):
+        self.build()
+        data = json.loads(self.output.read_text(encoding="utf-8"))
+        data["runtime_gate"]["native_campaign_player_two_proven"] = True
+        data["runtime_gate"]["player_two"] = "PROVEN"
+        self.output.write_text(json.dumps(data), encoding="utf-8")
+        result = self.reverify()
+        self.assertEqual(result["status"], "FAIL_BUNDLE_REVERIFICATION")
+        self.assertTrue(any("attempts to promote" in error for error in result["errors"]))
 
     def test_campaign_and_multiplayer_must_share_uuid_v4(self):
         self.write_metadata(
