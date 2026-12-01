@@ -1125,7 +1125,7 @@ assert "VALID EXISTING CONFIG FOUND. USE CROSS TO START." in src
 assert "EXISTING VALID PS2 CONFIG FOUND. PRESERVING IT." in src
 
 # PS2 Enhancer uses only reviewed netemu CONFIG options and keeps the ISO read-only.
-ps2_auto_service = section("static void service_ps2_config_download(void)",
+ps2_auto_service = section("static void service_ps2_config_download(void)\n{",
                           "static int ps2_config_target_exists(")
 for token in ("selected_ps2_game_matches_target",
               "g_ps2_auto_launch_after_config = 0",
