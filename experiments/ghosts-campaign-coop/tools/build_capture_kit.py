@@ -252,6 +252,11 @@ def build_capture_kit(
             raise FileNotFoundError(f"missing Phase 133 GSC helper contract audit document: {phase133_doc}")
         shutil.copy2(phase133_doc, root / "Docs" / "PHASE133_EVENT_LOCK_HELPER_CONTRACT_AUDIT.md")
 
+        phase134_doc = project_root / "docs" / "phase134-gsc-resource-table-audit.md"
+        if not phase134_doc.is_file():
+            raise FileNotFoundError(f"missing Phase 134 GSC resource table audit document: {phase134_doc}")
+        shutil.copy2(phase134_doc, root / "Docs" / "PHASE134_GSC_RESOURCE_TABLE_AUDIT.md")
+
         quickstart = (
             project_root / "docs" / "phase116-ps3-runtime-capture-quickstart-ar.md"
         )
@@ -277,6 +282,7 @@ def build_capture_kit(
             "verify_phase131_player_state_ownership.py",
             "verify_phase132_event_lock_lifecycle.py",
             "verify_phase133_event_lock_helper_contract.py",
+            "verify_phase134_resource_table_implementation.py",
             "compare_ppu_function_inventories.py",
             "compare_splitscreen_builtin_xrefs.py",
             "ps3_elf_inspect.py",
@@ -374,6 +380,9 @@ def build_capture_kit(
             "PHASE133_REPORT_AR.md",
             "PHASE133_EVENT_LOCK_HELPER_CONTRACT_PLAN.json",
             "PHASE133_VALIDATION.json",
+            "PHASE134_REPORT_AR.md",
+            "PHASE134_RESOURCE_TABLE_IMPLEMENTATION_PLAN.json",
+            "PHASE134_VALIDATION.json",
         ):
             source = project_root / "reports" / filename
             if source.is_file():
@@ -415,8 +424,9 @@ The Phase 118 call-site inventory is validated with:
 - Phase 131 per-player state ownership matrix, trigger-activator migration steps and resource-lock review.
 - Phase 132 event-lock lease lifecycle, abort/release rules and shared-resource conflict validation.
 - Phase 133 source-level GSC helper audit for atomic leases, trigger revalidation and abort/release safety.
+- Phase 134 GSC resource allowlist and lock-state table verification against the shared-resource map.
 - Phase 129 evidence-bundle re-verifier for post-copy SHA-256 and session-integrity checks.
-- Selected Phase 84–90 and Phase 112–133 reports, event-lock map, activator-lineage audit, mission refactor graph, complete Campaign/Multiplayer analyzer dependency set, native player-pair capture template/validator, Phase 123 DualShock-to-behavior evidence binder, Phase 124 camera/HUD behavior gate, Phase 128 session-bound evidence bundler, cross-platform Python import shim, Arabic runtime capture quick start, validated trigger call-site inventory and MANIFEST.json with per-file SHA-256 checksums.
+- Selected Phase 84–90 and Phase 112–134 reports, event-lock map, activator-lineage audit, mission refactor graph, complete Campaign/Multiplayer analyzer dependency set, native player-pair capture template/validator, Phase 123 DualShock-to-behavior evidence binder, Phase 124 camera/HUD behavior gate, Phase 128 session-bound evidence bundler, cross-platform Python import shim, Arabic runtime capture quick start, validated trigger call-site inventory and MANIFEST.json with per-file SHA-256 checksums.
 
 ## Recommended offline test
 
