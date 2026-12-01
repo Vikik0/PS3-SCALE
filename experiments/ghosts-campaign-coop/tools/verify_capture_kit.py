@@ -24,6 +24,7 @@ REQUIRED_FILES = (
     "Reports/PHASE123_VALIDATION.json",
     "Tools/ps3mapi/build_behavior_samples.py",
     "Tools/ps3mapi/build_runtime_evidence_bundle.py",
+    "Tools/ps3mapi/verify_runtime_evidence_bundle.py",
     "Tools/ps3mapi/CAMPAIGN_BEHAVIOR_MEASUREMENTS_TEMPLATE.json",
     "Docs/PHASE124_CAMERA_HUD_BEHAVIOR_GATE.md",
     "Reports/PHASE124_REPORT_AR.md",
