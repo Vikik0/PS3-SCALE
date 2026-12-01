@@ -2,6 +2,7 @@
 
 #include <stdio.h>
 #include <string.h>
+#include <limits.h>
 
 typedef struct platform_model_entry {
     const char *platform_id;
@@ -67,6 +68,44 @@ int ps3scale_hardware_supports_netemu_ps2_iso(
         return 0;
     return info->family == PS3SCALE_HARDWARE_SLIM ||
            info->family == PS3SCALE_HARDWARE_SUPER_SLIM;
+}
+
+int ps3scale_hardware_firmware_at_least(
+    const ps3scale_hardware_info_t *info, unsigned required_major,
+    unsigned required_minor)
+{
+    const char *p;
+    unsigned major = 0;
+    unsigned minor = 0;
+
+    if (!info)
+        return 0;
+    p = info->firmware_version;
+    if (!p || *p < '0' || *p > '9')
+        return 0;
+
+    while (*p >= '0' && *p <= '9') {
+        unsigned digit = (unsigned)(*p - '0');
+        if (major > (UINT_MAX - digit) / 10u)
+            return 0;
+        major = major * 10u + digit;
+        ++p;
+    }
+    if (*p++ != '.' || *p < '0' || *p > '9')
+        return 0;
+
+    while (*p >= '0' && *p <= '9') {
+        unsigned digit = (unsigned)(*p - '0');
+        if (minor > (UINT_MAX - digit) / 10u)
+            return 0;
+        minor = minor * 10u + digit;
+        ++p;
+    }
+    if (*p != '\0')
+        return 0;
+
+    return major > required_major ||
+        (major == required_major && minor >= required_minor);
 }
 
 int ps3scale_hardware_info_parse(const uint8_t *raw, size_t raw_size,
