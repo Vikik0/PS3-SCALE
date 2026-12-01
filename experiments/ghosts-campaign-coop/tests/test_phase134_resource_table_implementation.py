@@ -64,6 +64,32 @@ class Phase134ResourceTableImplementationTests(unittest.TestCase):
         self.assertEqual(validation["status"], "FAIL")
         self.assertTrue(any("event 0 resource 4" in error for error in validation["errors"]))
 
+    def test_event_id_validator_must_reject_id_sixteen(self):
+        start = self.source.index("ghc_campaign_event_lock_event_id_is_valid(")
+        end = self.source.index("ghc_campaign_event_lock_slot_is_valid(", start)
+        body = self.source[start:end].replace(
+            "|| event_id == 14 || event_id == 15 )",
+            "|| event_id == 14 || event_id == 15 || event_id == 16 )",
+            1,
+        )
+        source = self.source[:start] + body + self.source[end:]
+        _, validation = self.audit(source=source)
+        self.assertEqual(validation["status"], "FAIL")
+        self.assertTrue(any("event ID validator must reject IDs 16 and above" in error for error in validation["errors"]))
+
+    def test_resource_id_validator_must_reject_resource_six(self):
+        start = self.source.index("ghc_campaign_event_lock_resource_id_is_valid(")
+        end = self.source.index("ghc_campaign_event_lock_event_allows_resource(", start)
+        body = self.source[start:end].replace(
+            "|| resource_id == 3 || resource_id == 4 || resource_id == 5 )",
+            "|| resource_id == 3 || resource_id == 4 || resource_id == 5 || resource_id == 6 )",
+            1,
+        )
+        source = self.source[:start] + body + self.source[end:]
+        _, validation = self.audit(source=source)
+        self.assertEqual(validation["status"], "FAIL")
+        self.assertTrue(any("resource ID validator must reject resource IDs 6 and above" in error for error in validation["errors"]))
+
     def test_cornered_upload_must_keep_resource_three(self):
         source = self.source.replace("resource_id == 3 )", "resource_id == 2 )", 1)
         _, validation = self.audit(source=source)
