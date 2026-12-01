@@ -1,6 +1,7 @@
 {
   "schema_version": 1,
   "capture_id": "REPLACE_WITH_UNIQUE_CAPTURE_ID",
+  "capture_session_id": "SAME_UUID_V4_AS_CAMPAIGN_AND_MULTIPLAYER_METADATA",
   "title_id": "BLUS31270",
   "title_update": "01.16",
   "mode": "CAMPAIGN",
