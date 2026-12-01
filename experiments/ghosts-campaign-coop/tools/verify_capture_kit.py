@@ -23,10 +23,15 @@ REQUIRED_FILES = (
     "Reports/PHASE123_REPORT_AR.md",
     "Reports/PHASE123_VALIDATION.json",
     "Tools/ps3mapi/build_behavior_samples.py",
+    "Tools/ps3mapi/build_runtime_evidence_bundle.py",
     "Tools/ps3mapi/CAMPAIGN_BEHAVIOR_MEASUREMENTS_TEMPLATE.json",
     "Docs/PHASE124_CAMERA_HUD_BEHAVIOR_GATE.md",
     "Reports/PHASE124_REPORT_AR.md",
     "Reports/PHASE124_VALIDATION.json",
+    "Docs/PHASE128_RUNTIME_EVIDENCE_BUNDLE.md",
+    "Reports/PHASE128_REPORT_AR.md",
+    "Reports/PHASE128_VALIDATION.json",
+    "Tools/ps3mapi/build_runtime_evidence_bundle.py",
 )
 
 RUNTIME_ANALYZER_REQUIRED_FILES = (
@@ -366,6 +371,32 @@ def _validate_phase124_camera_hud_gate(root: Path) -> list[str]:
 
 
 
+def _validate_phase128_bundle_gate(root: Path) -> list[str]:
+    report_path = root / "Reports" / "PHASE128_VALIDATION.json"
+    doc_path = root / "Docs" / "PHASE128_RUNTIME_EVIDENCE_BUNDLE.md"
+    tool_path = root / "Tools" / "ps3mapi" / "build_runtime_evidence_bundle.py"
+    errors: list[str] = []
+    if not report_path.is_file() or not doc_path.is_file() or not tool_path.is_file():
+        return ["Phase 128 evidence bundle report, document, and tool must all be present"]
+    try:
+        report = json.loads(report_path.read_text(encoding="utf-8"))
+        doc = doc_path.read_text(encoding="utf-8")
+    except (OSError, json.JSONDecodeError) as exc:
+        return [f"Phase 128 evidence bundle gate could not be read: {exc}"]
+    if report.get("phase") != 128 or report.get("status") != "IMPLEMENTED_HOST_SIDE_VALIDATOR":
+        errors.append("Phase 128 validation report has an unexpected phase or status")
+    boundary = report.get("runtime_boundary", {})
+    if boundary.get("native_campaign_player_two_proven") is not False:
+        errors.append("Phase 128 must keep native Campaign Player 2 NOT_PROVEN")
+    if boundary.get("player_two") != "NOT_PROVEN" or boundary.get("shared_interactions_ready") != "0/4":
+        errors.append("Phase 128 must preserve the Player 2 and shared-interaction evidence boundary")
+    if "does not authenticate" not in doc.lower() or "NOT_PROVEN" not in doc:
+        errors.append("Phase 128 document must explain the unauthenticated evidence boundary")
+    if "native_campaign_player_two_proven" not in tool_path.read_text(encoding="utf-8"):
+        errors.append("Phase 128 tool must preserve the native Player 2 NOT_PROVEN field")
+    return errors
+
+
 def validate_package(root: Path) -> tuple[list[str], dict]:
     root = Path(root).resolve()
     manifest_path = root / "MANIFEST.json"
@@ -465,6 +496,10 @@ def validate_package(root: Path) -> tuple[list[str], dict]:
         and (root / "Docs" / "PHASE124_CAMERA_HUD_BEHAVIOR_GATE.md").is_file()
         and not phase124_errors
     )
+    phase128_errors = _validate_phase128_bundle_gate(root)
+    errors.extend(phase128_errors)
+    phase128_verified = not phase128_errors
+
 
     summary = {
         "package": manifest.get("package"),
@@ -480,6 +515,7 @@ def validate_package(root: Path) -> tuple[list[str], dict]:
         "phase122_behavioral_evidence_gate_verified": phase122_verified,
         "phase123_input_behavior_binding_verified": phase123_verified,
         "phase124_camera_hud_behavior_gate_verified": phase124_verified,
+        "phase128_session_bundle_gate_verified": phase128_verified,
         "runtime_analyzer_dependencies_verified": runtime_analyzer_verified,
     }
     return errors, summary
