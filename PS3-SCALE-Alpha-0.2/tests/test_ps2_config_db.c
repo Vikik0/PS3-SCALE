@@ -19,6 +19,7 @@ int main(void)
     fputs("NET\tSLUS_209.09\tCrash Bandicoot: Twinsanity (NETEMU)\t38\t676eb53e6efd76adfcef994ff9bed0b7be3ba51d\n", fp);
     fputs("CUSTOM\tSLES_525.68\tCrash Twinsanity\n", fp);
     fputs("ENC\tNPUD21770\tExample PS2 Classic\n", fp);
+    fputs("NET\tSLES_555.55\tBad hash entry\t38\tnot-a-sha1\n", fp);
     fclose(fp);
 
     assert(ps3scale_ps2_config_normalize_id(
@@ -40,6 +41,13 @@ int main(void)
 
     found = ps3scale_ps2_config_db_find(&db, "NPUD21770", "ENC");
     assert(found != NULL && strcmp(found->type, "ENC") == 0);
+
+    found = ps3scale_ps2_config_db_find(&db, "SLUS_209.09", "NET");
+    assert(found != NULL && strcmp(found->type, "NET") == 0);
+    assert(ps3scale_ps2_config_build_url(found, url, sizeof(url)) == 0);
+    assert(strstr(url, "/NET/SLUS_209.09.CONFIG") != NULL);
+    assert(strstr(url, PS3SCALE_PS2_CONFIG_SOURCE_COMMIT) != NULL);
+    assert(ps3scale_ps2_config_db_find(&db, "SLES_555.55", "NET") == NULL);
 
     found = ps3scale_ps2_config_db_find(&db, "SLES52568", "NET");
     assert(found != NULL && strcmp(found->type, "CUSTOM") == 0);
