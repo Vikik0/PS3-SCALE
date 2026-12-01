@@ -48,6 +48,8 @@ cc -std=c99 -Wall -Wextra -Werror \
   "$ROOT/source/core/ps2_config_db.c" \
   "$ROOT/tests/test_ps2_config_db.c" \
   -o "$OUT/test_ps2_config_db"
+
+python3 "$ROOT/tests/test_ps2_config_index.py" "$ROOT/data/ps2_config_index.tsv"
 "$OUT/test_ps2_config_db"
 
 cc -std=c99 -Wall -Wextra -Werror \
