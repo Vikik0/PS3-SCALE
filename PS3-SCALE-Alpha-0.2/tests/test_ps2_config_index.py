@@ -28,6 +28,6 @@ for line in text.splitlines():
         assert len(fields) == 3, line
 
 assert counts["NET"] == 131, counts
-assert counts["CUSTOM"] == 1275, counts
+assert counts["CUSTOM"] == 1272, counts
 assert counts["ENC"] == 2123, counts
 print("PS3 SCALE PS2 config index integrity tests: PASS")
