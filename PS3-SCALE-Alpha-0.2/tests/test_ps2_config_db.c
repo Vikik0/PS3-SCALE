@@ -16,7 +16,7 @@ int main(void)
     assert(fp != NULL);
     fputs("# type\ttitle_id\ttitle\n", fp);
     fputs("CUSTOM\tSLUS_209.09\tCrash Bandicoot: Twinsanity\n", fp);
-    fputs("NET\tSLUS_209.09\tCrash Bandicoot: Twinsanity (NETEMU)\n", fp);
+    fputs("NET\tSLUS_209.09\tCrash Bandicoot: Twinsanity (NETEMU)\t38\t676eb53e6efd76adfcef994ff9bed0b7be3ba51d\n", fp);
     fputs("CUSTOM\tSLES_525.68\tCrash Twinsanity\n", fp);
     fputs("ENC\tNPUD21770\tExample PS2 Classic\n", fp);
     fclose(fp);
@@ -31,9 +31,12 @@ int main(void)
     assert(ps3scale_ps2_config_db_load(path, &db) == 4);
     found = ps3scale_ps2_config_db_find(&db, "SLUS-20909", "NET");
     assert(found != NULL);
-    assert(strcmp(found->type, "CUSTOM") == 0);
-    /* webMAN checks CUSTOM before NET for a PS2 ISO. */
-    assert(strcmp(found->title, "Crash Bandicoot: Twinsanity") == 0);
+    assert(strcmp(found->type, "NET") == 0);
+    assert(found->file_size == 38u);
+    assert(strcmp(found->git_blob_sha1,
+        "676eb53e6efd76adfcef994ff9bed0b7be3ba51d") == 0);
+    assert(strcmp(found->title,
+        "Crash Bandicoot: Twinsanity (NETEMU)") == 0);
 
     found = ps3scale_ps2_config_db_find(&db, "NPUD21770", "ENC");
     assert(found != NULL && strcmp(found->type, "ENC") == 0);
@@ -42,6 +45,7 @@ int main(void)
     assert(found != NULL && strcmp(found->type, "CUSTOM") == 0);
     assert(ps3scale_ps2_config_build_url(found, url, sizeof(url)) == 0);
     assert(strstr(url, "/CUSTOM/SLES_525.68.CONFIG") != NULL);
+    assert(strstr(url, PS3SCALE_PS2_CONFIG_SOURCE_COMMIT) != NULL);
 
     ps3scale_ps2_config_db_free(&db);
     remove(path);
