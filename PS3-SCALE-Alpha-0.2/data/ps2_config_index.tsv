@@ -1,5 +1,6 @@
 # Source: aldostools/webMAN-MOD PS2CONFIG database (CUSTOM, NET, ENC entries).
-# type	title_id	title
+# NET file size and Git blob SHA-1 are pinned to commit 9e2952e131d6fc7ccc717d9d224a74644328a591.
+# type	title_id	title	file_size	git_blob_sha1
 CUSTOM	SLES_553.45	007 Quantum of Solace
 CUSTOM	SLUS_218.13	007 Quantum of Solace: The Game
 CUSTOM	SLES_533.57	21 Card Games
@@ -1275,137 +1276,137 @@ CUSTOM	SLUS_205.28	Zapper: One Wicked Cricket!
 CUSTOM	SLUS_213.63	Zatch Bell! Mamodo Fury
 CUSTOM	SLPS_253.03	Zero: Crimson Butterfly
 CUSTOM	SCPS_550.15	Zettai Zetsumei Toshi (Disaster Report)
-NET	SLPM_657.32	Akai Ito
-NET	SCPS_150.96	Ape Escape 3 / Saru! Get You! 3 / サルゲッチュ3
-NET	SCUS_972.31	Arc the Lad: Twilight of the Spirits
-NET	SCPS_150.41	Arc the Lad: Twilight of the Spirits
-NET	SLUS_204.61	BloodRayne
-NET	SLUS_208.62	BloodRayne 2
-NET	SLUS_208.50	BlowOut
-NET	SCPS_110.13	Bravo Music
-NET	SLUS_212.69	Bully
-NET	SLPS_258.79	Bully
-NET	SLES_535.61	Canis Canem Edit / Bully
-NET	SLUS_209.62	Castle Shikigami 2
-NET	SLES_535.18	Castle Shikigami 2
-NET	SLUS_203.06	Contra Shattered Soldier
-NET	SLPM_622.47	Contra Shattered Soldier / Shin Contra
-NET	SLUS_217.02	Fire Pro Wrestling: Returns
-NET	SCPS_150.04	Dark Cloud
-NET	SLUS_200.71	Dead or Alive 2: Hardcore
-NET	SLPS_250.26	Dead or Alive 2: Hardcore
-NET	SLES_529.55	Deadly Strike
-NET	SLPM_659.13	Demento
-NET	SLUS_214.53	Disney's Meet the Robinsons
-NET	SLES_517.55	Disney/Pixar's Finding Nemo
-NET	SCES_511.76	Disney's Treasure Planet
-NET	SLES_507.73	Donald Duck: Phantomias Platyrhynchos Kineticus
-NET	SCPS_150.22	Dual Hearts
-NET	SLUS_207.66	Fatal Frame 2: Crimson Butterfly
-NET	SLPM_661.63	Fuuraiki 2
-NET	SCPS_110.26	Gacharoku
-NET	SLPS_255.09	Garou: Mark of the Wolves
-NET	SLUS_215.03	God Hand
-NET	SLES_544.90	God Hand
-NET	SCKA_200.90	God Hand
-NET	SLES_541.81	Gottlieb Pinball Classics
-NET	SLUS_207.12	Gradius V
-NET	SLES_520.95	Gradius V
-NET	SLPM_624.62	Gradius V
-NET	SLPM_650.81	Grandia II
-NET	SLUS_213.34	Grandia III [Disc 1of2]
-NET	SLUS_213.45	Grandia III [Disc 2of2]
-NET	SLUS_209.46	Grand Theft Auto: San Andreas
-NET	SLES_525.41	Grand Theft Auto: San Andreas
-NET	SLES_529.27	Grand Theft Auto: San Andreas
-NET	SLUS_205.52	Grand Theft Auto: Vice City
-NET	SLUS_200.62	Grand Theft Auto III
-NET	SLES_503.30	Grand Theft Auto III
-NET	SLUS_216.04	GRIMgRiMoiRe
-NET	SLPS_257.72	GRIMgRiMoiRe
-NET	SLUS_215.71	Growlanser Heritage of War
-NET	SLES_526.02	GT Racers
-NET	SLES_526.80	Intellivision Lives!: The History of Video Gaming
-NET	SLPS_250.54	Jade Cocoon 2
-NET	SLUS_210.08	Katamari Damacy
-NET	SLPS_253.60	Katamari Damacy
-NET	SCKA_200.25	Katamari Damacy
-NET	SLPS_200.58	Kengo
-NET	SLPM_657.00	Kengo 3
-NET	SLUS_202.75	Kessen 2
-NET	SLPM_645.22	La Pucelle
-NET	SLUS_208.47	La Pucelle: Tactics
-NET	SLPM_551.14	Mana-Khemia 2: Ochita Gakuen to Renkinjutsushi-tachi
-NET	SLUS_208.27	Manhunt
-NET	SLES_520.23	Manhunt
-NET	SLUS_206.46	Mark Davis Pro Bass Challenge
-NET	SLUS_202.30	Max Payne
-NET	SLES_503.25	Max Payne
-NET	SLES_533.32	Medal of Honor: European Assault
-NET	SLPS_252.09	Metal Slug 3
-NET	SLPS_257.62	Metal Slug Complete
-NET	SLUS_217.01	MX vs. ATV Untamed
-NET	SLUS_205.21	Mystic Heroes
-NET	SLPS_255.58	NeoGeo Battle Coliseum
-NET	SLUS_219.44	Nickelodeon Dora's Big Birthday Adventure
-NET	SLPM_662.74	Ninkyouden: Toseinin Ichidaiki
-NET	SLUS_215.77	Odin Sphere
-NET	SLES_528.63	Pinball Hall of Fame: The Gottlieb Collection
-NET	SCUS_971.42	Primal: Civilization Is Only Skin Deep
-NET	SLUS_211.20	Psychonauts
-NET	SLUS_202.72	Rayman Arena
-NET	SLUS_204.42	Red Faction II
-NET	SLPM_624.91	RockMan: Power Battle Fighters / ロックマン ～パワーバトルファイターズ～
-NET	SLPM_657.30	Rockman X8 / Mega Man X8 / ロックマンX8
-NET	SCPS_170.13	Rogue Galaxy: Director's Cut
-NET	SLUS_204.71	Rygar: The Legendary Adventure
-NET	SLES_543.40	Samurai Warriors 2
-NET	SLPM_624.52	Sega Ages 2500 Series Vol.01: Phantasy Star Generation: 1
-NET	SLPM_625.53	Sega Ages 2500 Series Vol.17: Phantasy Star Generation: 2
-NET	SLPM_657.78	Sega Ages 2500 Series Vol.18: Dragon Force
-NET	SLPM_627.12	Sega Ages 2500 Series Vol.25: Gunstar Heroes Treasure Box
-NET	SLPM_627.66	Sega Ages 2500 Series Vol.30: Galaxy Force 2
-NET	SLPM_627.75	Sega Ages 2500 Series Vol.32: Phantasy Star Complete Collection
-NET	SLPM_627.80	Sega Ages 2500 Series Vol.33: Fantasy Zone Complete Collection
-NET	SLPM_668.48	Sengoku Basara 2 Heroes
-NET	SLUS_214.31	Shin Megami Tensei: Devil Summoner: Raidou Kuzunoha vs. The Soulless Army
-NET	SLUS_218.45	Shin Megami Tensei: Devil Summoner 2: Raidou Kuzunoha vs. King Abaddon
-NET	SLUS_209.74	Shin Megami Tensei: Digital Devil Saga
-NET	SLUS_211.52	Shin Megami Tensei: Digital Devil Saga 2
-NET	SLES_533.63	Shin Megami Tensei: Lucifer's Call
-NET	SLUS_209.11	Shin Megami Tensei: Nocturne
-NET	SLUS_216.21	Shin Megami Tensei: Persona 3 FES
-NET	SLUS_217.82	Shin Megami Tensei: Persona 4
-NET	SLPM_620.05	Shin Sangoku Musou
-NET	SLPM_650.53	Shin Sangoku Musou 2 / 真・三國無双２
-NET	SLPM_652.48	Shin Sangoku Musou 3 / 真・三國無双３
-NET	SLPM_658.90	Shin Sangoku Musou 4 / 真・三國無双４
-NET	SCUS_973.55	Siren
-NET	SCPS_150.53	Siren
-NET	SCAJ_300.03	Siren
-NET	SCKA_200.19	Siren
-NET	SLPM_654.31	Sonic Heroes
-NET	SLUS_203.87	Suikoden III
-NET	SLPM_650.74	Suikoden III
-NET	SLES_820.05	Summoner
-NET	SCUS_972.64	Syphon Filter: The Omega Strain
-NET	SCKA_200.32	Syphon Filter: The Omega Virus
-NET	SLPM_651.73	Tantei Jinguuji Saburo: Innocent Black
-NET	SLPM_655.76	Tantei Jinguuji Saburo: Kind of Blue
-NET	SLPS_200.66	Tenshi no Present: Marl Okoku Monogatari
-NET	SLUS_201.70	The Adventures of Cookie & Cream
-NET	SLPS_254.49	The King of Fighters '94 Re-Bout
-NET	SLPS_252.66	The King of Fighters 2001
-NET	SLPS_256.35	The King of Fighters 2003
-NET	SLES_511.81	Tom Clancy's Ghost Recon
-NET	SLUS_212.55	Trapt
-NET	SCUS_971.01	Twisted Metal: Black
-NET	SCES_503.60	Twisted Metal: Black
-NET	SCPS_150.69	Uo: 7-tsu no Mizu to Densetsu no Nushi
-NET	SCPS_151.18	Wild Arms: The Fifth Vanguard
-NET	SLES_531.30	World Championship Poker
-NET	SLPS_251.13	Zettai Zetsumei Toshi
-NET	SLPS_256.06	Zettai Zetsumei Toshi 2: Itetsuita Kioutachi
+NET	SLPM_657.32	Akai Ito	30	9b0cfba011c646e0ac8e46c63cfb79a1a0560363
+NET	SCPS_150.96	Ape Escape 3 / Saru! Get You! 3 / サルゲッチュ3	94	793c6e8a255aed918e2fbb49d276e540336d5304
+NET	SCUS_972.31	Arc the Lad: Twilight of the Spirits	226	e94445b07bb70545206240cc55d6ba55f921573e
+NET	SCPS_150.41	Arc the Lad: Twilight of the Spirits	226	6df0b4d9ff0f83598587baeb8a0fc2006eb03021
+NET	SLUS_204.61	BloodRayne	260	1d302de79ce99056161ccd32ccd5f9fd863ef937
+NET	SLUS_208.62	BloodRayne 2	42	f211ee50ad00f8d8d6861e05a0f720cb61b8d74a
+NET	SLUS_208.50	BlowOut	162	25fdded751348222d51c53f6de3edd7966f62df7
+NET	SCPS_110.13	Bravo Music	142	b53a37011719f3b628cd0b6fbf35c17e901fb229
+NET	SLUS_212.69	Bully	30	30135e7471f0ce0477ed917bc2f57dd4699f7f9a
+NET	SLPS_258.79	Bully	42	4c8270ef8897a8565afac054499292269ccc0a83
+NET	SLES_535.61	Canis Canem Edit / Bully	30	9faa7edada8ed1666e09e78af0c9e4d6b68a2b95
+NET	SLUS_209.62	Castle Shikigami 2	34	a11e93e10c2ac6fb059ca0fcbdd6f1a90c2f8da3
+NET	SLES_535.18	Castle Shikigami 2	34	385af759966b7b42d4927d4a447762646fd398e2
+NET	SLUS_203.06	Contra Shattered Soldier	246	28d7ac788bb6d270175fe1bc61bf1913ce9371c0
+NET	SLPM_622.47	Contra Shattered Soldier / Shin Contra	246	f90681689bab9b4ed557485993a665268da46486
+NET	SLUS_217.02	Fire Pro Wrestling: Returns	86	f01d353e07bc8e8532bf8af59bf557eab6603549
+NET	SCPS_150.04	Dark Cloud	62	1936ca9a155343f3703d54268b9d761349a0dc8a
+NET	SLUS_200.71	Dead or Alive 2: Hardcore	238	6a16fe34589cc7e5da1007a2273436eab9f4a9a6
+NET	SLPS_250.26	Dead or Alive 2: Hardcore	262	dda9287644006769aea9123a18ca9e3197b6590d
+NET	SLES_529.55	Deadly Strike	42	b8e8df654af5aea63d9fbac56896281902630f81
+NET	SLPM_659.13	Demento	282	b8a28d7775c3943c041a102cd61c474568b58dc0
+NET	SLUS_214.53	Disney's Meet the Robinsons	74	4d9ab053fbc9ae484c5eb03dd64145448af86497
+NET	SLES_517.55	Disney/Pixar's Finding Nemo	162	830fb9ec0785b20f08b8812eaeed4efcb4a6ec42
+NET	SCES_511.76	Disney's Treasure Planet	90	99d5776a1d6f1fac65f1bdd1dc660c2bbcf2222c
+NET	SLES_507.73	Donald Duck: Phantomias Platyrhynchos Kineticus	98	3e2178ccc972c0e3b97b65d13c18c41e66895399
+NET	SCPS_150.22	Dual Hearts	38	56023b0e31a2af02792fec58ae9d9e23c8dd4ce0
+NET	SLUS_207.66	Fatal Frame 2: Crimson Butterfly	94	26e986d96d203d6f67af84037ca911b7cd3133ef
+NET	SLPM_661.63	Fuuraiki 2	42	de2060ddcb8a92db31d09a9af9de088b8f086847
+NET	SCPS_110.26	Gacharoku	26	06a14efb27396637ed4a7c7f14406fe16ca7357a
+NET	SLPS_255.09	Garou: Mark of the Wolves	30	1865435076b7a52e1c1e780783ecc7c57df49326
+NET	SLUS_215.03	God Hand	140	8fef200bd4785aac60247d4c87531445f4ce7be3
+NET	SLES_544.90	God Hand	274	85906c0cb9cf2ce735c4b39788757d0fdb024743
+NET	SCKA_200.90	God Hand	274	ad162fe856f68c3878d99eaaa00cc7004704e918
+NET	SLES_541.81	Gottlieb Pinball Classics	42	340df4797637198edfce36f76e49503e5f91114b
+NET	SLUS_207.12	Gradius V	74	ea03e2e6984fdb3ca20e0839ade28572ba7c9bab
+NET	SLES_520.95	Gradius V	74	709da6c7623ccc1f50c61870dfa028a26835150d
+NET	SLPM_624.62	Gradius V	86	8c585c0ba06d0aec513c96b75b679799657a17eb
+NET	SLPM_650.81	Grandia II	330	d786b0daa703db6b29bd339812fc862dccd62df6
+NET	SLUS_213.34	Grandia III [Disc 1of2]	25	db61faba58e08625a9c2c7c5163444a7a64cfb4f
+NET	SLUS_213.45	Grandia III [Disc 2of2]	25	f4ed65f8a186c5151d02387d67236d4a31513cb6
+NET	SLUS_209.46	Grand Theft Auto: San Andreas	38	1be72a05e7fc3aed5b9275191570a9e31f6f867a
+NET	SLES_525.41	Grand Theft Auto: San Andreas	38	7854b5d03c1019159213d82aad622c65c0182c0a
+NET	SLES_529.27	Grand Theft Auto: San Andreas	38	2419f2ab37734ccc0efeca21a424212c795c65f8
+NET	SLUS_205.52	Grand Theft Auto: Vice City	194	de24616cffc96c9a364d7731dc95ef28293d6ac8
+NET	SLUS_200.62	Grand Theft Auto III	510	8de0dcc4a3975fb69c0f5384b2575a06eaadbccc
+NET	SLES_503.30	Grand Theft Auto III	42	eee272341faf9aed48cda0dc03145b3a380b0daf
+NET	SLUS_216.04	GRIMgRiMoiRe	16	5dc3547cc2d984c9130e21ef702f357cca0f995a
+NET	SLPS_257.72	GRIMgRiMoiRe	30	22d3d5bbb908887533ed23d6605c968a263acb89
+NET	SLUS_215.71	Growlanser Heritage of War	86	e85a6153bdac8e7eb5e0c94018e6bfb0d39a5744
+NET	SLES_526.02	GT Racers	42	3665eb5c43b4b307f3471b3c09ad12b5848e54fd
+NET	SLES_526.80	Intellivision Lives!: The History of Video Gaming	42	54269dbe8c68e930f0744f64f56c5b389b09b358
+NET	SLPS_250.54	Jade Cocoon 2	126	b2bb49391acd8c638494299a3479d1150a808398
+NET	SLUS_210.08	Katamari Damacy	54	0d64ca7b97daf67b9a723ea6fbafb160fce1cf88
+NET	SLPS_253.60	Katamari Damacy	54	48e5973283814d4abd22d7d7bdb98ffb2693f51a
+NET	SCKA_200.25	Katamari Damacy	54	6aa27d367b5c61d3260210447a89e0baf3c5054a
+NET	SLPS_200.58	Kengo	98	808ca21d0943ab138ed937187536d62e128f5db9
+NET	SLPM_657.00	Kengo 3	34	f8a0a2ef951cad24ea6b1081d6deb5b772415428
+NET	SLUS_202.75	Kessen 2	146	c2cad7e85e70f96600f2459c66b0655f89ad1f27
+NET	SLPM_645.22	La Pucelle	162	d8df493a0516c9eda7ca8bf30813d45d61b356d1
+NET	SLUS_208.47	La Pucelle: Tactics	162	e682897e1536567796ee27f3f9c563c29f69c5dd
+NET	SLPM_551.14	Mana-Khemia 2: Ochita Gakuen to Renkinjutsushi-tachi	34	ba978b235766bac625b85b76420df4a21ce6b4f8
+NET	SLUS_208.27	Manhunt	246	c05cd7c79aa3577cebbde0f7b531d99201fb7ed8
+NET	SLES_520.23	Manhunt	222	1d766f3ef3c1a877c6e30c40cef331a7ad536319
+NET	SLUS_206.46	Mark Davis Pro Bass Challenge	34	27026b7be9259968db9c67525a5519e936b7f7d7
+NET	SLUS_202.30	Max Payne	46	88b3be016a20c09977641334964688dc3d3af090
+NET	SLES_503.25	Max Payne	46	2ffd91e6765a8adc4793ee1eb8e62ef0376475e1
+NET	SLES_533.32	Medal of Honor: European Assault	38	5da2720284006c9fd5110e4bf2f29d4fb75bf43f
+NET	SLPS_252.09	Metal Slug 3	46	06574328a8868f51093e41fb386840aade6bd890
+NET	SLPS_257.62	Metal Slug Complete	38	b592a788df0a90610a4c95be3524640886c0fe2c
+NET	SLUS_217.01	MX vs. ATV Untamed	54	a4b57d2e9799fb8aadd25db955ff3cc6f8cea523
+NET	SLUS_205.21	Mystic Heroes	30	97e415620ac21828d6f7fc93fb53d527a572f034
+NET	SLPS_255.58	NeoGeo Battle Coliseum	30	541b4e8b2715079f9ebd9e7123c2c91f6af276cd
+NET	SLUS_219.44	Nickelodeon Dora's Big Birthday Adventure	150	6f2a9201e431bfe3660aeee155a517e85bcb4ff9
+NET	SLPM_662.74	Ninkyouden: Toseinin Ichidaiki	34	4b09d1c7e33c6c015ddcd3a3e9560c9449e94094
+NET	SLUS_215.77	Odin Sphere	64	248898c3cdddeb9e5f1d2b010c572d90ac8f0ce5
+NET	SLES_528.63	Pinball Hall of Fame: The Gottlieb Collection	42	033304adc2cfb7078f23a85f3f0afca4e5a52f64
+NET	SCUS_971.42	Primal: Civilization Is Only Skin Deep	96	f38cbad02e7fe07672572fcfd7cc845da96b5d4d
+NET	SLUS_211.20	Psychonauts	50	eb0448c18ebe5ab69a42a888920728ad10c21691
+NET	SLUS_202.72	Rayman Arena	98	e6123f94e14a2af64911175923b545c1bf660e2b
+NET	SLUS_204.42	Red Faction II	26	d64e96a3b84de70b7d6e1f4331426cd71409ebfb
+NET	SLPM_624.91	RockMan: Power Battle Fighters / ロックマン ～パワーバトルファイターズ～	42	85556a8364bc579305d711cace3e87ae20d55c91
+NET	SLPM_657.30	Rockman X8 / Mega Man X8 / ロックマンX8	70	be04bba5e80e40a9c978db8e9601ed25519ea532
+NET	SCPS_170.13	Rogue Galaxy: Director's Cut	46	8d09e29208aee86c5b040903f9d9e4d78d9f2859
+NET	SLUS_204.71	Rygar: The Legendary Adventure	30	b0e965b6a247c688a5464ae52e34031c76bb7324
+NET	SLES_543.40	Samurai Warriors 2	46	efb341f10d60eba22a9b0a86adbb9680e8f93289
+NET	SLPM_624.52	Sega Ages 2500 Series Vol.01: Phantasy Star Generation: 1	26	9a48234212ad0cee02d3af8fce5325abc85ddc37
+NET	SLPM_625.53	Sega Ages 2500 Series Vol.17: Phantasy Star Generation: 2	78	671ffac841670ace27d3b8add2cbb234b98749ad
+NET	SLPM_657.78	Sega Ages 2500 Series Vol.18: Dragon Force	58	e357ded16416d72ec9f9a9d1a61a84af559e759b
+NET	SLPM_627.12	Sega Ages 2500 Series Vol.25: Gunstar Heroes Treasure Box	26	81b3a21398119059743216d3692ccb02718d179f
+NET	SLPM_627.66	Sega Ages 2500 Series Vol.30: Galaxy Force 2	30	d942aba14cf20d3382648af21d76547b5b09646f
+NET	SLPM_627.75	Sega Ages 2500 Series Vol.32: Phantasy Star Complete Collection	26	247855e6b42f269bd751a8e6803e13391e58ec58
+NET	SLPM_627.80	Sega Ages 2500 Series Vol.33: Fantasy Zone Complete Collection	26	d8ba261415851d8abb95f6328791fd3548ca1e4c
+NET	SLPM_668.48	Sengoku Basara 2 Heroes	210	b7df1ed4996ee553a567c04a0756d26ea037c5c1
+NET	SLUS_214.31	Shin Megami Tensei: Devil Summoner: Raidou Kuzunoha vs. The Soulless Army	94	726f73d8240d4acdec5666406d86138cc1a5ec5e
+NET	SLUS_218.45	Shin Megami Tensei: Devil Summoner 2: Raidou Kuzunoha vs. King Abaddon	178	44ec1c2eea820e71cc10f6951e74b925f38c1832
+NET	SLUS_209.74	Shin Megami Tensei: Digital Devil Saga	38	a200c49c2b2d497b8fd7ed76dcef68eb81e6ca07
+NET	SLUS_211.52	Shin Megami Tensei: Digital Devil Saga 2	198	9301bb1d901642af2a76eaaa2be7859925982dc9
+NET	SLES_533.63	Shin Megami Tensei: Lucifer's Call	26	b0b8a6d6c338b5f38bcd2510b4c6a5910fb97b0e
+NET	SLUS_209.11	Shin Megami Tensei: Nocturne	26	f131d920fa037436ee23fe3b04eeb81f98f4c079
+NET	SLUS_216.21	Shin Megami Tensei: Persona 3 FES	430	80c87e88239aa279c528c27104ba23dbbdf48e80
+NET	SLUS_217.82	Shin Megami Tensei: Persona 4	42	98446fb509470ca9275c62323a8a1cfe0a38171f
+NET	SLPM_620.05	Shin Sangoku Musou	202	ff60bd5b2d7f7ff76251e87dfc5e67377902b366
+NET	SLPM_650.53	Shin Sangoku Musou 2 / 真・三國無双２	254	2cc1b24bf2ab6a40a41684e8504bdd24084cbcda
+NET	SLPM_652.48	Shin Sangoku Musou 3 / 真・三國無双３	70	32cc365f20f8aa4d052df8a65875a9a398fa5998
+NET	SLPM_658.90	Shin Sangoku Musou 4 / 真・三國無双４	38	e934e64234f79dea00a0220f1c6c9e25f97a1e33
+NET	SCUS_973.55	Siren	26	c87247501500972159db2049f9f56e3ea91faf7a
+NET	SCPS_150.53	Siren	26	b2aaa68ba0bd3752424d5645c6ced311b0b4d215
+NET	SCAJ_300.03	Siren	26	b2c2505c2a10b6fcb059ce540565bdbeb933d998
+NET	SCKA_200.19	Siren	26	7d288b59bc4a20d0a1f751b91164900bade992ca
+NET	SLPM_654.31	Sonic Heroes	34	f972a82a0ca1cf36cab6bbe7f8270a9e19343516
+NET	SLUS_203.87	Suikoden III	46	bc1eadeccbfb510e29eca87de163e3ce3d9b3cfd
+NET	SLPM_650.74	Suikoden III	58	a042860781947b3913b1acdfabc08fd4d055c4bc
+NET	SLES_820.05	Summoner	30	adc52aee00957e50acbbeca0666aeb5aeb21f070
+NET	SCUS_972.64	Syphon Filter: The Omega Strain	218	2d9319dbcfc48bdaa6672a011fb3b9c243aaf597
+NET	SCKA_200.32	Syphon Filter: The Omega Virus	250	3b8a244101b2dfa168cba782819767643436031f
+NET	SLPM_651.73	Tantei Jinguuji Saburo: Innocent Black	38	274f0820878e518bd579e73a081d542d92c0d43b
+NET	SLPM_655.76	Tantei Jinguuji Saburo: Kind of Blue	30	a26e65717bd9e5922f3a066ed4b6eff825907177
+NET	SLPS_200.66	Tenshi no Present: Marl Okoku Monogatari	46	88084ea1f21fe21d2e261dab6cca68a261ea874f
+NET	SLUS_201.70	The Adventures of Cookie & Cream	82	69913994080e4639fcc952bd23e37b68e53ffbb9
+NET	SLPS_254.49	The King of Fighters '94 Re-Bout	46	7b1cb117abb4485ca9b0e5989c785da1129cef06
+NET	SLPS_252.66	The King of Fighters 2001	34	45459b125c158911419a7d2ecfd1bdfda0e6ffb6
+NET	SLPS_256.35	The King of Fighters 2003	30	42563e0e6e14497f425cd5117fcc9fc6d0bae0a7
+NET	SLES_511.81	Tom Clancy's Ghost Recon	30	af758aecb128c2e712e5d47b359f1a1fb11d6fc3
+NET	SLUS_212.55	Trapt	42	1ad04aaf9b091e3b9d97a68abddca6e9e70cd87b
+NET	SCUS_971.01	Twisted Metal: Black	38	a3694fb4a45b414f9ddf94fca17b0a270def8127
+NET	SCES_503.60	Twisted Metal: Black	38	676eb53e6efd76adfcef994ff9bed0b7be3ba51d
+NET	SCPS_150.69	Uo: 7-tsu no Mizu to Densetsu no Nushi	34	5b7d9015ccac664a4d1c8190dd6c854aaa92384c
+NET	SCPS_151.18	Wild Arms: The Fifth Vanguard	34	87cb3edcda8d763e42f395738de3c18a840f7af7
+NET	SLES_531.30	World Championship Poker	30	5d2656db1a8e96922a06111f3b93cc267fc4e9f6
+NET	SLPS_251.13	Zettai Zetsumei Toshi	26	ec977e8489a1f70d18ed940f9198a2b6050c4204
+NET	SLPS_256.06	Zettai Zetsumei Toshi 2: Itetsuita Kioutachi	62	c255f7416958054911cd8c9d820c41ab57417c66
 ENC	SLES_553.45	007 Quantum of Solace
 ENC	SLUS_218.13	007 Quantum of Solice: The Game
 ENC	SLES_533.57	21 Card Games
