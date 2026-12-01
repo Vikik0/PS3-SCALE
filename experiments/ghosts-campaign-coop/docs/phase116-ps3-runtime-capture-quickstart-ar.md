@@ -152,3 +152,24 @@ python tools/ps3mapi/verify_runtime_evidence_bundle.py --bundle "C:\Ghosts\analy
 إذا كانت الحزمة الأصلية تحتوي على Campaign Player Pair، أضف مسار الملف نفسه باستخدام --campaign-player-capture. يجب أن تظهر النتيجة PASS_BUNDLE_REVERIFICATION.
 
 هذه النتيجة تؤكد تطابق الملفات مع البصمات المسجلة فقط، ولا تثبت مصدرها أو وجود لاعب ثانٍ داخل Campaign.
+
+
+## 8. مصفوفة ملكية حالة اللاعب والمهمة — Phase 131
+
+بعد مراجعة تقارير Phase 89 و90 و125 و130، يمكن إعادة بناء مصفوفة ملكية الحالات بالتحقق التالي:
+
+~~~powershell
+python tools/verify_phase131_player_state_ownership.py --overwrite
+~~~
+
+يُنشئ التقرير:
+- reports/PHASE131_PLAYER_STATE_OWNERSHIP_PLAN.json
+- reports/PHASE131_VALIDATION.json
+
+المصفوفة تفصل بين بيانات كل لاعب وبين بيانات المهمة المشتركة، وتراجع عدد مراجع level.player لكل handler، وتثبت موارد Event Lock ومسارات الاستدعاء.
+
+نقطتان لا تتجاوزهما:
+- لا تعدّل generic waittill_trigger helpers المشتركة؛ استخدم helper منفصلاً واعرف activator الحقيقي أولاً.
+- في Carrier لا تخلط self الخاص بحبل الإنزال أو var_0 الخاص بالـmap struct مع player entity.
+
+نجاح التحقق هنا يعني أن الخطة متسقة مع التقارير المثبتة فقط. لا يعني أن Campaign Player 2 يعمل أو أن أي تفاعل أصبح جاهزاً للعب.
