@@ -47,6 +47,11 @@ REQUIRED = (
     "Reports/PHASE132_EVENT_LOCK_LIFECYCLE_PLAN.json",
     "Reports/PHASE132_VALIDATION.json",
     "Docs/PHASE132_EVENT_LOCK_LEASE_LIFECYCLE.md",
+    "Experimental_GSC_Not_Installed/ghc_campaign_local_session.gsc",
+    "Docs/PHASE133_EVENT_LOCK_HELPER_CONTRACT_AUDIT.md",
+    "Reports/PHASE133_REPORT_AR.md",
+    "Reports/PHASE133_EVENT_LOCK_HELPER_CONTRACT_PLAN.json",
+    "Reports/PHASE133_VALIDATION.json",
 )
 
 
