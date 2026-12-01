@@ -47,6 +47,11 @@ const char *ps3scale_console_type_name(ps3scale_console_type_t type);
 int ps3scale_hardware_supports_netemu_ps2_iso(
     const ps3scale_hardware_info_t *info);
 
+/* Returns false for missing or malformed firmware version strings. */
+int ps3scale_hardware_firmware_at_least(
+    const ps3scale_hardware_info_t *info, unsigned required_major,
+    unsigned required_minor);
+
 int ps3scale_hardware_detect(ps3scale_hardware_info_t *out);
 
 #endif
