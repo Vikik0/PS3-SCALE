@@ -190,3 +190,24 @@ python tools/verify_phase132_event_lock_lifecycle.py --overwrite
 يجب أن يتم الحجز بترتيب resource IDs تصاعدياً، دون انتظار أو yield أثناء القفل، مع تحرير جميع الموارد قبل إكمال الحدث. أحداث Cornered رقم 2 و3 تتشارك الموارد 0 و1.
 
 نجاح هذا الفحص لا يعني أن الأقفال رُبطت بالـmission handlers؛ الربط الأصلي ما زال غير منفذ، ولا يوجد إثبات بعد للاعب Campaign ثانٍ.
+
+
+## 10. تدقيق GSC Event Lock Helpers — Phase 133
+
+بعد اكتمال فحوصات الموارد والملكية، راجع تنفيذ الـhelpers نفسه:
+
+~~~powershell
+python tools/verify_phase133_event_lock_helper_contract.py --overwrite
+~~~
+
+يقرأ الملف:
+- client/ps3/gsc/ghc_campaign_local_session.gsc
+- تقارير Phase 85 و88 و132
+
+ويُنشئ:
+- reports/PHASE133_EVENT_LOCK_HELPER_CONTRACT_PLAN.json
+- reports/PHASE133_VALIDATION.json
+
+الفحص يتأكد من أن الحجز والتحرير atomic، وأن trigger wait لا يحجز القفل قبل وصول activator، وأن إعادة التحقق من native player pair تحصل بعد الانتظار، وأن Abort لا يحوّل الحدث إلى completed.
+
+النجاح يعني أن helper source يطابق العقد الساكن فقط. لا يعني أن الـhelpers مرتبطة بالـmission handlers أو أن Campaign Player 2 يعمل فعلياً.
