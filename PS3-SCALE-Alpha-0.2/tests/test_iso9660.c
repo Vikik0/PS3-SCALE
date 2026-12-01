@@ -297,6 +297,42 @@ int main(void)
             &valid_patch, loaded_elf, loaded_elf_size) == 1);
         assert(ps3scale_ps2_game_patch_elf_addresses_valid(
             &invalid_patch, loaded_elf, loaded_elf_size) == 0);
+        {
+            static const ps3scale_ps2_patch_word_t already_applied_words[] = {
+                {0x00100004u, 0x24030002u}
+            };
+            static const ps3scale_ps2_patch_word_t duplicate_words[] = {
+                {0x00100004u, 0x00000000u},
+                {0x00100004u, 0x00000001u}
+            };
+            ps3scale_ps2_game_patch_t already_applied = valid_patch;
+            ps3scale_ps2_game_patch_t duplicate_patch = valid_patch;
+            ps3scale_ps2_game_patch_t invalid_kind = valid_patch;
+            ps3scale_ps2_game_patch_t oversized_patch = valid_patch;
+            ps3scale_ps2_patch_word_t oversized_words[33];
+            size_t word_index;
+
+            already_applied.words = already_applied_words;
+            already_applied.word_count = 1u;
+            assert(ps3scale_ps2_game_patch_elf_addresses_valid(
+                &already_applied, loaded_elf, loaded_elf_size) == 0);
+
+            duplicate_patch.words = duplicate_words;
+            duplicate_patch.word_count = 2u;
+            assert(ps3scale_ps2_game_patch_elf_addresses_valid(
+                &duplicate_patch, loaded_elf, loaded_elf_size) == 0);
+
+            invalid_kind.kind = (ps3scale_ps2_patch_kind_t)99;
+            assert(ps3scale_ps2_game_patch_elf_addresses_valid(
+                &invalid_kind, loaded_elf, loaded_elf_size) == 0);
+
+            for (word_index = 0; word_index < 33u; ++word_index)
+                oversized_words[word_index] = valid_words[0];
+            oversized_patch.words = oversized_words;
+            oversized_patch.word_count = 33u;
+            assert(ps3scale_ps2_game_patch_elf_addresses_valid(
+                &oversized_patch, loaded_elf, loaded_elf_size) == 0);
+        }
     }
 
     assert(ps3scale_ps2_elf_read_exec_word(
