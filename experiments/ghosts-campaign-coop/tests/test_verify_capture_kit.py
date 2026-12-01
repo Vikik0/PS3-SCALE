@@ -31,6 +31,16 @@ REQUIRED = (
     "Reports/PHASE128_REPORT_AR.md",
     "Reports/PHASE128_VALIDATION.json",
     "Tools/ps3mapi/build_runtime_evidence_bundle.py",
+    "Docs/PHASE130_MISSION_HANDLER_MIGRATION_PLAN.md",
+    "Reports/PHASE89_MISSION_EVENT_ACTIVATOR_AUDIT.json",
+    "Reports/PHASE90_MISSION_EVENT_REFACTOR_GRAPH.json",
+    "Reports/PHASE125_SHARED_RESOURCE_MAP.json",
+    "Reports/PHASE130_MISSION_HANDLER_MIGRATION_PLAN.json",
+    "Reports/PHASE130_VALIDATION.json",
+    "Docs/PHASE131_PLAYER_STATE_OWNERSHIP_MATRIX.md",
+    "Reports/PHASE131_REPORT_AR.md",
+    "Reports/PHASE131_PLAYER_STATE_OWNERSHIP_PLAN.json",
+    "Reports/PHASE131_VALIDATION.json",
 )
 
 
