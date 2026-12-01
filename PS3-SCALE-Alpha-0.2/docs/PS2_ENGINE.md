@@ -143,6 +143,20 @@ Root-level and nested ISO9660 multi-extent SYSTEM.CNF / BOOT files are assembled
 
 Physical-console acceptance criteria and the per-title result register are maintained in [PS2_HARDWARE_TEST_REPORT.md](PS2_HARDWARE_TEST_REPORT.md).
 
+## Source catalogue audit — 2026-12-02
+
+The experimental catalogue was manually compared with the exact pinned PCSX2 patch repository commit `1fd98102b8e2fffe3e0c29aab55339d48af0ffe5`:
+
+- 36 catalogue records across 32 unique `.pnach` source files.
+- 11 direct-word FPS candidates, 12 direct-word 16:9 candidates and 13 direct-word 480p game-code candidates.
+- Every imported address/value pair matches the relevant upstream `[60 FPS]`, `[Widescreen 16:9]` or `[480p Mode]` section.
+- For Splinter Cell: Double Agent, only the 16:9 section is imported. Its separate 16:10 and 15:10 values are intentionally excluded.
+- Extended, byte, conditional, mode-0 and EE-overclock-dependent FPS entries are not imported into the netemu catalogue.
+
+This confirms source-data parity, not compatibility or performance on a PS3. All entries remain **NOT TESTED** until physical-console measurements are recorded.
+
+Candidate validation now also rejects duplicate EE addresses, unsupported patch kinds, lists over the netemu 32-write limit, and any candidate whose replacement word is already present in the boot ELF. This avoids presenting a no-op or malformed candidate as applicable. The same validation runs again immediately before the CONFIG is written.
+
 ## Next stage: broaden PS2 game enhancement coverage
 
 1. Build a per-title validation matrix for 60 FPS, 16:9, 480p/Y-fix, FMV playback and controller behavior.
