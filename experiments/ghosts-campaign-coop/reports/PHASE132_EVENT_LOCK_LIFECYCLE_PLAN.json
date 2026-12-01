@@ -186,7 +186,7 @@
       ]
     }
   ],
-  "mission_coordinator_only_events": [
+  "unlocked_mission_coordinator_events": [
     {
       "mission": "Black Ice",
       "routine": "player_fail_finale_instakill",
