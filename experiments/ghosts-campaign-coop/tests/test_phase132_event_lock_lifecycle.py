@@ -49,7 +49,7 @@ class Phase132EventLockLifecycleTests(unittest.TestCase):
         phase125["resource_policy"]["abort"] = "leave leases until next initialization"
         _, validation = self.audit(phase125=phase125)
         self.assertEqual(validation["status"], "FAIL")
-        self.assertTrue(any("clear all leases" in error for error in validation["errors"]))
+        self.assertTrue(any("clear every lease" in error for error in validation["errors"]))
 
     def test_phase88_mission_coordinators_must_not_receive_event_locks(self):
         phase88 = copy.deepcopy(self.inputs["phase88"])
