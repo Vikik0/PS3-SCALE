@@ -1,6 +1,8 @@
 #include "ps3scale/ps2_config_db.h"
 
 #include <ctype.h>
+#include <errno.h>
+#include <limits.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -90,9 +92,20 @@ int ps3scale_ps2_config_normalize_id(const char *source,
     return 0;
 }
 
+static int valid_git_blob_sha1(const char *value)
+{
+    size_t i;
+    if (!value || strlen(value) != 40u)
+        return 0;
+    for (i = 0; i < 40u; ++i)
+        if (!isxdigit((unsigned char)value[i]))
+            return 0;
+    return 1;
+}
+
 static int parse_line(char *line, ps3scale_ps2_config_entry_t *entry)
 {
-    char *type, *id, *title, *tab;
+    char *type, *id, *title, *tab, *metadata, *sha1;
     size_t title_length;
 
     if (!line || !entry || line[0] == '#' || !line[0])
@@ -106,6 +119,9 @@ static int parse_line(char *line, ps3scale_ps2_config_entry_t *entry)
     if (!tab) return -1;
     *tab++ = '\0';
     title = tab;
+    metadata = strchr(title, '\t');
+    if (metadata)
+        *metadata++ = '\0';
 
     if (!valid_type(type) || !valid_id_chars(id))
         return -1;
@@ -121,6 +137,30 @@ static int parse_line(char *line, ps3scale_ps2_config_entry_t *entry)
     snprintf(entry->type, sizeof(entry->type), "%s", type);
     snprintf(entry->title_id, sizeof(entry->title_id), "%s", id);
     snprintf(entry->title, sizeof(entry->title), "%s", title);
+
+    if (metadata) {
+        char *end = NULL;
+        unsigned long size;
+        sha1 = strchr(metadata, '\t');
+        if (!sha1 || strcmp(type, "NET") != 0)
+            return -1;
+        *sha1++ = '\0';
+        errno = 0;
+        size = strtoul(metadata, &end, 10);
+        if (errno != 0 || !end || *end != '\0' ||
+            size == 0 || size > 1024u * 1024u ||
+            !valid_git_blob_sha1(sha1))
+            return -1;
+        entry->file_size = size;
+        snprintf(entry->git_blob_sha1, sizeof(entry->git_blob_sha1),
+                 "%s", sha1);
+        {
+            size_t i;
+            for (i = 0; entry->git_blob_sha1[i]; ++i)
+                entry->git_blob_sha1[i] =
+                    (char)tolower((unsigned char)entry->git_blob_sha1[i]);
+        }
+    }
     return 0;
 }
 
@@ -202,12 +242,14 @@ static int type_score(const char *type, const char *preferred_type)
     if (!type)
         return 0;
     if (preferred_type && strcmp(preferred_type, "ENC") == 0)
-        return strcmp(type, "ENC") == 0 ? 100 : 0;
+        return strcmp(type, "ENC") == 0 ? 120 : 0;
+    /* A hardware-specific config always outranks a generic CUSTOM fallback. */
+    if (preferred_type && strcmp(type, preferred_type) == 0)
+        return 120;
     if (strcmp(type, "CUSTOM") == 0) return 100;
-    if (preferred_type && strcmp(type, preferred_type) == 0) return 90;
-    if (strcmp(type, "NET") == 0) return 80;
-    if (strcmp(type, "GX") == 0) return 70;
-    if (strcmp(type, "SOFT") == 0) return 60;
+    if (strcmp(type, "NET") == 0) return 90;
+    if (strcmp(type, "GX") == 0) return 80;
+    if (strcmp(type, "SOFT") == 0) return 70;
     return 0;
 }
 
@@ -267,8 +309,9 @@ int ps3scale_ps2_config_build_url(const ps3scale_ps2_config_entry_t *entry,
         return -1;
 
     written = snprintf(url, url_size,
-        "https://raw.githubusercontent.com/aldostools/webMAN-MOD/master/"
-        "_Projects_/updater/PS2CONFIG/USRDIR/CONFIG/%s/%s%s",
+        "https://raw.githubusercontent.com/aldostools/webMAN-MOD/"
+        PS3SCALE_PS2_CONFIG_SOURCE_COMMIT
+        "/_Projects_/updater/PS2CONFIG/USRDIR/CONFIG/%s/%s%s",
         entry->type, entry->title_id, extension);
     return (written < 0 || (size_t)written >= url_size) ? -1 : 0;
 }
