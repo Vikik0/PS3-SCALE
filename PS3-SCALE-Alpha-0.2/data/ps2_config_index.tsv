@@ -1,1281 +1,1281 @@
 # Source: aldostools/webMAN-MOD PS2CONFIG database (CUSTOM, NET, ENC entries).
-# NET file size and Git blob SHA-1 are pinned to commit 9e2952e131d6fc7ccc717d9d224a74644328a591.
+# NET and CUSTOM sizes / Git blob SHA-1 are pinned to commit 9e2952e131d6fc7ccc717d9d224a74644328a591.
 # type	title_id	title	file_size	git_blob_sha1
-CUSTOM	SLES_553.45	007 Quantum of Solace
-CUSTOM	SLUS_218.13	007 Quantum of Solace: The Game
-CUSTOM	SLES_533.57	21 Card Games
-CUSTOM	SLES_501.09	7 Blades
-CUSTOM	SLPM_650.08	7 Blades
-CUSTOM	SLPM_650.57	7 Blades
-CUSTOM	SLPS_250.25	7: Molmorth no Kiheitai
-CUSTOM	SCES_504.10	Ace Combat: Distant Thunder / Ace Combat 4: Shattered Skies
-CUSTOM	SCES_524.24	Ace Combat: Squadron Leader / Ace Combat 5: The Unsung War
-CUSTOM	SLUS_201.52	Ace Combat 4: Shattered Skies
-CUSTOM	SLPS_250.52	Ace Combat 4: Shattered Skies
-CUSTOM	SLUS_208.51	Ace Combat 5: The Unsung War
-CUSTOM	SLPS_254.18	Ace Combat 5: The Unsung War
-CUSTOM	SLUS_213.46	Ace Combat Zero: The Belkan War
-CUSTOM	SCES_540.41	Ace Combat Zero: The Belkan War
-CUSTOM	SLPS_256.29	Ace Combat Zero: The Belkan War
-CUSTOM	SLPM_650.61	Adventure of Tokyo Disney
-CUSTOM	SLES_529.74	Agent Collection [Disc 1]
-CUSTOM	SLUS_203.27	Agressive Inline
-CUSTOM	SLES_504.80	Agressive Inline
-CUSTOM	SLES_509.53	Air Ranger: Rescue Helicopter
-CUSTOM	SCES_508.87	Alpine Racer 3
-CUSTOM	SLPS_201.81	Alpine Racer 3
-CUSTOM	SLUS_210.96	Ape Escape: Pumped & Primed
-CUSTOM	SCAJ_300.05	Ape Escape: Pumped & Primed / 神奇機器競技場: 嗶波猴終極熱戰 (中文版)
-CUSTOM	SCCS_400.01	Ape Escape 2 / Saru! Get You! 2 / サルゲッチュ2
-CUSTOM	SLUS_206.85	Ape Escape 2 / Saru! Get You! 2 / サルゲッチュ2
-CUSTOM	SCES_508.85	Ape Escape 2 / Saru! Get You! 2 / サルゲッチュ2
-CUSTOM	SCES_511.02	Ape Escape 2 / Saru! Get You! 2 / サルゲッチュ2
-CUSTOM	SCES_511.03	Ape Escape 2 / Saru! Get You! 2 / サルゲッチュ2
-CUSTOM	SCES_511.04	Ape Escape 2 / Saru! Get You! 2 / サルゲッチュ2
-CUSTOM	SCES_511.05	Ape Escape 2 / Saru! Get You! 2 / サルゲッチュ2
-CUSTOM	SCPS_150.25	Ape Escape 2 / Saru! Get You! 2 / サルゲッチュ2
-CUSTOM	SCUS_975.01	Ape Escape 3 / Saru! Get You! 3 / サルゲッチュ3
-CUSTOM	SCES_536.42	Ape Escape 3 / Saru! Get You! 3 / サルゲッチュ3
-CUSTOM	SLUS_214.45	Ar Tonelico
-CUSTOM	SLPS_732.49	Ar Tonelico: Sekai no Owari de Shi Tsudzukeru Shoujo [PlayStation 2 The Best]
-CUSTOM	SLUS_217.88	Ar Tonelico II: Melody of Metafalica
-CUSTOM	SLES_554.44	Ar tonelico II: Melody of Metafalica
-CUSTOM	SLPS_732.63	Ar tonelico II: Sekai ni Hibiku Shoujo Tachi no Metafalica [PlayStation 2 the Best]
-CUSTOM	SLPS_258.19	Ar Tonelico II: Sekai ni Hibiku Shoujo Tachi no Souzoushi
-CUSTOM	SCCS_400.07	Arc the Lad: Seirei no Tasogare
-CUSTOM	SLUS_217.20	Arcana Heart
-CUSTOM	SLPM_668.50	Arcana Heart
-CUSTOM	SCCS_400.11	Armored Core 2: Another Age
-CUSTOM	SLPM_664.57	Asobi ni Iku Yo! Chikyuu Pinchi no Konyaku Sengen / あそびにいくヨ! ～ちきゅうぴんちのこんやくせんげん～
-CUSTOM	SLUS_211.13	Atelier Iris: Eternal Mana
-CUSTOM	SLPM_660.81	Atelier no Iris: Eternal Mana [Gust Best Price]
-CUSTOM	GUST_000.03	Atelier no Iris: Eternal Mana [Premium Box]
-CUSTOM	SLPM_665.37	Atelier Iris: Eternal Mana 2 [Gust Best Price]
-CUSTOM	GUST_000.04	Atelier Iris: Eternal Mana 2 [Premium Box]
-CUSTOM	SLUS_213.27	Atelier Iris 2: The Azoth of Destiny
-CUSTOM	SLUS_215.64	Atelier Iris 3: Grand Phantasm
-CUSTOM	SLPM_668.49	Atelier Iris 3: Grand Phantasm [Gust Best Price]
-CUSTOM	SCUS_974.79	ATV Off-Road Fury 4
-CUSTOM	SCES_546.88	ATV Off-Road Fury 4
-CUSTOM	SLUS_206.38	Backyard Wrestling: Don't Try This at Home
-CUSTOM	SLUS_210.43	Backyard Wrestling 2: There Goes the Neighborhood
-CUSTOM	SLPM_652.34	Bakusou Dekotora Densetsu: Otoko Hanamichi Yume Roman
-CUSTOM	SLPS_251.39	Baldur's Gate: Dark Alliance
-CUSTOM	SLPS_251.40	Baldur's Gate: Dark Alliance
-CUSTOM	SLPS_252.91	Baldur's Gate: Dark Alliance [PCCW The Best]
-CUSTOM	SLES_521.88	Baldur's Gate: Dark Alliance II
-CUSTOM	SLPM_658.45	Baldur's Gate: Dark Alliance II
-CUSTOM	SLUS_206.64	Barbie Horse Adventures: Wild Horse Rescue
-CUSTOM	SLES_518.45	Barbie Horse Adventures: Wild Horse Rescue
-CUSTOM	SLPM_620.48	Battle Gear 2
-CUSTOM	SLPM_656.88	Berserk: Millennium Falcon Hen Seima Senki no Shou
-CUSTOM	SLUS_202.91	Big Mutha Truckers
-CUSTOM	SLUS_206.05	Big Mutha Truckers
-CUSTOM	SLES_513.55	Big Mutha Truckers
-CUSTOM	SLUS_213.76	Black
-CUSTOM	SLES_538.86	Black
-CUSTOM	SLES_540.30	Black
-CUSTOM	SLUS_200.24	Blood Omen 2: The Legacy of Kain
-CUSTOM	SLES_507.71	Blood Omen 2: The Legacy of Kain
-CUSTOM	SLES_507.72	Blood Omen 2: The Legacy of Kain
-CUSTOM	SLES_508.15	Blood Omen 2: The Legacy of Kain
-CUSTOM	SCPS_150.07	Blood: The Last Vampire: Joukan
-CUSTOM	SCPS_150.08	Blood: The Last Vampire: Gekan
-CUSTOM	SLES_538.31	BloodRayne 2
-CUSTOM	SLUS_204.15	BMX XXX
-CUSTOM	SLES_513.65	BMX XXX
-CUSTOM	SCPS_150.26	Boku no Natsuyasumi 2: Umi no Bouken-hen / ぼくのなつやすみ2海の冒険篇
-CUSTOM	SLES_517.17	Boxing Champions
-CUSTOM	SCPS_110.13	Bravo Music
-CUSTOM	SCPS_510.04	Bravo Music
-CUSTOM	PAPX_902.16	Bravo Music
-CUSTOM	SCPS_110.23	Bravo Music: Chou-Meikyokuban
-CUSTOM	SCPS_110.19	Bravo Music: Chou-Meikyokuban [Limited Edition] [Disc 1of2]
-CUSTOM	SCPS_110.20	Bravo Music: Chou-Meikyokuban [Limited Edition] [Disc 2of2]
-CUSTOM	SCPS_110.17	Bravo Music: Christmas Edition
-CUSTOM	PCPX_965.11	Bravo Music: Christmas Edition
-CUSTOM	SLUS_205.66	Buffy the Vampire Slayer: Chaos Bleeds
-CUSTOM	SLES_518.90	Buffy the Vampire Slayer: Chaos Bleeds
-CUSTOM	SLPS_259.50	Bully [Best of Bethesda]
-CUSTOM	SLUS_291.13	Burnout 3: Takedown [Demo]
-CUSTOM	SLPM_659.58	Burnout 3: Takedown [EA Best Hits]
-CUSTOM	SLPM_669.62	Burnout 3: Takedown [EA-SY! 1980]
-CUSTOM	SLPM_602.46	Burnout 3: Takedown [Trial]
-CUSTOM	SLKA_252.06	Burnout 3: Takedown
-CUSTOM	SLAJ_250.53	Burnout 3: Takedown
-CUSTOM	SLES_517.13	Bust-A-Bloc
-CUSTOM	SLPM_620.29	Bust a Move: Dance Summit 2001
-CUSTOM	SLES_534.85	Car Racing Challenge
-CUSTOM	SLUS_209.73	Champions: Return to Arms
-CUSTOM	SLES_530.39	Champions: Return to Arms
-CUSTOM	SLUS_290.88	Champions of Norrath: Realms of EverQuest [Demo]
-CUSTOM	SLPM_654.04	Chou-jikuu Yousai Macross (The Super Dimension Fortress Macross)
-CUSTOM	SLUS_210.47	Cold Fear
-CUSTOM	SLES_531.58	Cold Fear
-CUSTOM	SLUS_205.02	Colin McRae Rally 3
-CUSTOM	SLES_511.17	Colin McRae Rally 3
-CUSTOM	SLES_518.24	Colin McRae Rally 04
-CUSTOM	SLES_526.36	Colin McRae Rally 2005
-CUSTOM	SLUS_207.15	Combat Elite: WWII Paratroopers
-CUSTOM	SLPM_664.92	Commandos: Strike Force / コマンドス ストライク・フォース
-CUSTOM	SLUS_211.42	Constantine
-CUSTOM	SLES_528.72	Constantine
-CUSTOM	SLPM_621.14	Crash Bandicoot 4: Sakuretsu! Majin Power
-CUSTOM	SLPM_658.01	Crash Bandicoot 5
-CUSTOM	SLPM_660.90	Crash Bandicoot: Gacchanko World / クラッシュ・バンディクー ～がっちゃんこワールド～
-CUSTOM	SLUS_202.38	Crash Bandicoot: The Wrath of Cortex
-CUSTOM	SLES_503.86	Crash Bandicoot: The Wrath of Cortex
-CUSTOM	SLUS_209.09	Crash Bandicoot: Twinsanity
-CUSTOM	SLUS_211.91	Crash Tag Team Racing
-CUSTOM	SLES_534.39	Crash Tag Team Racing
-CUSTOM	SLES_525.68	Crash Twinsanity
-CUSTOM	SLES_538.69	Crazy Frog Racer
-CUSTOM	SLUS_216.34	Crazy Frog Racer 2
-CUSTOM	SLES_545.49	Crazy Frog Racer 2
-CUSTOM	SLUS_202.02	Crazy Taxi
-CUSTOM	SLES_502.15	Crazy Taxi
-CUSTOM	SLPM_621.02	Crazy Taxi / クレイジータクシー
-CUSTOM	SLES_541.46	Crusty Demons
-CUSTOM	SCUS_971.11	Dark Cloud
-CUSTOM	SLUS_210.42	Darkwatch
-CUSTOM	SLES_535.64	Darkwatch
-CUSTOM	SLUS_215.74	Dawn of Mana
-CUSTOM	SLUS_200.71	Dead or Alive 2
-CUSTOM	SLPS_250.26	Dead or Alive 2: Hardcore
-CUSTOM	SLES_534.04	Deep Water
-CUSTOM	SLUS_210.04	Def Jam: Fight for NY
-CUSTOM	SLUS_291.08	Def Jam: Fight For NY [Demo]
-CUSTOM	SLES_525.07	Def Jam: Fight for NY
-CUSTOM	SLAJ_250.55	Def Jam: Fight for NY
-CUSTOM	SLPM_664.63	Def Jam: Fight for NY [EA Best Hits]
-CUSTOM	SLPM_550.78	Def Jam: Fight for NY [EA:SY! 1980]
-CUSTOM	SLPM_664.63	Def Jam: Fight for NY [EA Best Hits]
-CUSTOM	SLPM_550.78	Def Jam: Fight for NY [EA:SY! 1980]
-CUSTOM	SLAJ_250.55	Def Jam: Fight for NY
-CUSTOM	SLPM_659.07	Def Jam: Fight for NY
-CUSTOM	SLKA_252.30	Def Jam: Fight for NY
-CUSTOM	SLUS_290.47	Def Jam: Vendetta [Demo]
-CUSTOM	SLUS_206.39	Def Jam: Vendetta
-CUSTOM	SLES_514.79	Def Jam: Vendetta
-CUSTOM	SLPS_252.75	Def Jam: Vendetta
-CUSTOM	SLKA_250.53	Def Jam: Vendetta
-CUSTOM	SLPM_658.02	Def Jam: Vendetta [EA Best Hits]
-CUSTOM	SLPM_550.01	Def Jam: Vendetta [EA:SY! 1980]
-CUSTOM	SLES_534.03	Demolition Girl
-CUSTOM	SLPM_655.90	Densha de Go! Final / 電車でＧＯ！ ＦＩＮＡＬ
-CUSTOM	TCPS_100.85	Densha de Go! Final / 電車でＧＯ！ ＦＩＮＡＬ [Limited Edition]
-CUSTOM	TCPS_101.19	Densha de Go! Final / 電車でＧＯ！ ＦＩＮＡＬ [PlayStation 2 the Best]
-CUSTOM	SLPM_742.14	Densha de Go! Final / 電車でＧＯ！ ＦＩＮＡＬ [PlayStation 2 the Best]
-CUSTOM	SLPM_667.72	Densha de Go! Final / 電車でＧＯ！ ＦＩＮＡＬ [PlayStation 2 The Best]
-CUSTOM	SLUS_209.45	Destroy All Humans!
-CUSTOM	SLES_531.96	Destroy All Humans!
-CUSTOM	SLUS_214.39	Destroy All Humans! 2
-CUSTOM	SLES_543.84	Destroy All Humans! 2
-CUSTOM	SLUS_208.55	Destruction Derby Arenas
-CUSTOM	SLPM_610.10	Devil May Cry: Trial Edition Ver. 2
-CUSTOM	SCCS_400.02	Devil May Cry 2 [Disc 1of2]
-CUSTOM	SCCS_400.03	Devil May Cry 2 [Disc 2of2]
-CUSTOM	SLPS_253.83	Digimon Battle Chronicle / デジモンバトルクロニクル
-CUSTOM	SLUS_210.67	Digimon Rumble Arena 2
-CUSTOM	SLES_526.31	Digimon Rumble Arena 2
-CUSTOM	SLUS_214.19	Dirge of Cerberus: Final Fantasy VII
-CUSTOM	SLES_541.85	Dirge of Cerberus: Final Fantasy VII
-CUSTOM	SCAJ_201.69	Dirge of Cerberus: Final Fantasy VII
-CUSTOM	SLPM_680.16	Dirge of Cerberus: Final Fantasy VII [Beta]
-CUSTOM	SLPM_666.29	Dirge of Cerberus: Final Fantasy VII International
-CUSTOM	SLUS_205.61	Disaster Report
-CUSTOM	SLUS_280.25	Disaster Report [Trade Demo]
-CUSTOM	SCPS_560.12	Disaster Report
-CUSTOM	SLUS_205.32	Disney Golf
-CUSTOM	SLPS_255.27	dot Hack Frägment
-CUSTOM	SLUS_291.99	dot Hack: G.U. Vol.1 - Rebirth
-CUSTOM	SLPS_257.56	dot Hack: G.U. Vol.1 - Saitan [Bandai the Best]
-CUSTOM	SLPS_732.59	dot Hack: G.U. Vol.1 - Saitan [PlayStation 2 the Best]
-CUSTOM	SLPS_257.55	dot Hack: G.U. Vol.1 - Saitan [Welcome Price!!]
-CUSTOM	SLPS_732.66	dot Hack: G.U. Vol.2 - Kimi Omou Koe [PlayStation 2 the Best]
-CUSTOM	SLPS_732.67	dot Hack: G.U. Vol.3 - Aruku Youna Hayasa de [PlayStation 2 the Best]
-CUSTOM	SLUS_212.27	Dragon Ball Z: Budokai Tenkaichi
-CUSTOM	SLES_532.00	Dragon Ball Z: Budokai Tenkaichi
-CUSTOM	SLUS_214.41	Dragon Ball Z: Budokai Tenkaichi 2
-CUSTOM	SLES_541.64	Dragon Ball Z: Budokai Tenkaichi 2
-CUSTOM	SLUS_216.78	Dragon Ball Z: Budokai Tenkaichi 3
-CUSTOM	SLES_549.45	Dragon Ball Z: Budokai Tenkaichi 3
-CUSTOM	SLPS_255.60	Dragon Ball Z: Sparking!
-CUSTOM	SLKA_253.07	Dragon Ball Z: Sparking!
-CUSTOM	SLPS_258.15	Dragon Ball Z: Sparking! Meteor
-CUSTOM	SLPS_256.90	Dragon Ball Z: Sparking! Neo
-CUSTOM	SLPM_550.23	Dragon Quest & Final Fantasy in Itadaki Street Special [Ultimate Hits]
-CUSTOM	SCAJ_201.13	Dragon Quest & Final Fantasy in Itadaki Street
-CUSTOM	SLUS_212.07	Dragon Quest VIII: Journey of the Cursed King
-CUSTOM	SLUS_291.57	Dragon Quest VIII: Journey of the Cursed King [Demo]
-CUSTOM	SLES_539.74	Dragon Quest VIII: Journey of the Cursed King
-CUSTOM	SLPM_658.88	Dragon Quest VIII: Journey of the Cursed King
-CUSTOM	SCAJ_201.10	Dragon Quest VIII: Sora to Daichi to Norowareshi Himegimi
-CUSTOM	SLPM_664.81	Dragon Quest VIII [Ultimate Hits]
-CUSTOM	SLPM_624.90	Dragon Quest VIII [Premium Disc]
-CUSTOM	SCUS_971.28	Drakan: The Ancients' Gates
-CUSTOM	SCUS_971.69	Drakan: The Ancients' Gates [Demo]
-CUSTOM	SCES_500.06	Drakan: The Ancients' Gates
-CUSTOM	SLUS_207.32	Drakengard
-CUSTOM	SLUS_210.15	DreamWorks Madagascar
-CUSTOM	SLES_532.25	DreamWorks Madagascar
-CUSTOM	SLUS_217.93	DT Carnage
-CUSTOM	SLUS_204.75	Dual Hearts
-CUSTOM	SLUS_200.79	Dynasty Warriors 2
-CUSTOM	SLES_500.57	Dynasty Warriors 2
-CUSTOM	SLUS_202.77	Dynasty Warriors 3
-CUSTOM	SLES_506.41	Dynasty Warriors 3
-CUSTOM	SLKA_250.50	Dynasty Warriors 3
-CUSTOM	SLKA_251.87	Dynasty Warriors 3: Empires
-CUSTOM	SLUS_206.17	Dynasty Warriors 3: Xtreme Legends
-CUSTOM	SLES_514.41	Dynasty Warriors 3: Xtreme Legends
-CUSTOM	SLES_514.42	Dynasty Warriors 3: Xtreme Legends
-CUSTOM	SLES_514.43	Dynasty Warriors 3: Xtreme Legends
-CUSTOM	SLKA_250.85	Dynasty Warriors 3: Xtreme Legends
-CUSTOM	SLUS_206.53	Dynasty Warriors 4
-CUSTOM	SLUS_211.53	Dynasty Warriors 5
-CUSTOM	SLUS_203.94	Ecco the Dolphin: Defender of the Future
-CUSTOM	SCES_504.99	Ecco the Dolphin: Defender of the Future
-CUSTOM	SLUS_200.41	ESPN International Track & Field
-CUSTOM	SLUS_209.19	ESPN NFL 2K5
-CUSTOM	SLUS_209.21	ESPN NHL 2K5
-CUSTOM	SLES_529.43	ESPN NFL 2K5
-CUSTOM	SLES_529.66	ESPN NHL 2K5
-CUSTOM	SLUS_200.16	Evergrace
-CUSTOM	SLES_500.50	Evergrace
-CUSTOM	SLPS_250.03	Evergrace
-CUSTOM	SCES_545.35	Everybody's Tennis
-CUSTOM	SLUS_204.03	Evil Dead: A Fistful of Boomstick
-CUSTOM	SLES_518.06	Evil Dead: A Fistful of Boomstick
-CUSTOM	SLES_515.88	Evil Dead: A Fistful of Boomstick
-CUSTOM	SLES_502.01	Evil Twin: Cyprien's Chronicles
-CUSTOM	SLUS_205.46	Evolution Snowboarding
-CUSTOM	SLES_513.92	Evolution Snowboarding
-CUSTOM	SLPM_652.31	Evolution Snowboarding
-CUSTOM	SLPS_200.05	EX Billiards
-CUSTOM	SCCS_400.18	EyeToy: Saru EyeToy: Oosawagi! Ukkiuki Game Tenkomori!!
-CUSTOM	SLUS_202.64	F1 2001
-CUSTOM	SLES_504.23	F1 2001
-CUSTOM	SLES_504.31	F1 2001
-CUSTOM	SLPS_201.20	F1 2001
-CUSTOM	SLUS_204.55	F1 2002
-CUSTOM	SLES_508.74	F1 2002
-CUSTOM	SLES_508.75	F1 2002
-CUSTOM	SLPS_201.99	F1 2002
-CUSTOM	SLUS_206.93	F1 Career Challenge
-CUSTOM	SLES_515.84	F1 Career Challenge
-CUSTOM	SLPS_202.95	F1 Career Challenge
-CUSTOM	SLUS_201.03	F1 Championship Season 2000
-CUSTOM	SLES_500.17	F1 Championship Season 2000
-CUSTOM	SLPS_200.44	F1 Championship Season 2000
-CUSTOM	SLPM_661.93	Fahrenheit
-CUSTOM	SLUS_205.39	Fallout: Brotherhood of Steel
-CUSTOM	SLES_515.25	Fallout: Brotherhood of Steel
-CUSTOM	SLES_515.26	Fallout: Brotherhood of Steel
-CUSTOM	SLPM_659.15	Fallout: Brotherhood of Steel
-CUSTOM	SLPS_732.55	Fatal Frame [PlayStation 2 the Best: Reprint]
-CUSTOM	SLPS_732.45	Fatal Frame: Zero [PlayStation 2 The Best]
-CUSTOM	SCPS_560.08	Fatal Frame: Zero
-CUSTOM	SLPS_255.44	Fatal Frame: Zero
-CUSTOM	SCPS_550.43	Fatal Frame: Zero
-CUSTOM	SLUS_205.80	FIFA 2003
-CUSTOM	SLES_511.97	FIFA 2003
-CUSTOM	SLPS_251.79	FIFA 2003
-CUSTOM	SLUS_207.50	FIFA 2004
-CUSTOM	SLES_519.53	FIFA 2004
-CUSTOM	SLES_519.63	FIFA 2004
-CUSTOM	SLES_519.64	FIFA 2004
-CUSTOM	SLES_535.30	FIFA '06
-CUSTOM	SLES_535.31	FIFA '06
-CUSTOM	SLUS_212.80	FIFA '06
-CUSTOM	SLES_535.32	FIFA '06
-CUSTOM	SLES_535.29	FIFA '06
-CUSTOM	SLES_535.33	FIFA '06
-CUSTOM	SLUS_291.60	FIFA '06 [Demo]
-CUSTOM	SLES_542.44	FIFA '07
-CUSTOM	SLKA_253.96	FIFA '07
-CUSTOM	SLES_542.41	FIFA '07
-CUSTOM	SLES_542.46	FIFA '07
-CUSTOM	SLES_542.43	FIFA '07
-CUSTOM	SLES_542.40	FIFA '07
-CUSTOM	SLUS_291.94	FIFA '07 [Demo]
-CUSTOM	SLUS_214.33	FIFA Soccer '07
-CUSTOM	SLES_534.08	Fighting Angels
-CUSTOM	SLUS_203.12	Final Fantasy X
-CUSTOM	SCES_504.90	Final Fantasy X
-CUSTOM	SCES_504.91	Final Fantasy X
-CUSTOM	SCES_504.92	Final Fantasy X
-CUSTOM	SCES_504.93	Final Fantasy X
-CUSTOM	SCES_504.94	Final Fantasy X
-CUSTOM	SLPS_250.50	Final Fantasy X
-CUSTOM	SLPS_250.88	Final Fantasy X International
-CUSTOM	SLPM_675.13	Final Fantasy X International
-CUSTOM	SLUS_206.72	Final Fantasy X-2
-CUSTOM	SLES_518.15	Final Fantasy X-2
-CUSTOM	SLES_518.16	Final Fantasy X-2
-CUSTOM	SLES_518.17	Final Fantasy X-2
-CUSTOM	SLES_518.18	Final Fantasy X-2
-CUSTOM	SLES_518.19	Final Fantasy X-2
-CUSTOM	SLKA_251.44	Final Fantasy X-2
-CUSTOM	SLPS_252.50	Final Fantasy X-2
-CUSTOM	SLPM_654.78	Final Fantasy X-2 International
-CUSTOM	SLUS_209.63	Final Fantasy XII
-CUSTOM	SLES_543.54	Final Fantasy XII
-CUSTOM	SLES_543.55	Final Fantasy XII
-CUSTOM	SLES_543.56	Final Fantasy XII
-CUSTOM	SLES_543.57	Final Fantasy XII
-CUSTOM	SLES_543.58	Final Fantasy XII
-CUSTOM	SLUS_214.75	Final Fantasy XII [Collector's Edition]
-CUSTOM	SLUS_291.71	Final Fantasy XII [Demo]
-CUSTOM	SLPM_550.22	Final Fantasy XII [Ultimate Hits]
-CUSTOM	SCAJ_201.72	Final Fantasy XII
-CUSTOM	SCKA_200.73	Final Fantasy XII
-CUSTOM	SLPM_663.20	Final Fantasy XII / ファイナルファンタジーⅫ
-CUSTOM	SLPM_552.10	Final Fantasy XII International: Zodiac Job System [Ultimate Hits]
-CUSTOM	SCKA_201.38	Final Fantasy XII International: Zodiac Job System [Ultimate Hits]
-CUSTOM	SCAJ_201.88	Final Fantasy XII International: Zodiac Job System
-CUSTOM	SLUS_210.72	Finny the Fish & the Seven Waters
-CUSTOM	SLUS_212.51	FlatOut 2
-CUSTOM	SLES_540.02	FlatOut 2
-CUSTOM	SLES_540.03	FlatOut 2
-CUSTOM	SLUS_291.49	Flipnic: Ultimate Pinball [Demo]
-CUSTOM	SCES_538.51	Forbidden Siren 2
-CUSTOM	SLUS_207.88	Ford Racing 2
-CUSTOM	SLES_517.05	Ford Racing 2
-CUSTOM	SLUS_203.43	Forever Kingdom
-CUSTOM	SLPM_659.27	Forgotten Realms: Demon Stone
-CUSTOM	SLED_528.52	Forgotten Realms: Demon Stone
-CUSTOM	SCES_510.04	Formula One 2002
-CUSTOM	SCPS_150.32	Formula One 2002
-CUSTOM	SCPS_550.47	Formula One 2002
-CUSTOM	SCES_515.92	Formula One 2003
-CUSTOM	SCCS_400.19	Formula One 04
-CUSTOM	TCES_520.42	Formula One 04
-CUSTOM	SCES_520.42	Formula One 04
-CUSTOM	SCED_526.87	Formula One 04
-CUSTOM	SCPS_150.83	Formula One 04
-CUSTOM	TCES_530.33	Formula One 05
-CUSTOM	SCED_534.47	Formula One 05
-CUSTOM	SCED_534.48	Formula One 05
-CUSTOM	SCES_539.50	Formula One 06
-CUSTOM	SCED_542.07	Formula One 06
-CUSTOM	SCPS_151.17	Formula One 06
-CUSTOM	SLUS_202.84	Freaky Flyers
-CUSTOM	SLES_507.13	Freaky Flyers
-CUSTOM	SLUS_203.67	Freekstyle
-CUSTOM	SLES_507.53	Freekstyle
-CUSTOM	SLPS_202.31	Freekstyle Motocross
-CUSTOM	SLPM_623.41	Fushigi no Kuni no Alice / 不思議の国のアリス
-CUSTOM	SCPS_150.72	Gacha Mecha Stadium Saru Battle / ガチャメカスタジアム サルバト〜レ
-CUSTOM	SLES_528.45	Gadget & the Gadgetinis
-CUSTOM	SLUS_205.60	Galerians Ash
-CUSTOM	SLES_513.43	Galerians Ash
-CUSTOM	SLPS_251.19	Galerians Ash / ガレリアンズ：アッシュ
-CUSTOM	SLPM_661.86	Game ni Nattayo! Dokuru-chan / ゲームになったよ！ドクロちゃん ～健康診断大作戦～
-CUSTOM	SLPM_650.97	Garakuta Meisaku Gekijou: Rakugaki Oukoku
-CUSTOM	SLPS_255.04	Garou: Mark of the Wolves [Limited Edition]
-CUSTOM	SLPS_257.93	Garou: Mark of the Wolves [NeoGeo Online Collection the Best]
-CUSTOM	SLUS_200.47	Gauntlet: Dark Legacy
-CUSTOM	SLES_502.11	Gauntlet: Dark Legacy
-CUSTOM	SLPM_621.25	Gauntlet: Dark Legacy
-CUSTOM	SLUS_210.77	Gauntlet: Seven Sorrows
-CUSTOM	SLES_536.67	Gauntlet: Seven Sorrows
-CUSTOM	SLES_536.44	Gene Troopers
-CUSTOM	SLUS_210.06	Ghost in the Shell: Stand Alone Complex
-CUSTOM	SLUS_213.06	Ghost Rider
-CUSTOM	SLES_543.17	Ghost Rider
-CUSTOM	SLUS_209.93	Ghosthunter
-CUSTOM	SCES_521.56	Ghosthunter: Hunter on the spectres
-CUSTOM	SLUS_201.78	Giants: Citizen Kabuto
-CUSTOM	SLES_503.14	Giants: Citizen Kabuto
-CUSTOM	SLPM_622.09	Gigantic Drive
-CUSTOM	SLUS_202.94	Gitaroo Man
-CUSTOM	SLES_506.53	Gitaroo Man
-CUSTOM	SLPM_620.62	Gitaroo Man (Trial Version)
-CUSTOM	SLES_544.64	Global Defence Force
-CUSTOM	SLUS_211.36	Graffiti Kingdom
-CUSTOM	SLES_533.11	Graffiti Kingdom
-CUSTOM	SCUS_971.02	Gran Turismo 3: A-Spec
-CUSTOM	SCUS_975.12	Gran Turismo 3: A-Spec
-CUSTOM	PBPX_955.02	Gran Turismo 3: A-Spec
-CUSTOM	PBPX_955.03	Gran Turismo 3: A-Spec
-CUSTOM	SCPS_150.09	Gran Turismo 3: A-Spec
-CUSTOM	SCPS_550.07	Gran Turismo 3: A-Spec
-CUSTOM	SCUS_972.19	Gran Turismo 3: A-Spec: Nissan 350Z Edition
-CUSTOM	PAPX_902.08	Gran Turismo 3: A-spec: Replay Theater
-CUSTOM	SCUS_971.15	Gran Turismo 3: A-Spec [Demo]
-CUSTOM	SCPS_720.01	Gran Turismo 3: A-spec [Mega Hits!]
-CUSTOM	SCUS_973.28	Gran Turismo 4
-CUSTOM	SCPS_170.01	Gran Turismo 4
-CUSTOM	SCCS_600.02	Gran Turismo 4 [Review Copy]
-CUSTOM	SCES_524.38	Gran Turismo 4: Prologue
-CUSTOM	SCPS_150.55	Gran Turismo 4: Prologue
-CUSTOM	SCPS_193.04	Gran Turismo 4: Prologue [PlayStation 2 The Best]
-CUSTOM	SCAJ_200.66	Gran Turismo 4: Prologue
-CUSTOM	PBPX_955.23	Gran Turismo 4: Prologue
-CUSTOM	PBPX_955.24	Gran Turismo 4: Prologue
-CUSTOM	SCPS_150.10	Gran Turismo Concept 2001 Tokyo
-CUSTOM	SCES_508.50	Gran Turismo Concept 2002 Tokyo-Geneva
-CUSTOM	SCES_508.58	Gran Turismo Concept 2002 Tokyo-Geneva
-CUSTOM	SCPS_559.02	Gran Turismo Concept 2002 Tokyo-Geneva
-CUSTOM	SCPS_559.03	Gran Turismo Concept 2002 Tokyo-Geneva
-CUSTOM	SCKA_200.29	Gran Turismo Concept 2002 Tokyo-Seoul [BigHits Series]
-CUSTOM	SLPM_550.38	Grand Theft Auto: Liberty City Stories [Best Price!]
-CUSTOM	SLPM_668.51	Grand Theft Auto: Liberty City Stories
-CUSTOM	SLUS_209.46	Grand Theft Auto: San Andreas
-CUSTOM	SLES_525.41	Grand Theft Auto: San Andreas
-CUSTOM	SLES_529.27	Grand Theft Auto: San Andreas
-CUSTOM	SLPM_659.84	Grand Theft Auto: San Andreas
-CUSTOM	SLPM_667.90	Grand Theft Auto: Vice City [Best Price]
-CUSTOM	SLPM_551.35	Grand Theft Auto: Vice City Stories [Best Price!]
-CUSTOM	SLPM_669.17	Grand Theft Auto: Vice City Stories
-CUSTOM	SLUS_205.52	Grand Theft Auto: Vice City
-CUSTOM	SLES_510.61	Grand Theft Auto: Vice City
-CUSTOM	SLES_513.16	Grand Theft Auto: Vice City
-CUSTOM	SLES_515.95	Grand Theft Auto: Vice City
-CUSTOM	SLPM_660.34	Grand Theft Auto: Vice City
-CUSTOM	SLPM_654.88	Grand Theft Auto: Vice City
-CUSTOM	SLUS_200.62	Grand Theft Auto III
-CUSTOM	SLES_503.30	Grand Theft Auto III
-CUSTOM	SLES_507.93	Grand Theft Auto III
-CUSTOM	SLPM_552.93	Grand Theft Auto III
-CUSTOM	SLPM_650.81	Grandia II
-CUSTOM	SLES_548.97	GRIMgRiMoiRe
-CUSTOM	SLPS_257.71	GRIMgRiMoiRe
-CUSTOM	SLPS_258.84	GRIMgRiMoiRe [The Best Price]
-CUSTOM	SLUS_215.71	Growlanser Heritage of War
-CUSTOM	SLUS_216.72	Guitar Hero III: Legends of Rock
-CUSTOM	SLUS_211.39	Gun
-CUSTOM	SLES_535.23	Gun
-CUSTOM	SLPS_200.50	Happy! Happy!! Boarders in Hokkaido
-CUSTOM	SLUS_207.69	Harry Potter: Quidditch World Cup
-CUSTOM	SLES_517.87	Harry Potter: Quidditch World Cup
-CUSTOM	SLPM_624.08	Harry Potter: Quidditch World Cup
-CUSTOM	SLUS_205.76	Harry Potter and the Chamber of Secrets
-CUSTOM	SLES_511.92	Harry Potter and the Chamber of Secrets
-CUSTOM	SLES_511.93	Harry Potter and the Chamber of Secrets
-CUSTOM	SLES_511.94	Harry Potter and the Chamber of Secrets
-CUSTOM	SLES_511.95	Harry Potter and the Chamber of Secrets
-CUSTOM	SLES_511.96	Harry Potter and the Chamber of Secrets
-CUSTOM	SLES_512.14	Harry Potter and the Chamber of Secrets
-CUSTOM	SLES_512.15	Harry Potter and the Chamber of Secrets
-CUSTOM	SLES_512.16	Harry Potter and the Chamber of Secrets
-CUSTOM	SLES_512.17	Harry Potter and the Chamber of Secrets
-CUSTOM	SLES_512.18	Harry Potter and the Chamber of Secrets
-CUSTOM	SLES_512.19	Harry Potter and the Chamber of Secrets
-CUSTOM	SLPM_625.13	Harry Potter and the Chamber of Secrets [EA Best Hits]
-CUSTOM	SLPM_622.41	Harry Potter and the Chamber of Secrets / 哈利波特：消失的密室
-CUSTOM	SLUS_213.25	Harry Potter and the Goblet of Fire
-CUSTOM	SLES_537.26	Harry Potter and the Goblet of Fire
-CUSTOM	SLES_537.27	Harry Potter and the Goblet of Fire
-CUSTOM	SLES_537.28	Harry Potter and the Goblet of Fire
-CUSTOM	SLUS_218.08	Harry Potter and the Half-Blood Prince
-CUSTOM	SLES_552.48	Harry Potter and the Half-Blood Prince
-CUSTOM	SLES_552.49	Harry Potter and the Half-Blood Prince
-CUSTOM	SLUS_216.19	Harry Potter and the Order of the Phoenix
-CUSTOM	SLKA_252.71	Harry Potter and the Order of the Phoenix
-CUSTOM	SLES_547.78	Harry Potter and the Order of the Phoenix
-CUSTOM	SLES_547.79	Harry Potter and the Order of the Phoenix
-CUSTOM	SLUS_209.26	Harry Potter and The Prisoner of Azkaban
-CUSTOM	SLES_524.40	Harry Potter and the Prisoner of Azkaban
-CUSTOM	SLPM_656.12	Harry Potter and The Prisoner of Azkaban
-CUSTOM	SLES_525.27	Harry Potter og Fangen fra Azkaban
-CUSTOM	SLPM_668.86	Harry Potter to Fushichou no Kishidan
-CUSTOM	SLPS_202.34	Harry Potter to Himitsu no Heya / ハリー・ポッターと秘密の部屋
-CUSTOM	SLUS_210.75	Haunting Ground
-CUSTOM	SLES_528.77	Haunting Ground
-CUSTOM	SLUS_204.16	Headhunter
-CUSTOM	SCES_505.00	Headhunter
-CUSTOM	SLES_518.65	Heartbeat Boxing
-CUSTOM	SCUS_971.30	Hot Shots Golf 3
-CUSTOM	SCUS_976.10	Hot Shots Tennis
-CUSTOM	SLUS_216.28	Hot Wheels: Beat That!
-CUSTOM	SLES_549.71	Hot Wheels: Beat That!
-CUSTOM	SLUS_207.37	Hot Wheels: World Race
-CUSTOM	SLES_518.79	Hot Wheels: World Race
-CUSTOM	SLUS_205.11	Hunter: The Reckoning: Wayward
-CUSTOM	SLUS_290.59	Hunter: The Reckoning: Wayward [Demo]
-CUSTOM	SLPM_663.01	Ibara
-CUSTOM	TCPS_101.31	Ibara
-CUSTOM	SLUS_213.07	Ice Age 2: The Meltdown
-CUSTOM	SCUS_971.13	Ico
-CUSTOM	SCES_507.60	Ico
-CUSTOM	SCKA_200.28	Ico
-CUSTOM	SCPS_110.03	Ico
-CUSTOM	SCPS_191.03	Ico
-CUSTOM	SCPS_550.01	Ico
-CUSTOM	SCCS_400.05	Ico
-CUSTOM	SLES_509.14	International Cue Club
-CUSTOM	SLES_500.36	International Track & Field
-CUSTOM	SLUS_209.13	Inuyasha: The Secret of The Cursed Mask
-CUSTOM	SLKA_250.60	I.Q Remix+: Intelligent Qube
-CUSTOM	SLES_534.01	Iron Sea
-CUSTOM	SCES_524.12	Jackie Chan Adventures
-CUSTOM	SCUS_971.24	Jak and Daxter: The Precursor Legacy
-CUSTOM	SCUS_972.65	Jak II
-CUSTOM	SCUS_973.30	Jak 3
-CUSTOM	SCUS_974.29	Jak X: Combat Racing (v1.00)
-CUSTOM	SCUS_975.74	Jak X: Combat Racing (v2.00)
-CUSTOM	SLUS_203.09	Jade Cocoon 2
-CUSTOM	SLUS_202.65	James Bond 007: Agent Under Fire
-CUSTOM	SLES_505.39	James Bond 007: Agent Under Fire
-CUSTOM	SLPM_675.05	James Bond 007: Agent Under Fire / ００７ 에이전트 언더 파이어
-CUSTOM	SLUS_207.51	James Bond 007: Everything or Nothing
-CUSTOM	SLUS_290.95	James Bond 007: Everything or Nothing [Demo]
-CUSTOM	SLES_520.05	James Bond 007: Everything or Nothing
-CUSTOM	SLES_520.46	James Bond 007: Everything or Nothing
-CUSTOM	SLPM_654.46	James Bond 007: Everything or Nothing / ００７ エブリシング オア ナッシング
-CUSTOM	SLKA_251.29	James Bond 007: Everything or Nothing
-CUSTOM	SLPM_666.15	James Bond 007: Everything or Nothing & Nightfire [EA Best Hits]
-CUSTOM	SLPM_657.25	James Bond 007: Everything or Nothing [EA Best Hits]
-CUSTOM	SLUS_212.82	James Bond 007: From Russia With Love
-CUSTOM	SLES_535.53	James Bond 007: From Russia With Love
-CUSTOM	SLUS_291.68	James Bond 007: From Russia with Love [Demo]
-CUSTOM	SLUS_291.67	James Bond 007: From Russia with Love, Need for Speed: Most Wanted, SSX World Tour [Demo]
-CUSTOM	SLED_536.73	James Bond 007: From Russia with Love
-CUSTOM	SLPM_663.22	James Bond 007: From Russia With Love / 007 ロシアより愛をこめて
-CUSTOM	SLPM_655.38	James Bond 007: Nightfire [EA Best Hits]
-CUSTOM	SLUS_205.79	James Bond 007: Nightfire
-CUSTOM	SLES_512.58	James Bond 007: Nightfire
-CUSTOM	SLES_512.60	James Bond 007: Nightfire
-CUSTOM	SLPS_252.03	James Bond 007: Nightfire / ００７ ～ナイトファイア～
-CUSTOM	SLKA_250.04	James Bond 007: Nightfire
-CUSTOM	SLUS_210.62	Jaws Unleashed
-CUSTOM	SLES_541.70	Jaws Unleashed
-CUSTOM	SCED_522.61	Jet Li: Rise to Honour
-CUSTOM	SLPM_664.95	Joshikousei Game's High!
-CUSTOM	GUST_000.01	Judie no Atelier: Gramnad no Renkinjutsushi [Premium Box]
-CUSTOM	SLPM_653.59	Judie no Atelier: Gramnad no Renkinjutsushi
-CUSTOM	SLUS_213.04	Justice League Heroes
-CUSTOM	SLES_544.23	Justice League Heroes
-CUSTOM	SLPS_252.95	Kaena
-CUSTOM	SLPS_250.33	Kaze no Klonoa 2: Sekai ga Nozonda Wasuremono (風のクロノア2 世界が望んだ忘れもの)
-CUSTOM	SLPS_732.65	Kagero II: Dark Illusion [PlayStation 2 the Best Reprint]
-CUSTOM	SCAJ_201.33	Kagero II: Dark Illusion
-CUSTOM	SLPS_732.48	Kagero II: Dark Illusion / Trapt / 影牢Ⅱ －Ｄａｒｋ ｉｌｌｕｓｉｏｎ－
-CUSTOM	SLPS_254.45	Kagero II: Dark Illusion / Trapt / 影牢ＩＩ －Ｄａｒｋ ｉｌｌｕｓｉｏｎ－
-CUSTOM	SLUS_200.21	Kengo: Master of Bushido
-CUSTOM	SLES_501.14	Kengo: Master of Bushido
-CUSTOM	SLPM_742.20	Kengo 3 [PlayStation 2 The Best]
-CUSTOM	SLKA_251.99	Kengo 3
-CUSTOM	SLAJ_250.49	Kengo 3
-CUSTOM	SLUS_207.06	Kill Switch
-CUSTOM	SLES_521.24	Kill Switch
-CUSTOM	SCUS_971.32	Kinetica
-CUSTOM	SCUS_971.61	Kinetica [Demo]
-CUSTOM	SLUS_203.70	Kingdom Hearts
-CUSTOM	SCES_509.67	Kingdom Hearts
-CUSTOM	SCES_509.68	Kingdom Hearts
-CUSTOM	SCES_509.69	Kingdom Hearts
-CUSTOM	SCES_509.70	Kingdom Hearts
-CUSTOM	SCES_509.71	Kingdom Hearts
-CUSTOM	SCED_513.14	Kingdom Hearts
-CUSTOM	SLPS_251.05	Kingdom Hearts / キングダム ハーツ
-CUSTOM	SLPS_251.97	Kingdom Hearts: Final Mix [Limited Edition]
-CUSTOM	SCAJ_201.49	Kingdom Hearts: Final Mix [Ultimate Hits]
-CUSTOM	SLPM_661.23	Kingdom Hearts: Final Mix [Ultimate Hits]
-CUSTOM	SLAJ_250.04	Kingdom Hearts: Final Mix
-CUSTOM	SCAJ_250.04	Kingdom Hearts: Final Mix
-CUSTOM	SLPS_251.98	Kingdom Hearts: Final Mix / キングダムハーツ ファイナルミックス
-CUSTOM	SLUS_210.05	Kingdom Hearts II
-CUSTOM	SLES_541.14	Kingdom Hearts II
-CUSTOM	SLPM_662.33	Kingdom Hearts II / キングダム ハーツⅡ
-CUSTOM	SLPM_666.75	Kingdom Hearts II: Final Mix / キングダムハーツＩＩファイナルミックス
-CUSTOM	SLUS_203.18	King's Field: The Ancient City
-CUSTOM	SLES_509.20	King's Field IV
-CUSTOM	SLUS_201.51	Klonoa 2: Lunatea's Veil
-CUSTOM	SCES_503.54	Klonoa 2: Lunatea's Veil
-CUSTOM	SLUS_201.50	Knockout Kings 2001
-CUSTOM	SLES_501.28	Knockout Kings 2001
-CUSTOM	SLES_501.29	Knockout Kings 2001
-CUSTOM	SLES_501.30	Knockout Kings 2001
-CUSTOM	SLPS_200.95	Knockout Kings 2001
-CUSTOM	SLUS_203.69	Knockout Kings 2002
-CUSTOM	SLES_507.27	Knockout Kings 2002
-CUSTOM	SLES_508.02	Knockout Kings 2002
-CUSTOM	SLES_508.03	Knockout Kings 2002
-CUSTOM	SLPS_201.91	Knockout Kings 2002
-CUSTOM	SLPM_665.82	Kohitsuji Hokaku Keakaku! Sweet Boys Life / 仔羊捕獲ケーカク! スイートボーイズライフ
-CUSTOM	SLPS_254.40	Konjiki no Gashbell!! Gekitou! Saikyou no Mamono-tachi
-CUSTOM	SLUS_210.07	Kuon
-CUSTOM	SLES_534.11	Kuon
-CUSTOM	SLPS_253.29	Kuon / 九怨
-CUSTOM	SLPM_551.91	L2 Love X Loop
-CUSTOM	SLUS_215.55	Lara Croft Tomb Raider: Anniversary
-CUSTOM	SLUS_212.03	Lara Croft Tomb Raider: Legends
-CUSTOM	SLES_539.08	Lara Croft Tomb Raider: Legends
-CUSTOM	SLUS_204.67	Lara Croft Tomb Raider: The Angel of Darkness
-CUSTOM	SLES_508.41	Largo Winch: Empire Under Threat
-CUSTOM	SLES_510.93	Largo Winch: Empire Under Threat
-CUSTOM	SLUS_207.73	Legacy of Kain: Defiance
-CUSTOM	SLES_521.50	Legacy of Kain: Defiance
-CUSTOM	SLUS_217.59	LEGO Indiana Jones: The Original Adventures
-CUSTOM	SLES_551.33	LEGO Indiana Jones: The Original Adventures
-CUSTOM	SLUS_207.35	Lethal Skies II
-CUSTOM	GUST_000.05	Lilie no Atelier Plus: Salberg no Renkinjutsushi 3 [Limited Edition]
-CUSTOM	SLUS_203.76	Mad Maestro!
-CUSTOM	SLES_507.70	Mad Maestro!
-CUSTOM	SLPM_662.04	Madden NFL '06
-CUSTOM	SLUS_200.93	Madden NFL 2001
-CUSTOM	SLES_500.21	Madden NFL 2001
-CUSTOM	SLPS_200.65	Madden NFL 2001 Super Bowl
-CUSTOM	SLUS_206.71	Mafia
-CUSTOM	SLES_522.78	Mafia
-CUSTOM	SLES_522.79	Mafia
-CUSTOM	SLES_522.80	Mafia
-CUSTOM	SLES_522.81	Mafia
-CUSTOM	SLES_522.82	Mafia
-CUSTOM	SLUS_205.93	Magic Pengel: The Quest for Color
-CUSTOM	SLUS_210.35	Major League Baseball 2K5
-CUSTOM	SLUS_213.24	Major League Baseball 2K5 [World Series Edition]
-CUSTOM	SLES_510.58	Maken Shao
-CUSTOM	SLPS_250.43	Maken Shao
-CUSTOM	SLUS_203.58	Malice
-CUSTOM	SLES_524.13	Malice
-CUSTOM	SLUS_217.35	Mana Khemia: Alchemists of Al-Revis
-CUSTOM	SLES_554.43	Mana Khemia: Alchemists of Al-Revis
-CUSTOM	SLUS_218.90	Mana Khemia 2: Fall of Alchemy
-CUSTOM	GUST_000.10	Mana Khemia 2: Ochita Gakuen to Renkinjutsushi Tachi [Premium Box]
-CUSTOM	SLPM_550.05	Mana Khemia 2: Ochita Gakuen to Renkinjutsushi Tachi
-CUSTOM	SLUS_216.13	Manhunt 2
-CUSTOM	SLES_548.19	Manhunt 2
-CUSTOM	SLUS_213.74	Marvel: Ultimate Alliance
-CUSTOM	SLES_541.23	Marvel: Ultimate Alliance
-CUSTOM	SLUS_208.14	Max Payne 2
-CUSTOM	SLES_516.22	Maxxed Out Racing
-CUSTOM	SLES_545.45	Maxxed Out Racing: Nitro
-CUSTOM	SCPM_851.01	McDonald's Original Happy Disc / マクドナルドオリジナル ハッピーディスク
-CUSTOM	SLUS_211.99	Medal of Honor: European Assault
-CUSTOM	SLES_533.33	Medal of Honor: European Assault
-CUSTOM	SLES_533.34	Medal of Honor: European Assault
-CUSTOM	SLES_533.35	Medal of Honor: European Assault
-CUSTOM	SLES_533.36	Medal of Honor: European Assault
-CUSTOM	SLPM_665.14	Medal of Honor: European Assault [EA Best Hits]
-CUSTOM	SLKA_252.43	Medal of Honor: European Assault
-CUSTOM	SLPM_660.79	Medal of Honor: European Assault
-CUSTOM	SLPM_550.37	Medal of Honor: Europa Kyoushuu [EA:SY! 1980]
-CUSTOM	SLUS_209.60	Mega Man X8
-CUSTOM	SLES_529.88	Mega Man X8
-CUSTOM	SLPM_551.84	Melty Blood: Actress Again
-CUSTOM	SLPM_664.38	Melty Blood: Act Cadenza
-CUSTOM	SLUS_205.43	Metal Gear Solid 2: Sons of Liberty
-CUSTOM	SLPM_667.92	Metal Gear Solid 2: Sons of Liberty [20th Anniversary Edition]
-CUSTOM	ULKS_254.71	Metal Gear Solid 2: Sons of Liberty [Big Hit Series]
-CUSTOM	SLED_501.17	Metal Gear Solid 2: Sons of Liberty [Demo] [Zone of the Enders Bonus Disc]
-CUSTOM	SLUS_290.03	Metal Gear Solid 2: Sons of Liberty [Demo]
-CUSTOM	SLPM_742.56	Metal Gear Solid 2: Sons of Liberty [PlayStation 2 the Best]
-CUSTOM	SLPM_742.55	Metal Gear Solid 2: Sons of Liberty [PlayStation 2 the Best]
-CUSTOM	SLPM_650.77	Metal Gear Solid 2: Sons of Liberty [Premium Package]
-CUSTOM	SLPM_685.03	Metal Gear Solid 2: Sons of Liberty [Shareholder Edition]
-CUSTOM	SLPM_620.43	Metal Gear Solid 2: Sons of Liberty [Trial Version]
-CUSTOM	SLPM_670.08	Metal Gear Solid 2: Substance [Konami Dendou Collection]
-CUSTOM	SLPM_749.01	Metal Gear Solid 2: Substance [PlayStation 2 the Best]
-CUSTOM	SLPS_254.28	Metal Slug 3 [SNK Best Collection]
-CUSTOM	SLKA_250.49	Metal Slug 3
-CUSTOM	SCAJ_200.21	Metal Slug 3
-CUSTOM	SLES_525.99	Metal Slug 3
-CUSTOM	SLES_528.53	Miami Vice
-CUSTOM	SLES_500.54	Midnight Club
-CUSTOM	SLES_500.71	Midnight Club: Street Racing
-CUSTOM	SLPS_200.68	Midnight Club: Street Racing
-CUSTOM	SLUS_200.63	Midnight Club: Street Racing
-CUSTOM	SLES_510.54	Midnight Club 2
-CUSTOM	SLUS_202.09	Midnight Club II
-CUSTOM	SLUS_210.29	Midnight Club 3: DUB Edition
-CUSTOM	SLES_529.42	Midnight Club 3: DUB Edition
-CUSTOM	SLUS_213.55	Midnight Club 3: DUB Edition Remix
-CUSTOM	SLES_537.17	Midnight Club 3: DUB Edition Remix
-CUSTOM	SLUS_203.45	Mike Tyson Heavyweight Boxing
-CUSTOM	SLES_503.96	Mike Tyson Heavyweight Boxing
-CUSTOM	SCPS_150.16	Minna no Golf 3 / みんなのＧＯＬＦ３
-CUSTOM	SCPS_151.13	Minna no Tennis / みんなのテニス
-CUSTOM	SCUS_975.83	MLB '08: The Show
-CUSTOM	SLES_518.56	Monster Attack
-CUSTOM	SCAJ_200.37	Monster Farm 4
-CUSTOM	SLPS_734.23	Monster Farm 4 [PlayStation 2 The Best]
-CUSTOM	SLUS_208.81	Mortal Kombat: Deception
-CUSTOM	SLUS_210.81	Mortal Kombat: Deception [Premium Pack]
-CUSTOM	SLUS_211.01	Mortal Kombat: Deception [Premium Pack]
-CUSTOM	SLES_527.05	Mortal Kombat: Deception
-CUSTOM	SLES_527.06	Mortal Kombat: Deception
-CUSTOM	SLES_525.18	Motorbike King
-CUSTOM	SLUS_209.83	Musashi: Samurai Legend
-CUSTOM	SLES_535.21	Musashi: Samurai Legend
-CUSTOM	SLPM_660.08	Musashiden II: Blademaster / 武蔵伝Ⅱ ブレイドマスター
-CUSTOM	SLUS_204.34	Myst III: Exile
-CUSTOM	SLES_507.26	Myst III: Exile
-CUSTOM	SLPS_252.31	Myst III: Exile
-CUSTOM	SLES_513.58	Mystic Heroes
-CUSTOM	SLES_514.76	Mystic Heroes
-CUSTOM	SLES_514.77	Mystic Heroes
-CUSTOM	SCAJ_201.31	namCollection: Namco 50th Anniversary
-CUSTOM	SLPS_257.14	Naruto: Konoha Spirits!! / ＮＡＲＵＴＯ －ナルト－ 木ノ葉スピリッツ！！
-CUSTOM	SLPS_732.12	Naruto: Narutimate Hero / ＮＡＲＵＴＯ －ナルト－ ナルティメットヒーロー
-CUSTOM	SLPS_732.21	Naruto: Narutimate Hero 2 / ＮＡＲＵＴＯ -ナルト- ナルティメットヒーロー２
-CUSTOM	SLPS_732.51	Naruto: Narutimate Hero 3 / ＮＡＲＵＴＯ －ナルト－ ナルティメットヒーロー３
-CUSTOM	SLUS_214.98	Naruto: Uzumaki Chronicles
-CUSTOM	SLES_547.27	Naruto: Uzumaki Chronicles
-CUSTOM	SLUS_215.94	Naruto: Uzumaki Chronicles 2
-CUSTOM	SLES_550.90	Naruto: Uzumaki Chronicles 2
-CUSTOM	SLPS_255.42	Naruto: Uzumaki Ninden / ＮＡＲＵＴＯ －ナルト－ うずまき忍伝
-CUSTOM	SLPS_257.68	Naruto Shippuden: Narutimate Accel / ＮＡＲＵＴＯ－ナルト－疾風伝 ～ナルティメットアクセル～
-CUSTOM	SLPS_258.37	Naruto Shippuden: Narutimate Accel 2 / ＮＡＲＵＴＯ－ナルト－疾風伝 ～ナルティメットアクセル２～
-CUSTOM	SLES_556.05	Naruto Shippuden: Ultimate Ninja 5
-CUSTOM	SLUS_202.66	NASCAR Thunder 2002
-CUSTOM	SLUS_205.35	NASCAR Thunder 2003
-CUSTOM	SLUS_207.54	NASCAR Thunder 2004
-CUSTOM	SLUS_208.24	NASCAR Thunder 2004
-CUSTOM	SLUS_210.03	NASCAR 2005: Chase for the Cup
-CUSTOM	SLES_514.81	NBA Street Vol.2
-CUSTOM	SLUS_214.93	Need for Speed: Carbon
-CUSTOM	SLUS_214.94	Need for Speed: Carbon [Collector's Edition]
-CUSTOM	SLES_544.02	Need for Speed: Carbon [Collector's Edition]
-CUSTOM	SLES_544.92	Need for Speed: Carbon [Collector's Edition]
-CUSTOM	SLES_543.21	Need for Speed: Carbon
-CUSTOM	SLES_543.22	Need for Speed: Carbon
-CUSTOM	SLES_543.23	Need for Speed: Carbon
-CUSTOM	SLES_543.24	Need for Speed: Carbon
-CUSTOM	SLES_544.93	Need for Speed: Carbon
-CUSTOM	SLPM_666.17	Need for Speed: Carbon / ニード・フォー・スピード カーボン
-CUSTOM	SLUS_216.58	Need for Speed: ProStreet
-CUSTOM	SLES_550.02	Need for Speed: ProStreet
-CUSTOM	SLES_550.03	Need for Speed: ProStreet
-CUSTOM	SLES_550.04	Need for Speed: ProStreet
-CUSTOM	SLES_550.05	Need for Speed: ProStreet
-CUSTOM	SLES_550.06	Need for Speed: ProStreet
-CUSTOM	SLPM_669.32	Need for Speed: ProStreet
-CUSTOM	SLUS_218.01	Need for Speed: Undercover
-CUSTOM	SLES_553.49	Need for Speed: Undercover
-CUSTOM	SLES_553.50	Need for Speed: Undercover
-CUSTOM	SLES_553.51	Need for Speed: Undercover
-CUSTOM	SLES_553.52	Need for Speed: Undercover
-CUSTOM	SLES_553.53	Need for Speed: Undercover
-CUSTOM	SLPM_551.27	Need for Speed: Undercover / ニード・フォー・スピード アンダーカバー
-CUSTOM	SLUS_210.65	Need for Speed: Underground 2
-CUSTOM	SLES_527.25	Need for Speed: Underground 2
-CUSTOM	SLPM_660.51	Need for Speed: Underground 2 / ニード・フォー・スピード アンダーグラウンド２ 車道
-CUSTOM	SLPM_657.66	Need for Speed: Underground 2 / ニード・フォー・スピード アンダーグラウンド２ 車道
-CUSTOM	SLUS_217.08	NeoGeo Battle Coliseum
-CUSTOM	SLES_543.95	NeoGeo Battle Coliseum
-CUSTOM	SLUS_201.40	NHL Hitz 2002 [v1.01 v2.00]
-CUSTOM	SLES_504.51	NHL Hitz 2002
-CUSTOM	SLUS_204.38	NHL Hitz 2003
-CUSTOM	SLES_507.12	NHL Hitz 2003
-CUSTOM	SLPS_251.01	Nichibeikan Pro Yakyuu: Final League
-CUSTOM	SLUS_208.10	Nightshade
-CUSTOM	SCUS_971.29	Okage: Shadow King
-CUSTOM	SLPM_663.75	Okami
-CUSTOM	SCKA_200.95	Okami [English Version]
-CUSTOM	SLPM_742.39	Okami [PlayStation 2 the Best]
-CUSTOM	SLES_534.44	Panzer Elite Action: Fields of Glory
-CUSTOM	SCES_504.08	PaRappa the Rapper 2
-CUSTOM	PCPX_963.20	PaRappa the Rapper 2
-CUSTOM	SCPS_192.01	PaRappa the Rapper 2 [PlayStation 2 The Best]
-CUSTOM	SLES_534.06	Party Girls
-CUSTOM	SLES_556.56	PES 2012: Pro Evolution Soccer
-CUSTOM	SLES_556.57	PES 2012: Pro Evolution Soccer
-CUSTOM	SLES_556.58	PES 2012: Pro Evolution Soccer
-CUSTOM	SLUS_211.95	Phantasy Star Universe
-CUSTOM	SLUS_216.31	Phantasy Star Universe: Ambition of the Illuminus
-CUSTOM	SCPS_150.05	Phase Paradox
-CUSTOM	SCPS_110.14	Pipo Saru 2001
-CUSTOM	SCPS_191.04	Pipo Saru 2001 [PlayStation 2 The Best]
-CUSTOM	SCPS_191.53	Pipo Saru 2001 [PlayStation 2 The Best]
-CUSTOM	SLES_518.64	Police Chase Down
-CUSTOM	SLPM_653.16	Pop'n Music 8
-CUSTOM	SLPM_622.88	Pop'n Music Best Hits!
-CUSTOM	SLUS_209.78	Power Drome
-CUSTOM	SLUS_204.06	Pride FC: Fighting Championships
-CUSTOM	SLES_513.71	Pride FC: Fighting Championships
-CUSTOM	SLUS_210.22	Prince of Persia: Warrior Within
-CUSTOM	SLES_528.22	Prince of Persia: Warrior Within
-CUSTOM	SLPM_660.22	Prince of Persia: Warrior Within
-CUSTOM	SLPM_651.67	Pride
-CUSTOM	SCES_511.35	Primal
-CUSTOM	SCUS_971.42	Primal: Civilization Is Only Skin Deep
-CUSTOM	SLES_542.03	Pro Evolution Soccer 6
-CUSTOM	SLES_542.04	Pro Evolution Soccer 6
-CUSTOM	SLES_543.60	Pro Evolution Soccer 6
-CUSTOM	SLES_543.61	Pro Evolution Soccer 6
-CUSTOM	SLES_543.62	Pro Evolution Soccer 6
-CUSTOM	SLUS_219.48	Pro Evolution Soccer 2012
-CUSTOM	SLUS_210.37	Project: Snowblind
-CUSTOM	SLES_508.21	Project Zero
-CUSTOM	SLES_523.84	Project Zero 2: Crimson Butterfly
-CUSTOM	SLUS_206.88	Psi-Ops: The Mindgate Conspiracy
-CUSTOM	SLES_527.02	Psi-Ops: The Mindgate Conspiracy
-CUSTOM	SLES_527.03	Psi-Ops: The Mindgate Conspiracy
-CUSTOM	SLPM_660.20	Psi-Ops: The Mindgate Conspiracy
-CUSTOM	SLES_538.30	Psychonauts
-CUSTOM	SLUS_201.67	Quake III: Revolution
-CUSTOM	SLES_501.26	Quake III: Revolution
-CUSTOM	SLES_501.27	Quake III: Revolution
-CUSTOM	SLPS_201.08	Quake III: Revolution / クエークⅢ レボリューション
-CUSTOM	SLUS_207.21	R-Racing Evolution
-CUSTOM	SLUS_212.62	Radiata Stories
-CUSTOM	SLPM_658.00	Radiata Stories / ラジアータ ストーリーズ
-CUSTOM	SLUS_203.61	Rally Fusion
-CUSTOM	SLPM_627.37	Rally Shox & Freestyle Motorcross [EA Best Hits]
-CUSTOM	SLUS_219.34	Rapala Pro Bass Fishing
-CUSTOM	SLUS_210.12	Rapala Pro Bass Fishing
-CUSTOM	SLES_529.00	Rapala Pro Bass Fishing
-CUSTOM	SLUS_213.71	Rapala Pro Tournament Fishing
-CUSTOM	SLUS_215.01	Raw Danger!
-CUSTOM	SLES_545.87	Raw Danger!
-CUSTOM	SLUS_200.32	Real Pool
-CUSTOM	SLPM_661.43	Rebirth Moon / リバース ムーン
-CUSTOM	SLPM_665.65	REC: DokiDoki Seiyuu Paradise / レック☆ドキドキ声優パラダイス☆
-CUSTOM	SLUS_205.00	Red Dead Revolver
-CUSTOM	SLUS_290.27	Red Faction II [Demo]
-CUSTOM	SLES_511.33	Red Faction II
-CUSTOM	SLPS_250.94	Reveal Fantasia: Mariel to Yousei Monogatari
-CUSTOM	SCPS_110.12	Rimoko Koron
-CUSTOM	SLPS_715.02	Ridge Racer V
-CUSTOM	SLUS_200.02	Ridge Racer V
-CUSTOM	SLES_500.00	Ridge Racer V
-CUSTOM	SLPM_601.09	Ridge Racer V
-CUSTOM	SLPS_200.01	Ridge Racer V
-CUSTOM	SLUS_204.45	Robot Alchemic Drive
-CUSTOM	SCUS_974.90	Rogue Galaxy
-CUSTOM	SCES_545.52	Rogue Galaxy
-CUSTOM	SLUS_207.46	Rogue Ops
-CUSTOM	SLES_520.02	Rogue Ops
-CUSTOM	SLPM_655.34	Rogue Ops
-CUSTOM	SLES_513.45	Run Like Hell
-CUSTOM	SLPM_661.68	Ryu ga Gotoku / 龍が如く
-CUSTOM	SLPM_664.00	Samurai 7
-CUSTOM	SLUS_208.99	Samurai Jack: The Shadow of Aku
-CUSTOM	SLES_524.79	Samurai Jack: The Shadow of Aku
-CUSTOM	SCPS_150.01	Scandal
-CUSTOM	SLUS_211.11	Scarface: The World is Yours
-CUSTOM	SLES_541.82	Scarface: The World is Yours
-CUSTOM	SLES_541.83	Scarface: The World is Yours
-CUSTOM	SLES_541.84	Scarface: The World is Yours
-CUSTOM	SLES_542.71	Scarface: The World is Yours
-CUSTOM	SLES_545.34	Scarface: The World is Yours
-CUSTOM	SLUS_219.28	Scooby-Doo! and the Spooky Swamp
-CUSTOM	SLES_556.09	Scooby-Doo! and the Spooky Swamp
-CUSTOM	SLUS_219.00	Scooby-Doo! First Frights
-CUSTOM	SLES_554.76	Scooby-Doo! First Frights
-CUSTOM	SLUS_207.01	Scooby-Doo! Mystery Mayhem
-CUSTOM	SLES_518.83	Scooby-Doo! Mystery Mayhem
-CUSTOM	SLUS_218.50	SCORE International Baja 1000: The Official Game
-CUSTOM	SLES_552.95	SCORE International Baja 1000: World Championship Off Road Racing
-CUSTOM	SCUS_976.23	Secret Agent Clank
-CUSTOM	SCES_554.96	Secret Agent Clank
-CUSTOM	SLPM_623.62	Sega Ages 2500 Series Vol.01: Phantasy Star Generation 1
-CUSTOM	SLPM_626.66	Sega Ages 2500 Series Vol.01: Phantasy Star Generation 1
-CUSTOM	SLPM_623.67	Sega Ages 2500 Series Vol.01: Phantasy Star [Limited Edition]
-CUSTOM	SLUS_205.09	Sega Soccer Slam
-CUSTOM	SLES_511.25	Sega Soccer Slam
-CUSTOM	SLUS_217.33	Sega Superstars Tennis
-CUSTOM	SCKA_201.01	Seiken Densetsu 4
-CUSTOM	SLPM_476.42	Seiken Densetsu 4
-CUSTOM	SLPM_665.76	Seiken Densetsu 4
-CUSTOM	SLUS_203.47	Shadow Hearts
-CUSTOM	SLPS_250.41	Shadow Hearts
-CUSTOM	SLUS_210.41	Shadow Hearts: Covenant [Disc 1of2]
-CUSTOM	SLUS_210.44	Shadow Hearts: Covenant [Disc 2of2]
-CUSTOM	SLES_820.30	Shadow Hearts: Covenant [Disc 1of2]
-CUSTOM	SLES_820.31	Shadow Hearts: Covenant [Disc 2of2]
-CUSTOM	SLPS_732.14	Shadow Hearts II: Director's Cut [Disc 1of2] / シャドウ ハーツ２ ディレクターズカット
-CUSTOM	SLPS_732.15	Shadow Hearts II: Director's Cut [Disc 2of2] / シャドウ ハーツ２ ディレクターズカット
-CUSTOM	SLUS_201.46	Shadow of Destiny
-CUSTOM	SLUS_209.02	Shadow of Rome
-CUSTOM	SLES_529.50	Shadow of Rome
-CUSTOM	SLPM_658.83	Shadow of Rome / シャドウ・オブ・ローマ
-CUSTOM	SLUS_217.98	Shepherd's Crossing
-CUSTOM	SLUS_214.31	Shin Megami Tensei: Devil Summoner: Raidou Kuzunoha vs. The Soulless Army
-CUSTOM	SLUS_209.74	Shin Megami Tensei: Digital Devil Saga
-CUSTOM	SLUS_217.82	Shin Megami Tensei: Persona 4
-CUSTOM	SLPM_669.78	Shin Megami Tensei: Persona 4
-CUSTOM	SLES_534.58	Shin Megami Tensei: Digital Devil Saga
-CUSTOM	SLUS_280.45	Shin Megami Tensei: Nocturne [Trade Demo]
-CUSTOM	SCKA_200.86	Shin Onimusha: Dawn of Dreams [Disc 1of2]
-CUSTOM	SCKA_200.87	Shin Onimusha: Dawn of Dreams [Disc 2of2]
-CUSTOM	SLPM_662.75	Shin Onimusha: Dawn of Dreams [Disc 1of2]
-CUSTOM	SLPM_662.76	Shin Onimusha: Dawn of Dreams [Disc 2of2]
-CUSTOM	SLPM_742.51	Shin Onimusha: Dawn of Dreams [Disc 1of2][PlayStation 2 the Best: Reprint]
-CUSTOM	SLPM_742.52	Shin Onimusha: Dawn of Dreams [Disc 2of2][PlayStation 2 the Best: Reprint]
-CUSTOM	SLPM_621.62	Shin Sangoku Musou (Ch)
-CUSTOM	SCCS_400.06	Shin Sangoku Musou 2
-CUSTOM	SLPM_623.31	Shin Sangoku Musou 2 & Moushouden Saikyou Data
-CUSTOM	SLPM_652.63	Shin Sangoku Musou 2 & Shin Sangoku Musou 2 Mushouden [Koei Mega Pack] [Disc 1]
-CUSTOM	SLPM_652.64	Shin Sangoku Musou 2 & Shin Sangoku Musou 2 Mushouden [Koei Mega Pack] [Disc 2]
-CUSTOM	SLPM_660.96	Shin Sangoku Musou 2: Mushouden [Koei Selection Series]
-CUSTOM	SLPM_657.20	Shin Sangoku Musou 2: Mushouden [Koei the Best]
-CUSTOM	SLPM_660.94	Shin Sangoku Musou 2 [Koei Selection Series]
-CUSTOM	SLPM_665.05	Shin Sangoku Musou 2 [Mega Hits]
-CUSTOM	SLPM_651.71	Shin Sangoku Musou 2+2 Mushouden [PREMIUM PACK] [2 DISCS]
-CUSTOM	SLPM_650.53	Shin Sangoku Musou 2 / 真・三國無双２
-CUSTOM	SLPM_651.70	Shin Sangoku Musou 2: Mushouden / 真・三國無双２ 猛将伝
-CUSTOM	SLPM_742.19	Shin Sangoku Musou 3: Empires [PlayStation 2 The Best]
-CUSTOM	SLPM_655.64	Shin Sangoku Musou 3: Empires
-CUSTOM	SLPM_655.65	Shin Sangoku Musou 3: Empires
-CUSTOM	SLAJ_250.40	Shin Sangoku Musou 3: Empires
-CUSTOM	SLAJ_250.23	Shin Sangoku Musou 3: Moushouden
-CUSTOM	SLPM_742.16	Shin Sangoku Musou 3: Mushouden [PLaystation 2 The Best]
-CUSTOM	SLPM_653.75	Shin Sangoku Musou 3: Mushouden [Premium Pack]
-CUSTOM	SLPM_653.77	Shin Sangoku Musou 3: Mushouden
-CUSTOM	SLPM_665.22	Shin Sangoku Musou 3 [KOEI Selection]
-CUSTOM	SLPM_742.15	Shin Sangoku Musou 3 [PlayStation 2 The Best]
-CUSTOM	SLPM_655.61	Shin Sangoku Musou 3 [Super Premium Pack]
-CUSTOM	SLPM_652.51	Shin Sangoku Musou 3 [Treasure Box]
-CUSTOM	SLPM_624.98	Shin Sangoku Musou 3 Empires & Mushouden Premium Box
-CUSTOM	SLPM_666.58	Shin Sangoku Musou 3 Empires [Koei Selection]
-CUSTOM	KOEI_000.09	Shin Sangoku Musou 3 Empires [Super Premium Box]
-CUSTOM	KOEI_000.08	Shin Sangoku Musou 3 Empires [with Mushouden Premium Box]
-CUSTOM	SLPM_666.57	Shin Sangoku Musou 3 Mushoden [Koei Selection]
-CUSTOM	SLPM_742.17	Shin Sangoku Musou 3 / 真・三國無双３
-CUSTOM	SLAJ_250.11	Shin Sangoku Musou 3 / 真・三國無双３
-CUSTOM	SLPM_660.97	Shinseiki Evangelion: Ayanami Ikusai Keikaku with Asuka Hokan Keikaku [Broccoli Best Quality]
-CUSTOM	SLPM_653.34	Shinseiki Evangelion: Ayanami Ikusei Keikaku with Asuka Hokan Keikaku
-CUSTOM	SLES_534.00	Shogun's Blade
-CUSTOM	SLUS_217.31	Silent Hill: Origins
-CUSTOM	SLKA_254.22	Silent Hill: Origins
-CUSTOM	SLUS_206.22	Silent Hill 3
-CUSTOM	SLES_514.34	Silent Hill 3
-CUSTOM	SLPM_652.57	Silent Hill 3
-CUSTOM	SLES_551.47	Silent Hill Origins
-CUSTOM	SLUS_202.43	Silent Scope 2: Dark Silhouette
-CUSTOM	SLPM_622.96	Simple 2000 Series Ultimate Vol. 6: Love*Upper!
-CUSTOM	SLKA_150.28	Simple 2000 Series Ultimate Vol. 6: Love*Upper!
-CUSTOM	SLPM_623.99	Simple 2000 Series Ultimate Vol. 13: Kyousou! Tansha King
-CUSTOM	SLPM_653.29	Simple 2000 Series Ultimate Vol. 24: Makai Tenshou
-CUSTOM	SLPM_658.72	Simple 2000 Series Ultimate Vol. 24: Makai Tenshou
-CUSTOM	SLKA_150.30	Simple 2000 Series Vol. 5: The Block Kuzushi Hyper
-CUSTOM	SLPM_621.71	Simple 2000 Series Vol. 5: The Block Kuzushi Hyper
-CUSTOM	SLPM_621.97	Simple 2000 Series Vol. 7: The Boxing: Real First Fighter
-CUSTOM	SLPM_623.44	Simple 2000 Series Vol. 31: The Chikyuu Boueigun
-CUSTOM	SLPM_624.77	Simple 2000 Series Vol. 47: The Kassen Gekigahara
-CUSTOM	SLPM_624.84	Simple 2000 Series Vol. 50: The Daibijin
-CUSTOM	SLPM_624.97	Simple 2000 Series Vol. 51: The Senkan
-CUSTOM	SLPM_624.93	Simple 2000 Series Vol. 54: The Daikaijuu
-CUSTOM	SLKA_150.41	Simple 2000 Series Vol. 55: The Catfight: Joneko Densetsu
-CUSTOM	SLPM_624.94	Simple 2000 Series Vol. 55: The Catfight: Joneko Densetsu
-CUSTOM	SLKA_150.42	Simple 2000 Series Vol. 63: The Suieitaikai
-CUSTOM	SLPM_625.34	Simple 2000 Series Vol. 63: The Suieitaikai
-CUSTOM	SLPM_625.64	Simple 2000 Series Vol. 68: The Tousou Highway: Nagoya-Tokyo
-CUSTOM	SLPM_626.52	Simple 2000 Series Vol. 81: The Chikyuu Boueigun 2
-CUSTOM	SLPS_204.80	Simple 2000 Series Vol. 110: The Toubou Prisoner
-CUSTOM	SLPS_204.89	Simple 2000 Series Vol. 114: The Onna Okappichi Torimonochou: Oharuchan Go Go Go!
-CUSTOM	SLPM_623.14	Simple 2000 Ultimate Vol. 7: Saikyou! Shiro Biking: Security Police
-CUSTOM	SLPS_204.52	Simple 2000 Ultimate Vol. 30: Kourin! Zokushi God
-CUSTOM	SCPS_193.05	Siren [PlayStation 2 The Best]
-CUSTOM	SCPS_193.12	Siren [PlayStation 2 The Best]
-CUSTOM	SCAJ_200.46	Siren
-CUSTOM	PAPX_905.11	Siren: Trial Disc
-CUSTOM	SLES_530.65	SNK vs. Capcom: SVC Chaos
-CUSTOM	SLPS_253.16	SNK vs. Capcom: SVC Chaos
-CUSTOM	SCUS_971.34	SOCOM: U.S. Navy SEALs
-CUSTOM	SCUS_972.30	SOCOM: U.S. Navy SEALs
-CUSTOM	SCUS_975.60	SOCOM: U.S. Navy SEALs: Combined Assault [Demo]
-CUSTOM	SCUS_972.05	SOCOM: U.S. Navy SEALs [Demo]
-CUSTOM	SCES_509.28	SOCOM: U.S. Navy SEALs
-CUSTOM	SCES_516.18	SOCOM: U.S. Navy SEALs
-CUSTOM	SCED_516.92	SOCOM: U.S. Navy SEALs
-CUSTOM	SCPS_150.44	SOCOM: U.S. Navy SEALs
-CUSTOM	SCKA_240.08	SOCOM: U.S. Navy SEALs
-CUSTOM	SCUS_972.75	SOCOM II: U.S. Navy SEALs
-CUSTOM	SCES_519.04	SOCOM II: U.S. Navy SEALs
-CUSTOM	SCES_523.06	SOCOM II: U.S. Navy SEALs
-CUSTOM	SCPS_150.65	SOCOM II: U.S. Navy SEALs
-CUSTOM	TCES_519.04	SOCOM II: U.S. Navy SEALs [Beta]
-CUSTOM	SCKA_200.53	SOCOM II: U.S. Navy SEALs [BigHits Series]
-CUSTOM	SCUS_973.68	SOCOM II: U.S. Navy SEALs [Demo]
-CUSTOM	SCUS_975.11	SOCOM II: U.S. Navy SEALs [Greatest Hits]
-CUSTOM	SCUS_973.66	SOCOM II: U.S. Navy SEALs [Public Beta v1.0]
-CUSTOM	SCUS_974.74	SOCOM 3: U.S. Navy SEALs
-CUSTOM	SCUS_974.75	SOCOM 3: U.S. Navy SEALs [Demo]
-CUSTOM	SCUS_974.89	SOCOM 3: U.S. Navy SEALs [Public Beta v.1]
-CUSTOM	SCES_533.00	SOCOM 3: U.S. Navy SEALs
-CUSTOM	SCKA_200.64	SOCOM 3: U.S. Navy SEALs
-CUSTOM	SCUS_975.45	SOCOM: U.S. Navy SEALs: Combined Assault
-CUSTOM	SCES_544.77	SOCOM: U.S. Navy SEALs: Combined Assault
-CUSTOM	SLUS_200.84	Soldier of Fortune: Gold Edition
-CUSTOM	SLES_507.39	Soldier of Fortune: Gold Edition
-CUSTOM	SLKA_253.58	Sonic Riders
-CUSTOM	SLPM_662.81	Sonic Riders
-CUSTOM	SLUS_213.31	Sonic Riders
-CUSTOM	SLES_513.01	SOS: The Final Escape
-CUSTOM	SLUS_206.43	Soul Calibur II
-CUSTOM	SLES_517.99	Soul Calibur II
-CUSTOM	SLPS_252.30	Soul Calibur II / ソウルキャリバーⅡ
-CUSTOM	SLUS_212.16	Soul Calibur III
-CUSTOM	SLPS_255.77	Soul Calibur III / ソウルキャリバーⅢ
-CUSTOM	SLUS_201.65	Soul Reaver 2: Legacy of Kain
-CUSTOM	SLES_501.96	Soul Reaver 2: Legacy of Kain
-CUSTOM	SRPM_702.01	Space Venus starring Morning Musume / スペースヴィーナス ｓｔａｒｒｉｎｇ モーニング娘。
-CUSTOM	SLUS_212.12	Spartan: Total Warrior
-CUSTOM	SLES_533.93	Spartan: Total Warrior
-CUSTOM	SLES_533.96	Spartan: Total Warrior
-CUSTOM	SLUS_205.84	Speed Kings
-CUSTOM	SLES_508.48	Speed Kings
-CUSTOM	SLUS_203.36	Spider-Man
-CUSTOM	SLES_508.12	Spider-Man
-CUSTOM	SLES_508.13	Spider-Man
-CUSTOM	SLES_508.14	Spider-Man
-CUSTOM	SLES_509.65	Spider-Man
-CUSTOM	SLPM_652.05	Spider-Man / スパイダーマン
-CUSTOM	SLUS_203.15	Spyro: Enter the Dragonfly
-CUSTOM	SLES_510.43	Spyro: Enter the Dragonfly
-CUSTOM	SLPS_200.17	Street Mahjong Trance: Majin 2
-CUSTOM	SLUS_213.41	Stuart Little 3: Big Photo Adventure
-CUSTOM	SLES_534.22	Stuart Little 3: Big Photo Adventure
-CUSTOM	SLPM_551.47	Suggoi! Arcana Heart 2
-CUSTOM	SLUS_204.48	Summoner 2
-CUSTOM	SLUS_290.29	Summoner 2 [Demo]
-CUSTOM	SLES_511.41	Summoner 2
-CUSTOM	SLES_511.42	Summoner 2
-CUSTOM	SLES_511.43	Summoner 2
-CUSTOM	SLES_512.75	Summoner 2
-CUSTOM	SCCS_400.10	Super Puzzle Bobble 2
-CUSTOM	SLPM_624.71	SuperLite 2000 Vol. 16: UNO Game
-CUSTOM	SLUS_200.95	SSX
-CUSTOM	SLES_500.30	SSX
-CUSTOM	SLUS_203.26	SSX Tricky
-CUSTOM	SLES_505.45	SSX Tricky
-CUSTOM	SLPS_250.78	SSX Tricky
-CUSTOM	SLUS_212.40	Star Wars: Battlefront II
-CUSTOM	SLES_535.01	Star Wars: Battlefront II
-CUSTOM	SLES_535.02	Star Wars: Battlefront II
-CUSTOM	SLES_535.03	Star Wars: Battlefront II
-CUSTOM	SLPM_661.90	Star Wars: Battlefront II
-CUSTOM	SLUS_205.10	Star Wars: Clone Wars
-CUSTOM	SLES_508.26	Star Wars: Clone Wars
-CUSTOM	SLES_508.27	Star Wars: Clone Wars
-CUSTOM	SLES_508.28	Star Wars: Clone Wars
-CUSTOM	SLES_508.30	Star Wars: Clone Wars
-CUSTOM	SLUS_219.13	Star Wars: Clone Wars: Republic Heroes
-CUSTOM	SLES_503.71	Star Wars: Jedi Starfighter
-CUSTOM	SLUS_216.14	Star Wars: The Force Unleashed
-CUSTOM	SLES_546.58	Star Wars: The Force Unleashed
-CUSTOM	SLPS_258.88	Star Wars: The Force Unleashed
-CUSTOM	SLUS_213.44	Steambot Chronicles
-CUSTOM	SLUS_213.17	Street Fighter Alpha Anthology
-CUSTOM	SLUS_201.30	Street Fighter EX3
-CUSTOM	SLES_500.72	Street Fighter EX3
-CUSTOM	SLPS_200.03	Street Fighter EX3
-CUSTOM	SLPM_659.82	SuperLite 2000 Vol. 41: Tokyo Bus Guide 2
-CUSTOM	SCAJ_201.48	SuperLite 2000 Vol. 41: Tokyo Bus Guide 2
-CUSTOM	SLUS_204.33	SWAT: Global Strike Team
-CUSTOM	SLES_519.97	SWAT: Global Strike Team
-CUSTOM	SCUS_975.84	Syphon Filter: Logan's Shadow
-CUSTOM	SLUS_205.19	Tak and The Power of Juju
-CUSTOM	SLUS_290.67	Tak and The Power of JuJu [Demo]
-CUSTOM	SLES_521.04	Tak and The Power of JuJu
-CUSTOM	SLES_522.86	Tak and The Power of JuJu
-CUSTOM	SLES_522.87	Tak and The Power of JuJu
-CUSTOM	SLES_520.11	Tak and The Power of Juju
-CUSTOM	SLPS_258.42	Tales of Destiny [Director's Cut]
-CUSTOM	SLUS_212.01	Tales of Legendia
-CUSTOM	SLPS_255.33	Tales of Legendia
-CUSTOM	SLUS_213.86	Tales of the Abyss
-CUSTOM	SLPS_255.86	Tales of the Abyss
-CUSTOM	SLES_534.02	Taxi Rider
-CUSTOM	SLES_507.78	TD Overdrive: The Brotherhood of Speed
-CUSTOM	SLPS_254.97	Tear Ring Saga Series: Berwick Saga: Lazberia Chronicle Chapter 174
-CUSTOM	SLPS_251.00	Tekken 4
-CUSTOM	SLUS_290.34	Tekken 4 [Demo]
-CUSTOM	SLUS_280.12	Tekken 4 [Trade Demo]
-CUSTOM	SCED_511.20	Tekken 4
-CUSTOM	SLPS_734.14	Tekken 4 [PlayStation 2 the Best]
-CUSTOM	SLPS_732.09	Tekken 4 [PlayStation 2 The Best]
-CUSTOM	SCPS_560.06	Tekken 4
-CUSTOM	SCPS_550.17	Tekken 4
-CUSTOM	SCES_500.01	Tekken Tag Tournament
-CUSTOM	SCED_500.41	Tekken Tag Tournament [Demo]
-CUSTOM	SLPS_715.01	Tekken Tag Tournament [Mega Hits!]
-CUSTOM	SLPS_731.04	Tekken Tag Tournament [PlayStation 2 The Best]
-CUSTOM	SCPS_560.02	Tekken Tag Tournament
-CUSTOM	SLPS_200.15	Tekken Tag Tournament
-CUSTOM	SLUS_203.97	Tenchu: Wrath of Heaven
-CUSTOM	SLES_506.79	Tenchu: Wrath of Heaven
-CUSTOM	SLPS_252.34	Tenchu 3 / 天誅 参
-CUSTOM	SLPS_734.21	Tenchu 3 / 天誅 参 [PlayStation 2 The Best]
-CUSTOM	SCAJ_200.27	Tenchu 3 / 天誅 参
-CUSTOM	SLUS_202.13	Test Drive
-CUSTOM	SLUS_201.70	The Adventures of Cookie & Cream
-CUSTOM	SLUS_208.87	The Adventures of Jimmy Neutron Boy Genius: Attack of the Twonkies
-CUSTOM	SLES_527.00	The Adventures of Jimmy Neutron Boy Genius: Attack of the Twonkies
-CUSTOM	SLUS_208.03	The Bard's Tale
-CUSTOM	SLES_528.94	The Bard's Tale
-CUSTOM	SLES_531.54	The Bard's Tale
-CUSTOM	SLUS_214.49	The Fast and the Furious
-CUSTOM	SLES_544.83	The Fast and the Furious
-CUSTOM	SCUS_974.08	The Getaway: Black Monday
-CUSTOM	SCES_527.58	The Getaway: Black Monday
-CUSTOM	SCES_529.48	The Getaway: Black Monday
-CUSTOM	SLES_502.76	The Gift
-CUSTOM	SLES_502.96	The Gift
-CUSTOM	SLES_502.97	The Gift
-CUSTOM	SLES_502.98	The Gift
-CUSTOM	SLES_502.99	The Gift
-CUSTOM	SLPS_254.58	The King of Fighters 2001 [SNK Best Collection]
-CUSTOM	SCAJ_200.40	The King of Fighters 2001
-CUSTOM	SLKA_251.12	The King of Fighters 2001
-CUSTOM	SLES_533.82	The King of Fighters 2003
-CUSTOM	SLPS_254.07	The King of Fighters 2003
-CUSTOM	SLUS_207.84	The Italian Job
-CUSTOM	SLES_517.61	The Italian Job
-CUSTOM	SLES_548.15	The Legend of Spyro: The Eternal Night
-CUSTOM	SLUS_212.73	The Matrix: Path of Neo
-CUSTOM	SLES_537.59	The Matrix: Path of Neo
-CUSTOM	SLES_537.99	The Matrix: Path of Neo
-CUSTOM	SLES_534.62	The Matrix: Path of Neo
-CUSTOM	SLPM_659.19	The Rumble Fish
-CUSTOM	SLES_506.62	The Shadow of Zorro
-CUSTOM	SLUS_206.24	The Simpsons: Hit & Run
-CUSTOM	SLES_518.97	The Simpsons: Hit & Run
-CUSTOM	SLUS_212.65	The Sims 2
-CUSTOM	SLES_549.03	The Sims 2: Castaway
-CUSTOM	SLUS_216.64	The Sims 2: Castaway
-CUSTOM	SLUS_215.36	The Sims 2: Pets
-CUSTOM	SLES_520.47	The Sims: Bustin' Out
-CUSTOM	SLES_520.48	The Sims: Bustin' Out
-CUSTOM	SLKA_251.37	The Sims: Bustin' Out
-CUSTOM	SLPM_654.79	The Sims: Bustin' Out
-CUSTOM	SLUS_208.42	The Sims: Bustin' Out
-CUSTOM	SLUS_206.36	The Suffering
-CUSTOM	SLES_516.93	The Suffering
-CUSTOM	SLES_524.39	The Suffering
-CUSTOM	SLES_525.31	The Suffering
-CUSTOM	SLUS_211.89	The Suffering: Ties That Bind
-CUSTOM	SLES_535.26	The Suffering: Ties That Bind
-CUSTOM	SLES_535.27	The Suffering: Ties That Bind
-CUSTOM	SLES_535.28	The Suffering: Ties That Bind
-CUSTOM	SLES_536.26	The Suffering: Ties That Bind
-CUSTOM	SLED_524.88	The Suffering: Ties That Bind
-CUSTOM	SLES_529.08	The Urbz: Sims in the City
-CUSTOM	SLKA_250.99	The Urbz: Sims in the City
-CUSTOM	SLPM_658.07	The Urbz: Sims in the City
-CUSTOM	SLUS_210.66	The Urbz: Sims in the City
-CUSTOM	SLUS_200.99	Theme Park Roller Coaster
-CUSTOM	SLUS_214.83	Tiger Woods PGA Tour '07
-CUSTOM	SLPM_666.74	Tiger Woods PGA Tour '07
-CUSTOM	SLUS_201.04	Tiger Woods PGA Tour 2001
-CUSTOM	SLES_501.18	Tiger Woods PGA Tour 2001
-CUSTOM	SLUS_203.64	Tiger Woods PGA Tour 2002
-CUSTOM	SLUS_200.90	TimeSplitters
-CUSTOM	SLES_500.78	TimeSplitters
-CUSTOM	SCAJ_200.14	TimeSplitters
-CUSTOM	SLPS_252.07	TimeSplitters: Jikuu no Shinryakusha
-CUSTOM	SLUS_203.14	TimeSplitters 2
-CUSTOM	SLES_508.77	TimeSplitters 2
-CUSTOM	SLUS_211.48	TimeSplitters: Future Perfect
-CUSTOM	SLES_529.93	TimeSplitters: Future Perfect
-CUSTOM	SLES_527.11	Titeuf : Méga-Compet'
-CUSTOM	SLUS_211.82	TOCA Race Driver 3
-CUSTOM	SLES_530.87	TOCA Race Driver 3
-CUSTOM	SLPM_650.32	Tokyo Bus Annai: Kyou kara Kimi mo Untenshu
-CUSTOM	SLUS_208.31	Tokyo Xtreme Racer 3
-CUSTOM	SLUS_203.55	Tom and Jerry in War of the Whiskers
-CUSTOM	SLES_510.53	Tom and Jerry in War of the Whiskers
-CUSTOM	SLPM_624.49	Tom and Jerry in War of the Whiskers / トムとジェリー ～ヒゲヒゲだいせんそう～
-CUSTOM	SLPM_652.44	Tom Clancy's Ghost Recon
-CUSTOM	SLES_511.82	Tom Clancy's Ghost Recon
-CUSTOM	SLES_514.66	Tom Clancy's Splinter Cell
-CUSTOM	SLPM_654.22	Tom Clancy's Splinter Cell
-CUSTOM	SLED_514.72	Tom Clancy's Splinter Cell
-CUSTOM	SLES_546.74	Tomb Raider: Anniversary
-CUSTOM	SLUS_212.95	Tony Hawk's American Wasteland [Collector's Edition]
-CUSTOM	SCUS_975.02	Tourist Trophy: The Real Riding Simulator
-CUSTOM	SCES_533.72	Tourist Trophy: The Real Riding Simulator
-CUSTOM	SCPS_151.05	Tourist Trophy: The Real Riding Simulator
-CUSTOM	SLUS_206.68	Transformers
-CUSTOM	SLUS_218.81	Transformers: Revenge of The Fallen
-CUSTOM	SLUS_212.55	Trapt
-CUSTOM	SLES_538.24	Trapt
-CUSTOM	SLUS_211.06	True Crime: New York City
-CUSTOM	SLES_536.16	True Crime: New York City
-CUSTOM	SLES_536.17	True Crime: New York City
-CUSTOM	SLES_536.18	True Crime: New York City
-CUSTOM	SLPM_664.73	True Crime: New York City
-CUSTOM	SLPS_200.62	Truck Kyousokyoku: Ai to Kanashimi no Rodeo / トラック狂走曲～愛と哀しみのロデオ～
-CUSTOM	SLUS_203.33	Turok: Evolution
-CUSTOM	SLES_504.79	Turok: Evolution
-CUSTOM	SLES_511.24	Turok: Evolution
-CUSTOM	SCUS_971.79	Twisted Metal Black
-CUSTOM	SCUS_971.64	Twisted Metal Black [Demo]
-CUSTOM	SCES_514.80	Twisted Metal Black: Online
-CUSTOM	SCUS_971.96	Twisted Metal Black: Online [Demo]
-CUSTOM	SCUS_971.95	Twisted Metal Black: Online
-CUSTOM	SCUS_978.60	Twisted Metal Black: Online [Beta]
-CUSTOM	SCUS_976.21	Twisted Metal: Head-On [Extra Twisted Edition]
-CUSTOM	SLUS_205.71	TY the Tasmanian Tiger
-CUSTOM	SLES_512.20	TY the Tasmanian Tiger
-CUSTOM	SLUS_210.57	TY the Tasmanian Tiger 2: Bush Rescue
-CUSTOM	SLES_527.09	TY the Tasmanian Tiger 2: Bush Rescue
-CUSTOM	SLUS_213.90	Urban Chaos: Riot Response
-CUSTOM	SLUS_212.09	Urban Reign
-CUSTOM	SCES_536.88	Urban Reign
-CUSTOM	SLUS_214.52	Valkyrie Profile 2: Silmeria
-CUSTOM	SLPM_664.19	Valkyrie Profile 2: Silmeria
-CUSTOM	SLUS_202.21	Vampire Night
-CUSTOM	SCES_504.11	Vampire Night
-CUSTOM	SLPS_250.77	Vampire Night / ヴァンパイアナイト
-CUSTOM	SLPS_734.12	Vampire Night [PlayStation 2 The Best]
-CUSTOM	SCPS_550.03	Vampire Night
-CUSTOM	SLPM_653.10	Viorate no Atelier: The Alchemist of Gramnad [Limited Edition]
-CUSTOM	SLPM_650.86	Visual Mix: Ayumi Hamasaki Dome Tour 2001 [Disc 1of2]
-CUSTOM	SLPM_650.87	Visual Mix: Ayumi Hamasaki Dome Tour 2001 [Disc 2of2]
-CUSTOM	SLPS_250.71	Visual Mix: Ayumi Hamasaki Dome Tour 2001 [Disc 1of2]
-CUSTOM	SLPS_250.72	Visual Mix: Ayumi Hamasaki Dome Tour 2001 [Disc 2of2]
-CUSTOM	SLUS_204.18	Wakeboarding Unleashed (Partial fix)
-CUSTOM	SLUS_206.47	Wallace & Gromit in Project Zoo
-CUSTOM	SLES_513.72	Wallace & Gromit in Project Zoo
-CUSTOM	SLES_519.89	Wallace & Gromit in Project Zoo
-CUSTOM	SLES_520.26	Wallace & Gromit in Project Zoo
-CUSTOM	SLUS_208.93	Way of the Samurai 2
-CUSTOM	SLES_522.75	Way of the Samurai 2
-CUSTOM	SLUS_206.84	Whiplash
-CUSTOM	SLES_519.58	Whiplash
-CUSTOM	SLUS_216.15	Wild Arms V
-CUSTOM	SLES_549.72	Wild Arms V
-CUSTOM	SLPM_654.84	WISP: Word Image Sound Play
-CUSTOM	SLPS_201.95	World Fantasista
-CUSTOM	SCCS_400.14	World Soccer Winning Eleven 7: International
-CUSTOM	SCCS_400.22	World Soccer Winning Eleven 8: Asia Championship
-CUSTOM	SLPM_552.58	World Soccer Winning Eleven 10: Aoki Samurai no Chousen
-CUSTOM	SLPM_552.09	World Soccer Winning Eleven 10 / ワールドサッカー ウイニングイレブン10
-CUSTOM	SLPM_663.74	World Soccer Winning Eleven 10 / ワールドサッカー ウイニングイレブン10
-CUSTOM	SLPM_552.94	World Soccer Winning Eleven 2012 / ワールドサッカー ウイニングイレブン 2012
-CUSTOM	SLKA_254.80	World Soccer Winning Eleven 2012 / 월드 사커 위닝 일레븐 2012
-CUSTOM	SLUS_204.19	WRC: World Rally Championship
-CUSTOM	SCES_532.47	WRC: World Rally Championship: Rally Evolved
-CUSTOM	SCES_536.80	WRC: World Rally Championship: Rally Evolved / WRC avec Sébastien Loeb Édition 2005
-CUSTOM	SCES_509.35	WRC: World Rally Championship II Extreme
-CUSTOM	SLPM_655.73	WRC: World Rallt Championship II Extreme [Spike The Best]
-CUSTOM	SCES_523.89	WRC: World Rally Championship 4 / WRC 4: The Official Game of the FIA World Rally Championship
-CUSTOM	SLPM_659.75	WRC: World Rally Championship 4 / WRC 4: The Official Game of the FIA World Rally Championship
-CUSTOM	SLUS_214.27	WWE SmackDown! vs RAW 2007
-CUSTOM	SLES_544.88	WWE SmackDown! vs RAW 2007
-CUSTOM	SLES_544.89	WWE SmackDown! vs RAW 2007
-CUSTOM	SLUS_204.83	WWE SmackDown!: Shut Your Mouth
-CUSTOM	SLUS_206.56	X-Men Legends
-CUSTOM	SLES_526.24	X-Men Legends
-CUSTOM	SLES_526.25	X-Men Legends
-CUSTOM	SLUS_211.38	X-Men Legends II: Rise of Apocalypse
-CUSTOM	SLES_533.74	X-Men Legends II: Rise of Apocalypse
-CUSTOM	SLES_533.77	X-Men Legends II: Rise of Apocalypse
-CUSTOM	SLPS_200.25	X-treme Racing SSX / エクストリーム・レーシングSSX
-CUSTOM	SLUS_204.69	Xenosaga Episode I: Der Wille zur Macht
-CUSTOM	SLPS_290.02	Xenosaga Episode I: Der Wille zur Macht / ゼノサーガ・エピソードⅠ ～力への意志～
-CUSTOM	SCCS_400.04	XIGO: Zuihou de Touzi
-CUSTOM	SLUS_213.48	Yakuza
-CUSTOM	SLES_541.71	Yakuza
-CUSTOM	SLPM_662.96	Yamiyo ni Sasayaku: Tantei Sagara Kyouichirou
-CUSTOM	SLUS_202.78	Yanya Caballista: City Skater
-CUSTOM	SLPM_620.51	Yanya Caballista: featuring Gawoo / ヤンヤ カバジスタ ｆｅａｔｕｒｉｎｇ Ｇａｗｏｏ
-CUSTOM	SLPM_650.50	Yu-Gi-Oh! Shin Duel Monsters II: Keishou sareshi Kioku
-CUSTOM	SLES_515.79	Yu-Gi-Oh! The Duelists of the Roses
-CUSTOM	SLES_524.80	Yu-Gi-Oh! The Duelists of the Roses
-CUSTOM	SLUS_205.15	Yu-Gi-Oh! The Duelists of the Roses
-CUSTOM	SLES_509.74	Zapper
-CUSTOM	SLUS_205.28	Zapper: One Wicked Cricket!
-CUSTOM	SLUS_213.63	Zatch Bell! Mamodo Fury
-CUSTOM	SLPS_253.03	Zero: Crimson Butterfly
-CUSTOM	SCPS_550.15	Zettai Zetsumei Toshi (Disaster Report)
+CUSTOM	SLES_553.45	007 Quantum of Solace	16	1a97d276ee350454e3c415356fa4b3ed4904d844
+CUSTOM	SLUS_218.13	007 Quantum of Solace: The Game	16	1a97d276ee350454e3c415356fa4b3ed4904d844
+CUSTOM	SLES_533.57	21 Card Games	28	6a1d6d309ed35ca71199940310b5aa9a1ab78db5
+CUSTOM	SLES_501.09	7 Blades	20	1649ac89eea87471224082441971c6c46005a377
+CUSTOM	SLPM_650.08	7 Blades	20	1649ac89eea87471224082441971c6c46005a377
+CUSTOM	SLPM_650.57	7 Blades	20	1649ac89eea87471224082441971c6c46005a377
+CUSTOM	SLPS_250.25	7: Molmorth no Kiheitai	24	35255327226502f21c413fc66d2021de1dc4fe0a
+CUSTOM	SCES_504.10	Ace Combat: Distant Thunder / Ace Combat 4: Shattered Skies	100	dc0f0619d78febe014150dc77e477c1a0656afd8
+CUSTOM	SCES_524.24	Ace Combat: Squadron Leader / Ace Combat 5: The Unsung War	172	0550bf0bff4b194c4e96bb6945a05b7821c1bc5b
+CUSTOM	SLUS_201.52	Ace Combat 4: Shattered Skies	100	28320d367543612554f07c18f6d06abcf460cdbd
+CUSTOM	SLPS_250.52	Ace Combat 4: Shattered Skies	152	8e9867825e8c75a6700032ae372a45b0d8c729b6
+CUSTOM	SLUS_208.51	Ace Combat 5: The Unsung War	172	50b533f2c652512db35ed387e0cd637fe6d951a2
+CUSTOM	SLPS_254.18	Ace Combat 5: The Unsung War	172	42e12efc2d1e4bac1bee915b970276e2d9ba864e
+CUSTOM	SLUS_213.46	Ace Combat Zero: The Belkan War	140	afe79238e01439ed12b5ac4e9b3c87deac0a031c
+CUSTOM	SCES_540.41	Ace Combat Zero: The Belkan War	140	a6d420dc2a92ccb8f624161e6c7c44158bec30d9
+CUSTOM	SLPS_256.29	Ace Combat Zero: The Belkan War	140	27f45a9aa4d7c60e543824f9b47888a81202b9d6
+CUSTOM	SLPM_650.61	Adventure of Tokyo Disney	20	a1aea1982f9c89a0155104731087c1952a5f6eec
+CUSTOM	SLES_529.74	Agent Collection [Disc 1]	24	d5d3f480e501772865f3174a87ba15ee286d5412
+CUSTOM	SLUS_203.27	Agressive Inline	28	ea772cda557c0fa3226fb522ad4e002377492ec6
+CUSTOM	SLES_504.80	Agressive Inline	28	0e68d2657bf96f563a7cbb8f0750de308de8a94f
+CUSTOM	SLES_509.53	Air Ranger: Rescue Helicopter	144	257aa7015ae1efdc3c53c0305b3c2a5df5e01bad
+CUSTOM	SCES_508.87	Alpine Racer 3	116	59f994f506496c563c6f2d3e9474d9424b95812d
+CUSTOM	SLPS_201.81	Alpine Racer 3	116	a50d26228ca935342a29939441c421386c1c0aab
+CUSTOM	SLUS_210.96	Ape Escape: Pumped & Primed	32	e3d04890b9fba544ab60663e82f3aea53d7d2c4c
+CUSTOM	SCAJ_300.05	Ape Escape: Pumped & Primed / 神奇機器競技場: 嗶波猴終極熱戰 (中文版)	32	d105c2ad08e88facd8fd7191c34d432edc518db9
+CUSTOM	SCCS_400.01	Ape Escape 2 / Saru! Get You! 2 / サルゲッチュ2	60	efdc232409dc2ba1fc736474f5aded55f780e63a
+CUSTOM	SLUS_206.85	Ape Escape 2 / Saru! Get You! 2 / サルゲッチュ2	40	ba7983b4ddb5dab9934ee36ba565a46d6c3c9d66
+CUSTOM	SCES_508.85	Ape Escape 2 / Saru! Get You! 2 / サルゲッチュ2	40	afb40bea3c9188692893708205b1a49718574da6
+CUSTOM	SCES_511.02	Ape Escape 2 / Saru! Get You! 2 / サルゲッチュ2	40	0cc4ec43ecfe18b32abc1708e2fa22fd0cdadcde
+CUSTOM	SCES_511.03	Ape Escape 2 / Saru! Get You! 2 / サルゲッチュ2	40	0cc4ec43ecfe18b32abc1708e2fa22fd0cdadcde
+CUSTOM	SCES_511.04	Ape Escape 2 / Saru! Get You! 2 / サルゲッチュ2	40	b8b24e5c0a6a477c24d466386dde0cddba23fac2
+CUSTOM	SCES_511.05	Ape Escape 2 / Saru! Get You! 2 / サルゲッチュ2	40	01998eaeaf0edbc66d73848e9e49cc97bdcf00ad
+CUSTOM	SCPS_150.25	Ape Escape 2 / Saru! Get You! 2 / サルゲッチュ2	40	5efb30f800a13a65ca117e9fdf81f467b4f8b232
+CUSTOM	SCUS_975.01	Ape Escape 3 / Saru! Get You! 3 / サルゲッチュ3	80	55cfa1fdb2b80baff351128d6430fb965a1d36aa
+CUSTOM	SCES_536.42	Ape Escape 3 / Saru! Get You! 3 / サルゲッチュ3	80	0f2c237c48c4ccf07dd8b66d0a002eb003b86916
+CUSTOM	SLUS_214.45	Ar Tonelico	24	420f360ca3f52c0e2237760c0a07687dab1aeabf
+CUSTOM	SLPS_732.49	Ar Tonelico: Sekai no Owari de Shi Tsudzukeru Shoujo [PlayStation 2 The Best]	24	420f360ca3f52c0e2237760c0a07687dab1aeabf
+CUSTOM	SLUS_217.88	Ar Tonelico II: Melody of Metafalica	24	420f360ca3f52c0e2237760c0a07687dab1aeabf
+CUSTOM	SLES_554.44	Ar tonelico II: Melody of Metafalica	24	420f360ca3f52c0e2237760c0a07687dab1aeabf
+CUSTOM	SLPS_732.63	Ar tonelico II: Sekai ni Hibiku Shoujo Tachi no Metafalica [PlayStation 2 the Best]	24	420f360ca3f52c0e2237760c0a07687dab1aeabf
+CUSTOM	SLPS_258.19	Ar Tonelico II: Sekai ni Hibiku Shoujo Tachi no Souzoushi	24	420f360ca3f52c0e2237760c0a07687dab1aeabf
+CUSTOM	SCCS_400.07	Arc the Lad: Seirei no Tasogare	232	e8e8ef1f3aaff4224a37b5839433ca55f547ea33
+CUSTOM	SLUS_217.20	Arcana Heart	76	faf8f35423fe02615c3cf59b07ef24fc01e8c186
+CUSTOM	SLPM_668.50	Arcana Heart	76	ad59160bfe34afdf262e79be9fc27e86fafb5881
+CUSTOM	SCCS_400.11	Armored Core 2: Another Age	28	2e8ca67b4fd0d01e26766a2e2ce4703891bda172
+CUSTOM	SLPM_664.57	Asobi ni Iku Yo! Chikyuu Pinchi no Konyaku Sengen / あそびにいくヨ! ～ちきゅうぴんちのこんやくせんげん～	32	9e272b91bb18397dcd16b2cf1850cd5775321575
+CUSTOM	SLUS_211.13	Atelier Iris: Eternal Mana	24	420f360ca3f52c0e2237760c0a07687dab1aeabf
+CUSTOM	SLPM_660.81	Atelier no Iris: Eternal Mana [Gust Best Price]	24	420f360ca3f52c0e2237760c0a07687dab1aeabf
+CUSTOM	GUST_000.03	Atelier no Iris: Eternal Mana [Premium Box]	24	420f360ca3f52c0e2237760c0a07687dab1aeabf
+CUSTOM	SLPM_665.37	Atelier Iris: Eternal Mana 2 [Gust Best Price]	24	420f360ca3f52c0e2237760c0a07687dab1aeabf
+CUSTOM	GUST_000.04	Atelier Iris: Eternal Mana 2 [Premium Box]	24	420f360ca3f52c0e2237760c0a07687dab1aeabf
+CUSTOM	SLUS_213.27	Atelier Iris 2: The Azoth of Destiny	24	420f360ca3f52c0e2237760c0a07687dab1aeabf
+CUSTOM	SLUS_215.64	Atelier Iris 3: Grand Phantasm	24	420f360ca3f52c0e2237760c0a07687dab1aeabf
+CUSTOM	SLPM_668.49	Atelier Iris 3: Grand Phantasm [Gust Best Price]	24	420f360ca3f52c0e2237760c0a07687dab1aeabf
+CUSTOM	SCUS_974.79	ATV Off-Road Fury 4	16	74b39535ca4393eb39f4390b1ee98dbe9c171c83
+CUSTOM	SCES_546.88	ATV Off-Road Fury 4	16	74b39535ca4393eb39f4390b1ee98dbe9c171c83
+CUSTOM	SLUS_206.38	Backyard Wrestling: Don't Try This at Home	160	813fce309085a5101f0b2cb7a722555b3c80d8e5
+CUSTOM	SLUS_210.43	Backyard Wrestling 2: There Goes the Neighborhood	268	34d74d871aebc9e501950fedebdad04233afeb79
+CUSTOM	SLPM_652.34	Bakusou Dekotora Densetsu: Otoko Hanamichi Yume Roman	112	e6e443512c3dd4df3fd6a3463a412e0759e03a87
+CUSTOM	SLPS_251.39	Baldur's Gate: Dark Alliance	20	0cecaae8ab2cae698cd20a2629a83a6315bdc129
+CUSTOM	SLPS_251.40	Baldur's Gate: Dark Alliance	20	0cecaae8ab2cae698cd20a2629a83a6315bdc129
+CUSTOM	SLPS_252.91	Baldur's Gate: Dark Alliance [PCCW The Best]	20	0cecaae8ab2cae698cd20a2629a83a6315bdc129
+CUSTOM	SLES_521.88	Baldur's Gate: Dark Alliance II	20	0cecaae8ab2cae698cd20a2629a83a6315bdc129
+CUSTOM	SLPM_658.45	Baldur's Gate: Dark Alliance II	20	0cecaae8ab2cae698cd20a2629a83a6315bdc129
+CUSTOM	SLUS_206.64	Barbie Horse Adventures: Wild Horse Rescue	16	74b39535ca4393eb39f4390b1ee98dbe9c171c83
+CUSTOM	SLES_518.45	Barbie Horse Adventures: Wild Horse Rescue	16	74b39535ca4393eb39f4390b1ee98dbe9c171c83
+CUSTOM	SLPM_620.48	Battle Gear 2	36	a903d5a0d990a84149256f9ff4df9b6b6b7aa219
+CUSTOM	SLPM_656.88	Berserk: Millennium Falcon Hen Seima Senki no Shou	80	2678e4a9fe490e79f80d4cb94e95531be77f0ee9
+CUSTOM	SLUS_202.91	Big Mutha Truckers	28	2262304b6ca422de62f72e24f35e759fabe27d3f
+CUSTOM	SLUS_206.05	Big Mutha Truckers	28	2262304b6ca422de62f72e24f35e759fabe27d3f
+CUSTOM	SLES_513.55	Big Mutha Truckers	28	2262304b6ca422de62f72e24f35e759fabe27d3f
+CUSTOM	SLUS_213.76	Black	104	076567e087d3fa6668fea532d2e5979ea5ae560e
+CUSTOM	SLES_538.86	Black	68	676bb9bf9ca0fa0f941f9663cc8515853a77e767
+CUSTOM	SLES_540.30	Black	68	15ffeae4f52e4272baca71203fc45f1104a4d340
+CUSTOM	SLUS_200.24	Blood Omen 2: The Legacy of Kain	28	ddef81d7fea14ac33fb4a81276379b94a7da3211
+CUSTOM	SLES_507.71	Blood Omen 2: The Legacy of Kain	32	5bf4d7f59bd24345d7b35d022453868c42d37595
+CUSTOM	SLES_507.72	Blood Omen 2: The Legacy of Kain	32	2c7f4bcd1230ca1c87c5e23e61f8aaaaa52e4851
+CUSTOM	SLES_508.15	Blood Omen 2: The Legacy of Kain	32	2c7f4bcd1230ca1c87c5e23e61f8aaaaa52e4851
+CUSTOM	SCPS_150.07	Blood: The Last Vampire: Joukan	20	509104c70760b9c344b9096d528f2f60b542fcd0
+CUSTOM	SCPS_150.08	Blood: The Last Vampire: Gekan	20	509104c70760b9c344b9096d528f2f60b542fcd0
+CUSTOM	SLES_538.31	BloodRayne 2	32	28168e6b6fb7c1f75afbd21c9528ff86cf2177f6
+CUSTOM	SLUS_204.15	BMX XXX	28	5b63ad7be8f42604e5c77b863fd7b44a73b3fce5
+CUSTOM	SLES_513.65	BMX XXX	28	795427a1baeeb6df0bd1ad440fff4e3f8ba4aa1d
+CUSTOM	SCPS_150.26	Boku no Natsuyasumi 2: Umi no Bouken-hen / ぼくのなつやすみ2海の冒険篇	32	42c7191d476b0ad21226bdab9db3a213f3d38fa5
+CUSTOM	SLES_517.17	Boxing Champions	52	941ecea0899e361941cf4067fb8a297e06d1fc44
+CUSTOM	SCPS_110.13	Bravo Music	16	1a97d276ee350454e3c415356fa4b3ed4904d844
+CUSTOM	SCPS_510.04	Bravo Music	16	1a97d276ee350454e3c415356fa4b3ed4904d844
+CUSTOM	PAPX_902.16	Bravo Music	16	1a97d276ee350454e3c415356fa4b3ed4904d844
+CUSTOM	SCPS_110.23	Bravo Music: Chou-Meikyokuban	16	1a97d276ee350454e3c415356fa4b3ed4904d844
+CUSTOM	SCPS_110.19	Bravo Music: Chou-Meikyokuban [Limited Edition] [Disc 1of2]	16	1a97d276ee350454e3c415356fa4b3ed4904d844
+CUSTOM	SCPS_110.20	Bravo Music: Chou-Meikyokuban [Limited Edition] [Disc 2of2]	16	1a97d276ee350454e3c415356fa4b3ed4904d844
+CUSTOM	SCPS_110.17	Bravo Music: Christmas Edition	16	1a97d276ee350454e3c415356fa4b3ed4904d844
+CUSTOM	PCPX_965.11	Bravo Music: Christmas Edition	16	1a97d276ee350454e3c415356fa4b3ed4904d844
+CUSTOM	SLUS_205.66	Buffy the Vampire Slayer: Chaos Bleeds	28	3eb4bdd5f12f2f9c3862a5e84e2b5c6a013edf80
+CUSTOM	SLES_518.90	Buffy the Vampire Slayer: Chaos Bleeds	28	aeaccda7ca7a57580f609c1cf89526b683139f95
+CUSTOM	SLPS_259.50	Bully [Best of Bethesda]	32	8888fc1c891980607e411128369e9868f145161d
+CUSTOM	SLUS_291.13	Burnout 3: Takedown [Demo]	32	e88a327a351e3f702afcb61d132a122a24281d8f
+CUSTOM	SLPM_659.58	Burnout 3: Takedown [EA Best Hits]	32	e88a327a351e3f702afcb61d132a122a24281d8f
+CUSTOM	SLPM_669.62	Burnout 3: Takedown [EA-SY! 1980]	32	e88a327a351e3f702afcb61d132a122a24281d8f
+CUSTOM	SLPM_602.46	Burnout 3: Takedown [Trial]	32	e88a327a351e3f702afcb61d132a122a24281d8f
+CUSTOM	SLKA_252.06	Burnout 3: Takedown	32	e88a327a351e3f702afcb61d132a122a24281d8f
+CUSTOM	SLAJ_250.53	Burnout 3: Takedown	32	e88a327a351e3f702afcb61d132a122a24281d8f
+CUSTOM	SLES_517.13	Bust-A-Bloc	44	79b2e4a48970ae60bc1a1c2adc53a0b4925fe095
+CUSTOM	SLPM_620.29	Bust a Move: Dance Summit 2001	80	e2fbfea4f7f443d0f86f212dca8142165dd3bd7b
+CUSTOM	SLES_534.85	Car Racing Challenge	44	79b2e4a48970ae60bc1a1c2adc53a0b4925fe095
+CUSTOM	SLUS_209.73	Champions: Return to Arms	64	3c2ad324dfe71f9db4a3ef281d7d17bd14b7fe48
+CUSTOM	SLES_530.39	Champions: Return to Arms	64	3c12e489baa4cda227e51aacb01fda0b6b98bea6
+CUSTOM	SLUS_290.88	Champions of Norrath: Realms of EverQuest [Demo]	20	0cecaae8ab2cae698cd20a2629a83a6315bdc129
+CUSTOM	SLPM_654.04	Chou-jikuu Yousai Macross (The Super Dimension Fortress Macross)	40	dcb5aea5804d245163d1f6e0db5f1efb81cbfe89
+CUSTOM	SLUS_210.47	Cold Fear	16	74b39535ca4393eb39f4390b1ee98dbe9c171c83
+CUSTOM	SLES_531.58	Cold Fear	16	74b39535ca4393eb39f4390b1ee98dbe9c171c83
+CUSTOM	SLUS_205.02	Colin McRae Rally 3	12	226536ac072ebb293c046d10945d8651937744f4
+CUSTOM	SLES_511.17	Colin McRae Rally 3	12	226536ac072ebb293c046d10945d8651937744f4
+CUSTOM	SLES_518.24	Colin McRae Rally 04	12	226536ac072ebb293c046d10945d8651937744f4
+CUSTOM	SLES_526.36	Colin McRae Rally 2005	32	523278409ec8eef60c35748ede8f0d84d278b049
+CUSTOM	SLUS_207.15	Combat Elite: WWII Paratroopers	60	67acf4077efffc055833fb3582d6c6974ec7d108
+CUSTOM	SLPM_664.92	Commandos: Strike Force / コマンドス ストライク・フォース	62	2b3f99b12e725e209e93f62cc2a58365f9813a63
+CUSTOM	SLUS_211.42	Constantine	28	568e764029f2ff28bbb18222bd9f6877b629ecf8
+CUSTOM	SLES_528.72	Constantine	28	14e94baf4c8d10f729aec756a6efa81b6d5f2636
+CUSTOM	SLPM_621.14	Crash Bandicoot 4: Sakuretsu! Majin Power	64	a3d8236b2db2501e2eb39efe854174b87a39fa58
+CUSTOM	SLPM_658.01	Crash Bandicoot 5	96	3134f3801fdbb0281fb7310085925a23a711a8a5
+CUSTOM	SLPM_660.90	Crash Bandicoot: Gacchanko World / クラッシュ・バンディクー ～がっちゃんこワールド～	28	e95e8c2faddd50b2cd016fe10bc278865c2dc5ce
+CUSTOM	SLUS_202.38	Crash Bandicoot: The Wrath of Cortex	108	727c77fe709e386254ecd8fb310c4cf930ed0926
+CUSTOM	SLES_503.86	Crash Bandicoot: The Wrath of Cortex	108	f94ffdbb2124d3fdf72b7540d2b12f1868fb1dfd
+CUSTOM	SLUS_209.09	Crash Bandicoot: Twinsanity	156	c3e7370171f7b82ca2a99338f9d4200fe368d132
+CUSTOM	SLUS_211.91	Crash Tag Team Racing	32	214f67cc85df261a8785ee4741cf749f9b71d431
+CUSTOM	SLES_534.39	Crash Tag Team Racing	32	d49fdfd443f29b776672e3c2ec16db597e385ecf
+CUSTOM	SLES_525.68	Crash Twinsanity	100	9909562e5d07d4c775ff880c30bf0dd02f604efb
+CUSTOM	SLES_538.69	Crazy Frog Racer	12	c4abceb0427935591a0e8a10c65567287fa59e0b
+CUSTOM	SLUS_216.34	Crazy Frog Racer 2	20	33f51adc1070b28482ba740b15ada17fce615d3b
+CUSTOM	SLES_545.49	Crazy Frog Racer 2	20	33f51adc1070b28482ba740b15ada17fce615d3b
+CUSTOM	SLUS_202.02	Crazy Taxi	36	a5acc92ec063c8c3036811d3b97223f9e8aa09bf
+CUSTOM	SLES_502.15	Crazy Taxi	36	06c73d4c006e1678d69b2acbf8decc37f2c06e85
+CUSTOM	SLPM_621.02	Crazy Taxi / クレイジータクシー	36	597eb028b9f712ae13d7844e5973c68f127ec379
+CUSTOM	SLES_541.46	Crusty Demons	44	b10f7a9cba3a2898c01baacbd001c1f0e47b4110
+CUSTOM	SCUS_971.11	Dark Cloud	48	890d02b0e828352a143966c8a8468e94a788b1fe
+CUSTOM	SLUS_210.42	Darkwatch	20	1649ac89eea87471224082441971c6c46005a377
+CUSTOM	SLES_535.64	Darkwatch	20	1649ac89eea87471224082441971c6c46005a377
+CUSTOM	SLUS_215.74	Dawn of Mana	40	0a5357e831f4820d3fb03dfd0e38df09eb591985
+CUSTOM	SLUS_200.71	Dead or Alive 2	242	9b2d923b6ad085ede2a76888b4d99ac225121468
+CUSTOM	SLPS_250.26	Dead or Alive 2: Hardcore	266	d23bc4cc7489087ce86bb99daa650394ef85b7b5
+CUSTOM	SLES_534.04	Deep Water	44	79b2e4a48970ae60bc1a1c2adc53a0b4925fe095
+CUSTOM	SLUS_210.04	Def Jam: Fight for NY	16	a1a2ca0cbbe8a5aaf5b4405f135ce6afec5810d9
+CUSTOM	SLUS_291.08	Def Jam: Fight For NY [Demo]	16	a1a2ca0cbbe8a5aaf5b4405f135ce6afec5810d9
+CUSTOM	SLES_525.07	Def Jam: Fight for NY	16	a1a2ca0cbbe8a5aaf5b4405f135ce6afec5810d9
+CUSTOM	SLAJ_250.55	Def Jam: Fight for NY	16	a1a2ca0cbbe8a5aaf5b4405f135ce6afec5810d9
+CUSTOM	SLPM_664.63	Def Jam: Fight for NY [EA Best Hits]	16	a1a2ca0cbbe8a5aaf5b4405f135ce6afec5810d9
+CUSTOM	SLPM_550.78	Def Jam: Fight for NY [EA:SY! 1980]	16	a1a2ca0cbbe8a5aaf5b4405f135ce6afec5810d9
+CUSTOM	SLPM_664.63	Def Jam: Fight for NY [EA Best Hits]	16	a1a2ca0cbbe8a5aaf5b4405f135ce6afec5810d9
+CUSTOM	SLPM_550.78	Def Jam: Fight for NY [EA:SY! 1980]	16	a1a2ca0cbbe8a5aaf5b4405f135ce6afec5810d9
+CUSTOM	SLAJ_250.55	Def Jam: Fight for NY	16	a1a2ca0cbbe8a5aaf5b4405f135ce6afec5810d9
+CUSTOM	SLPM_659.07	Def Jam: Fight for NY	16	a1a2ca0cbbe8a5aaf5b4405f135ce6afec5810d9
+CUSTOM	SLKA_252.30	Def Jam: Fight for NY	16	a1a2ca0cbbe8a5aaf5b4405f135ce6afec5810d9
+CUSTOM	SLUS_290.47	Def Jam: Vendetta [Demo]	16	a1a2ca0cbbe8a5aaf5b4405f135ce6afec5810d9
+CUSTOM	SLUS_206.39	Def Jam: Vendetta	16	a1a2ca0cbbe8a5aaf5b4405f135ce6afec5810d9
+CUSTOM	SLES_514.79	Def Jam: Vendetta	16	a1a2ca0cbbe8a5aaf5b4405f135ce6afec5810d9
+CUSTOM	SLPS_252.75	Def Jam: Vendetta	16	a1a2ca0cbbe8a5aaf5b4405f135ce6afec5810d9
+CUSTOM	SLKA_250.53	Def Jam: Vendetta	16	a1a2ca0cbbe8a5aaf5b4405f135ce6afec5810d9
+CUSTOM	SLPM_658.02	Def Jam: Vendetta [EA Best Hits]	16	a1a2ca0cbbe8a5aaf5b4405f135ce6afec5810d9
+CUSTOM	SLPM_550.01	Def Jam: Vendetta [EA:SY! 1980]	16	a1a2ca0cbbe8a5aaf5b4405f135ce6afec5810d9
+CUSTOM	SLES_534.03	Demolition Girl	44	79b2e4a48970ae60bc1a1c2adc53a0b4925fe095
+CUSTOM	SLPM_655.90	Densha de Go! Final / 電車でＧＯ！ ＦＩＮＡＬ	16	a13aded498b857c75592020487a3a805c9c13760
+CUSTOM	TCPS_100.85	Densha de Go! Final / 電車でＧＯ！ ＦＩＮＡＬ [Limited Edition]	16	a13aded498b857c75592020487a3a805c9c13760
+CUSTOM	TCPS_101.19	Densha de Go! Final / 電車でＧＯ！ ＦＩＮＡＬ [PlayStation 2 the Best]	16	a13aded498b857c75592020487a3a805c9c13760
+CUSTOM	SLPM_742.14	Densha de Go! Final / 電車でＧＯ！ ＦＩＮＡＬ [PlayStation 2 the Best]	16	a13aded498b857c75592020487a3a805c9c13760
+CUSTOM	SLPM_667.72	Densha de Go! Final / 電車でＧＯ！ ＦＩＮＡＬ [PlayStation 2 The Best]	16	a13aded498b857c75592020487a3a805c9c13760
+CUSTOM	SLUS_209.45	Destroy All Humans!	48	fcafbfa9f09d9d246c7444c49357a364cfc04e45
+CUSTOM	SLES_531.96	Destroy All Humans!	48	8d45e2033bb4a8baac311d4babbba62a90e65128
+CUSTOM	SLUS_214.39	Destroy All Humans! 2	40	fe7e438401a88ecc61f13a045067066debafc3f8
+CUSTOM	SLES_543.84	Destroy All Humans! 2	40	5f265e14497d898733b47bfde3eea04626d2924d
+CUSTOM	SLUS_208.55	Destruction Derby Arenas	32	99a11e17f04c91f95c23463e0059a19b65872fff
+CUSTOM	SLPM_610.10	Devil May Cry: Trial Edition Ver. 2	16	49569cb394f5b99053613b78c7f3852128dc1134
+CUSTOM	SCCS_400.02	Devil May Cry 2 [Disc 1of2]	28	be83171a638ed6c180fd77a9af6d2dfabe11fc65
+CUSTOM	SCCS_400.03	Devil May Cry 2 [Disc 2of2]	28	be83171a638ed6c180fd77a9af6d2dfabe11fc65
+CUSTOM	SLPS_253.83	Digimon Battle Chronicle / デジモンバトルクロニクル	120	8229724fdef70d1b0c0690277007fc446fd399ec
+CUSTOM	SLUS_210.67	Digimon Rumble Arena 2	120	4fca924a1a8d436834f301a2fb4981b472fd450f
+CUSTOM	SLES_526.31	Digimon Rumble Arena 2	120	233fe36cc63793f336b40be3cbaa03a253e7ac0c
+CUSTOM	SLUS_214.19	Dirge of Cerberus: Final Fantasy VII	16	082f98316c52e595cdc5ad40407410d2acd1ee61
+CUSTOM	SLES_541.85	Dirge of Cerberus: Final Fantasy VII	16	082f98316c52e595cdc5ad40407410d2acd1ee61
+CUSTOM	SCAJ_201.69	Dirge of Cerberus: Final Fantasy VII	16	082f98316c52e595cdc5ad40407410d2acd1ee61
+CUSTOM	SLPM_680.16	Dirge of Cerberus: Final Fantasy VII [Beta]	16	082f98316c52e595cdc5ad40407410d2acd1ee61
+CUSTOM	SLPM_666.29	Dirge of Cerberus: Final Fantasy VII International	16	082f98316c52e595cdc5ad40407410d2acd1ee61
+CUSTOM	SLUS_205.61	Disaster Report	16	3fa30764e8e6d8a521353904095bc664a073ac5d
+CUSTOM	SLUS_280.25	Disaster Report [Trade Demo]	16	3fa30764e8e6d8a521353904095bc664a073ac5d
+CUSTOM	SCPS_560.12	Disaster Report	16	3fa30764e8e6d8a521353904095bc664a073ac5d
+CUSTOM	SLUS_205.32	Disney Golf	68	e1dde3e7ea70a857d73ee001bf0bd4422a3fdc8c
+CUSTOM	SLPS_255.27	dot Hack Frägment	84	e0f371a8a44d21f05d49eaf81c378ce0e756fbc4
+CUSTOM	SLUS_291.99	dot Hack: G.U. Vol.1 - Rebirth	20	ab79d65cffed46271cac4c6f5e8434e724efd252
+CUSTOM	SLPS_257.56	dot Hack: G.U. Vol.1 - Saitan [Bandai the Best]	20	ab79d65cffed46271cac4c6f5e8434e724efd252
+CUSTOM	SLPS_732.59	dot Hack: G.U. Vol.1 - Saitan [PlayStation 2 the Best]	20	ab79d65cffed46271cac4c6f5e8434e724efd252
+CUSTOM	SLPS_257.55	dot Hack: G.U. Vol.1 - Saitan [Welcome Price!!]	20	ab79d65cffed46271cac4c6f5e8434e724efd252
+CUSTOM	SLPS_732.66	dot Hack: G.U. Vol.2 - Kimi Omou Koe [PlayStation 2 the Best]	20	ab79d65cffed46271cac4c6f5e8434e724efd252
+CUSTOM	SLPS_732.67	dot Hack: G.U. Vol.3 - Aruku Youna Hayasa de [PlayStation 2 the Best]	20	ab79d65cffed46271cac4c6f5e8434e724efd252
+CUSTOM	SLUS_212.27	Dragon Ball Z: Budokai Tenkaichi	20	5a996c8ea36349c97ed804bbfc9090370a10e425
+CUSTOM	SLES_532.00	Dragon Ball Z: Budokai Tenkaichi	20	5a996c8ea36349c97ed804bbfc9090370a10e425
+CUSTOM	SLUS_214.41	Dragon Ball Z: Budokai Tenkaichi 2	40	9dfb5160e37b0ebbcc0c42fc137faa243286a273
+CUSTOM	SLES_541.64	Dragon Ball Z: Budokai Tenkaichi 2	40	0aac4e192f3bae9c4002d2b8964754aa498203be
+CUSTOM	SLUS_216.78	Dragon Ball Z: Budokai Tenkaichi 3	40	7ce0b81b147e2a5766c8c251588be3a98fee1372
+CUSTOM	SLES_549.45	Dragon Ball Z: Budokai Tenkaichi 3	40	0413e4733b9719f21772727a3216ec3bec679b9e
+CUSTOM	SLPS_255.60	Dragon Ball Z: Sparking!	20	5a996c8ea36349c97ed804bbfc9090370a10e425
+CUSTOM	SLKA_253.07	Dragon Ball Z: Sparking!	20	5a996c8ea36349c97ed804bbfc9090370a10e425
+CUSTOM	SLPS_258.15	Dragon Ball Z: Sparking! Meteor	40	08be5c587c751639820cb2069d1972607c418b3f
+CUSTOM	SLPS_256.90	Dragon Ball Z: Sparking! Neo	40	10c91502a0c6aa60dab840d4a6b263f6d1fc0864
+CUSTOM	SLPM_550.23	Dragon Quest & Final Fantasy in Itadaki Street Special [Ultimate Hits]	16	0c856d10c970d7fa0d85667367f0cf443ef206df
+CUSTOM	SCAJ_201.13	Dragon Quest & Final Fantasy in Itadaki Street	16	0c856d10c970d7fa0d85667367f0cf443ef206df
+CUSTOM	SLUS_212.07	Dragon Quest VIII: Journey of the Cursed King	12	eb5237a482cdee958b46de982b9842bf9318931e
+CUSTOM	SLUS_291.57	Dragon Quest VIII: Journey of the Cursed King [Demo]	12	eb5237a482cdee958b46de982b9842bf9318931e
+CUSTOM	SLES_539.74	Dragon Quest VIII: Journey of the Cursed King	12	eb5237a482cdee958b46de982b9842bf9318931e
+CUSTOM	SLPM_658.88	Dragon Quest VIII: Journey of the Cursed King	12	eb5237a482cdee958b46de982b9842bf9318931e
+CUSTOM	SCAJ_201.10	Dragon Quest VIII: Sora to Daichi to Norowareshi Himegimi	12	eb5237a482cdee958b46de982b9842bf9318931e
+CUSTOM	SLPM_664.81	Dragon Quest VIII [Ultimate Hits]	12	eb5237a482cdee958b46de982b9842bf9318931e
+CUSTOM	SLPM_624.90	Dragon Quest VIII [Premium Disc]	12	eb5237a482cdee958b46de982b9842bf9318931e
+CUSTOM	SCUS_971.28	Drakan: The Ancients' Gates	88	6586aa37633b5d8dfce38f1c241ee7beb70eea97
+CUSTOM	SCUS_971.69	Drakan: The Ancients' Gates [Demo]	20	68569e9d7cc7e3c462c1de524402e1359efca10e
+CUSTOM	SCES_500.06	Drakan: The Ancients' Gates	88	6bec173f32fce8ca9cc581e6f8e277c9a740a233
+CUSTOM	SLUS_207.32	Drakengard	52	886ea690967933488478c530fc866b8c46d47673
+CUSTOM	SLUS_210.15	DreamWorks Madagascar	60	b22cdf80a7071bb26dfa394cbc74cc989d46c648
+CUSTOM	SLES_532.25	DreamWorks Madagascar	60	21e58d119b38e25590206da8f5c22790f3247ffb
+CUSTOM	SLUS_217.93	DT Carnage	104	fcd72f209f57cdf1a65669e712b629e296411a1d
+CUSTOM	SLUS_204.75	Dual Hearts	24	4576748c0693d7faf7a3275286b033af141fb764
+CUSTOM	SLUS_200.79	Dynasty Warriors 2	188	9d0fc5fad896b302274bd1da7e7b9a0e2ea824aa
+CUSTOM	SLES_500.57	Dynasty Warriors 2	36	65c3cfc61f4eade34cf074681c1837e150f7ebea
+CUSTOM	SLUS_202.77	Dynasty Warriors 3	240	f2d377d494ee14e7d1a8b5278e648fa613197da2
+CUSTOM	SLES_506.41	Dynasty Warriors 3	16	5a843b9da1e2f0bbc521de9cee03e223c9c908cb
+CUSTOM	SLKA_250.50	Dynasty Warriors 3	16	5a843b9da1e2f0bbc521de9cee03e223c9c908cb
+CUSTOM	SLKA_251.87	Dynasty Warriors 3: Empires	16	5a843b9da1e2f0bbc521de9cee03e223c9c908cb
+CUSTOM	SLUS_206.17	Dynasty Warriors 3: Xtreme Legends	16	5a843b9da1e2f0bbc521de9cee03e223c9c908cb
+CUSTOM	SLES_514.41	Dynasty Warriors 3: Xtreme Legends	16	5a843b9da1e2f0bbc521de9cee03e223c9c908cb
+CUSTOM	SLES_514.42	Dynasty Warriors 3: Xtreme Legends	16	5a843b9da1e2f0bbc521de9cee03e223c9c908cb
+CUSTOM	SLES_514.43	Dynasty Warriors 3: Xtreme Legends	16	5a843b9da1e2f0bbc521de9cee03e223c9c908cb
+CUSTOM	SLKA_250.85	Dynasty Warriors 3: Xtreme Legends	16	5a843b9da1e2f0bbc521de9cee03e223c9c908cb
+CUSTOM	SLUS_206.53	Dynasty Warriors 4	56	52b4757215e3e40db3396f9c09cb5c6bc395a375
+CUSTOM	SLUS_211.53	Dynasty Warriors 5	24	f3385fea44a8e992fae45fb14b2cfae7f7b9c1c3
+CUSTOM	SLUS_203.94	Ecco the Dolphin: Defender of the Future	40	9c841b92d890fa6320bef87898bb418303460011
+CUSTOM	SCES_504.99	Ecco the Dolphin: Defender of the Future	40	fe80e8fa60bec7bd69364f6a04c874e3f47be4d3
+CUSTOM	SLUS_200.41	ESPN International Track & Field	100	78bfe8e9d4dc7d9b8d5140c48f02a2c7fcdc16b7
+CUSTOM	SLUS_209.19	ESPN NFL 2K5	16	1a97d276ee350454e3c415356fa4b3ed4904d844
+CUSTOM	SLUS_209.21	ESPN NHL 2K5	16	1a97d276ee350454e3c415356fa4b3ed4904d844
+CUSTOM	SLES_529.43	ESPN NFL 2K5	16	1a97d276ee350454e3c415356fa4b3ed4904d844
+CUSTOM	SLES_529.66	ESPN NHL 2K5	16	1a97d276ee350454e3c415356fa4b3ed4904d844
+CUSTOM	SLUS_200.16	Evergrace	92	6ba586e52431432155fdf83eee966a194ad5d941
+CUSTOM	SLES_500.50	Evergrace	16	1a97d276ee350454e3c415356fa4b3ed4904d844
+CUSTOM	SLPS_250.03	Evergrace	16	1a97d276ee350454e3c415356fa4b3ed4904d844
+CUSTOM	SCES_545.35	Everybody's Tennis	44	61326a7ae688b4388d9bc1f7a1c9264e6f8d99a9
+CUSTOM	SLUS_204.03	Evil Dead: A Fistful of Boomstick	20	1649ac89eea87471224082441971c6c46005a377
+CUSTOM	SLES_518.06	Evil Dead: A Fistful of Boomstick	20	1649ac89eea87471224082441971c6c46005a377
+CUSTOM	SLES_515.88	Evil Dead: A Fistful of Boomstick	20	1649ac89eea87471224082441971c6c46005a377
+CUSTOM	SLES_502.01	Evil Twin: Cyprien's Chronicles	40	c1fb02b6fae6c20e0741b47d5361080c0dd8fefc
+CUSTOM	SLUS_205.46	Evolution Snowboarding	40	56e04a10c9124b4d5ec3cf9512bf5094a8e87e72
+CUSTOM	SLES_513.92	Evolution Snowboarding	40	0270802eb5393ce4b080f86d1693a7f5174046c1
+CUSTOM	SLPM_652.31	Evolution Snowboarding	40	56e04a10c9124b4d5ec3cf9512bf5094a8e87e72
+CUSTOM	SLPS_200.05	EX Billiards	64	ff749a163c6eda3e1a23d85e0e6105967b87a4c9
+CUSTOM	SCCS_400.18	EyeToy: Saru EyeToy: Oosawagi! Ukkiuki Game Tenkomori!!	28	e9c2d9cc994ea8e8f28eb76e1e02ae88641beedd
+CUSTOM	SLUS_202.64	F1 2001	40	d9b80a5a085df47282848c01e62b60bfb5b505e3
+CUSTOM	SLES_504.23	F1 2001	40	d9b80a5a085df47282848c01e62b60bfb5b505e3
+CUSTOM	SLES_504.31	F1 2001	40	d9b80a5a085df47282848c01e62b60bfb5b505e3
+CUSTOM	SLPS_201.20	F1 2001	40	d9b80a5a085df47282848c01e62b60bfb5b505e3
+CUSTOM	SLUS_204.55	F1 2002	40	4e892270e4f4c09b682627ccbd24c4ff3790ca91
+CUSTOM	SLES_508.74	F1 2002	40	6c4735b6534784bf74cb172a76fdf47d9ef46a02
+CUSTOM	SLES_508.75	F1 2002	40	6c4735b6534784bf74cb172a76fdf47d9ef46a02
+CUSTOM	SLPS_201.99	F1 2002	40	6c4735b6534784bf74cb172a76fdf47d9ef46a02
+CUSTOM	SLUS_206.93	F1 Career Challenge	44	9fa46dd690da8febfca7c8e00b348901d0f147cf
+CUSTOM	SLES_515.84	F1 Career Challenge	44	9fa46dd690da8febfca7c8e00b348901d0f147cf
+CUSTOM	SLPS_202.95	F1 Career Challenge	44	84c21f3dec0ba5f5f48d2636bdddc5d54bac97f6
+CUSTOM	SLUS_201.03	F1 Championship Season 2000	40	acfecb6c8f0373033e0ae4e7e119d171bd06e8db
+CUSTOM	SLES_500.17	F1 Championship Season 2000	40	acfecb6c8f0373033e0ae4e7e119d171bd06e8db
+CUSTOM	SLPS_200.44	F1 Championship Season 2000	40	0acd1f4e5128e4ddab37b70b5cb776b75d6535db
+CUSTOM	SLPM_661.93	Fahrenheit	20	b8e401746e07862b89e5f147fdc937ef8536167a
+CUSTOM	SLUS_205.39	Fallout: Brotherhood of Steel	16	e8d2aa62180638ca2d9e558a8808ecb5a8f97247
+CUSTOM	SLES_515.25	Fallout: Brotherhood of Steel	16	e8d2aa62180638ca2d9e558a8808ecb5a8f97247
+CUSTOM	SLES_515.26	Fallout: Brotherhood of Steel	16	e8d2aa62180638ca2d9e558a8808ecb5a8f97247
+CUSTOM	SLPM_659.15	Fallout: Brotherhood of Steel	16	e8d2aa62180638ca2d9e558a8808ecb5a8f97247
+CUSTOM	SLPS_732.55	Fatal Frame [PlayStation 2 the Best: Reprint]	16	1a97d276ee350454e3c415356fa4b3ed4904d844
+CUSTOM	SLPS_732.45	Fatal Frame: Zero [PlayStation 2 The Best]	16	1a97d276ee350454e3c415356fa4b3ed4904d844
+CUSTOM	SCPS_560.08	Fatal Frame: Zero	16	1a97d276ee350454e3c415356fa4b3ed4904d844
+CUSTOM	SLPS_255.44	Fatal Frame: Zero	16	1a97d276ee350454e3c415356fa4b3ed4904d844
+CUSTOM	SCPS_550.43	Fatal Frame: Zero	16	1a97d276ee350454e3c415356fa4b3ed4904d844
+CUSTOM	SLUS_205.80	FIFA 2003	32	b33262d9beadc34c8e1f991d015194fe8c84c8d8
+CUSTOM	SLES_511.97	FIFA 2003	32	ed870b5b06bd8123db6f48623a6607a9b0f3dda1
+CUSTOM	SLPS_251.79	FIFA 2003	32	7250c3a8f0f7045caef63cb9674e4d18c36699af
+CUSTOM	SLUS_207.50	FIFA 2004	32	3e6c1de323f23a08b5ac56412bf2ac7fdb3a5698
+CUSTOM	SLES_519.53	FIFA 2004	52	a3505dba376a517e4631c421d9b2c26dce762fe6
+CUSTOM	SLES_519.63	FIFA 2004	52	a3505dba376a517e4631c421d9b2c26dce762fe6
+CUSTOM	SLES_519.64	FIFA 2004	32	6b1ff9a1b79088f3afa0ae861fdf269092df8d31
+CUSTOM	SLES_535.30	FIFA '06	16	1a97d276ee350454e3c415356fa4b3ed4904d844
+CUSTOM	SLES_535.31	FIFA '06	16	1a97d276ee350454e3c415356fa4b3ed4904d844
+CUSTOM	SLUS_212.80	FIFA '06	16	1a97d276ee350454e3c415356fa4b3ed4904d844
+CUSTOM	SLES_535.32	FIFA '06	16	1a97d276ee350454e3c415356fa4b3ed4904d844
+CUSTOM	SLES_535.29	FIFA '06	16	1a97d276ee350454e3c415356fa4b3ed4904d844
+CUSTOM	SLES_535.33	FIFA '06	16	1a97d276ee350454e3c415356fa4b3ed4904d844
+CUSTOM	SLUS_291.60	FIFA '06 [Demo]	16	1a97d276ee350454e3c415356fa4b3ed4904d844
+CUSTOM	SLES_542.44	FIFA '07	16	1a97d276ee350454e3c415356fa4b3ed4904d844
+CUSTOM	SLKA_253.96	FIFA '07	16	1a97d276ee350454e3c415356fa4b3ed4904d844
+CUSTOM	SLES_542.41	FIFA '07	16	1a97d276ee350454e3c415356fa4b3ed4904d844
+CUSTOM	SLES_542.46	FIFA '07	16	1a97d276ee350454e3c415356fa4b3ed4904d844
+CUSTOM	SLES_542.43	FIFA '07	16	1a97d276ee350454e3c415356fa4b3ed4904d844
+CUSTOM	SLES_542.40	FIFA '07	16	1a97d276ee350454e3c415356fa4b3ed4904d844
+CUSTOM	SLUS_291.94	FIFA '07 [Demo]	16	1a97d276ee350454e3c415356fa4b3ed4904d844
+CUSTOM	SLUS_214.33	FIFA Soccer '07	16	1a97d276ee350454e3c415356fa4b3ed4904d844
+CUSTOM	SLES_534.08	Fighting Angels	44	79b2e4a48970ae60bc1a1c2adc53a0b4925fe095
+CUSTOM	SLUS_203.12	Final Fantasy X	216	5fdb6fc0f3057a51726fa21a23700193910ca6e4
+CUSTOM	SCES_504.90	Final Fantasy X	216	d4a603d95cd55df94b55a6c066cf7d1a5baf851a
+CUSTOM	SCES_504.91	Final Fantasy X	216	d4a603d95cd55df94b55a6c066cf7d1a5baf851a
+CUSTOM	SCES_504.92	Final Fantasy X	216	d4a603d95cd55df94b55a6c066cf7d1a5baf851a
+CUSTOM	SCES_504.93	Final Fantasy X	216	d4a603d95cd55df94b55a6c066cf7d1a5baf851a
+CUSTOM	SCES_504.94	Final Fantasy X	216	d4a603d95cd55df94b55a6c066cf7d1a5baf851a
+CUSTOM	SLPS_250.50	Final Fantasy X	176	c9685fd071774930d835fc41dd15605cb520b4ba
+CUSTOM	SLPS_250.88	Final Fantasy X International	164	665faba97bc5f7f4dde03065c0832b783bf90c94
+CUSTOM	SLPM_675.13	Final Fantasy X International	216	45f361bf2541ffd2825a34fcc7f3bc3a5d54949c
+CUSTOM	SLUS_206.72	Final Fantasy X-2	184	183c5abdb1c466fdde188bb242eb0b769d2376d4
+CUSTOM	SLES_518.15	Final Fantasy X-2	236	a1f4c270a9b2b0ce1c44280c955677152c01a4d9
+CUSTOM	SLES_518.16	Final Fantasy X-2	236	a1f4c270a9b2b0ce1c44280c955677152c01a4d9
+CUSTOM	SLES_518.17	Final Fantasy X-2	236	a1f4c270a9b2b0ce1c44280c955677152c01a4d9
+CUSTOM	SLES_518.18	Final Fantasy X-2	236	a1f4c270a9b2b0ce1c44280c955677152c01a4d9
+CUSTOM	SLES_518.19	Final Fantasy X-2	236	a1f4c270a9b2b0ce1c44280c955677152c01a4d9
+CUSTOM	SLKA_251.44	Final Fantasy X-2	236	beba3f1619c61237fef47ea2a38b5bcab9414f22
+CUSTOM	SLPS_252.50	Final Fantasy X-2	144	0271d9f54166192df28d757b65229b789c04ecc5
+CUSTOM	SLPM_654.78	Final Fantasy X-2 International	156	4c415a1a4bb5ac4fe3774a0c192ca07976e8b80b
+CUSTOM	SLUS_209.63	Final Fantasy XII	16	082f98316c52e595cdc5ad40407410d2acd1ee61
+CUSTOM	SLES_543.54	Final Fantasy XII	16	082f98316c52e595cdc5ad40407410d2acd1ee61
+CUSTOM	SLES_543.55	Final Fantasy XII	16	082f98316c52e595cdc5ad40407410d2acd1ee61
+CUSTOM	SLES_543.56	Final Fantasy XII	16	082f98316c52e595cdc5ad40407410d2acd1ee61
+CUSTOM	SLES_543.57	Final Fantasy XII	16	082f98316c52e595cdc5ad40407410d2acd1ee61
+CUSTOM	SLES_543.58	Final Fantasy XII	16	082f98316c52e595cdc5ad40407410d2acd1ee61
+CUSTOM	SLUS_214.75	Final Fantasy XII [Collector's Edition]	16	082f98316c52e595cdc5ad40407410d2acd1ee61
+CUSTOM	SLUS_291.71	Final Fantasy XII [Demo]	16	082f98316c52e595cdc5ad40407410d2acd1ee61
+CUSTOM	SLPM_550.22	Final Fantasy XII [Ultimate Hits]	16	082f98316c52e595cdc5ad40407410d2acd1ee61
+CUSTOM	SCAJ_201.72	Final Fantasy XII	16	082f98316c52e595cdc5ad40407410d2acd1ee61
+CUSTOM	SCKA_200.73	Final Fantasy XII	16	082f98316c52e595cdc5ad40407410d2acd1ee61
+CUSTOM	SLPM_663.20	Final Fantasy XII / ファイナルファンタジーⅫ	16	082f98316c52e595cdc5ad40407410d2acd1ee61
+CUSTOM	SLPM_552.10	Final Fantasy XII International: Zodiac Job System [Ultimate Hits]	16	082f98316c52e595cdc5ad40407410d2acd1ee61
+CUSTOM	SCKA_201.38	Final Fantasy XII International: Zodiac Job System [Ultimate Hits]	16	082f98316c52e595cdc5ad40407410d2acd1ee61
+CUSTOM	SCAJ_201.88	Final Fantasy XII International: Zodiac Job System	16	082f98316c52e595cdc5ad40407410d2acd1ee61
+CUSTOM	SLUS_210.72	Finny the Fish & the Seven Waters	20	e110aa9abd6a5da5cccd2ea5d0045440dc1e7aa5
+CUSTOM	SLUS_212.51	FlatOut 2	44	fac6d5079c2eb131eb0daf9435480832b3f1cc10
+CUSTOM	SLES_540.02	FlatOut 2	44	6debba34503db1388ff5e41ce8718448aee2f09a
+CUSTOM	SLES_540.03	FlatOut 2	44	6b36c7af20ce97c6d75a903ba03f0aafcac08085
+CUSTOM	SLUS_291.49	Flipnic: Ultimate Pinball [Demo]	24	8cbe1283a4233394034e50700bcb45aa483d7036
+CUSTOM	SCES_538.51	Forbidden Siren 2	44	456c81faecc33f601b6076acc4fb1deeecb7073e
+CUSTOM	SLUS_207.88	Ford Racing 2	16	1a97d276ee350454e3c415356fa4b3ed4904d844
+CUSTOM	SLES_517.05	Ford Racing 2	16	1a97d276ee350454e3c415356fa4b3ed4904d844
+CUSTOM	SLUS_203.43	Forever Kingdom	24	69e58ddfb9d64cc3d6f0cf96c1ad63d70ab42678
+CUSTOM	SLPM_659.27	Forgotten Realms: Demon Stone	16	16b78e1d57099d5fd62bfc46738d76939f276ce1
+CUSTOM	SLED_528.52	Forgotten Realms: Demon Stone	16	16b78e1d57099d5fd62bfc46738d76939f276ce1
+CUSTOM	SCES_510.04	Formula One 2002	16	1a97d276ee350454e3c415356fa4b3ed4904d844
+CUSTOM	SCPS_150.32	Formula One 2002	16	1a97d276ee350454e3c415356fa4b3ed4904d844
+CUSTOM	SCPS_550.47	Formula One 2002	16	1a97d276ee350454e3c415356fa4b3ed4904d844
+CUSTOM	SCES_515.92	Formula One 2003	16	1a97d276ee350454e3c415356fa4b3ed4904d844
+CUSTOM	SCCS_400.19	Formula One 04	32	7716e1c81d3b794ef4be0b3142be08bf9a096214
+CUSTOM	TCES_520.42	Formula One 04	16	1a97d276ee350454e3c415356fa4b3ed4904d844
+CUSTOM	SCES_520.42	Formula One 04	16	1a97d276ee350454e3c415356fa4b3ed4904d844
+CUSTOM	SCED_526.87	Formula One 04	16	1a97d276ee350454e3c415356fa4b3ed4904d844
+CUSTOM	SCPS_150.83	Formula One 04	16	1a97d276ee350454e3c415356fa4b3ed4904d844
+CUSTOM	TCES_530.33	Formula One 05	16	1a97d276ee350454e3c415356fa4b3ed4904d844
+CUSTOM	SCED_534.47	Formula One 05	16	1a97d276ee350454e3c415356fa4b3ed4904d844
+CUSTOM	SCED_534.48	Formula One 05	16	1a97d276ee350454e3c415356fa4b3ed4904d844
+CUSTOM	SCES_539.50	Formula One 06	16	1a97d276ee350454e3c415356fa4b3ed4904d844
+CUSTOM	SCED_542.07	Formula One 06	16	1a97d276ee350454e3c415356fa4b3ed4904d844
+CUSTOM	SCPS_151.17	Formula One 06	16	1a97d276ee350454e3c415356fa4b3ed4904d844
+CUSTOM	SLUS_202.84	Freaky Flyers	44	ad361fa53de1caf13925214d52947840b9dd20db
+CUSTOM	SLES_507.13	Freaky Flyers	44	ad361fa53de1caf13925214d52947840b9dd20db
+CUSTOM	SLUS_203.67	Freekstyle	100	531c353ca20db57f6466acd03086b235bc77294e
+CUSTOM	SLES_507.53	Freekstyle	100	e9da5f949b51fe138422d38e889300124c56053f
+CUSTOM	SLPS_202.31	Freekstyle Motocross	100	2a4ec5e36ee160b5eab2f07d3d63109515d98bcf
+CUSTOM	SLPM_623.41	Fushigi no Kuni no Alice / 不思議の国のアリス	12	c329b7b7d5e75b03942890ad9485b84376e373c6
+CUSTOM	SCPS_150.72	Gacha Mecha Stadium Saru Battle / ガチャメカスタジアム サルバト〜レ	32	1e8f3964c17a83b0ae7f9929c611105480ec8031
+CUSTOM	SLES_528.45	Gadget & the Gadgetinis	68	fbb15449972edf83f1594fca1c66ab3febc9f1c9
+CUSTOM	SLUS_205.60	Galerians Ash	80	f326510a2543674de46557cb473d575382517749
+CUSTOM	SLES_513.43	Galerians Ash	80	f6a2a7f312040212cfc0475713575a706503e68c
+CUSTOM	SLPS_251.19	Galerians Ash / ガレリアンズ：アッシュ	76	2addba3878d16a759298a817b2d818f20b872eeb
+CUSTOM	SLPM_661.86	Game ni Nattayo! Dokuru-chan / ゲームになったよ！ドクロちゃん ～健康診断大作戦～	32	1a8b7b7fb3d5d66ed2a8ec6e4435e9dd68f521c1
+CUSTOM	SLPM_650.97	Garakuta Meisaku Gekijou: Rakugaki Oukoku	20	ca2635d5d66435851b51248dea9e2f4890149134
+CUSTOM	SLPS_255.04	Garou: Mark of the Wolves [Limited Edition]	20	83d0a51f98481786ffbdf257fef73586f6f3c14b
+CUSTOM	SLPS_257.93	Garou: Mark of the Wolves [NeoGeo Online Collection the Best]	20	83d0a51f98481786ffbdf257fef73586f6f3c14b
+CUSTOM	SLUS_200.47	Gauntlet: Dark Legacy	16	b57d40435b64fbce39ad1ef6161f716f45524730
+CUSTOM	SLES_502.11	Gauntlet: Dark Legacy	16	b57d40435b64fbce39ad1ef6161f716f45524730
+CUSTOM	SLPM_621.25	Gauntlet: Dark Legacy	16	b57d40435b64fbce39ad1ef6161f716f45524730
+CUSTOM	SLUS_210.77	Gauntlet: Seven Sorrows	32	4abcd8f5c1eb99332a3b0a6e84fe6a2119cffa0d
+CUSTOM	SLES_536.67	Gauntlet: Seven Sorrows	32	63f8b5c4338129823463625f5c4083e0a3b4e376
+CUSTOM	SLES_536.44	Gene Troopers	28	93713863dc0ad1117f027efbca0284021c02cfba
+CUSTOM	SLUS_210.06	Ghost in the Shell: Stand Alone Complex	1928	93c4834d09a65eb469b95c488847fc512af34c26
+CUSTOM	SLUS_213.06	Ghost Rider	16	31200678e52cc1b81a1e050ab1220da3937b99be
+CUSTOM	SLES_543.17	Ghost Rider	16	31200678e52cc1b81a1e050ab1220da3937b99be
+CUSTOM	SLUS_209.93	Ghosthunter	160	07710271a97b077005395ab150ead2eb3617f7c8
+CUSTOM	SCES_521.56	Ghosthunter: Hunter on the spectres	160	67292e56c20d79f39a05a534abbbbac9e61a78aa
+CUSTOM	SLUS_201.78	Giants: Citizen Kabuto	44	b324e4e30ecf33e150f592b6b61a67bfc31df997
+CUSTOM	SLES_503.14	Giants: Citizen Kabuto	40	70b55dbf93409da8aae8ce8253ec521d55626270
+CUSTOM	SLPM_622.09	Gigantic Drive	28	09a7f2ecbf9934fadb3cdaf19424635fbad7254e
+CUSTOM	SLUS_202.94	Gitaroo Man	88	95d96a8d4db4affed8308e3ba17e8a73152e7c96
+CUSTOM	SLES_506.53	Gitaroo Man	32	c784546dc7f35ca16140b321914410bb9d445ebe
+CUSTOM	SLPM_620.62	Gitaroo Man (Trial Version)	32	f602f88e7a61717cc6c211beead36630b5f9ce6f
+CUSTOM	SLES_544.64	Global Defence Force	28	a9573c34b32e222b076eb3b3ec7e302b32ce7e09
+CUSTOM	SLUS_211.36	Graffiti Kingdom	20	1649ac89eea87471224082441971c6c46005a377
+CUSTOM	SLES_533.11	Graffiti Kingdom	20	1649ac89eea87471224082441971c6c46005a377
+CUSTOM	SCUS_971.02	Gran Turismo 3: A-Spec	92	f4cb42c10bb5614be382ce1a5725c31364f5ccef
+CUSTOM	SCUS_975.12	Gran Turismo 3: A-Spec	92	f4cb42c10bb5614be382ce1a5725c31364f5ccef
+CUSTOM	PBPX_955.02	Gran Turismo 3: A-Spec	24	152508411af4122723552ffda5ee526a5f308e0f
+CUSTOM	PBPX_955.03	Gran Turismo 3: A-Spec	92	f4cb42c10bb5614be382ce1a5725c31364f5ccef
+CUSTOM	SCPS_150.09	Gran Turismo 3: A-Spec	92	c38b951de12a76d8e6a9a03772b1583704572016
+CUSTOM	SCPS_550.07	Gran Turismo 3: A-Spec	24	152508411af4122723552ffda5ee526a5f308e0f
+CUSTOM	SCUS_972.19	Gran Turismo 3: A-Spec: Nissan 350Z Edition	24	152508411af4122723552ffda5ee526a5f308e0f
+CUSTOM	PAPX_902.08	Gran Turismo 3: A-spec: Replay Theater	24	152508411af4122723552ffda5ee526a5f308e0f
+CUSTOM	SCUS_971.15	Gran Turismo 3: A-Spec [Demo]	24	152508411af4122723552ffda5ee526a5f308e0f
+CUSTOM	SCPS_720.01	Gran Turismo 3: A-spec [Mega Hits!]	24	152508411af4122723552ffda5ee526a5f308e0f
+CUSTOM	SCUS_973.28	Gran Turismo 4	84	022e24a60d8960586c163ef9b2e04abe5a15a520
+CUSTOM	SCPS_170.01	Gran Turismo 4	84	53d41709a1951b6b0320b387b6ed9208ce099319
+CUSTOM	SCCS_600.02	Gran Turismo 4 [Review Copy]	92	b1d2cec5e4fd1dd0bd58d2b85a140b93e0b1aeb4
+CUSTOM	SCES_524.38	Gran Turismo 4: Prologue	44	e420f549f1076a34c96005fa4c9ccb51c38d1e8a
+CUSTOM	SCPS_150.55	Gran Turismo 4: Prologue	44	f3a586db4f2439228469a3622a770bee418e0fed
+CUSTOM	SCPS_193.04	Gran Turismo 4: Prologue [PlayStation 2 The Best]	24	152508411af4122723552ffda5ee526a5f308e0f
+CUSTOM	SCAJ_200.66	Gran Turismo 4: Prologue	24	152508411af4122723552ffda5ee526a5f308e0f
+CUSTOM	PBPX_955.23	Gran Turismo 4: Prologue	24	152508411af4122723552ffda5ee526a5f308e0f
+CUSTOM	PBPX_955.24	Gran Turismo 4: Prologue	24	152508411af4122723552ffda5ee526a5f308e0f
+CUSTOM	SCPS_150.10	Gran Turismo Concept 2001 Tokyo	56	8c3466b447a775f5953e223ff5e27d8db1f95d7b
+CUSTOM	SCES_508.50	Gran Turismo Concept 2002 Tokyo-Geneva	24	152508411af4122723552ffda5ee526a5f308e0f
+CUSTOM	SCES_508.58	Gran Turismo Concept 2002 Tokyo-Geneva	56	effc7029c5be0c960ca1ba496eb9233681a31a67
+CUSTOM	SCPS_559.02	Gran Turismo Concept 2002 Tokyo-Geneva	56	5e8a82e8499c9e9379fe09a955a59f2429cbe0b4
+CUSTOM	SCPS_559.03	Gran Turismo Concept 2002 Tokyo-Geneva	56	5e8a82e8499c9e9379fe09a955a59f2429cbe0b4
+CUSTOM	SCKA_200.29	Gran Turismo Concept 2002 Tokyo-Seoul [BigHits Series]	24	152508411af4122723552ffda5ee526a5f308e0f
+CUSTOM	SLPM_550.38	Grand Theft Auto: Liberty City Stories [Best Price!]	20	92c639f1abdf25c82ed3a4dfb5712ec323a2aa82
+CUSTOM	SLPM_668.51	Grand Theft Auto: Liberty City Stories	20	92c639f1abdf25c82ed3a4dfb5712ec323a2aa82
+CUSTOM	SLUS_209.46	Grand Theft Auto: San Andreas	32	1d0fa7af4924c6d8b06a5d05da0aa8ee58a7126a
+CUSTOM	SLES_525.41	Grand Theft Auto: San Andreas	32	fa26f0e2dc47f95fc945e49559a91da62878f971
+CUSTOM	SLES_529.27	Grand Theft Auto: San Andreas	32	fa26f0e2dc47f95fc945e49559a91da62878f971
+CUSTOM	SLPM_659.84	Grand Theft Auto: San Andreas	32	1d0fa7af4924c6d8b06a5d05da0aa8ee58a7126a
+CUSTOM	SLPM_667.90	Grand Theft Auto: Vice City [Best Price]	20	92c639f1abdf25c82ed3a4dfb5712ec323a2aa82
+CUSTOM	SLPM_551.35	Grand Theft Auto: Vice City Stories [Best Price!]	20	92c639f1abdf25c82ed3a4dfb5712ec323a2aa82
+CUSTOM	SLPM_669.17	Grand Theft Auto: Vice City Stories	20	92c639f1abdf25c82ed3a4dfb5712ec323a2aa82
+CUSTOM	SLUS_205.52	Grand Theft Auto: Vice City	188	0fc1403f101937f0bc550bfe22d2efccb1a0e464
+CUSTOM	SLES_510.61	Grand Theft Auto: Vice City	20	92c639f1abdf25c82ed3a4dfb5712ec323a2aa82
+CUSTOM	SLES_513.16	Grand Theft Auto: Vice City	20	92c639f1abdf25c82ed3a4dfb5712ec323a2aa82
+CUSTOM	SLES_515.95	Grand Theft Auto: Vice City	20	92c639f1abdf25c82ed3a4dfb5712ec323a2aa82
+CUSTOM	SLPM_660.34	Grand Theft Auto: Vice City	20	92c639f1abdf25c82ed3a4dfb5712ec323a2aa82
+CUSTOM	SLPM_654.88	Grand Theft Auto: Vice City	20	92c639f1abdf25c82ed3a4dfb5712ec323a2aa82
+CUSTOM	SLUS_200.62	Grand Theft Auto III	504	8a698d0da4960c9f91af2aa6c2f1d0227f71e337
+CUSTOM	SLES_503.30	Grand Theft Auto III	36	234f7a03890c467018f6b3aab3913af848544c43
+CUSTOM	SLES_507.93	Grand Theft Auto III	36	0615ac933b3dcb21c597b89c9103fe6331712005
+CUSTOM	SLPM_552.93	Grand Theft Auto III	44	c2efb15c8c10c3a7d5cfd08f20a9673750347bf5
+CUSTOM	SLPM_650.81	Grandia II	334	6bfbcdca018ce040d0de8374cb6d8a38ea07cc73
+CUSTOM	SLES_548.97	GRIMgRiMoiRe	20	e74fc17ce5075f1b063d26f17fae940f9724de01
+CUSTOM	SLPS_257.71	GRIMgRiMoiRe	20	e74fc17ce5075f1b063d26f17fae940f9724de01
+CUSTOM	SLPS_258.84	GRIMgRiMoiRe [The Best Price]	20	e74fc17ce5075f1b063d26f17fae940f9724de01
+CUSTOM	SLUS_215.71	Growlanser Heritage of War	64	7cb5cf6a8d918a6686348fda6c47c75460359e9f
+CUSTOM	SLUS_216.72	Guitar Hero III: Legends of Rock	92	c77fbac2984dbd404ce10d3e9bb562062422eeb6
+CUSTOM	SLUS_211.39	Gun	92	a21b5a2e8380c8de0f1b0cba53881eac5790c6d9
+CUSTOM	SLES_535.23	Gun	92	45d28531e476c66b008229bfe88e92862437443a
+CUSTOM	SLPS_200.50	Happy! Happy!! Boarders in Hokkaido	40	2c144c7cb0e9f8799a60ec0890a53b6cdb149242
+CUSTOM	SLUS_207.69	Harry Potter: Quidditch World Cup	180	a5d4dbff4177e771d82f70c3a5643b2b50cad353
+CUSTOM	SLES_517.87	Harry Potter: Quidditch World Cup	180	ff79eeb04ca588af3768cd6de753c68aff964164
+CUSTOM	SLPM_624.08	Harry Potter: Quidditch World Cup	180	9f67f4c2523275f17aa47bdae3ff40e114e24fb8
+CUSTOM	SLUS_205.76	Harry Potter and the Chamber of Secrets	56	b321f3455f50c7e7977f95d9d26fc48699649ae8
+CUSTOM	SLES_511.92	Harry Potter and the Chamber of Secrets	56	b321f3455f50c7e7977f95d9d26fc48699649ae8
+CUSTOM	SLES_511.93	Harry Potter and the Chamber of Secrets	56	b321f3455f50c7e7977f95d9d26fc48699649ae8
+CUSTOM	SLES_511.94	Harry Potter and the Chamber of Secrets	56	b321f3455f50c7e7977f95d9d26fc48699649ae8
+CUSTOM	SLES_511.95	Harry Potter and the Chamber of Secrets	56	b321f3455f50c7e7977f95d9d26fc48699649ae8
+CUSTOM	SLES_511.96	Harry Potter and the Chamber of Secrets	56	b321f3455f50c7e7977f95d9d26fc48699649ae8
+CUSTOM	SLES_512.14	Harry Potter and the Chamber of Secrets	56	b321f3455f50c7e7977f95d9d26fc48699649ae8
+CUSTOM	SLES_512.15	Harry Potter and the Chamber of Secrets	56	b321f3455f50c7e7977f95d9d26fc48699649ae8
+CUSTOM	SLES_512.16	Harry Potter and the Chamber of Secrets	56	b321f3455f50c7e7977f95d9d26fc48699649ae8
+CUSTOM	SLES_512.17	Harry Potter and the Chamber of Secrets	56	b321f3455f50c7e7977f95d9d26fc48699649ae8
+CUSTOM	SLES_512.18	Harry Potter and the Chamber of Secrets	56	b321f3455f50c7e7977f95d9d26fc48699649ae8
+CUSTOM	SLES_512.19	Harry Potter and the Chamber of Secrets	56	b321f3455f50c7e7977f95d9d26fc48699649ae8
+CUSTOM	SLPM_625.13	Harry Potter and the Chamber of Secrets [EA Best Hits]	20	ab79d65cffed46271cac4c6f5e8434e724efd252
+CUSTOM	SLPM_622.41	Harry Potter and the Chamber of Secrets / 哈利波特：消失的密室	56	65b6792015561580bcad0af83bea70ac12f2db0f
+CUSTOM	SLUS_213.25	Harry Potter and the Goblet of Fire	32	24dc417b685e1c349500ee55e13746b3a168ff49
+CUSTOM	SLES_537.26	Harry Potter and the Goblet of Fire	32	24dc417b685e1c349500ee55e13746b3a168ff49
+CUSTOM	SLES_537.27	Harry Potter and the Goblet of Fire	32	24dc417b685e1c349500ee55e13746b3a168ff49
+CUSTOM	SLES_537.28	Harry Potter and the Goblet of Fire	32	24dc417b685e1c349500ee55e13746b3a168ff49
+CUSTOM	SLUS_218.08	Harry Potter and the Half-Blood Prince	120	da7db12c49eb6fe96fd3da823792ea54626de357
+CUSTOM	SLES_552.48	Harry Potter and the Half-Blood Prince	120	da7db12c49eb6fe96fd3da823792ea54626de357
+CUSTOM	SLES_552.49	Harry Potter and the Half-Blood Prince	120	da7db12c49eb6fe96fd3da823792ea54626de357
+CUSTOM	SLUS_216.19	Harry Potter and the Order of the Phoenix	60	0049703960dcc52d899076754ea6cdf9f2bc0902
+CUSTOM	SLKA_252.71	Harry Potter and the Order of the Phoenix	60	0049703960dcc52d899076754ea6cdf9f2bc0902
+CUSTOM	SLES_547.78	Harry Potter and the Order of the Phoenix	60	e477d6419f2ee768ab82ca725ef35e56dc3551c3
+CUSTOM	SLES_547.79	Harry Potter and the Order of the Phoenix	60	e477d6419f2ee768ab82ca725ef35e56dc3551c3
+CUSTOM	SLUS_209.26	Harry Potter and The Prisoner of Azkaban	52	79521eaf76eb9141bb45fb23b296febd74818b1f
+CUSTOM	SLES_524.40	Harry Potter and the Prisoner of Azkaban	52	79521eaf76eb9141bb45fb23b296febd74818b1f
+CUSTOM	SLPM_656.12	Harry Potter and The Prisoner of Azkaban	52	969fec962785e609f16554a1200c6c54f4fc4c87
+CUSTOM	SLES_525.27	Harry Potter og Fangen fra Azkaban	52	79521eaf76eb9141bb45fb23b296febd74818b1f
+CUSTOM	SLPM_668.86	Harry Potter to Fushichou no Kishidan	60	5d35a3d86358611a44ad3db0042c686651558181
+CUSTOM	SLPS_202.34	Harry Potter to Himitsu no Heya / ハリー・ポッターと秘密の部屋	56	679408b26bd4d6f793606e716ecfbcdc915d11cc
+CUSTOM	SLUS_210.75	Haunting Ground	272	e8fffc0c1bc29f76d60b43b018b9ecdfbe99c6ed
+CUSTOM	SLES_528.77	Haunting Ground	292	99fd83573f2aca6cf59f7ae6bccab0f2d39ece83
+CUSTOM	SLUS_204.16	Headhunter	16	1a97d276ee350454e3c415356fa4b3ed4904d844
+CUSTOM	SCES_505.00	Headhunter	16	1a97d276ee350454e3c415356fa4b3ed4904d844
+CUSTOM	SLES_518.65	Heartbeat Boxing	52	941ecea0899e361941cf4067fb8a297e06d1fc44
+CUSTOM	SCUS_971.30	Hot Shots Golf 3	52	2e177a111d13794053afccefabf3634d1492e30b
+CUSTOM	SCUS_976.10	Hot Shots Tennis	44	be5480ec78727cf5cbee61d6a7b0a3378c558f14
+CUSTOM	SLUS_216.28	Hot Wheels: Beat That!	24	6a7c40662a9e079f6a723d96970542d744e59162
+CUSTOM	SLES_549.71	Hot Wheels: Beat That!	24	6a7c40662a9e079f6a723d96970542d744e59162
+CUSTOM	SLUS_207.37	Hot Wheels: World Race	36	793dc7f8980fee542d3f7a1cbdb227aaf17d6ae7
+CUSTOM	SLES_518.79	Hot Wheels: World Race	36	3d052cbda88ef32425f3f765e1ede6848be625e5
+CUSTOM	SLUS_205.11	Hunter: The Reckoning: Wayward	16	3d71f262aaaeabe65ee0305904a07abf702d0516
+CUSTOM	SLUS_290.59	Hunter: The Reckoning: Wayward [Demo]	16	3d71f262aaaeabe65ee0305904a07abf702d0516
+CUSTOM	SLPM_663.01	Ibara	16	b45abebe908b0e068958e319576753bd10511dbb
+CUSTOM	TCPS_101.31	Ibara	16	b45abebe908b0e068958e319576753bd10511dbb
+CUSTOM	SLUS_213.07	Ice Age 2: The Meltdown	120	4ba3decb5ffb384f7b6b75a05d254ca385bf2f5f
+CUSTOM	SCUS_971.13	Ico	76	c117319233cfa529ac592fd53fa6942f60e5dbf3
+CUSTOM	SCES_507.60	Ico	76	2926c5292e6b230e062a2d92d977aad99ba2e7c8
+CUSTOM	SCKA_200.28	Ico	76	f8871210d4d000fe7f8586561d77a52f26261f83
+CUSTOM	SCPS_110.03	Ico	76	60ccf0e3cb28c6f6dd328936f49e49a09d856f13
+CUSTOM	SCPS_191.03	Ico	76	c59878e77f3c1beb8978be59d1da95faf98f7926
+CUSTOM	SCPS_550.01	Ico	76	8268a9915c0e0b2c89f864c4867350a9488ba8b3
+CUSTOM	SCCS_400.05	Ico	100	a94dfa88458b2280b8c37c34d4b56f8de8faa3b9
+CUSTOM	SLES_509.14	International Cue Club	64	990a0ef4546cb8907d5df8f1debddb7b2d7a7b2d
+CUSTOM	SLES_500.36	International Track & Field	100	371b38761cd8c43983fc4c0c15530edb60faa6c0
+CUSTOM	SLUS_209.13	Inuyasha: The Secret of The Cursed Mask	16	5a843b9da1e2f0bbc521de9cee03e223c9c908cb
+CUSTOM	SLKA_250.60	I.Q Remix+: Intelligent Qube	12	1749e6284c96ad10a6e5d17fb947b207cc109984
+CUSTOM	SLES_534.01	Iron Sea	44	79b2e4a48970ae60bc1a1c2adc53a0b4925fe095
+CUSTOM	SCES_524.12	Jackie Chan Adventures	28	7b522263fb141ee8d8ef532705552e5fdbe6985e
+CUSTOM	SCUS_971.24	Jak and Daxter: The Precursor Legacy	124	6fe4e3ce587e538a8138e87ffb06ada0170ce708
+CUSTOM	SCUS_972.65	Jak II	32	3ace9d7c64b144ba3981966839b8e1081bd213e5
+CUSTOM	SCUS_973.30	Jak 3	32	7693af67c55e6f177386a6db21ce17a9cfa13b50
+CUSTOM	SCUS_974.29	Jak X: Combat Racing (v1.00)	44	62ced419c08786297cf63285c6787c0dcd67f1f3
+CUSTOM	SCUS_975.74	Jak X: Combat Racing (v2.00)	32	2a5db9b57cef6bae79af7cac6e17418e724e13d8
+CUSTOM	SLUS_203.09	Jade Cocoon 2	112	fbf61ae1cdd859f04a51307d9e39b6fb682bf358
+CUSTOM	SLUS_202.65	James Bond 007: Agent Under Fire	24	d5d3f480e501772865f3174a87ba15ee286d5412
+CUSTOM	SLES_505.39	James Bond 007: Agent Under Fire	24	d5d3f480e501772865f3174a87ba15ee286d5412
+CUSTOM	SLPM_675.05	James Bond 007: Agent Under Fire / ００７ 에이전트 언더 파이어	24	d5d3f480e501772865f3174a87ba15ee286d5412
+CUSTOM	SLUS_207.51	James Bond 007: Everything or Nothing	24	d5d3f480e501772865f3174a87ba15ee286d5412
+CUSTOM	SLUS_290.95	James Bond 007: Everything or Nothing [Demo]	24	d5d3f480e501772865f3174a87ba15ee286d5412
+CUSTOM	SLES_520.05	James Bond 007: Everything or Nothing	24	d5d3f480e501772865f3174a87ba15ee286d5412
+CUSTOM	SLES_520.46	James Bond 007: Everything or Nothing	24	d5d3f480e501772865f3174a87ba15ee286d5412
+CUSTOM	SLPM_654.46	James Bond 007: Everything or Nothing / ００７ エブリシング オア ナッシング	24	d5d3f480e501772865f3174a87ba15ee286d5412
+CUSTOM	SLKA_251.29	James Bond 007: Everything or Nothing	24	d5d3f480e501772865f3174a87ba15ee286d5412
+CUSTOM	SLPM_666.15	James Bond 007: Everything or Nothing & Nightfire [EA Best Hits]	24	d5d3f480e501772865f3174a87ba15ee286d5412
+CUSTOM	SLPM_657.25	James Bond 007: Everything or Nothing [EA Best Hits]	24	d5d3f480e501772865f3174a87ba15ee286d5412
+CUSTOM	SLUS_212.82	James Bond 007: From Russia With Love	24	d5d3f480e501772865f3174a87ba15ee286d5412
+CUSTOM	SLES_535.53	James Bond 007: From Russia With Love	24	d5d3f480e501772865f3174a87ba15ee286d5412
+CUSTOM	SLUS_291.68	James Bond 007: From Russia with Love [Demo]	24	d5d3f480e501772865f3174a87ba15ee286d5412
+CUSTOM	SLUS_291.67	James Bond 007: From Russia with Love, Need for Speed: Most Wanted, SSX World Tour [Demo]	28	0c91ce3379b8c660cd33508234a7f5094e2765ed
+CUSTOM	SLED_536.73	James Bond 007: From Russia with Love	24	d5d3f480e501772865f3174a87ba15ee286d5412
+CUSTOM	SLPM_663.22	James Bond 007: From Russia With Love / 007 ロシアより愛をこめて	24	d5d3f480e501772865f3174a87ba15ee286d5412
+CUSTOM	SLPM_655.38	James Bond 007: Nightfire [EA Best Hits]	24	d5d3f480e501772865f3174a87ba15ee286d5412
+CUSTOM	SLUS_205.79	James Bond 007: Nightfire	24	d5d3f480e501772865f3174a87ba15ee286d5412
+CUSTOM	SLES_512.58	James Bond 007: Nightfire	24	d5d3f480e501772865f3174a87ba15ee286d5412
+CUSTOM	SLES_512.60	James Bond 007: Nightfire	24	d5d3f480e501772865f3174a87ba15ee286d5412
+CUSTOM	SLPS_252.03	James Bond 007: Nightfire / ００７ ～ナイトファイア～	24	d5d3f480e501772865f3174a87ba15ee286d5412
+CUSTOM	SLKA_250.04	James Bond 007: Nightfire	24	d5d3f480e501772865f3174a87ba15ee286d5412
+CUSTOM	SLUS_210.62	Jaws Unleashed	16	7a8a871b4fd85ff02616e60196ce631948fed705
+CUSTOM	SLES_541.70	Jaws Unleashed	16	7a8a871b4fd85ff02616e60196ce631948fed705
+CUSTOM	SCED_522.61	Jet Li: Rise to Honour	20	1649ac89eea87471224082441971c6c46005a377
+CUSTOM	SLPM_664.95	Joshikousei Game's High!	32	21ceeaa8d7cf21096cca67cd3060a39b93b75a5f
+CUSTOM	GUST_000.01	Judie no Atelier: Gramnad no Renkinjutsushi [Premium Box]	16	a73397a9468d5db166d9fdda225fccf091ba7053
+CUSTOM	SLPM_653.59	Judie no Atelier: Gramnad no Renkinjutsushi	16	a73397a9468d5db166d9fdda225fccf091ba7053
+CUSTOM	SLUS_213.04	Justice League Heroes	60	2c5255ea6891929ba041f7ab7b2ca43f8ac88a96
+CUSTOM	SLES_544.23	Justice League Heroes	60	269b8e23581364507a5196f4a60bd46c85277206
+CUSTOM	SLPS_252.95	Kaena	352	85eaaccb9720705db766a01bebaebd12fb3706db
+CUSTOM	SLPS_250.33	Kaze no Klonoa 2: Sekai ga Nozonda Wasuremono (風のクロノア2 世界が望んだ忘れもの)	80	048bf81b03b74ec1bcd18521af383fc28d0b06ad
+CUSTOM	SLPS_732.65	Kagero II: Dark Illusion [PlayStation 2 the Best Reprint]	20	25729534a00ff3dc14595fc5a13c014255d59c6a
+CUSTOM	SCAJ_201.33	Kagero II: Dark Illusion	20	25729534a00ff3dc14595fc5a13c014255d59c6a
+CUSTOM	SLPS_732.48	Kagero II: Dark Illusion / Trapt / 影牢Ⅱ －Ｄａｒｋ ｉｌｌｕｓｉｏｎ－	20	25729534a00ff3dc14595fc5a13c014255d59c6a
+CUSTOM	SLPS_254.45	Kagero II: Dark Illusion / Trapt / 影牢ＩＩ －Ｄａｒｋ ｉｌｌｕｓｉｏｎ－	20	25729534a00ff3dc14595fc5a13c014255d59c6a
+CUSTOM	SLUS_200.21	Kengo: Master of Bushido	84	e8cf29e5ce91f8fa6cad2a91506279df521bfe27
+CUSTOM	SLES_501.14	Kengo: Master of Bushido	84	a29d5d5fea4ed3de7ef290f3493a8669ea17d24e
+CUSTOM	SLPM_742.20	Kengo 3 [PlayStation 2 The Best]	24	9cd50746d33c2bf1448a3a854d472613a76929fe
+CUSTOM	SLKA_251.99	Kengo 3	24	9cd50746d33c2bf1448a3a854d472613a76929fe
+CUSTOM	SLAJ_250.49	Kengo 3	24	9cd50746d33c2bf1448a3a854d472613a76929fe
+CUSTOM	SLUS_207.06	Kill Switch	16	1a97d276ee350454e3c415356fa4b3ed4904d844
+CUSTOM	SLES_521.24	Kill Switch	16	1a97d276ee350454e3c415356fa4b3ed4904d844
+CUSTOM	SCUS_971.32	Kinetica	16	1a97d276ee350454e3c415356fa4b3ed4904d844
+CUSTOM	SCUS_971.61	Kinetica [Demo]	16	1a97d276ee350454e3c415356fa4b3ed4904d844
+CUSTOM	SLUS_203.70	Kingdom Hearts	16	082f98316c52e595cdc5ad40407410d2acd1ee61
+CUSTOM	SCES_509.67	Kingdom Hearts	16	082f98316c52e595cdc5ad40407410d2acd1ee61
+CUSTOM	SCES_509.68	Kingdom Hearts	16	082f98316c52e595cdc5ad40407410d2acd1ee61
+CUSTOM	SCES_509.69	Kingdom Hearts	16	082f98316c52e595cdc5ad40407410d2acd1ee61
+CUSTOM	SCES_509.70	Kingdom Hearts	16	082f98316c52e595cdc5ad40407410d2acd1ee61
+CUSTOM	SCES_509.71	Kingdom Hearts	16	082f98316c52e595cdc5ad40407410d2acd1ee61
+CUSTOM	SCED_513.14	Kingdom Hearts	16	082f98316c52e595cdc5ad40407410d2acd1ee61
+CUSTOM	SLPS_251.05	Kingdom Hearts / キングダム ハーツ	16	082f98316c52e595cdc5ad40407410d2acd1ee61
+CUSTOM	SLPS_251.97	Kingdom Hearts: Final Mix [Limited Edition]	16	082f98316c52e595cdc5ad40407410d2acd1ee61
+CUSTOM	SCAJ_201.49	Kingdom Hearts: Final Mix [Ultimate Hits]	16	082f98316c52e595cdc5ad40407410d2acd1ee61
+CUSTOM	SLPM_661.23	Kingdom Hearts: Final Mix [Ultimate Hits]	16	082f98316c52e595cdc5ad40407410d2acd1ee61
+CUSTOM	SLAJ_250.04	Kingdom Hearts: Final Mix	16	082f98316c52e595cdc5ad40407410d2acd1ee61
+CUSTOM	SCAJ_250.04	Kingdom Hearts: Final Mix	16	082f98316c52e595cdc5ad40407410d2acd1ee61
+CUSTOM	SLPS_251.98	Kingdom Hearts: Final Mix / キングダムハーツ ファイナルミックス	16	082f98316c52e595cdc5ad40407410d2acd1ee61
+CUSTOM	SLUS_210.05	Kingdom Hearts II	28	25133aa5ff3043f2f8a086f1f1972533803ba3e2
+CUSTOM	SLES_541.14	Kingdom Hearts II	28	ba64c94c13ab160a3da7974bbe2ffe891a5ec0d4
+CUSTOM	SLPM_662.33	Kingdom Hearts II / キングダム ハーツⅡ	28	daf6ade5c1437020c55c91957a61f118fc9477c1
+CUSTOM	SLPM_666.75	Kingdom Hearts II: Final Mix / キングダムハーツＩＩファイナルミックス	28	ab831d1af8dd0979c69b1635002116bf518ff838
+CUSTOM	SLUS_203.18	King's Field: The Ancient City	36	64acdd0ede392a2a8c95ac0e61eed9f288866b29
+CUSTOM	SLES_509.20	King's Field IV	36	6f4c1746298249405774a1fe8350a62bd76148ef
+CUSTOM	SLUS_201.51	Klonoa 2: Lunatea's Veil	80	f3d8ce31ddd4eb7e782cfcd0bd2a9769758064fe
+CUSTOM	SCES_503.54	Klonoa 2: Lunatea's Veil	120	58d6f5f1ccf651a672178b06aa73656615d9300c
+CUSTOM	SLUS_201.50	Knockout Kings 2001	72	7eb9378e97c5d427dfbaff1e6809f9af9d9b517c
+CUSTOM	SLES_501.28	Knockout Kings 2001	72	123e16f94b3fc3e9255bd996b7666c60816ca0ab
+CUSTOM	SLES_501.29	Knockout Kings 2001	72	6fbcbdd9fdcaaafb6ba88ae2b59ce8bf4ac42b56
+CUSTOM	SLES_501.30	Knockout Kings 2001	72	f4d3445c4b39e29528a2a61e4aaecd8957f0e236
+CUSTOM	SLPS_200.95	Knockout Kings 2001	72	b9a4657f65acc197e64c3551461d0201914450f1
+CUSTOM	SLUS_203.69	Knockout Kings 2002	56	5aa572185bed61269bd1dc3eef0e71a71c573c62
+CUSTOM	SLES_507.27	Knockout Kings 2002	56	2b4ee2061c8d9690cb7e226510874050e0aa984c
+CUSTOM	SLES_508.02	Knockout Kings 2002	56	580be83a389d81266a8f16ce2ba97a2d886ef829
+CUSTOM	SLES_508.03	Knockout Kings 2002	56	c1cfe10eeed9664a786d26f98ca243ed51397f78
+CUSTOM	SLPS_201.91	Knockout Kings 2002	52	66193ae8d55b1986d790a70da4f177d3e49760e6
+CUSTOM	SLPM_665.82	Kohitsuji Hokaku Keakaku! Sweet Boys Life / 仔羊捕獲ケーカク! スイートボーイズライフ	32	26c6cb7a76a126c0634493c1c5eb0c8bcf311f07
+CUSTOM	SLPS_254.40	Konjiki no Gashbell!! Gekitou! Saikyou no Mamono-tachi	28	554b31776ee8fe49b996944c90d92ed463e3ddc9
+CUSTOM	SLUS_210.07	Kuon	16	600d3d56f7a005ef4ce236871206cc884f7c10a0
+CUSTOM	SLES_534.11	Kuon	16	600d3d56f7a005ef4ce236871206cc884f7c10a0
+CUSTOM	SLPS_253.29	Kuon / 九怨	16	600d3d56f7a005ef4ce236871206cc884f7c10a0
+CUSTOM	SLPM_551.91	L2 Love X Loop	32	a9142d054ed5547e58bdcc8a304b5e43f66ee4a5
+CUSTOM	SLUS_215.55	Lara Croft Tomb Raider: Anniversary	32	0077a3370739e07eb3e221752f2176124910fad1
+CUSTOM	SLUS_212.03	Lara Croft Tomb Raider: Legends	32	99c9166f4b281b61fc8b82fe4e5dc357b12c3108
+CUSTOM	SLES_539.08	Lara Croft Tomb Raider: Legends	32	839a30a8c17e4e30155db2b38ba54752b8e4ba2f
+CUSTOM	SLUS_204.67	Lara Croft Tomb Raider: The Angel of Darkness	60	581493d4ba5c4643ea0192e8212630a0c42c3f8d
+CUSTOM	SLES_508.41	Largo Winch: Empire Under Threat	72	c80d00337fa772d63044e19184faf96650f16db4
+CUSTOM	SLES_510.93	Largo Winch: Empire Under Threat	72	7dd10a8a5772e85e96c2b45e6b961ed5259fb078
+CUSTOM	SLUS_207.73	Legacy of Kain: Defiance	32	7443840008dd914d2d872e0028eb3bbc748fed19
+CUSTOM	SLES_521.50	Legacy of Kain: Defiance	42	50d3edaccba7fdd7eae2f410d33a15b12f1ca696
+CUSTOM	SLUS_217.59	LEGO Indiana Jones: The Original Adventures	64	c74a511a5ff479e04ffbee5dd8ee309207fd2492
+CUSTOM	SLES_551.33	LEGO Indiana Jones: The Original Adventures	64	c74a511a5ff479e04ffbee5dd8ee309207fd2492
+CUSTOM	SLUS_207.35	Lethal Skies II	28	0878a58ca757e32bc9fef98d48b0fe4ee908b34f
+CUSTOM	GUST_000.05	Lilie no Atelier Plus: Salberg no Renkinjutsushi 3 [Limited Edition]	16	a73397a9468d5db166d9fdda225fccf091ba7053
+CUSTOM	SLUS_203.76	Mad Maestro!	16	1a97d276ee350454e3c415356fa4b3ed4904d844
+CUSTOM	SLES_507.70	Mad Maestro!	16	1a97d276ee350454e3c415356fa4b3ed4904d844
+CUSTOM	SLPM_662.04	Madden NFL '06	32	62aee1203c6938bb78075602b3ef4197c55ce9a3
+CUSTOM	SLUS_200.93	Madden NFL 2001	16	c6a2a39ccb8dc11ca460f13e836944704d091130
+CUSTOM	SLES_500.21	Madden NFL 2001	16	c6a2a39ccb8dc11ca460f13e836944704d091130
+CUSTOM	SLPS_200.65	Madden NFL 2001 Super Bowl	16	c6a2a39ccb8dc11ca460f13e836944704d091130
+CUSTOM	SLUS_206.71	Mafia	120	c842f59dcd82f1a76a89023e331fe21dc7ea1b06
+CUSTOM	SLES_522.78	Mafia	120	c842f59dcd82f1a76a89023e331fe21dc7ea1b06
+CUSTOM	SLES_522.79	Mafia	120	3d00e15eeb24047b1ea9c7560d19369effc70c9c
+CUSTOM	SLES_522.80	Mafia	120	7973d33cb3b11e3aef8ec33f29315d9134700442
+CUSTOM	SLES_522.81	Mafia	120	a83b8872f4667b83f9700aa9806ff2e7dd9aa690
+CUSTOM	SLES_522.82	Mafia	120	571fbad1166dee2307ad9890eb42ee4210be2799
+CUSTOM	SLUS_205.93	Magic Pengel: The Quest for Color	20	86c15223503a6c37b9e603cf651a2b5db40dad6b
+CUSTOM	SLUS_210.35	Major League Baseball 2K5	16	1a97d276ee350454e3c415356fa4b3ed4904d844
+CUSTOM	SLUS_213.24	Major League Baseball 2K5 [World Series Edition]	16	1a97d276ee350454e3c415356fa4b3ed4904d844
+CUSTOM	SLES_510.58	Maken Shao	44	da2d4683f0cfd8f456db4a14cbf2efa83d2657a6
+CUSTOM	SLPS_250.43	Maken Shao	44	da2d4683f0cfd8f456db4a14cbf2efa83d2657a6
+CUSTOM	SLUS_203.58	Malice	28	5447113d8ab1a0d04ec2d0d7e6b49c8460d54302
+CUSTOM	SLES_524.13	Malice	28	689f8d006dff45364034992166af6558bcd10f35
+CUSTOM	SLUS_217.35	Mana Khemia: Alchemists of Al-Revis	24	420f360ca3f52c0e2237760c0a07687dab1aeabf
+CUSTOM	SLES_554.43	Mana Khemia: Alchemists of Al-Revis	24	420f360ca3f52c0e2237760c0a07687dab1aeabf
+CUSTOM	SLUS_218.90	Mana Khemia 2: Fall of Alchemy	24	420f360ca3f52c0e2237760c0a07687dab1aeabf
+CUSTOM	GUST_000.10	Mana Khemia 2: Ochita Gakuen to Renkinjutsushi Tachi [Premium Box]	24	420f360ca3f52c0e2237760c0a07687dab1aeabf
+CUSTOM	SLPM_550.05	Mana Khemia 2: Ochita Gakuen to Renkinjutsushi Tachi	24	420f360ca3f52c0e2237760c0a07687dab1aeabf
+CUSTOM	SLUS_216.13	Manhunt 2	52	8612ea438f57947d11749d3b01b0f950898a7ef3
+CUSTOM	SLES_548.19	Manhunt 2	52	942977c024424da1b3e4c29e0d82a2d522d320ed
+CUSTOM	SLUS_213.74	Marvel: Ultimate Alliance	16	74b39535ca4393eb39f4390b1ee98dbe9c171c83
+CUSTOM	SLES_541.23	Marvel: Ultimate Alliance	16	74b39535ca4393eb39f4390b1ee98dbe9c171c83
+CUSTOM	SLUS_208.14	Max Payne 2	36	60234f53e4daeaf1083fb20d7894aa9f8a22b425
+CUSTOM	SLES_516.22	Maxxed Out Racing	52	dbb1029044ce02b28edc5ebcc4cf743d3530134e
+CUSTOM	SLES_545.45	Maxxed Out Racing: Nitro	44	79b2e4a48970ae60bc1a1c2adc53a0b4925fe095
+CUSTOM	SCPM_851.01	McDonald's Original Happy Disc / マクドナルドオリジナル ハッピーディスク	52	78237d03ba7201ef9d31a3361c047ef840c01798
+CUSTOM	SLUS_211.99	Medal of Honor: European Assault	28	fbe7937dcbc282129ba0550aff322ed6f2f37731
+CUSTOM	SLES_533.33	Medal of Honor: European Assault	28	fbe7937dcbc282129ba0550aff322ed6f2f37731
+CUSTOM	SLES_533.34	Medal of Honor: European Assault	28	fbe7937dcbc282129ba0550aff322ed6f2f37731
+CUSTOM	SLES_533.35	Medal of Honor: European Assault	28	fbe7937dcbc282129ba0550aff322ed6f2f37731
+CUSTOM	SLES_533.36	Medal of Honor: European Assault	28	fbe7937dcbc282129ba0550aff322ed6f2f37731
+CUSTOM	SLPM_665.14	Medal of Honor: European Assault [EA Best Hits]	28	fbe7937dcbc282129ba0550aff322ed6f2f37731
+CUSTOM	SLKA_252.43	Medal of Honor: European Assault	28	fbe7937dcbc282129ba0550aff322ed6f2f37731
+CUSTOM	SLPM_660.79	Medal of Honor: European Assault	28	fbe7937dcbc282129ba0550aff322ed6f2f37731
+CUSTOM	SLPM_550.37	Medal of Honor: Europa Kyoushuu [EA:SY! 1980]	28	fbe7937dcbc282129ba0550aff322ed6f2f37731
+CUSTOM	SLUS_209.60	Mega Man X8	56	07579b94bf8589af3a9179986cc041a4278a361e
+CUSTOM	SLES_529.88	Mega Man X8	56	b0944de76dd46b7fc3b0029e92f7f1b3ef094ff8
+CUSTOM	SLPM_551.84	Melty Blood: Actress Again	76	8dd20a26bd69c6eeeac4ec72587f82332f2e771e
+CUSTOM	SLPM_664.38	Melty Blood: Act Cadenza	76	01dbe05477c66f42b355ec5974606c2b8fbfa6bc
+CUSTOM	SLUS_205.43	Metal Gear Solid 2: Sons of Liberty	24	152508411af4122723552ffda5ee526a5f308e0f
+CUSTOM	SLPM_667.92	Metal Gear Solid 2: Sons of Liberty [20th Anniversary Edition]	24	152508411af4122723552ffda5ee526a5f308e0f
+CUSTOM	ULKS_254.71	Metal Gear Solid 2: Sons of Liberty [Big Hit Series]	24	152508411af4122723552ffda5ee526a5f308e0f
+CUSTOM	SLED_501.17	Metal Gear Solid 2: Sons of Liberty [Demo] [Zone of the Enders Bonus Disc]	24	152508411af4122723552ffda5ee526a5f308e0f
+CUSTOM	SLUS_290.03	Metal Gear Solid 2: Sons of Liberty [Demo]	24	152508411af4122723552ffda5ee526a5f308e0f
+CUSTOM	SLPM_742.56	Metal Gear Solid 2: Sons of Liberty [PlayStation 2 the Best]	24	152508411af4122723552ffda5ee526a5f308e0f
+CUSTOM	SLPM_742.55	Metal Gear Solid 2: Sons of Liberty [PlayStation 2 the Best]	24	152508411af4122723552ffda5ee526a5f308e0f
+CUSTOM	SLPM_650.77	Metal Gear Solid 2: Sons of Liberty [Premium Package]	24	152508411af4122723552ffda5ee526a5f308e0f
+CUSTOM	SLPM_685.03	Metal Gear Solid 2: Sons of Liberty [Shareholder Edition]	24	152508411af4122723552ffda5ee526a5f308e0f
+CUSTOM	SLPM_620.43	Metal Gear Solid 2: Sons of Liberty [Trial Version]	24	152508411af4122723552ffda5ee526a5f308e0f
+CUSTOM	SLPM_670.08	Metal Gear Solid 2: Substance [Konami Dendou Collection]	24	152508411af4122723552ffda5ee526a5f308e0f
+CUSTOM	SLPM_749.01	Metal Gear Solid 2: Substance [PlayStation 2 the Best]	24	152508411af4122723552ffda5ee526a5f308e0f
+CUSTOM	SLPS_254.28	Metal Slug 3 [SNK Best Collection]	36	dfe7f11fcbcf08f2a5c87db75cd3fc780820d58d
+CUSTOM	SLKA_250.49	Metal Slug 3	36	dfe7f11fcbcf08f2a5c87db75cd3fc780820d58d
+CUSTOM	SCAJ_200.21	Metal Slug 3	36	dfe7f11fcbcf08f2a5c87db75cd3fc780820d58d
+CUSTOM	SLES_525.99	Metal Slug 3	36	dfe7f11fcbcf08f2a5c87db75cd3fc780820d58d
+CUSTOM	SLES_528.53	Miami Vice	16	74b39535ca4393eb39f4390b1ee98dbe9c171c83
+CUSTOM	SLES_500.54	Midnight Club	16	1a97d276ee350454e3c415356fa4b3ed4904d844
+CUSTOM	SLES_500.71	Midnight Club: Street Racing	16	1a97d276ee350454e3c415356fa4b3ed4904d844
+CUSTOM	SLPS_200.68	Midnight Club: Street Racing	16	1a97d276ee350454e3c415356fa4b3ed4904d844
+CUSTOM	SLUS_200.63	Midnight Club: Street Racing	16	1a97d276ee350454e3c415356fa4b3ed4904d844
+CUSTOM	SLES_510.54	Midnight Club 2	16	1a97d276ee350454e3c415356fa4b3ed4904d844
+CUSTOM	SLUS_202.09	Midnight Club II	16	1a97d276ee350454e3c415356fa4b3ed4904d844
+CUSTOM	SLUS_210.29	Midnight Club 3: DUB Edition	16	1a97d276ee350454e3c415356fa4b3ed4904d844
+CUSTOM	SLES_529.42	Midnight Club 3: DUB Edition	16	1a97d276ee350454e3c415356fa4b3ed4904d844
+CUSTOM	SLUS_213.55	Midnight Club 3: DUB Edition Remix	16	1a97d276ee350454e3c415356fa4b3ed4904d844
+CUSTOM	SLES_537.17	Midnight Club 3: DUB Edition Remix	16	1a97d276ee350454e3c415356fa4b3ed4904d844
+CUSTOM	SLUS_203.45	Mike Tyson Heavyweight Boxing	248	9438e3140e625351a383f7f6859d882f63e75434
+CUSTOM	SLES_503.96	Mike Tyson Heavyweight Boxing	248	81e92bbe6c0c108a59bfc90664383396dab32131
+CUSTOM	SCPS_150.16	Minna no Golf 3 / みんなのＧＯＬＦ３	52	57c478c65b97e3878e07719aa68b3d48bbb9a0de
+CUSTOM	SCPS_151.13	Minna no Tennis / みんなのテニス	44	eab3c99598ac52c794be7f8a1877eddd550ab8c2
+CUSTOM	SCUS_975.83	MLB '08: The Show	12	226536ac072ebb293c046d10945d8651937744f4
+CUSTOM	SLES_518.56	Monster Attack	28	8ed9d9799d263f8236debff54a57c3aa2cff2693
+CUSTOM	SCAJ_200.37	Monster Farm 4	16	d3833f1492d48ba02736e66dacccfa28a913e0a0
+CUSTOM	SLPS_734.23	Monster Farm 4 [PlayStation 2 The Best]	16	d3833f1492d48ba02736e66dacccfa28a913e0a0
+CUSTOM	SLUS_208.81	Mortal Kombat: Deception	12	7081a91e35861ad2d464f5e968231d6e273ccc6e
+CUSTOM	SLUS_210.81	Mortal Kombat: Deception [Premium Pack]	12	7081a91e35861ad2d464f5e968231d6e273ccc6e
+CUSTOM	SLUS_211.01	Mortal Kombat: Deception [Premium Pack]	12	7081a91e35861ad2d464f5e968231d6e273ccc6e
+CUSTOM	SLES_527.05	Mortal Kombat: Deception	12	7081a91e35861ad2d464f5e968231d6e273ccc6e
+CUSTOM	SLES_527.06	Mortal Kombat: Deception	12	7081a91e35861ad2d464f5e968231d6e273ccc6e
+CUSTOM	SLES_525.18	Motorbike King	44	79b2e4a48970ae60bc1a1c2adc53a0b4925fe095
+CUSTOM	SLUS_209.83	Musashi: Samurai Legend	264	0254d97e28d1cc6f2076fd8753aa53933da5c266
+CUSTOM	SLES_535.21	Musashi: Samurai Legend	264	f03d125ef899daf023b8e2fb1215eb091479b43e
+CUSTOM	SLPM_660.08	Musashiden II: Blademaster / 武蔵伝Ⅱ ブレイドマスター	264	5579a05a0acb45e37c69d764b84949ea3b58d74a
+CUSTOM	SLUS_204.34	Myst III: Exile	36	92c9fe6c7a25ef2b23109eff4bb53d8c837efdb6
+CUSTOM	SLES_507.26	Myst III: Exile	36	4f9e801a6d58334419c3f917dc47234eec71fac9
+CUSTOM	SLPS_252.31	Myst III: Exile	36	e3449a3390ab7a7232ccbe9b57cb3840aabb578e
+CUSTOM	SLES_513.58	Mystic Heroes	20	e06cb705f49408c1083e168bd0b0296653c15723
+CUSTOM	SLES_514.76	Mystic Heroes	20	e06cb705f49408c1083e168bd0b0296653c15723
+CUSTOM	SLES_514.77	Mystic Heroes	20	e06cb705f49408c1083e168bd0b0296653c15723
+CUSTOM	SCAJ_201.31	namCollection: Namco 50th Anniversary	16	1a97d276ee350454e3c415356fa4b3ed4904d844
+CUSTOM	SLPS_257.14	Naruto: Konoha Spirits!! / ＮＡＲＵＴＯ －ナルト－ 木ノ葉スピリッツ！！	44	c713940804eb6d60d0528f3ea4596336a47fd1e1
+CUSTOM	SLPS_732.12	Naruto: Narutimate Hero / ＮＡＲＵＴＯ －ナルト－ ナルティメットヒーロー	84	de4ef958a4de925106ce64a6b4828285900c96fd
+CUSTOM	SLPS_732.21	Naruto: Narutimate Hero 2 / ＮＡＲＵＴＯ -ナルト- ナルティメットヒーロー２	84	de4ef958a4de925106ce64a6b4828285900c96fd
+CUSTOM	SLPS_732.51	Naruto: Narutimate Hero 3 / ＮＡＲＵＴＯ －ナルト－ ナルティメットヒーロー３	84	de4ef958a4de925106ce64a6b4828285900c96fd
+CUSTOM	SLUS_214.98	Naruto: Uzumaki Chronicles	44	9bfefd691e4dbe364303b32eba4621c3f82e4d30
+CUSTOM	SLES_547.27	Naruto: Uzumaki Chronicles	44	73ce31cdb2b66d5356fece5fb55135dad66af7e7
+CUSTOM	SLUS_215.94	Naruto: Uzumaki Chronicles 2	44	e401e2e779d7eadd508572df473a1c886fe9d9e2
+CUSTOM	SLES_550.90	Naruto: Uzumaki Chronicles 2	44	710dd8f7f82488fe69e54177d67f33f16c2a79ec
+CUSTOM	SLPS_255.42	Naruto: Uzumaki Ninden / ＮＡＲＵＴＯ －ナルト－ うずまき忍伝	44	d293c8d4d643185b4dde2a4161c6f0d6f6e32faf
+CUSTOM	SLPS_257.68	Naruto Shippuden: Narutimate Accel / ＮＡＲＵＴＯ－ナルト－疾風伝 ～ナルティメットアクセル～	84	de4ef958a4de925106ce64a6b4828285900c96fd
+CUSTOM	SLPS_258.37	Naruto Shippuden: Narutimate Accel 2 / ＮＡＲＵＴＯ－ナルト－疾風伝 ～ナルティメットアクセル２～	84	de4ef958a4de925106ce64a6b4828285900c96fd
+CUSTOM	SLES_556.05	Naruto Shippuden: Ultimate Ninja 5	84	de4ef958a4de925106ce64a6b4828285900c96fd
+CUSTOM	SLUS_202.66	NASCAR Thunder 2002	68	7d87de7c4a8b612a4514dbe98af221740a94184d
+CUSTOM	SLUS_205.35	NASCAR Thunder 2003	68	d3ca339ae9677b86cf74cab19b000c42137c7293
+CUSTOM	SLUS_207.54	NASCAR Thunder 2004	16	b45abebe908b0e068958e319576753bd10511dbb
+CUSTOM	SLUS_208.24	NASCAR Thunder 2004	68	05c552320a903c0056ae4afa588654d180fb5f97
+CUSTOM	SLUS_210.03	NASCAR 2005: Chase for the Cup	68	2880e34e9af00489c21af375ecb8ecb4c5b05cfd
+CUSTOM	SLES_514.81	NBA Street Vol.2	26	057d63eb8eb730ba8cf03ec6c80f41858781b4b1
+CUSTOM	SLUS_214.93	Need for Speed: Carbon	76	a091024a7b30832a183217f4f01f1aca5ae866dd
+CUSTOM	SLUS_214.94	Need for Speed: Carbon [Collector's Edition]	76	a091024a7b30832a183217f4f01f1aca5ae866dd
+CUSTOM	SLES_544.02	Need for Speed: Carbon [Collector's Edition]	76	e2839d7f2517ff122d513c3c3cf318b4b52cab9e
+CUSTOM	SLES_544.92	Need for Speed: Carbon [Collector's Edition]	76	2823de9b3efcfdd7d80ae9cd8ef84c4091288141
+CUSTOM	SLES_543.21	Need for Speed: Carbon	76	2823de9b3efcfdd7d80ae9cd8ef84c4091288141
+CUSTOM	SLES_543.22	Need for Speed: Carbon	76	ff0f35137df401e22ff03896277effb69fcbbeb2
+CUSTOM	SLES_543.23	Need for Speed: Carbon	76	b1f9a3fcc957f9a5a0e019de138272236b571fd3
+CUSTOM	SLES_543.24	Need for Speed: Carbon	76	f316de12f35091d39464cb0839d100e7570966c2
+CUSTOM	SLES_544.93	Need for Speed: Carbon	76	e2839d7f2517ff122d513c3c3cf318b4b52cab9e
+CUSTOM	SLPM_666.17	Need for Speed: Carbon / ニード・フォー・スピード カーボン	76	0da83bde6cab234302823b5c6adf4be87e8bc293
+CUSTOM	SLUS_216.58	Need for Speed: ProStreet	36	c319396aa2ada794d9d857501301e5589cead8cc
+CUSTOM	SLES_550.02	Need for Speed: ProStreet	36	c319396aa2ada794d9d857501301e5589cead8cc
+CUSTOM	SLES_550.03	Need for Speed: ProStreet	36	c319396aa2ada794d9d857501301e5589cead8cc
+CUSTOM	SLES_550.04	Need for Speed: ProStreet	36	c319396aa2ada794d9d857501301e5589cead8cc
+CUSTOM	SLES_550.05	Need for Speed: ProStreet	36	c319396aa2ada794d9d857501301e5589cead8cc
+CUSTOM	SLES_550.06	Need for Speed: ProStreet	36	c319396aa2ada794d9d857501301e5589cead8cc
+CUSTOM	SLPM_669.32	Need for Speed: ProStreet	36	c319396aa2ada794d9d857501301e5589cead8cc
+CUSTOM	SLUS_218.01	Need for Speed: Undercover	48	e07f3c561e684b903f99a9f5f8a89ddfbc3283e1
+CUSTOM	SLES_553.49	Need for Speed: Undercover	48	e07f3c561e684b903f99a9f5f8a89ddfbc3283e1
+CUSTOM	SLES_553.50	Need for Speed: Undercover	48	e07f3c561e684b903f99a9f5f8a89ddfbc3283e1
+CUSTOM	SLES_553.51	Need for Speed: Undercover	48	e07f3c561e684b903f99a9f5f8a89ddfbc3283e1
+CUSTOM	SLES_553.52	Need for Speed: Undercover	48	e07f3c561e684b903f99a9f5f8a89ddfbc3283e1
+CUSTOM	SLES_553.53	Need for Speed: Undercover	48	e07f3c561e684b903f99a9f5f8a89ddfbc3283e1
+CUSTOM	SLPM_551.27	Need for Speed: Undercover / ニード・フォー・スピード アンダーカバー	48	e07f3c561e684b903f99a9f5f8a89ddfbc3283e1
+CUSTOM	SLUS_210.65	Need for Speed: Underground 2	36	7d18494ae9d7d78da05e9078ced26f537af1fa50
+CUSTOM	SLES_527.25	Need for Speed: Underground 2	36	27c342bd2385c858e72756743396e212aaaf38da
+CUSTOM	SLPM_660.51	Need for Speed: Underground 2 / ニード・フォー・スピード アンダーグラウンド２ 車道	36	1797af3bc26613e2fd70c679eb7d05c465f9c52a
+CUSTOM	SLPM_657.66	Need for Speed: Underground 2 / ニード・フォー・スピード アンダーグラウンド２ 車道	36	1797af3bc26613e2fd70c679eb7d05c465f9c52a
+CUSTOM	SLUS_217.08	NeoGeo Battle Coliseum	16	d69bf094ecf3197c06d321f8c07f43d9cd45ffc2
+CUSTOM	SLES_543.95	NeoGeo Battle Coliseum	16	d69bf094ecf3197c06d321f8c07f43d9cd45ffc2
+CUSTOM	SLUS_201.40	NHL Hitz 2002 [v1.01 v2.00]	76	3cfaea12d1ccacdc3085d072235e153e68406490
+CUSTOM	SLES_504.51	NHL Hitz 2002	44	b937db770a24b1ce592b2e072d8fcaf2eca6fe84
+CUSTOM	SLUS_204.38	NHL Hitz 2003	32	b4d6f0b796d6ad0895119f2a4bd8192aae730a69
+CUSTOM	SLES_507.12	NHL Hitz 2003	32	4a3c418d5ef28c6fd6b39db41af2b1f26d2d35a3
+CUSTOM	SLPS_251.01	Nichibeikan Pro Yakyuu: Final League	40	307fbe6972740946caa5ce20a4dcbe6d8746f593
+CUSTOM	SLUS_208.10	Nightshade	40	489f2e54c4cf9239941104cf3a9141da62b20606
+CUSTOM	SCUS_971.29	Okage: Shadow King	100	7575f5de3e3dd14dc14441bb8b79d264ba27d27a
+CUSTOM	SLPM_663.75	Okami	24	152508411af4122723552ffda5ee526a5f308e0f
+CUSTOM	SCKA_200.95	Okami [English Version]	24	152508411af4122723552ffda5ee526a5f308e0f
+CUSTOM	SLPM_742.39	Okami [PlayStation 2 the Best]	24	152508411af4122723552ffda5ee526a5f308e0f
+CUSTOM	SLES_534.44	Panzer Elite Action: Fields of Glory	440	75e8a962aed27b1afd1415606884e851058f7911
+CUSTOM	SCES_504.08	PaRappa the Rapper 2	48	06f9c615a84afcd8873384e7d1ceda0d00509f47
+CUSTOM	PCPX_963.20	PaRappa the Rapper 2	20	29aff4e3bf5f324be51a74ee13079689f41c246e
+CUSTOM	SCPS_192.01	PaRappa the Rapper 2 [PlayStation 2 The Best]	20	29aff4e3bf5f324be51a74ee13079689f41c246e
+CUSTOM	SLES_534.06	Party Girls	44	79b2e4a48970ae60bc1a1c2adc53a0b4925fe095
+CUSTOM	SLES_556.56	PES 2012: Pro Evolution Soccer	20	2ce9275278d8f8519ff83e276c4185d857f03b60
+CUSTOM	SLES_556.57	PES 2012: Pro Evolution Soccer	20	2ce9275278d8f8519ff83e276c4185d857f03b60
+CUSTOM	SLES_556.58	PES 2012: Pro Evolution Soccer	20	2ce9275278d8f8519ff83e276c4185d857f03b60
+CUSTOM	SLUS_211.95	Phantasy Star Universe	40	ea5d78e2d051ade3ec5472699c2c5e43eb04e4fb
+CUSTOM	SLUS_216.31	Phantasy Star Universe: Ambition of the Illuminus	40	d82c6f28f9871ec930a3ebc9ff9fd61f6e5a849c
+CUSTOM	SCPS_150.05	Phase Paradox	164	6c9801e96afe8a1ce85df327ad19ae8270d941a7
+CUSTOM	SCPS_110.14	Pipo Saru 2001	16	ea06b2812c003db1be7c9d52f431c7b4cb4ed1cf
+CUSTOM	SCPS_191.04	Pipo Saru 2001 [PlayStation 2 The Best]	16	1a97d276ee350454e3c415356fa4b3ed4904d844
+CUSTOM	SCPS_191.53	Pipo Saru 2001 [PlayStation 2 The Best]	16	1a97d276ee350454e3c415356fa4b3ed4904d844
+CUSTOM	SLES_518.64	Police Chase Down	52	941ecea0899e361941cf4067fb8a297e06d1fc44
+CUSTOM	SLPM_653.16	Pop'n Music 8	20	509104c70760b9c344b9096d528f2f60b542fcd0
+CUSTOM	SLPM_622.88	Pop'n Music Best Hits!	20	509104c70760b9c344b9096d528f2f60b542fcd0
+CUSTOM	SLUS_209.78	Power Drome	28	7d3183b3dfbabe9b5cce2f70b67166d9c5bbea98
+CUSTOM	SLUS_204.06	Pride FC: Fighting Championships	108	765069f846fe58c4a84759096083e1377e8e02a6
+CUSTOM	SLES_513.71	Pride FC: Fighting Championships	108	6846f3ea7efb7e72617b3625d60af219e5740641
+CUSTOM	SLUS_210.22	Prince of Persia: Warrior Within	28	0ce05cd48c5a43ad9229fc564c9d3ff5cb8de1b4
+CUSTOM	SLES_528.22	Prince of Persia: Warrior Within	28	b44701e386fd7b100e75b59383200efb42729cd2
+CUSTOM	SLPM_660.22	Prince of Persia: Warrior Within	28	d72c555b6544ca38613c16b27609e63610c3792d
+CUSTOM	SLPM_651.67	Pride	108	fd39d2b3e45f0e3e38b4ca75b46cce362d747b3a
+CUSTOM	SCES_511.35	Primal	100	cfc01e989d74f66a1c9f308a55cba59c69430ff8
+CUSTOM	SCUS_971.42	Primal: Civilization Is Only Skin Deep	100	7926ee072303373d8ced7e6c9eba6eabf1b04f82
+CUSTOM	SLES_542.03	Pro Evolution Soccer 6	12	0670bef10e2c3824f0be0e48374257b0bb79b773
+CUSTOM	SLES_542.04	Pro Evolution Soccer 6	12	0670bef10e2c3824f0be0e48374257b0bb79b773
+CUSTOM	SLES_543.60	Pro Evolution Soccer 6	12	0670bef10e2c3824f0be0e48374257b0bb79b773
+CUSTOM	SLES_543.61	Pro Evolution Soccer 6	12	0670bef10e2c3824f0be0e48374257b0bb79b773
+CUSTOM	SLES_543.62	Pro Evolution Soccer 6	12	0670bef10e2c3824f0be0e48374257b0bb79b773
+CUSTOM	SLUS_219.48	Pro Evolution Soccer 2012	20	2ce9275278d8f8519ff83e276c4185d857f03b60
+CUSTOM	SLUS_210.37	Project: Snowblind	80	f1dd8408757ad813b4b39e3c8e28670e66f6fa68
+CUSTOM	SLES_508.21	Project Zero	68	a0d5b4746f1f2b106f31508a0656f995404e59db
+CUSTOM	SLES_523.84	Project Zero 2: Crimson Butterfly	94	455857f2ad6f66b7116435962761b28d977dc7f7
+CUSTOM	SLUS_206.88	Psi-Ops: The Mindgate Conspiracy	12	226536ac072ebb293c046d10945d8651937744f4
+CUSTOM	SLES_527.02	Psi-Ops: The Mindgate Conspiracy	12	226536ac072ebb293c046d10945d8651937744f4
+CUSTOM	SLES_527.03	Psi-Ops: The Mindgate Conspiracy	12	226536ac072ebb293c046d10945d8651937744f4
+CUSTOM	SLPM_660.20	Psi-Ops: The Mindgate Conspiracy	12	226536ac072ebb293c046d10945d8651937744f4
+CUSTOM	SLES_538.30	Psychonauts	36	c61a5cefe5e77d2d802d0ae2ad3ca1f0a6b09c1d
+CUSTOM	SLUS_201.67	Quake III: Revolution	44	598b69396ca9158651352fe68347fca183b61cc5
+CUSTOM	SLES_501.26	Quake III: Revolution	40	3f40dee593b801a6f79a7ea2fc2bc37a926bc815
+CUSTOM	SLES_501.27	Quake III: Revolution	40	cc61fa58764e64132afb2b45506766405fde3d65
+CUSTOM	SLPS_201.08	Quake III: Revolution / クエークⅢ レボリューション	40	666c4edf937c4313dd23b554213a4d84d26557e6
+CUSTOM	SLUS_207.21	R-Racing Evolution	56	b2fc4fe7e2093e8a3cd3bb52353a0e2585475d5d
+CUSTOM	SLUS_212.62	Radiata Stories	112	1dd52b70b75f522cb0ae42b0ad05766214df17d2
+CUSTOM	SLPM_658.00	Radiata Stories / ラジアータ ストーリーズ	112	1ff1963f78c623f01cbfb82b28600b73c72f7f9c
+CUSTOM	SLUS_203.61	Rally Fusion	132	947fef57908658d4f0d0348205b1bbe0f7b5fe87
+CUSTOM	SLPM_627.37	Rally Shox & Freestyle Motorcross [EA Best Hits]	24	6fdca01cf4e69a8b46313814d37d857d07145e9a
+CUSTOM	SLUS_219.34	Rapala Pro Bass Fishing	16	1a97d276ee350454e3c415356fa4b3ed4904d844
+CUSTOM	SLUS_210.12	Rapala Pro Bass Fishing	16	1a97d276ee350454e3c415356fa4b3ed4904d844
+CUSTOM	SLES_529.00	Rapala Pro Bass Fishing	16	1a97d276ee350454e3c415356fa4b3ed4904d844
+CUSTOM	SLUS_213.71	Rapala Pro Tournament Fishing	16	1a97d276ee350454e3c415356fa4b3ed4904d844
+CUSTOM	SLUS_215.01	Raw Danger!	52	e71eba389be2b5bf81d0c4ead6cadb9af5ed3093
+CUSTOM	SLES_545.87	Raw Danger!	52	1bfea6bbeda5142f6d04e779069001af048dda1c
+CUSTOM	SLUS_200.32	Real Pool	64	e73abd4346aa847d60c46cd0a64c9f2daa103f15
+CUSTOM	SLPM_661.43	Rebirth Moon / リバース ムーン	32	fde44e96d412cf9d2efdecf1ad4cba3d3db277b0
+CUSTOM	SLPM_665.65	REC: DokiDoki Seiyuu Paradise / レック☆ドキドキ声優パラダイス☆	32	12013db216927a7ae096273f2b8d16f2a1dea7d6
+CUSTOM	SLUS_205.00	Red Dead Revolver	44	a7c8685490f671c1badf110a03cb376f383f9e92
+CUSTOM	SLUS_290.27	Red Faction II [Demo]	16	b1aa027f78880ea7b0c041d0af8f514c94cb55b0
+CUSTOM	SLES_511.33	Red Faction II	16	b1aa027f78880ea7b0c041d0af8f514c94cb55b0
+CUSTOM	SLPS_250.94	Reveal Fantasia: Mariel to Yousei Monogatari	108	f16cd2a19dcef177d9a691341bb20204a183e2d6
+CUSTOM	SCPS_110.12	Rimoko Koron	28	f9c5f096774737ddfba328630e4ed941630a1345
+CUSTOM	SLPS_715.02	Ridge Racer V	16	1a97d276ee350454e3c415356fa4b3ed4904d844
+CUSTOM	SLUS_200.02	Ridge Racer V	16	1a97d276ee350454e3c415356fa4b3ed4904d844
+CUSTOM	SLES_500.00	Ridge Racer V	16	1a97d276ee350454e3c415356fa4b3ed4904d844
+CUSTOM	SLPM_601.09	Ridge Racer V	16	1a97d276ee350454e3c415356fa4b3ed4904d844
+CUSTOM	SLPS_200.01	Ridge Racer V	16	1a97d276ee350454e3c415356fa4b3ed4904d844
+CUSTOM	SLUS_204.45	Robot Alchemic Drive	28	09a7f2ecbf9934fadb3cdaf19424635fbad7254e
+CUSTOM	SCUS_974.90	Rogue Galaxy	32	597e03538da217027ad5f4a0a90408ba304e903c
+CUSTOM	SCES_545.52	Rogue Galaxy	32	3b2fee91dc9a2bbad31f046b34126620dcd3b947
+CUSTOM	SLUS_207.46	Rogue Ops	20	6e5cf750623ef55002e09fed2ad41d18e6df0026
+CUSTOM	SLES_520.02	Rogue Ops	20	f9126ebb1de89f841f352a813a6b7a8273332187
+CUSTOM	SLPM_655.34	Rogue Ops	20	f9126ebb1de89f841f352a813a6b7a8273332187
+CUSTOM	SLES_513.45	Run Like Hell	68	96b4eb950137b52253bed52199b79f3e213aeeaa
+CUSTOM	SLPM_661.68	Ryu ga Gotoku / 龍が如く	24	ce6f4cdc1bd20b7c588be412db757a30d72886b8
+CUSTOM	SLPM_664.00	Samurai 7	32	09547ee1e4e3d628c69730b2256569af9d6bc5ec
+CUSTOM	SLUS_208.99	Samurai Jack: The Shadow of Aku	112	19a64ca6ee95df6e3bc42a73c9b82a65dd390fa7
+CUSTOM	SLES_524.79	Samurai Jack: The Shadow of Aku	112	c8510f7ea4dd3294227aa60c964986e76229b3c8
+CUSTOM	SCPS_150.01	Scandal	76	699bd4f063e328932d1765a41734827aeec1d51e
+CUSTOM	SLUS_211.11	Scarface: The World is Yours	80	66a15788e260cc0089eab10be845716a249a8fbb
+CUSTOM	SLES_541.82	Scarface: The World is Yours	80	b98145c8ae548e38b5f9619bbdbb462f5df5c80f
+CUSTOM	SLES_541.83	Scarface: The World is Yours	80	42e5edaa9b1513c00170e0e0c13c836b244acdd7
+CUSTOM	SLES_541.84	Scarface: The World is Yours	80	528aa7000060d44d3db7dc2c2c49b1e8de29397d
+CUSTOM	SLES_542.71	Scarface: The World is Yours	80	3677caf0471ad9c87be8516f6e4063d5474e9e33
+CUSTOM	SLES_545.34	Scarface: The World is Yours	80	528aa7000060d44d3db7dc2c2c49b1e8de29397d
+CUSTOM	SLUS_219.28	Scooby-Doo! and the Spooky Swamp	32	b5326af8b19a25ce8377916ab6b2378ab786a1fa
+CUSTOM	SLES_556.09	Scooby-Doo! and the Spooky Swamp	32	b5326af8b19a25ce8377916ab6b2378ab786a1fa
+CUSTOM	SLUS_219.00	Scooby-Doo! First Frights	32	b5326af8b19a25ce8377916ab6b2378ab786a1fa
+CUSTOM	SLES_554.76	Scooby-Doo! First Frights	32	b5326af8b19a25ce8377916ab6b2378ab786a1fa
+CUSTOM	SLUS_207.01	Scooby-Doo! Mystery Mayhem	12	0670bef10e2c3824f0be0e48374257b0bb79b773
+CUSTOM	SLES_518.83	Scooby-Doo! Mystery Mayhem	12	0670bef10e2c3824f0be0e48374257b0bb79b773
+CUSTOM	SLUS_218.50	SCORE International Baja 1000: The Official Game	16	266f64499780c86282f36ffe8898355d5eaae0c9
+CUSTOM	SLES_552.95	SCORE International Baja 1000: World Championship Off Road Racing	16	266f64499780c86282f36ffe8898355d5eaae0c9
+CUSTOM	SCUS_976.23	Secret Agent Clank	280	db0dad0d092dc5a38946c84f1e33e8cd40a32da2
+CUSTOM	SCES_554.96	Secret Agent Clank	216	8cf766abeefe93b0b8d9efa106faef1ac6ff4711
+CUSTOM	SLPM_623.62	Sega Ages 2500 Series Vol.01: Phantasy Star Generation 1	16	b45abebe908b0e068958e319576753bd10511dbb
+CUSTOM	SLPM_626.66	Sega Ages 2500 Series Vol.01: Phantasy Star Generation 1	16	b45abebe908b0e068958e319576753bd10511dbb
+CUSTOM	SLPM_623.67	Sega Ages 2500 Series Vol.01: Phantasy Star [Limited Edition]	16	b45abebe908b0e068958e319576753bd10511dbb
+CUSTOM	SLUS_205.09	Sega Soccer Slam	32	dc95b1f9c8b29fe197b87224adfe5f3ecb77f6be
+CUSTOM	SLES_511.25	Sega Soccer Slam	32	4473ca8cad6e8949d20020526c11097e0c006f0b
+CUSTOM	SLUS_217.33	Sega Superstars Tennis	184	af9ee67453b9199dee2aa95b60e96506ac64d549
+CUSTOM	SCKA_201.01	Seiken Densetsu 4	40	0a5357e831f4820d3fb03dfd0e38df09eb591985
+CUSTOM	SLPM_476.42	Seiken Densetsu 4	40	0a5357e831f4820d3fb03dfd0e38df09eb591985
+CUSTOM	SLPM_665.76	Seiken Densetsu 4	40	0a5357e831f4820d3fb03dfd0e38df09eb591985
+CUSTOM	SLUS_203.47	Shadow Hearts	28	79c31981c09bdc869ed494455bbe1a54c0cc7e27
+CUSTOM	SLPS_250.41	Shadow Hearts	28	79c31981c09bdc869ed494455bbe1a54c0cc7e27
+CUSTOM	SLUS_210.41	Shadow Hearts: Covenant [Disc 1of2]	213	8ae495c9d9c70958a615e9731e72419920b43252
+CUSTOM	SLUS_210.44	Shadow Hearts: Covenant [Disc 2of2]	225	b22a7e5afe6be4002bd0bfeb0025855e876bbee2
+CUSTOM	SLES_820.30	Shadow Hearts: Covenant [Disc 1of2]	213	29213e74fd85f6c7e353f9bc939d8d9e4786c397
+CUSTOM	SLES_820.31	Shadow Hearts: Covenant [Disc 2of2]	213	a09781fee514ea9acb5b4a03189aab25fd093a17
+CUSTOM	SLPS_732.14	Shadow Hearts II: Director's Cut [Disc 1of2] / シャドウ ハーツ２ ディレクターズカット	213	9e6ad45e07a8a507be7742ac10a5da94d5eb4d2c
+CUSTOM	SLPS_732.15	Shadow Hearts II: Director's Cut [Disc 2of2] / シャドウ ハーツ２ ディレクターズカット	225	5f9ba23e9518fc5b7f52261a45eb7dbd244a7d41
+CUSTOM	SLUS_201.46	Shadow of Destiny	44	a18d9740f4e234004cb89bfad4832ce076ef70eb
+CUSTOM	SLUS_209.02	Shadow of Rome	36	3a89a2732429c24f812bd5675d42dfcc1180afda
+CUSTOM	SLES_529.50	Shadow of Rome	36	42e7a4f0ba8cb11f80e2763cbe29298d8f14650e
+CUSTOM	SLPM_658.83	Shadow of Rome / シャドウ・オブ・ローマ	36	db7325f26048129f5ac257ea1409d41810715bd7
+CUSTOM	SLUS_217.98	Shepherd's Crossing	16	74b39535ca4393eb39f4390b1ee98dbe9c171c83
+CUSTOM	SLUS_214.31	Shin Megami Tensei: Devil Summoner: Raidou Kuzunoha vs. The Soulless Army	72	dc8498141650bbc2283961fe24a9044e33b00e89
+CUSTOM	SLUS_209.74	Shin Megami Tensei: Digital Devil Saga	16	1779593b40f78a81a8a8144218ef897f46c9b367
+CUSTOM	SLUS_217.82	Shin Megami Tensei: Persona 4	44	8747f95f1fbe075fec304c07058c7d7b58d9a2c5
+CUSTOM	SLPM_669.78	Shin Megami Tensei: Persona 4	32	b2c25a64ed0221a44369df2501181335594046d5
+CUSTOM	SLES_534.58	Shin Megami Tensei: Digital Devil Saga	16	1779593b40f78a81a8a8144218ef897f46c9b367
+CUSTOM	SLUS_280.45	Shin Megami Tensei: Nocturne [Trade Demo]	16	f7dc9d3992d8abf4f82b63fcc0855889119e8e3e
+CUSTOM	SCKA_200.86	Shin Onimusha: Dawn of Dreams [Disc 1of2]	20	92c639f1abdf25c82ed3a4dfb5712ec323a2aa82
+CUSTOM	SCKA_200.87	Shin Onimusha: Dawn of Dreams [Disc 2of2]	20	92c639f1abdf25c82ed3a4dfb5712ec323a2aa82
+CUSTOM	SLPM_662.75	Shin Onimusha: Dawn of Dreams [Disc 1of2]	20	92c639f1abdf25c82ed3a4dfb5712ec323a2aa82
+CUSTOM	SLPM_662.76	Shin Onimusha: Dawn of Dreams [Disc 2of2]	20	92c639f1abdf25c82ed3a4dfb5712ec323a2aa82
+CUSTOM	SLPM_742.51	Shin Onimusha: Dawn of Dreams [Disc 1of2][PlayStation 2 the Best: Reprint]	20	92c639f1abdf25c82ed3a4dfb5712ec323a2aa82
+CUSTOM	SLPM_742.52	Shin Onimusha: Dawn of Dreams [Disc 2of2][PlayStation 2 the Best: Reprint]	20	92c639f1abdf25c82ed3a4dfb5712ec323a2aa82
+CUSTOM	SLPM_621.62	Shin Sangoku Musou (Ch)	176	b42f2eb45031dbe6849f14bf8a1562566421fbe4
+CUSTOM	SCCS_400.06	Shin Sangoku Musou 2	116	3a7ee75f38b33fd69ed452f857e19bfa7da6c2c7
+CUSTOM	SLPM_623.31	Shin Sangoku Musou 2 & Moushouden Saikyou Data	16	5a843b9da1e2f0bbc521de9cee03e223c9c908cb
+CUSTOM	SLPM_652.63	Shin Sangoku Musou 2 & Shin Sangoku Musou 2 Mushouden [Koei Mega Pack] [Disc 1]	16	5a843b9da1e2f0bbc521de9cee03e223c9c908cb
+CUSTOM	SLPM_652.64	Shin Sangoku Musou 2 & Shin Sangoku Musou 2 Mushouden [Koei Mega Pack] [Disc 2]	16	5a843b9da1e2f0bbc521de9cee03e223c9c908cb
+CUSTOM	SLPM_660.96	Shin Sangoku Musou 2: Mushouden [Koei Selection Series]	16	5a843b9da1e2f0bbc521de9cee03e223c9c908cb
+CUSTOM	SLPM_657.20	Shin Sangoku Musou 2: Mushouden [Koei the Best]	16	5a843b9da1e2f0bbc521de9cee03e223c9c908cb
+CUSTOM	SLPM_660.94	Shin Sangoku Musou 2 [Koei Selection Series]	16	5a843b9da1e2f0bbc521de9cee03e223c9c908cb
+CUSTOM	SLPM_665.05	Shin Sangoku Musou 2 [Mega Hits]	16	5a843b9da1e2f0bbc521de9cee03e223c9c908cb
+CUSTOM	SLPM_651.71	Shin Sangoku Musou 2+2 Mushouden [PREMIUM PACK] [2 DISCS]	16	5a843b9da1e2f0bbc521de9cee03e223c9c908cb
+CUSTOM	SLPM_650.53	Shin Sangoku Musou 2 / 真・三國無双２	16	5a843b9da1e2f0bbc521de9cee03e223c9c908cb
+CUSTOM	SLPM_651.70	Shin Sangoku Musou 2: Mushouden / 真・三國無双２ 猛将伝	16	5a843b9da1e2f0bbc521de9cee03e223c9c908cb
+CUSTOM	SLPM_742.19	Shin Sangoku Musou 3: Empires [PlayStation 2 The Best]	16	5a843b9da1e2f0bbc521de9cee03e223c9c908cb
+CUSTOM	SLPM_655.64	Shin Sangoku Musou 3: Empires	16	5a843b9da1e2f0bbc521de9cee03e223c9c908cb
+CUSTOM	SLPM_655.65	Shin Sangoku Musou 3: Empires	16	5a843b9da1e2f0bbc521de9cee03e223c9c908cb
+CUSTOM	SLAJ_250.40	Shin Sangoku Musou 3: Empires	16	5a843b9da1e2f0bbc521de9cee03e223c9c908cb
+CUSTOM	SLAJ_250.23	Shin Sangoku Musou 3: Moushouden	16	5a843b9da1e2f0bbc521de9cee03e223c9c908cb
+CUSTOM	SLPM_742.16	Shin Sangoku Musou 3: Mushouden [PLaystation 2 The Best]	16	5a843b9da1e2f0bbc521de9cee03e223c9c908cb
+CUSTOM	SLPM_653.75	Shin Sangoku Musou 3: Mushouden [Premium Pack]	16	5a843b9da1e2f0bbc521de9cee03e223c9c908cb
+CUSTOM	SLPM_653.77	Shin Sangoku Musou 3: Mushouden	16	5a843b9da1e2f0bbc521de9cee03e223c9c908cb
+CUSTOM	SLPM_665.22	Shin Sangoku Musou 3 [KOEI Selection]	16	5a843b9da1e2f0bbc521de9cee03e223c9c908cb
+CUSTOM	SLPM_742.15	Shin Sangoku Musou 3 [PlayStation 2 The Best]	16	5a843b9da1e2f0bbc521de9cee03e223c9c908cb
+CUSTOM	SLPM_655.61	Shin Sangoku Musou 3 [Super Premium Pack]	16	5a843b9da1e2f0bbc521de9cee03e223c9c908cb
+CUSTOM	SLPM_652.51	Shin Sangoku Musou 3 [Treasure Box]	16	5a843b9da1e2f0bbc521de9cee03e223c9c908cb
+CUSTOM	SLPM_624.98	Shin Sangoku Musou 3 Empires & Mushouden Premium Box	16	5a843b9da1e2f0bbc521de9cee03e223c9c908cb
+CUSTOM	SLPM_666.58	Shin Sangoku Musou 3 Empires [Koei Selection]	16	5a843b9da1e2f0bbc521de9cee03e223c9c908cb
+CUSTOM	KOEI_000.09	Shin Sangoku Musou 3 Empires [Super Premium Box]	16	5a843b9da1e2f0bbc521de9cee03e223c9c908cb
+CUSTOM	KOEI_000.08	Shin Sangoku Musou 3 Empires [with Mushouden Premium Box]	16	5a843b9da1e2f0bbc521de9cee03e223c9c908cb
+CUSTOM	SLPM_666.57	Shin Sangoku Musou 3 Mushoden [Koei Selection]	16	5a843b9da1e2f0bbc521de9cee03e223c9c908cb
+CUSTOM	SLPM_742.17	Shin Sangoku Musou 3 / 真・三國無双３	16	5a843b9da1e2f0bbc521de9cee03e223c9c908cb
+CUSTOM	SLAJ_250.11	Shin Sangoku Musou 3 / 真・三國無双３	16	5a843b9da1e2f0bbc521de9cee03e223c9c908cb
+CUSTOM	SLPM_660.97	Shinseiki Evangelion: Ayanami Ikusai Keikaku with Asuka Hokan Keikaku [Broccoli Best Quality]	16	3d71f262aaaeabe65ee0305904a07abf702d0516
+CUSTOM	SLPM_653.34	Shinseiki Evangelion: Ayanami Ikusei Keikaku with Asuka Hokan Keikaku	16	3d71f262aaaeabe65ee0305904a07abf702d0516
+CUSTOM	SLES_534.00	Shogun's Blade	44	79b2e4a48970ae60bc1a1c2adc53a0b4925fe095
+CUSTOM	SLUS_217.31	Silent Hill: Origins	16	31200678e52cc1b81a1e050ab1220da3937b99be
+CUSTOM	SLKA_254.22	Silent Hill: Origins	16	31200678e52cc1b81a1e050ab1220da3937b99be
+CUSTOM	SLUS_206.22	Silent Hill 3	20	e68fc7bcf4fc7d167329af9f35b19cb761e8e9b4
+CUSTOM	SLES_514.34	Silent Hill 3	20	389e754eca9b089949ceb40f22587b4eca871a6d
+CUSTOM	SLPM_652.57	Silent Hill 3	20	44cd7b260a2c1835e24cb29e92a6a5f6636f7eb3
+CUSTOM	SLES_551.47	Silent Hill Origins	16	31200678e52cc1b81a1e050ab1220da3937b99be
+CUSTOM	SLUS_202.43	Silent Scope 2: Dark Silhouette	32	f503182823015ab79304f4f60e6a48bbf0f42c7b
+CUSTOM	SLPM_622.96	Simple 2000 Series Ultimate Vol. 6: Love*Upper!	52	941ecea0899e361941cf4067fb8a297e06d1fc44
+CUSTOM	SLKA_150.28	Simple 2000 Series Ultimate Vol. 6: Love*Upper!	52	941ecea0899e361941cf4067fb8a297e06d1fc44
+CUSTOM	SLPM_623.99	Simple 2000 Series Ultimate Vol. 13: Kyousou! Tansha King	44	79b2e4a48970ae60bc1a1c2adc53a0b4925fe095
+CUSTOM	SLPM_653.29	Simple 2000 Series Ultimate Vol. 24: Makai Tenshou	44	79b2e4a48970ae60bc1a1c2adc53a0b4925fe095
+CUSTOM	SLPM_658.72	Simple 2000 Series Ultimate Vol. 24: Makai Tenshou	44	79b2e4a48970ae60bc1a1c2adc53a0b4925fe095
+CUSTOM	SLKA_150.30	Simple 2000 Series Vol. 5: The Block Kuzushi Hyper	44	79b2e4a48970ae60bc1a1c2adc53a0b4925fe095
+CUSTOM	SLPM_621.71	Simple 2000 Series Vol. 5: The Block Kuzushi Hyper	44	79b2e4a48970ae60bc1a1c2adc53a0b4925fe095
+CUSTOM	SLPM_621.97	Simple 2000 Series Vol. 7: The Boxing: Real First Fighter	52	941ecea0899e361941cf4067fb8a297e06d1fc44
+CUSTOM	SLPM_623.44	Simple 2000 Series Vol. 31: The Chikyuu Boueigun	28	ee28ec3cc940e025862ba6bddb4dcef55b157f89
+CUSTOM	SLPM_624.77	Simple 2000 Series Vol. 47: The Kassen Gekigahara	44	79b2e4a48970ae60bc1a1c2adc53a0b4925fe095
+CUSTOM	SLPM_624.84	Simple 2000 Series Vol. 50: The Daibijin	44	79b2e4a48970ae60bc1a1c2adc53a0b4925fe095
+CUSTOM	SLPM_624.97	Simple 2000 Series Vol. 51: The Senkan	44	79b2e4a48970ae60bc1a1c2adc53a0b4925fe095
+CUSTOM	SLPM_624.93	Simple 2000 Series Vol. 54: The Daikaijuu	44	79b2e4a48970ae60bc1a1c2adc53a0b4925fe095
+CUSTOM	SLKA_150.41	Simple 2000 Series Vol. 55: The Catfight: Joneko Densetsu	52	941ecea0899e361941cf4067fb8a297e06d1fc44
+CUSTOM	SLPM_624.94	Simple 2000 Series Vol. 55: The Catfight: Joneko Densetsu	52	941ecea0899e361941cf4067fb8a297e06d1fc44
+CUSTOM	SLKA_150.42	Simple 2000 Series Vol. 63: The Suieitaikai	44	79b2e4a48970ae60bc1a1c2adc53a0b4925fe095
+CUSTOM	SLPM_625.34	Simple 2000 Series Vol. 63: The Suieitaikai	44	79b2e4a48970ae60bc1a1c2adc53a0b4925fe095
+CUSTOM	SLPM_625.64	Simple 2000 Series Vol. 68: The Tousou Highway: Nagoya-Tokyo	44	79b2e4a48970ae60bc1a1c2adc53a0b4925fe095
+CUSTOM	SLPM_626.52	Simple 2000 Series Vol. 81: The Chikyuu Boueigun 2	28	a9573c34b32e222b076eb3b3ec7e302b32ce7e09
+CUSTOM	SLPS_204.80	Simple 2000 Series Vol. 110: The Toubou Prisoner	44	79b2e4a48970ae60bc1a1c2adc53a0b4925fe095
+CUSTOM	SLPS_204.89	Simple 2000 Series Vol. 114: The Onna Okappichi Torimonochou: Oharuchan Go Go Go!	44	79b2e4a48970ae60bc1a1c2adc53a0b4925fe095
+CUSTOM	SLPM_623.14	Simple 2000 Ultimate Vol. 7: Saikyou! Shiro Biking: Security Police	52	941ecea0899e361941cf4067fb8a297e06d1fc44
+CUSTOM	SLPS_204.52	Simple 2000 Ultimate Vol. 30: Kourin! Zokushi God	44	79b2e4a48970ae60bc1a1c2adc53a0b4925fe095
+CUSTOM	SCPS_193.05	Siren [PlayStation 2 The Best]	16	a4aa2167ffb8b9c7b71db43afd193d8b2de6bda8
+CUSTOM	SCPS_193.12	Siren [PlayStation 2 The Best]	16	a4aa2167ffb8b9c7b71db43afd193d8b2de6bda8
+CUSTOM	SCAJ_200.46	Siren	16	a4aa2167ffb8b9c7b71db43afd193d8b2de6bda8
+CUSTOM	PAPX_905.11	Siren: Trial Disc	16	a4aa2167ffb8b9c7b71db43afd193d8b2de6bda8
+CUSTOM	SLES_530.65	SNK vs. Capcom: SVC Chaos	40	52ce0829f2b4304b58d7baf5938b46c8b1f23e94
+CUSTOM	SLPS_253.16	SNK vs. Capcom: SVC Chaos	40	ff87ea20d30c785ad25c0939c252843e4c950655
+CUSTOM	SCUS_971.34	SOCOM: U.S. Navy SEALs	16	1a97d276ee350454e3c415356fa4b3ed4904d844
+CUSTOM	SCUS_972.30	SOCOM: U.S. Navy SEALs	16	1a97d276ee350454e3c415356fa4b3ed4904d844
+CUSTOM	SCUS_975.60	SOCOM: U.S. Navy SEALs: Combined Assault [Demo]	16	1a97d276ee350454e3c415356fa4b3ed4904d844
+CUSTOM	SCUS_972.05	SOCOM: U.S. Navy SEALs [Demo]	16	1a97d276ee350454e3c415356fa4b3ed4904d844
+CUSTOM	SCES_509.28	SOCOM: U.S. Navy SEALs	16	1a97d276ee350454e3c415356fa4b3ed4904d844
+CUSTOM	SCES_516.18	SOCOM: U.S. Navy SEALs	16	1a97d276ee350454e3c415356fa4b3ed4904d844
+CUSTOM	SCED_516.92	SOCOM: U.S. Navy SEALs	16	1a97d276ee350454e3c415356fa4b3ed4904d844
+CUSTOM	SCPS_150.44	SOCOM: U.S. Navy SEALs	16	1a97d276ee350454e3c415356fa4b3ed4904d844
+CUSTOM	SCKA_240.08	SOCOM: U.S. Navy SEALs	16	1a97d276ee350454e3c415356fa4b3ed4904d844
+CUSTOM	SCUS_972.75	SOCOM II: U.S. Navy SEALs	16	1a97d276ee350454e3c415356fa4b3ed4904d844
+CUSTOM	SCES_519.04	SOCOM II: U.S. Navy SEALs	16	1a97d276ee350454e3c415356fa4b3ed4904d844
+CUSTOM	SCES_523.06	SOCOM II: U.S. Navy SEALs	16	1a97d276ee350454e3c415356fa4b3ed4904d844
+CUSTOM	SCPS_150.65	SOCOM II: U.S. Navy SEALs	16	1a97d276ee350454e3c415356fa4b3ed4904d844
+CUSTOM	TCES_519.04	SOCOM II: U.S. Navy SEALs [Beta]	16	1a97d276ee350454e3c415356fa4b3ed4904d844
+CUSTOM	SCKA_200.53	SOCOM II: U.S. Navy SEALs [BigHits Series]	16	1a97d276ee350454e3c415356fa4b3ed4904d844
+CUSTOM	SCUS_973.68	SOCOM II: U.S. Navy SEALs [Demo]	16	1a97d276ee350454e3c415356fa4b3ed4904d844
+CUSTOM	SCUS_975.11	SOCOM II: U.S. Navy SEALs [Greatest Hits]	16	1a97d276ee350454e3c415356fa4b3ed4904d844
+CUSTOM	SCUS_973.66	SOCOM II: U.S. Navy SEALs [Public Beta v1.0]	16	1a97d276ee350454e3c415356fa4b3ed4904d844
+CUSTOM	SCUS_974.74	SOCOM 3: U.S. Navy SEALs	16	1a97d276ee350454e3c415356fa4b3ed4904d844
+CUSTOM	SCUS_974.75	SOCOM 3: U.S. Navy SEALs [Demo]	16	1a97d276ee350454e3c415356fa4b3ed4904d844
+CUSTOM	SCUS_974.89	SOCOM 3: U.S. Navy SEALs [Public Beta v.1]	16	1a97d276ee350454e3c415356fa4b3ed4904d844
+CUSTOM	SCES_533.00	SOCOM 3: U.S. Navy SEALs	16	1a97d276ee350454e3c415356fa4b3ed4904d844
+CUSTOM	SCKA_200.64	SOCOM 3: U.S. Navy SEALs	16	1a97d276ee350454e3c415356fa4b3ed4904d844
+CUSTOM	SCUS_975.45	SOCOM: U.S. Navy SEALs: Combined Assault	16	1a97d276ee350454e3c415356fa4b3ed4904d844
+CUSTOM	SCES_544.77	SOCOM: U.S. Navy SEALs: Combined Assault	16	1a97d276ee350454e3c415356fa4b3ed4904d844
+CUSTOM	SLUS_200.84	Soldier of Fortune: Gold Edition	16	74b39535ca4393eb39f4390b1ee98dbe9c171c83
+CUSTOM	SLES_507.39	Soldier of Fortune: Gold Edition	16	74b39535ca4393eb39f4390b1ee98dbe9c171c83
+CUSTOM	SLKA_253.58	Sonic Riders	20	eb6015cb1aab379e2ff4b15c08594ff3fa599a88
+CUSTOM	SLPM_662.81	Sonic Riders	20	eb6015cb1aab379e2ff4b15c08594ff3fa599a88
+CUSTOM	SLUS_213.31	Sonic Riders	20	eb6015cb1aab379e2ff4b15c08594ff3fa599a88
+CUSTOM	SLES_513.01	SOS: The Final Escape	16	3fa30764e8e6d8a521353904095bc664a073ac5d
+CUSTOM	SLUS_206.43	Soul Calibur II	84	2582bc293e86acabcba8b03d0223923f8ba4a6e4
+CUSTOM	SLES_517.99	Soul Calibur II	84	425507f90cc8610d8600a0297d0ffe12798695c3
+CUSTOM	SLPS_252.30	Soul Calibur II / ソウルキャリバーⅡ	84	1b0914ff9bd8c4b3aded3fa880650842f34053a2
+CUSTOM	SLUS_212.16	Soul Calibur III	160	d76d0f3be6f6feb5aacbdead40ae500577e6f5a2
+CUSTOM	SLPS_255.77	Soul Calibur III / ソウルキャリバーⅢ	160	8e3cc124a2ee78bc931e2eb0588acf889b910fc0
+CUSTOM	SLUS_201.65	Soul Reaver 2: Legacy of Kain	44	25ea5faddfc5bd7ad0e0fca89f9b1c92630713f5
+CUSTOM	SLES_501.96	Soul Reaver 2: Legacy of Kain	44	4170848740969e767b05292fba09643483c45110
+CUSTOM	SRPM_702.01	Space Venus starring Morning Musume / スペースヴィーナス ｓｔａｒｒｉｎｇ モーニング娘。	24	1b3744dc4b96c681ea63706349948a38532056f6
+CUSTOM	SLUS_212.12	Spartan: Total Warrior	60	6a522435e22e5372da8da1a0dfb892f838cb058c
+CUSTOM	SLES_533.93	Spartan: Total Warrior	60	6a522435e22e5372da8da1a0dfb892f838cb058c
+CUSTOM	SLES_533.96	Spartan: Total Warrior	60	6a522435e22e5372da8da1a0dfb892f838cb058c
+CUSTOM	SLUS_205.84	Speed Kings	32	6b5883e2435eef866179c3d9a12159f82aef4e0e
+CUSTOM	SLES_508.48	Speed Kings	32	4c78ec261b4bea83add863148230f84080dd485c
+CUSTOM	SLUS_203.36	Spider-Man	36	a1c5c744a8da4c4260975c1e5359e2eb42675ac4
+CUSTOM	SLES_508.12	Spider-Man	16	74b39535ca4393eb39f4390b1ee98dbe9c171c83
+CUSTOM	SLES_508.13	Spider-Man	16	74b39535ca4393eb39f4390b1ee98dbe9c171c83
+CUSTOM	SLES_508.14	Spider-Man	16	74b39535ca4393eb39f4390b1ee98dbe9c171c83
+CUSTOM	SLES_509.65	Spider-Man	16	74b39535ca4393eb39f4390b1ee98dbe9c171c83
+CUSTOM	SLPM_652.05	Spider-Man / スパイダーマン	16	74b39535ca4393eb39f4390b1ee98dbe9c171c83
+CUSTOM	SLUS_203.15	Spyro: Enter the Dragonfly	28	f686946beab47720dec8f1f325a95e6a924cb1f7
+CUSTOM	SLES_510.43	Spyro: Enter the Dragonfly	28	f686946beab47720dec8f1f325a95e6a924cb1f7
+CUSTOM	SLPS_200.17	Street Mahjong Trance: Majin 2	212	708bebc884c86af1fcc41d39c228bbf3c6d34fe1
+CUSTOM	SLUS_213.41	Stuart Little 3: Big Photo Adventure	76	b0b5ff8cf9a540bc6fd777fb1c7796ecdcaf367b
+CUSTOM	SLES_534.22	Stuart Little 3: Big Photo Adventure	76	1cad535ac614ba28d48a107193de00f876110f12
+CUSTOM	SLPM_551.47	Suggoi! Arcana Heart 2	76	338c19aa9776e64b73f51711da06a751cf309cf4
+CUSTOM	SLUS_204.48	Summoner 2	136	25cd3649f65e78db15b93437a9c5bd104a486d19
+CUSTOM	SLUS_290.29	Summoner 2 [Demo]	136	25cd3649f65e78db15b93437a9c5bd104a486d19
+CUSTOM	SLES_511.41	Summoner 2	136	45afcc5e4dd25eee1adad58e6d95b2814b7e13a5
+CUSTOM	SLES_511.42	Summoner 2	136	25cd3649f65e78db15b93437a9c5bd104a486d19
+CUSTOM	SLES_511.43	Summoner 2	136	b6021fe2c3ce51821950972d23db2c23371aea34
+CUSTOM	SLES_512.75	Summoner 2	136	b6021fe2c3ce51821950972d23db2c23371aea34
+CUSTOM	SCCS_400.10	Super Puzzle Bobble 2	28	2f6b04f4a152d63b36d0bc07ab8ba9c66cfe3f9d
+CUSTOM	SLPM_624.71	SuperLite 2000 Vol. 16: UNO Game	64	a23f031ee14825056c34cfe7f431188eff96e86c
+CUSTOM	SLUS_200.95	SSX	40	fa4dfd5a1403df253881553d0ad682e196a05ba2
+CUSTOM	SLES_500.30	SSX	40	36f0cd800757721b32d27e7426949b369201c91c
+CUSTOM	SLUS_203.26	SSX Tricky	28	8d0fc60dcc144c0f8ce1cbf9015d44d1f8de8769
+CUSTOM	SLES_505.45	SSX Tricky	28	544e77b648eaab2d581a9c959b39c85512ae1ed7
+CUSTOM	SLPS_250.78	SSX Tricky	28	7d60b00dced7b79ff11b187f4ec5ae956ad912d2
+CUSTOM	SLUS_212.40	Star Wars: Battlefront II	40	379397a2b8f0ad35f6a2f1b38dd3353cbee4c4a6
+CUSTOM	SLES_535.01	Star Wars: Battlefront II	28	71e376d00d955c0b1fa34aa441850f771373d11c
+CUSTOM	SLES_535.02	Star Wars: Battlefront II	28	71e376d00d955c0b1fa34aa441850f771373d11c
+CUSTOM	SLES_535.03	Star Wars: Battlefront II	28	71e376d00d955c0b1fa34aa441850f771373d11c
+CUSTOM	SLPM_661.90	Star Wars: Battlefront II	28	c364446bde0356c0b1de99a8c52a6b8907684246
+CUSTOM	SLUS_205.10	Star Wars: Clone Wars	32	d38a6b91e13c1843564a3572c73726b71e6a6f8d
+CUSTOM	SLES_508.26	Star Wars: Clone Wars	20	280361592714843c890a229c77425212fc762cc3
+CUSTOM	SLES_508.27	Star Wars: Clone Wars	20	280361592714843c890a229c77425212fc762cc3
+CUSTOM	SLES_508.28	Star Wars: Clone Wars	20	280361592714843c890a229c77425212fc762cc3
+CUSTOM	SLES_508.30	Star Wars: Clone Wars	20	280361592714843c890a229c77425212fc762cc3
+CUSTOM	SLUS_219.13	Star Wars: Clone Wars: Republic Heroes	52	371290825d63841f695c0e8446a08d87e1acf18e
+CUSTOM	SLES_503.71	Star Wars: Jedi Starfighter	32	f8e04728d435e8c77df924c2dd9328e6687abb57
+CUSTOM	SLUS_216.14	Star Wars: The Force Unleashed	44	a418e6fd636b5c8ee2e18bc01df0ab9adb21d1b7
+CUSTOM	SLES_546.58	Star Wars: The Force Unleashed	44	66499cb2afcb52bbe03c8682ddb6c7c491bd6e60
+CUSTOM	SLPS_258.88	Star Wars: The Force Unleashed	40	6ce1f73c4039746e47d48d6f73e421e4d822d56e
+CUSTOM	SLUS_213.44	Steambot Chronicles	56	bf3928a2221c54c0416464f0dc87c856fcc16b41
+CUSTOM	SLUS_213.17	Street Fighter Alpha Anthology	44	e38f43d07b7594d3b27f3befd72b28aa74ff5629
+CUSTOM	SLUS_201.30	Street Fighter EX3	76	2a477e3b4273eaf924d07e4a5989ce3a0ba9d69b
+CUSTOM	SLES_500.72	Street Fighter EX3	76	f7b2122195993a6d4a7df2d64307a19921582348
+CUSTOM	SLPS_200.03	Street Fighter EX3	76	e5c189607232aedb668be8abbad5ec4aa55d9379
+CUSTOM	SLPM_659.82	SuperLite 2000 Vol. 41: Tokyo Bus Guide 2	12	226536ac072ebb293c046d10945d8651937744f4
+CUSTOM	SCAJ_201.48	SuperLite 2000 Vol. 41: Tokyo Bus Guide 2	12	226536ac072ebb293c046d10945d8651937744f4
+CUSTOM	SLUS_204.33	SWAT: Global Strike Team	40	3bf6554c95154a24ba77e45faa024e7c351b77bd
+CUSTOM	SLES_519.97	SWAT: Global Strike Team	40	fe045d2644068e93342200b7c86bda863bf6b915
+CUSTOM	SCUS_975.84	Syphon Filter: Logan's Shadow	40	d2c7fdcb2d4741c979b06fb9901ae1aab6ba6e7d
+CUSTOM	SLUS_205.19	Tak and The Power of Juju	24	7d2a0907bafc2f27f52c33862637430f59a6d096
+CUSTOM	SLUS_290.67	Tak and The Power of JuJu [Demo]	24	7d2a0907bafc2f27f52c33862637430f59a6d096
+CUSTOM	SLES_521.04	Tak and The Power of JuJu	24	7d2a0907bafc2f27f52c33862637430f59a6d096
+CUSTOM	SLES_522.86	Tak and The Power of JuJu	24	7d2a0907bafc2f27f52c33862637430f59a6d096
+CUSTOM	SLES_522.87	Tak and The Power of JuJu	24	7d2a0907bafc2f27f52c33862637430f59a6d096
+CUSTOM	SLES_520.11	Tak and The Power of Juju	24	7d2a0907bafc2f27f52c33862637430f59a6d096
+CUSTOM	SLPS_258.42	Tales of Destiny [Director's Cut]	32	a7df8bead8063ca400a92a81a1a7452f35b37bbc
+CUSTOM	SLUS_212.01	Tales of Legendia	196	9cdc32d7293fb342ce6cd65f0b91eff0ba62f365
+CUSTOM	SLPS_255.33	Tales of Legendia	164	4cd430fa332cca3d3f640e191f138b40ac0785ef
+CUSTOM	SLUS_213.86	Tales of the Abyss	16	8921d21aded82da2a152f18baf9440680feac4e8
+CUSTOM	SLPS_255.86	Tales of the Abyss	16	3234775696d389cb81daeb3fac551d10e1e32037
+CUSTOM	SLES_534.02	Taxi Rider	36	ba0701ab2b00da93dc703a6204986633f6e6bdd3
+CUSTOM	SLES_507.78	TD Overdrive: The Brotherhood of Speed	40	f6c78fe31d633fccba3262234a38e0506d77f29a
+CUSTOM	SLPS_254.97	Tear Ring Saga Series: Berwick Saga: Lazberia Chronicle Chapter 174	28	f41917afe69058161465cecd5006571e22b16d00
+CUSTOM	SLPS_251.00	Tekken 4	20	1649ac89eea87471224082441971c6c46005a377
+CUSTOM	SLUS_290.34	Tekken 4 [Demo]	20	1649ac89eea87471224082441971c6c46005a377
+CUSTOM	SLUS_280.12	Tekken 4 [Trade Demo]	20	1649ac89eea87471224082441971c6c46005a377
+CUSTOM	SCED_511.20	Tekken 4	20	1649ac89eea87471224082441971c6c46005a377
+CUSTOM	SLPS_734.14	Tekken 4 [PlayStation 2 the Best]	20	1649ac89eea87471224082441971c6c46005a377
+CUSTOM	SLPS_732.09	Tekken 4 [PlayStation 2 The Best]	20	1649ac89eea87471224082441971c6c46005a377
+CUSTOM	SCPS_560.06	Tekken 4	20	1649ac89eea87471224082441971c6c46005a377
+CUSTOM	SCPS_550.17	Tekken 4	20	1649ac89eea87471224082441971c6c46005a377
+CUSTOM	SCES_500.01	Tekken Tag Tournament	16	3d71f262aaaeabe65ee0305904a07abf702d0516
+CUSTOM	SCED_500.41	Tekken Tag Tournament [Demo]	16	3d71f262aaaeabe65ee0305904a07abf702d0516
+CUSTOM	SLPS_715.01	Tekken Tag Tournament [Mega Hits!]	16	3d71f262aaaeabe65ee0305904a07abf702d0516
+CUSTOM	SLPS_731.04	Tekken Tag Tournament [PlayStation 2 The Best]	16	3d71f262aaaeabe65ee0305904a07abf702d0516
+CUSTOM	SCPS_560.02	Tekken Tag Tournament	16	3d71f262aaaeabe65ee0305904a07abf702d0516
+CUSTOM	SLPS_200.15	Tekken Tag Tournament	16	3d71f262aaaeabe65ee0305904a07abf702d0516
+CUSTOM	SLUS_203.97	Tenchu: Wrath of Heaven	52	79fb24f41a65b7ad0d716482395e75abc424205e
+CUSTOM	SLES_506.79	Tenchu: Wrath of Heaven	72	12e335b77dc6a670a28fb7fdd5d40737bc5323f3
+CUSTOM	SLPS_252.34	Tenchu 3 / 天誅 参	72	48285d8c31bebaf5be9277bb636e3fa251c80a0e
+CUSTOM	SLPS_734.21	Tenchu 3 / 天誅 参 [PlayStation 2 The Best]	20	ab79d65cffed46271cac4c6f5e8434e724efd252
+CUSTOM	SCAJ_200.27	Tenchu 3 / 天誅 参	20	ab79d65cffed46271cac4c6f5e8434e724efd252
+CUSTOM	SLUS_202.13	Test Drive	76	d8c96e49282e3f6dc6920dcaaaefb5cc04866f0e
+CUSTOM	SLUS_201.70	The Adventures of Cookie & Cream	32	1533add42da53ef130af24788d8f2af35c9ba2ac
+CUSTOM	SLUS_208.87	The Adventures of Jimmy Neutron Boy Genius: Attack of the Twonkies	28	f041ac2c11c0b4d562102b3a74fa430b63348f7e
+CUSTOM	SLES_527.00	The Adventures of Jimmy Neutron Boy Genius: Attack of the Twonkies	28	f041ac2c11c0b4d562102b3a74fa430b63348f7e
+CUSTOM	SLUS_208.03	The Bard's Tale	44	da6a41afb21120cce307688705748df9810b35de
+CUSTOM	SLES_528.94	The Bard's Tale	44	bd0eb4993333f1e7b6fd091feb36abbbffe0408d
+CUSTOM	SLES_531.54	The Bard's Tale	44	75c4b7eb4c21d33c547482a06ff4d35d26c2da41
+CUSTOM	SLUS_214.49	The Fast and the Furious	24	6a7c40662a9e079f6a723d96970542d744e59162
+CUSTOM	SLES_544.83	The Fast and the Furious	24	6a7c40662a9e079f6a723d96970542d744e59162
+CUSTOM	SCUS_974.08	The Getaway: Black Monday	40	93919801b45fc8a3fdc6705119e8a26aaa6f29c8
+CUSTOM	SCES_527.58	The Getaway: Black Monday	40	b81ec9a6f3fbefcc2e97c571e2e8a66c076c5c15
+CUSTOM	SCES_529.48	The Getaway: Black Monday	40	b81ec9a6f3fbefcc2e97c571e2e8a66c076c5c15
+CUSTOM	SLES_502.76	The Gift	72	c933f534a54f867d423dd981fb554b2d8ef4805d
+CUSTOM	SLES_502.96	The Gift	72	c933f534a54f867d423dd981fb554b2d8ef4805d
+CUSTOM	SLES_502.97	The Gift	72	c933f534a54f867d423dd981fb554b2d8ef4805d
+CUSTOM	SLES_502.98	The Gift	72	c933f534a54f867d423dd981fb554b2d8ef4805d
+CUSTOM	SLES_502.99	The Gift	72	c933f534a54f867d423dd981fb554b2d8ef4805d
+CUSTOM	SLPS_254.58	The King of Fighters 2001 [SNK Best Collection]	24	118184e2365da579a6e2859511df16c3f52fa8bd
+CUSTOM	SCAJ_200.40	The King of Fighters 2001	24	118184e2365da579a6e2859511df16c3f52fa8bd
+CUSTOM	SLKA_251.12	The King of Fighters 2001	24	118184e2365da579a6e2859511df16c3f52fa8bd
+CUSTOM	SLES_533.82	The King of Fighters 2003	20	ee132d4ffd0cf65c37363485e4cd35278f11dbbd
+CUSTOM	SLPS_254.07	The King of Fighters 2003	20	ee132d4ffd0cf65c37363485e4cd35278f11dbbd
+CUSTOM	SLUS_207.84	The Italian Job	28	aaab6382dcdc0f47c6a510b4ca69968760d41a76
+CUSTOM	SLES_517.61	The Italian Job	28	abaaaba81fd8f75db74b48db265d0f5c255ea6ca
+CUSTOM	SLES_548.15	The Legend of Spyro: The Eternal Night	84	2ad1a33fb7267d8e1c82e7e0e151d6a78c1ababf
+CUSTOM	SLUS_212.73	The Matrix: Path of Neo	56	83daf76d07aba3cc5cd7744acd5d51fb952cf25b
+CUSTOM	SLES_537.59	The Matrix: Path of Neo	56	83daf76d07aba3cc5cd7744acd5d51fb952cf25b
+CUSTOM	SLES_537.99	The Matrix: Path of Neo	56	83daf76d07aba3cc5cd7744acd5d51fb952cf25b
+CUSTOM	SLES_534.62	The Matrix: Path of Neo	56	83daf76d07aba3cc5cd7744acd5d51fb952cf25b
+CUSTOM	SLPM_659.19	The Rumble Fish	20	1649ac89eea87471224082441971c6c46005a377
+CUSTOM	SLES_506.62	The Shadow of Zorro	40	f9b3db02bdacfd16b1183e790ae6b4993d82c7e1
+CUSTOM	SLUS_206.24	The Simpsons: Hit & Run	16	74b39535ca4393eb39f4390b1ee98dbe9c171c83
+CUSTOM	SLES_518.97	The Simpsons: Hit & Run	16	74b39535ca4393eb39f4390b1ee98dbe9c171c83
+CUSTOM	SLUS_212.65	The Sims 2	88	d7685db8d509fbf5e9e0a5b3cbb77903ce965401
+CUSTOM	SLES_549.03	The Sims 2: Castaway	76	5dac66cc82c20b27b6f7f1ccc48022e33a52aa5b
+CUSTOM	SLUS_216.64	The Sims 2: Castaway	76	1b32660e59bc1c78b8d90c2980b4058c1d2b1aab
+CUSTOM	SLUS_215.36	The Sims 2: Pets	88	d397e31fcb62e47f3d44994179833a10688ae175
+CUSTOM	SLES_520.47	The Sims: Bustin' Out	20	5a996c8ea36349c97ed804bbfc9090370a10e425
+CUSTOM	SLES_520.48	The Sims: Bustin' Out	20	5a996c8ea36349c97ed804bbfc9090370a10e425
+CUSTOM	SLKA_251.37	The Sims: Bustin' Out	20	5a996c8ea36349c97ed804bbfc9090370a10e425
+CUSTOM	SLPM_654.79	The Sims: Bustin' Out	20	5a996c8ea36349c97ed804bbfc9090370a10e425
+CUSTOM	SLUS_208.42	The Sims: Bustin' Out	20	5a996c8ea36349c97ed804bbfc9090370a10e425
+CUSTOM	SLUS_206.36	The Suffering	20	a87824c2f15e9825fd2ef394549ca51c52bfc99c
+CUSTOM	SLES_516.93	The Suffering	20	a87824c2f15e9825fd2ef394549ca51c52bfc99c
+CUSTOM	SLES_524.39	The Suffering	20	a87824c2f15e9825fd2ef394549ca51c52bfc99c
+CUSTOM	SLES_525.31	The Suffering	20	a87824c2f15e9825fd2ef394549ca51c52bfc99c
+CUSTOM	SLUS_211.89	The Suffering: Ties That Bind	20	a87824c2f15e9825fd2ef394549ca51c52bfc99c
+CUSTOM	SLES_535.26	The Suffering: Ties That Bind	20	a87824c2f15e9825fd2ef394549ca51c52bfc99c
+CUSTOM	SLES_535.27	The Suffering: Ties That Bind	20	a87824c2f15e9825fd2ef394549ca51c52bfc99c
+CUSTOM	SLES_535.28	The Suffering: Ties That Bind	20	a87824c2f15e9825fd2ef394549ca51c52bfc99c
+CUSTOM	SLES_536.26	The Suffering: Ties That Bind	20	a87824c2f15e9825fd2ef394549ca51c52bfc99c
+CUSTOM	SLED_524.88	The Suffering: Ties That Bind	20	a87824c2f15e9825fd2ef394549ca51c52bfc99c
+CUSTOM	SLES_529.08	The Urbz: Sims in the City	20	5a996c8ea36349c97ed804bbfc9090370a10e425
+CUSTOM	SLKA_250.99	The Urbz: Sims in the City	20	5a996c8ea36349c97ed804bbfc9090370a10e425
+CUSTOM	SLPM_658.07	The Urbz: Sims in the City	20	5a996c8ea36349c97ed804bbfc9090370a10e425
+CUSTOM	SLUS_210.66	The Urbz: Sims in the City	20	5a996c8ea36349c97ed804bbfc9090370a10e425
+CUSTOM	SLUS_200.99	Theme Park Roller Coaster	64	aeaf5b0302bdbf8789f8df7e83870654edef06e3
+CUSTOM	SLUS_214.83	Tiger Woods PGA Tour '07	16	e73c57e5bb57f52b628acc2d488322e6878890bb
+CUSTOM	SLPM_666.74	Tiger Woods PGA Tour '07	16	e73c57e5bb57f52b628acc2d488322e6878890bb
+CUSTOM	SLUS_201.04	Tiger Woods PGA Tour 2001	16	e73c57e5bb57f52b628acc2d488322e6878890bb
+CUSTOM	SLES_501.18	Tiger Woods PGA Tour 2001	16	e73c57e5bb57f52b628acc2d488322e6878890bb
+CUSTOM	SLUS_203.64	Tiger Woods PGA Tour 2002	160	b99c6ab2692b686b779eb670e1c5376d573f47f5
+CUSTOM	SLUS_200.90	TimeSplitters	16	b45abebe908b0e068958e319576753bd10511dbb
+CUSTOM	SLES_500.78	TimeSplitters	16	b45abebe908b0e068958e319576753bd10511dbb
+CUSTOM	SCAJ_200.14	TimeSplitters	16	b45abebe908b0e068958e319576753bd10511dbb
+CUSTOM	SLPS_252.07	TimeSplitters: Jikuu no Shinryakusha	16	b45abebe908b0e068958e319576753bd10511dbb
+CUSTOM	SLUS_203.14	TimeSplitters 2	56	720fadcc09e95096bd8dc338debe9a6f49fc5a2b
+CUSTOM	SLES_508.77	TimeSplitters 2	44	b259834420dad5404661fc3fd8ecc1bda740e270
+CUSTOM	SLUS_211.48	TimeSplitters: Future Perfect	40	f57bf63dbe7bea5571135e80593af0f81723046d
+CUSTOM	SLES_529.93	TimeSplitters: Future Perfect	40	f57bf63dbe7bea5571135e80593af0f81723046d
+CUSTOM	SLES_527.11	Titeuf : Méga-Compet'	32	8822737316e080b717effbd27d83005adf4900c4
+CUSTOM	SLUS_211.82	TOCA Race Driver 3	32	16b2c21c1ba1909de94c2701d4e3061071522ee6
+CUSTOM	SLES_530.87	TOCA Race Driver 3	32	16b2c21c1ba1909de94c2701d4e3061071522ee6
+CUSTOM	SLPM_650.32	Tokyo Bus Annai: Kyou kara Kimi mo Untenshu	64	314080d1a8061c9877e88d600c2c9566aa516e54
+CUSTOM	SLUS_208.31	Tokyo Xtreme Racer 3	24	94d0da91b04acdea4d79051e1be785a89a677b3e
+CUSTOM	SLUS_203.55	Tom and Jerry in War of the Whiskers	16	74b39535ca4393eb39f4390b1ee98dbe9c171c83
+CUSTOM	SLES_510.53	Tom and Jerry in War of the Whiskers	16	74b39535ca4393eb39f4390b1ee98dbe9c171c83
+CUSTOM	SLPM_624.49	Tom and Jerry in War of the Whiskers / トムとジェリー ～ヒゲヒゲだいせんそう～	16	74b39535ca4393eb39f4390b1ee98dbe9c171c83
+CUSTOM	SLPM_652.44	Tom Clancy's Ghost Recon	20	edbf34d241abc6cdbe537c43c58cc39e13662e5a
+CUSTOM	SLES_511.82	Tom Clancy's Ghost Recon	20	edbf34d241abc6cdbe537c43c58cc39e13662e5a
+CUSTOM	SLES_514.66	Tom Clancy's Splinter Cell	24	7db5a92c01a448478e4869bc7f7f6518e50091b0
+CUSTOM	SLPM_654.22	Tom Clancy's Splinter Cell	24	7db5a92c01a448478e4869bc7f7f6518e50091b0
+CUSTOM	SLED_514.72	Tom Clancy's Splinter Cell	24	7db5a92c01a448478e4869bc7f7f6518e50091b0
+CUSTOM	SLES_546.74	Tomb Raider: Anniversary	32	d3748a7c1a420d9ac68657d639db2dbb668c387a
+CUSTOM	SLUS_212.95	Tony Hawk's American Wasteland [Collector's Edition]	92	eea408f7272b70f2f0a2f86c845148e2f23eb10a
+CUSTOM	SCUS_975.02	Tourist Trophy: The Real Riding Simulator	72	cf1a7daef8029015e5043b5b916c12fc8bbf416b
+CUSTOM	SCES_533.72	Tourist Trophy: The Real Riding Simulator	68	1fbefd89f3fb3dc945a5f5c70bd017938949bdee
+CUSTOM	SCPS_151.05	Tourist Trophy: The Real Riding Simulator	68	0854bc9e802a75dd7b92b80069478cc6c81bbdba
+CUSTOM	SLUS_206.68	Transformers	68	86d7187ea2998f250d09717ddaf93f9bd7676b8b
+CUSTOM	SLUS_218.81	Transformers: Revenge of The Fallen	44	9bf5ba297f08613068837b8ff3020e727ca2e02b
+CUSTOM	SLUS_212.55	Trapt	20	25729534a00ff3dc14595fc5a13c014255d59c6a
+CUSTOM	SLES_538.24	Trapt	20	25729534a00ff3dc14595fc5a13c014255d59c6a
+CUSTOM	SLUS_211.06	True Crime: New York City	516	d66876d0a61c507487261f08c0efcbb99bbcb854
+CUSTOM	SLES_536.16	True Crime: New York City	516	157d7791888ea3aeced0693d1c19d7b26dff9776
+CUSTOM	SLES_536.17	True Crime: New York City	516	e8de3e3a8f833224865c1a38908a21df9f9bd091
+CUSTOM	SLES_536.18	True Crime: New York City	516	4302e2edc36f61849c7111cb6d81f6edde1a9e42
+CUSTOM	SLPM_664.73	True Crime: New York City	516	c8eabb9f955a427f0de203e825d0cd7253cd793a
+CUSTOM	SLPS_200.62	Truck Kyousokyoku: Ai to Kanashimi no Rodeo / トラック狂走曲～愛と哀しみのロデオ～	20	509104c70760b9c344b9096d528f2f60b542fcd0
+CUSTOM	SLUS_203.33	Turok: Evolution	96	9173f4e39db7d46debbcf8281cacf2b8153f5d9d
+CUSTOM	SLES_504.79	Turok: Evolution	96	36935e330b33eb37eb49864e2186dad588e5028f
+CUSTOM	SLES_511.24	Turok: Evolution	96	3b47f143554c7bbe81711a8698e6b3dafbc79e84
+CUSTOM	SCUS_971.79	Twisted Metal Black	28	30fa9680e20d4170e3a2df888df10d835b5974ba
+CUSTOM	SCUS_971.64	Twisted Metal Black [Demo]	28	30fa9680e20d4170e3a2df888df10d835b5974ba
+CUSTOM	SCES_514.80	Twisted Metal Black: Online	28	30fa9680e20d4170e3a2df888df10d835b5974ba
+CUSTOM	SCUS_971.96	Twisted Metal Black: Online [Demo]	28	30fa9680e20d4170e3a2df888df10d835b5974ba
+CUSTOM	SCUS_971.95	Twisted Metal Black: Online	28	30fa9680e20d4170e3a2df888df10d835b5974ba
+CUSTOM	SCUS_978.60	Twisted Metal Black: Online [Beta]	28	30fa9680e20d4170e3a2df888df10d835b5974ba
+CUSTOM	SCUS_976.21	Twisted Metal: Head-On [Extra Twisted Edition]	140	4e6b96e21d88752a526bbbc8c3584d866aa00a33
+CUSTOM	SLUS_205.71	TY the Tasmanian Tiger	24	e583b9396792c7cfb2addf50a02dccdc5be3537e
+CUSTOM	SLES_512.20	TY the Tasmanian Tiger	24	e583b9396792c7cfb2addf50a02dccdc5be3537e
+CUSTOM	SLUS_210.57	TY the Tasmanian Tiger 2: Bush Rescue	16	74b39535ca4393eb39f4390b1ee98dbe9c171c83
+CUSTOM	SLES_527.09	TY the Tasmanian Tiger 2: Bush Rescue	16	74b39535ca4393eb39f4390b1ee98dbe9c171c83
+CUSTOM	SLUS_213.90	Urban Chaos: Riot Response	100	ab553eb9c61ef058c96cf87877a1478a192f77b1
+CUSTOM	SLUS_212.09	Urban Reign	92	d2fbb9172dbbd9bbb4623eb6521f21746b42402f
+CUSTOM	SCES_536.88	Urban Reign	56	6160a57eb93d04e1499cb83495b4faa2fc253b9f
+CUSTOM	SLUS_214.52	Valkyrie Profile 2: Silmeria	428	552e2cb8ca9a09b9345a01e69de7379e6e197037
+CUSTOM	SLPM_664.19	Valkyrie Profile 2: Silmeria	428	2d7bb617f9401b38b382e377a247f213ca19d1d8
+CUSTOM	SLUS_202.21	Vampire Night	16	5a843b9da1e2f0bbc521de9cee03e223c9c908cb
+CUSTOM	SCES_504.11	Vampire Night	16	5a843b9da1e2f0bbc521de9cee03e223c9c908cb
+CUSTOM	SLPS_250.77	Vampire Night / ヴァンパイアナイト	16	5a843b9da1e2f0bbc521de9cee03e223c9c908cb
+CUSTOM	SLPS_734.12	Vampire Night [PlayStation 2 The Best]	16	5a843b9da1e2f0bbc521de9cee03e223c9c908cb
+CUSTOM	SCPS_550.03	Vampire Night	16	5a843b9da1e2f0bbc521de9cee03e223c9c908cb
+CUSTOM	SLPM_653.10	Viorate no Atelier: The Alchemist of Gramnad [Limited Edition]	16	a73397a9468d5db166d9fdda225fccf091ba7053
+CUSTOM	SLPM_650.86	Visual Mix: Ayumi Hamasaki Dome Tour 2001 [Disc 1of2]	37	b9b72d553e4b724aeae5158cf6730b53a5e01e52
+CUSTOM	SLPM_650.87	Visual Mix: Ayumi Hamasaki Dome Tour 2001 [Disc 2of2]	37	9486c3c001704b84397aeafce786ce93bde52913
+CUSTOM	SLPS_250.71	Visual Mix: Ayumi Hamasaki Dome Tour 2001 [Disc 1of2]	37	eee6408e667e126338be1a7774675252a01183d4
+CUSTOM	SLPS_250.72	Visual Mix: Ayumi Hamasaki Dome Tour 2001 [Disc 2of2]	37	bf2e7c40d381eeb7c4da16e22a31950336075c16
+CUSTOM	SLUS_204.18	Wakeboarding Unleashed (Partial fix)	76	f074b3e34a72bb2243241819e2dab1080cded027
+CUSTOM	SLUS_206.47	Wallace & Gromit in Project Zoo	28	c807c44058c70043e20ec8f58aa2141a12e5da4f
+CUSTOM	SLES_513.72	Wallace & Gromit in Project Zoo	28	76bba9da31e40a082a1a36ecfbc7090cc2c54d80
+CUSTOM	SLES_519.89	Wallace & Gromit in Project Zoo	28	bbbb9963250855095787b4eafc7065c34f15fc57
+CUSTOM	SLES_520.26	Wallace & Gromit in Project Zoo	28	6fa3e0cab0aac1a063f371c26ad8f177a55e2af6
+CUSTOM	SLUS_208.93	Way of the Samurai 2	32	f5f9e2e78a2f872c60892776881cff5cd66badf9
+CUSTOM	SLES_522.75	Way of the Samurai 2	32	f5f9e2e78a2f872c60892776881cff5cd66badf9
+CUSTOM	SLUS_206.84	Whiplash	32	cfed3581d8f2e8918d2322caca2ee78fe15067db
+CUSTOM	SLES_519.58	Whiplash	32	d3de21c28db64d76a390dcbeacbba6f47ac7e293
+CUSTOM	SLUS_216.15	Wild Arms V	20	db455998cbb8864a54c293db1b446dd23fe3fcb7
+CUSTOM	SLES_549.72	Wild Arms V	20	db455998cbb8864a54c293db1b446dd23fe3fcb7
+CUSTOM	SLPM_654.84	WISP: Word Image Sound Play	20	14ced06a88a08bdb1ed15e15434eb6a888365dec
+CUSTOM	SLPS_201.95	World Fantasista	40	a63009100f22c126abf3306359205a42041856c2
+CUSTOM	SCCS_400.14	World Soccer Winning Eleven 7: International	28	f762f96c642fc950c0241361237002e10dac6192
+CUSTOM	SCCS_400.22	World Soccer Winning Eleven 8: Asia Championship	28	6139c8f0cf602490716ba05cb0334d57d2868e39
+CUSTOM	SLPM_552.58	World Soccer Winning Eleven 10: Aoki Samurai no Chousen	12	0670bef10e2c3824f0be0e48374257b0bb79b773
+CUSTOM	SLPM_552.09	World Soccer Winning Eleven 10 / ワールドサッカー ウイニングイレブン10	12	0670bef10e2c3824f0be0e48374257b0bb79b773
+CUSTOM	SLPM_663.74	World Soccer Winning Eleven 10 / ワールドサッカー ウイニングイレブン10	12	0670bef10e2c3824f0be0e48374257b0bb79b773
+CUSTOM	SLPM_552.94	World Soccer Winning Eleven 2012 / ワールドサッカー ウイニングイレブン 2012	20	2ce9275278d8f8519ff83e276c4185d857f03b60
+CUSTOM	SLKA_254.80	World Soccer Winning Eleven 2012 / 월드 사커 위닝 일레븐 2012	20	2ce9275278d8f8519ff83e276c4185d857f03b60
+CUSTOM	SLUS_204.19	WRC: World Rally Championship	20	ab79d65cffed46271cac4c6f5e8434e724efd252
+CUSTOM	SCES_532.47	WRC: World Rally Championship: Rally Evolved	344	7c3d934e05efb08ce9106d4e54945947001a1f2e
+CUSTOM	SCES_536.80	WRC: World Rally Championship: Rally Evolved / WRC avec Sébastien Loeb Édition 2005	324	00568bba59adcc58f823bf4afb246435baa6dda0
+CUSTOM	SCES_509.35	WRC: World Rally Championship II Extreme	20	ab79d65cffed46271cac4c6f5e8434e724efd252
+CUSTOM	SLPM_655.73	WRC: World Rallt Championship II Extreme [Spike The Best]	20	ab79d65cffed46271cac4c6f5e8434e724efd252
+CUSTOM	SCES_523.89	WRC: World Rally Championship 4 / WRC 4: The Official Game of the FIA World Rally Championship	692	0080a5a4b162e8effae261f6000274246c9e70e5
+CUSTOM	SLPM_659.75	WRC: World Rally Championship 4 / WRC 4: The Official Game of the FIA World Rally Championship	428	057693ea35a5c71d794f24435ea38dda5a936ea3
+CUSTOM	SLUS_214.27	WWE SmackDown! vs RAW 2007	20	14ced06a88a08bdb1ed15e15434eb6a888365dec
+CUSTOM	SLES_544.88	WWE SmackDown! vs RAW 2007	20	14ced06a88a08bdb1ed15e15434eb6a888365dec
+CUSTOM	SLES_544.89	WWE SmackDown! vs RAW 2007	20	14ced06a88a08bdb1ed15e15434eb6a888365dec
+CUSTOM	SLUS_204.83	WWE SmackDown!: Shut Your Mouth	28	320c66c92e05526257b337bbb9e107cc45db8ae8
+CUSTOM	SLUS_206.56	X-Men Legends	16	74b39535ca4393eb39f4390b1ee98dbe9c171c83
+CUSTOM	SLES_526.24	X-Men Legends	16	74b39535ca4393eb39f4390b1ee98dbe9c171c83
+CUSTOM	SLES_526.25	X-Men Legends	16	74b39535ca4393eb39f4390b1ee98dbe9c171c83
+CUSTOM	SLUS_211.38	X-Men Legends II: Rise of Apocalypse	16	74b39535ca4393eb39f4390b1ee98dbe9c171c83
+CUSTOM	SLES_533.74	X-Men Legends II: Rise of Apocalypse	16	74b39535ca4393eb39f4390b1ee98dbe9c171c83
+CUSTOM	SLES_533.77	X-Men Legends II: Rise of Apocalypse	16	74b39535ca4393eb39f4390b1ee98dbe9c171c83
+CUSTOM	SLPS_200.25	X-treme Racing SSX / エクストリーム・レーシングSSX	40	52c23719637785c52365655f926ed6d330ca86bd
+CUSTOM	SLUS_204.69	Xenosaga Episode I: Der Wille zur Macht	64	2d8a8112d203135a4806dbd4652d8a45de4d2ecb
+CUSTOM	SLPS_290.02	Xenosaga Episode I: Der Wille zur Macht / ゼノサーガ・エピソードⅠ ～力への意志～	64	d8d7d02c70b10c766cbb18b3af0f83b0986bc63b
+CUSTOM	SCCS_400.04	XIGO: Zuihou de Touzi	28	00844133eefc8afb2f5618a59fe944ed85493dc1
+CUSTOM	SLUS_213.48	Yakuza	24	bfee94aef9dba9660525d35fcc2efa0ecb8b23f0
+CUSTOM	SLES_541.71	Yakuza	24	e5a7a491e5e71278ef3db1b9f6f9c4e133251d8a
+CUSTOM	SLPM_662.96	Yamiyo ni Sasayaku: Tantei Sagara Kyouichirou	32	43472e4abea4240a3897ed7b5fde7c29e591abe1
+CUSTOM	SLUS_202.78	Yanya Caballista: City Skater	44	64c35ba841a8c1a34043fe1c19640b9a84faffb5
+CUSTOM	SLPM_620.51	Yanya Caballista: featuring Gawoo / ヤンヤ カバジスタ ｆｅａｔｕｒｉｎｇ Ｇａｗｏｏ	44	be2f1ce4e2dfe4b3c803773b0dfe926796e5a985
+CUSTOM	SLPM_650.50	Yu-Gi-Oh! Shin Duel Monsters II: Keishou sareshi Kioku	20	09cbebe51c3889570a8e4e37bdc798b724715038
+CUSTOM	SLES_515.79	Yu-Gi-Oh! The Duelists of the Roses	20	3dcaba09dc555fa948f524af5fe2724a14aea0a8
+CUSTOM	SLES_524.80	Yu-Gi-Oh! The Duelists of the Roses	20	ee9b38670733d4516201b5d58fdf6f11587e05fb
+CUSTOM	SLUS_205.15	Yu-Gi-Oh! The Duelists of the Roses	20	12962e95e73d2764b30742d485567804e457eb11
+CUSTOM	SLES_509.74	Zapper	124	2284dfc8624901f4f8a25cddc77fe7b14c73f7dd
+CUSTOM	SLUS_205.28	Zapper: One Wicked Cricket!	124	ea3c99101e07d4cd646f03992aa5dbef021cd47a
+CUSTOM	SLUS_213.63	Zatch Bell! Mamodo Fury	28	56f35ec0d696ed5bc7830fee24777f90b83caffe
+CUSTOM	SLPS_253.03	Zero: Crimson Butterfly	94	acc9ee8f0ae7abfd4824a4dbeca75d32de01cbcd
+CUSTOM	SCPS_550.15	Zettai Zetsumei Toshi (Disaster Report)	16	3fa30764e8e6d8a521353904095bc664a073ac5d
 NET	SLPM_657.32	Akai Ito	30	9b0cfba011c646e0ac8e46c63cfb79a1a0560363
 NET	SCPS_150.96	Ape Escape 3 / Saru! Get You! 3 / サルゲッチュ3	94	793c6e8a255aed918e2fbb49d276e540336d5304
 NET	SCUS_972.31	Arc the Lad: Twilight of the Spirits	226	e94445b07bb70545206240cc55d6ba55f921573e
