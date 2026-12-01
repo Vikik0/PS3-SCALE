@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "phase": 133,
+  "title": "GSC event-lock helper contract audit",
+  "status": "HELPER_CONTRACT_VALIDATED_NOT_WIRED",
+  "source": {
+    "path": "client/ps3/gsc/ghc_campaign_local_session.gsc",
+    "sha256": "a9105e4ee1d02f10596b56f46e1a92c60c0629c864754777b5491b09fecec726",
+    "mission_handler_definitions_found": [],
+    "original_mission_handlers_modified": false
+  },
+  "helper_checks": {
+    "resource_set_acquire_is_atomic_and_ascending": true,
+    "resource_set_release_validates_before_mutation": true,
+    "event_release_requires_zero_active_resource_leases": true,
+    "abort_releases_resources_without_completing_event": true,
+    "trigger_wait_revalidates_native_pair_before_acquire": true,
+    "player_command_wait_revalidates_native_pair_before_acquire": true,
+    "release_and_abort_wrappers_delegate_to_lock_api": true,
+    "original_mission_handlers_are_not_defined_in_helper_module": true
+  },
+  "integration_boundary": {
+    "phase88_status": "PLANNED_NOT_WIRED_TO_ORIGINAL_MISSION_HANDLERS",
+    "phase132_status": "STATIC_LEASE_LIFECYCLE_VALIDATED_NOT_WIRED",
+    "event_lock_api_wired_to_original_mission_handlers": false,
+    "native_campaign_player_two_proven": false,
+    "player_two": "NOT_PROVEN",
+    "shared_interactions_ready": "0/4",
+    "mission_handler_patch_authorized": false
+  },
+  "limitations": [
+    "This is a source-level contract audit, not a PS3 runtime test.",
+    "The helper module is not wired to the original Black Ice, Carrier or Cornered handlers.",
+    "The audit does not prove the trigger event argument semantics on a physical PS3.",
+    "Native Campaign Player 2 and independent controller, camera and HUD behavior remain NOT_PROVEN."
+  ]
+}
