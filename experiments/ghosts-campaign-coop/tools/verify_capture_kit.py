@@ -38,6 +38,12 @@ REQUIRED_FILES = (
     "Reports/PHASE131_REPORT_AR.md",
     "Reports/PHASE131_PLAYER_STATE_OWNERSHIP_PLAN.json",
     "Reports/PHASE131_VALIDATION.json",
+    "Reports/PHASE85_EVENT_LOCK_API.json",
+    "Reports/PHASE88_MISSION_EVENT_LOCK_MAP.json",
+    "Reports/PHASE132_REPORT_AR.md",
+    "Reports/PHASE132_EVENT_LOCK_LIFECYCLE_PLAN.json",
+    "Reports/PHASE132_VALIDATION.json",
+    "Docs/PHASE132_EVENT_LOCK_LEASE_LIFECYCLE.md",
 )
 
 RUNTIME_ANALYZER_REQUIRED_FILES = (
@@ -59,6 +65,7 @@ RUNTIME_ANALYZER_REQUIRED_FILES = (
     "Tools/ps3mapi/verify_runtime_evidence_bundle.py",
     "Tools/verify_phase130_mission_migration_plan.py",
     "Tools/verify_phase131_player_state_ownership.py",
+    "Tools/verify_phase132_event_lock_lifecycle.py",
     "Tools/ps3mapi/CAMPAIGN_BEHAVIOR_MEASUREMENTS_TEMPLATE.json",
     "Tools/ps3mapi/compare_runtime_strings.py",
     "Tools/ps3mapi/diff_runtime_elfs.py",
