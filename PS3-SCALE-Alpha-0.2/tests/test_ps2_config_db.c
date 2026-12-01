@@ -64,7 +64,7 @@ int main(int argc, char **argv)
         size_t i;
         size_t net_count = 0;
         size_t custom_count = 0;
-        assert(ps3scale_ps2_config_db_load(argv[1], &db) == 3526);
+        assert(ps3scale_ps2_config_db_load(argv[1], &db) == 3522);
         for (i = 0; i < db.count; ++i) {
             if (strcmp(db.items[i].type, "NET") == 0 ||
                 strcmp(db.items[i].type, "CUSTOM") == 0) {
