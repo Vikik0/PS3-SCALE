@@ -72,13 +72,18 @@ def verify_runtime_evidence_bundle(
         errors.append("stored manifest is not marked PASS_SESSION_BUNDLE_INTEGRITY")
     if stored.get("evidence_authenticity") != "NOT_AUTHENTICATED_BY_THIS_TOOL":
         errors.append("stored manifest has an invalid evidence-authenticity boundary")
-    stored_gate = stored.get("runtime_gate", {})
-    if (
+    stored_gate = stored.get("runtime_gate")
+    if not isinstance(stored_gate, dict):
+        errors.append("stored manifest runtime_gate must be a JSON object")
+    elif (
         stored_gate.get("native_campaign_player_two_proven") is not False
         or stored_gate.get("player_two") != "NOT_PROVEN"
         or stored_gate.get("shared_interactions_ready") != "0/4"
     ):
         errors.append("stored manifest attempts to promote an unproven runtime gate")
+    stored_artifacts = stored.get("artifacts")
+    if not isinstance(stored_artifacts, list):
+        errors.append("stored manifest artifacts must be a JSON array")
 
     with tempfile.TemporaryDirectory(prefix="ghosts-evidence-reverify-") as temp:
         current_path = Path(temp) / "reverified-bundle.json"
@@ -122,7 +127,7 @@ def verify_runtime_evidence_bundle(
         "artifact_index_matches": current is not None and stored.get("artifacts") == current.get("artifacts"),
         "session_and_diagnostics_match": current is not None and not mismatches,
         "mismatched_fields": mismatches,
-        "artifact_count": len(stored.get("artifacts", [])) if isinstance(stored.get("artifacts"), list) else 0,
+        "artifact_count": len(stored_artifacts) if isinstance(stored_artifacts, list) else 0,
         "native_campaign_player_two_proven": False,
         "player_two": "NOT_PROVEN",
         "shared_interactions_ready": "0/4",
