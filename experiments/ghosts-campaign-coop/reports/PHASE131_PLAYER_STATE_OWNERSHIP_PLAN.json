@@ -1,0 +1,455 @@
+{
+  "schema_version": 1,
+  "phase": 131,
+  "title": "Per-player state ownership and trigger-activator migration matrix",
+  "status": "STATIC_OWNERSHIP_PLAN_READY_BLOCKED_RUNTIME",
+  "source_archive": {
+    "filename": "Ghosts_Campaign_Missions_Phase31.zip",
+    "sha256_pinned_by_phase89_90_125_130": "ca4c0fb46a12b6179b406bc6f7ee5e10729c66ac7a7d2664bf9c3d3cfa14a77a",
+    "source_files": [
+      {
+        "filename": "black_ice_flarestack.gsc",
+        "sha256": "87257aab8fa64715abc08636768a1c52a93ffc2a1d4c8e36b0a6e4878df8c11f"
+      },
+      {
+        "filename": "black_ice_util.gsc",
+        "sha256": "3de920d152d16b5c70673d322ce2f9d65e22fab5a88ba7a4c7dad3291828c355"
+      },
+      {
+        "filename": "carrier_code_zodiac.gsc",
+        "sha256": "d7f7f2d9917dc2a7756cfa5ee1c4c9d7a9653b2427a4a5d61520017623feba7f"
+      },
+      {
+        "filename": "cornered_building_entry.gsc",
+        "sha256": "723471a1f7aa700b982ce5b7225decd2d2e274bd88206352c083dc119bab8214"
+      },
+      {
+        "filename": "player_scripted_anim_util.gsc",
+        "sha256": "40886bdad63803469e7e54bfd565ebe8fea61aa8643d2a4ec9d4be385bb76b0e"
+      }
+    ],
+    "archive_reopened_in_phase131": false
+  },
+  "shared_generic_helper_policy": "Do not globally rewrite either generic helper to support co-op. Add a separate player-aware helper/namespace and migrate only the target mission call sites after native Local Client validation.",
+  "interactions": [
+    {
+      "event_lock_id": 0,
+      "mission": "Black Ice",
+      "handler": "event_player_turns_key",
+      "source_file": "black_ice_flarestack.gsc",
+      "source_sha256": "87257aab8fa64715abc08636768a1c52a93ffc2a1d4c8e36b0a6e4878df8c11f",
+      "handler_definition_line": 260,
+      "original_call_sites": [
+        {
+          "source": "Ghosts_Campaign_Missions_Phase31/missions/black_ice/decompiled_gsc/maps/black_ice_flarestack.gsc",
+          "line": 70,
+          "caller": "magicreloadwhenreachenemy",
+          "arguments": []
+        }
+      ],
+      "activation_boundary": {
+        "trigger_helper": "waittill_trigger",
+        "trigger_helper_source": "black_ice_util.gsc",
+        "helper_level_player_references_before_refactor": 13,
+        "handler_level_player_references_before_refactor": 17,
+        "current_has_explicit_player_context": false,
+        "current_safe_to_wire_event_lock": false,
+        "required_activator_refactor": "Add an activator-aware console trigger path, pass the validated player into the interaction routine, and keep flare-stack flags/animation timeline under one mission coordinator."
+      },
+      "player_owned_state_targets": [
+        "validated trigger activator identity",
+        "per-player console input and interaction wait state"
+      ],
+      "shared_mission_state": [
+        "level._flarestack console and animation state",
+        "flag_flarestack_player_pressed_button"
+      ],
+      "single_shared_owner_rule": "The console interaction has one owner; keep flare-stack progression and mission flags under one coordinator.",
+      "resource_ids_to_acquire": [
+        4
+      ],
+      "resource_conflicts": [],
+      "ordered_refactor_steps": [
+        {
+          "step": "event_player_turns_key",
+          "source": "black_ice_flarestack.gsc",
+          "node_status": "EXISTING_NODE_REQUIRES_PLAYER_OWNERSHIP_REVIEW",
+          "role": "shared_interaction_player_handler",
+          "definition_line": 260,
+          "level_player_references_before_refactor": 17
+        },
+        {
+          "step": "new player-aware trigger helper",
+          "source": "black_ice_util.gsc",
+          "node_status": "PLANNED_NEW_MISSION_SCOPED_HELPER",
+          "level_player_references_before_refactor": null
+        }
+      ],
+      "carrier_entity_contract": null,
+      "runtime_acceptance_tests": [
+        "Two validated local players can independently reach the console interaction.",
+        "The flare-stack progression, flags and animation timeline still have one mission owner.",
+        "A cancelled or failed interaction leaves no stale per-player input watcher."
+      ],
+      "patch_authorized": false
+    },
+    {
+      "event_lock_id": 1,
+      "mission": "Carrier",
+      "handler": "cut_the_rope",
+      "source_file": "carrier_code_zodiac.gsc",
+      "source_sha256": "d7f7f2d9917dc2a7756cfa5ee1c4c9d7a9653b2427a4a5d61520017623feba7f",
+      "handler_definition_line": 1941,
+      "original_call_sites": [
+        {
+          "source": "Ghosts_Campaign_Missions_Phase31/missions/carrier/decompiled_gsc/maps/carrier_code_zodiac.gsc",
+          "line": 1856,
+          "caller": "run_corpse_cleanup",
+          "arguments": [
+            "var_0"
+          ]
+        }
+      ],
+      "activation_boundary": {
+        "trigger_helper": "wait_for_capture",
+        "trigger_helper_source": "carrier_code_zodiac.gsc",
+        "helper_level_player_references_before_refactor": 5,
+        "handler_level_player_references_before_refactor": 22,
+        "current_has_explicit_player_context": false,
+        "current_safe_to_wire_event_lock": false,
+        "required_activator_refactor": "Keep the AI/rope setup chain shared. At the per-player interaction watcher boundary, pass a validated player separately into wait_for_capture, monitor_callbutton, can_cut_rope, enemy_too_close and cut_the_rope; preserve self as the rope entity and var_0 as the map struct/animation target. Aggregate cut_rope_hint eligibility across local players."
+      },
+      "player_owned_state_targets": [
+        "melee command registration and input watcher state",
+        "callbutton state and cut eligibility",
+        "player-specific proximity and interaction checks"
+      ],
+      "shared_mission_state": [
+        "self rope entity and its can_cut/custom-animation/rappeller state",
+        "map struct/animation target passed as var_0",
+        "level.cut_rope_trigger visual/hint state"
+      ],
+      "single_shared_owner_rule": "Keep AI/rope setup shared; create one input watcher per validated local player, pass player separately to player-owned handlers, and acquire Event ID 1 only when a player actually starts cutting.",
+      "resource_ids_to_acquire": [
+        5
+      ],
+      "resource_conflicts": [],
+      "ordered_refactor_steps": [
+        {
+          "step": "wait_for_capture",
+          "source": "carrier_code_zodiac.gsc",
+          "node_status": "EXISTING_NODE_REQUIRES_PLAYER_OWNERSHIP_REVIEW",
+          "role": "player_input_waiter",
+          "definition_line": 1859,
+          "level_player_references_before_refactor": 5
+        },
+        {
+          "step": "monitor_callbutton",
+          "source": "carrier_code_zodiac.gsc",
+          "node_status": "EXISTING_NODE_REQUIRES_PLAYER_OWNERSHIP_REVIEW",
+          "role": "player_input_monitor",
+          "definition_line": 1882,
+          "level_player_references_before_refactor": 0
+        },
+        {
+          "step": "can_cut_rope",
+          "source": "carrier_code_zodiac.gsc",
+          "node_status": "EXISTING_NODE_REQUIRES_PLAYER_OWNERSHIP_REVIEW",
+          "role": "player_cut_eligibility",
+          "definition_line": 1896,
+          "level_player_references_before_refactor": 14
+        },
+        {
+          "step": "enemy_too_close",
+          "source": "carrier_code_zodiac.gsc",
+          "node_status": "EXISTING_NODE_REQUIRES_PLAYER_OWNERSHIP_REVIEW",
+          "role": "player_proximity_check",
+          "definition_line": 1926,
+          "level_player_references_before_refactor": 1
+        },
+        {
+          "step": "cut_the_rope",
+          "source": "carrier_code_zodiac.gsc",
+          "node_status": "EXISTING_NODE_REQUIRES_PLAYER_OWNERSHIP_REVIEW",
+          "role": "player_owned_rope_interaction",
+          "definition_line": 1941,
+          "level_player_references_before_refactor": 22
+        },
+        {
+          "step": "cut_rope_hint",
+          "source": "carrier_code_zodiac.gsc",
+          "node_status": "EXISTING_NODE_REQUIRES_PLAYER_OWNERSHIP_REVIEW",
+          "role": "shared_hint_observer",
+          "definition_line": 1828,
+          "level_player_references_before_refactor": 2
+        }
+      ],
+      "carrier_entity_contract": {
+        "source_chain": "zodiac_osprey_wave -> ranktable -> shoot_rocket -> run_corpse_cleanup -> cut_the_rope",
+        "ranktable_self": "AI rappeller actor",
+        "ranktable_var_0": "map struct returned by getstruct(var_3.target, targetname)",
+        "shoot_rocket_self": "rope animation entity (threaded through self.rootsofquadratic)",
+        "run_corpse_cleanup_self": "same rope entity",
+        "cut_the_rope_self": "same rope entity",
+        "cut_the_rope_var_0": "map struct/animation target; cut_the_rope writes var_0.rootsofquadratic = self",
+        "player_argument": "No actual player parameter is propagated in this chain; add a separate validated player argument at the per-player interaction watcher boundary.",
+        "do_not_conflate": [
+          "self rope entity",
+          "var_0 map struct/animation target",
+          "player entity"
+        ]
+      },
+      "runtime_acceptance_tests": [
+        "The validated player is passed separately from the rope entity and map struct.",
+        "Only one player owns an active rope-cut operation at a time under Event ID 1.",
+        "Both players can independently register input and eligibility without duplicate rope or AI setup.",
+        "The shared hint reflects aggregate eligibility and the lock is released on every abort path."
+      ],
+      "patch_authorized": false
+    },
+    {
+      "event_lock_id": 2,
+      "mission": "Cornered",
+      "handler": "gun_down_trigger_internal",
+      "source_file": "cornered_building_entry.gsc",
+      "source_sha256": "723471a1f7aa700b982ce5b7225decd2d2e274bd88206352c083dc119bab8214",
+      "handler_definition_line": 1346,
+      "original_call_sites": [
+        {
+          "source": "Ghosts_Campaign_Missions_Phase31/missions/cornered/decompiled_gsc/maps/cornered_building_entry.gsc",
+          "line": 1285,
+          "caller": "gun_down_trigger",
+          "arguments": []
+        }
+      ],
+      "activation_boundary": {
+        "trigger_helper": "gun_down_trigger",
+        "trigger_helper_source": "cornered_building_entry.gsc",
+        "helper_level_player_references_before_refactor": 40,
+        "handler_level_player_references_before_refactor": 78,
+        "current_has_explicit_player_context": false,
+        "current_safe_to_wire_event_lock": false,
+        "required_activator_refactor": "Capture the actual trigger player, pass it into gun_down_trigger_internal, move weapon snapshots to that player, and serialize the shared ammoCounterHide dvar through one coordinator."
+      },
+      "player_owned_state_targets": [
+        "weapon snapshots and weapon-method state",
+        "player-specific input and hold-count state"
+      ],
+      "shared_mission_state": [
+        "level.has_hidden_weapon_equipped",
+        "level.allow_fire",
+        "global gun_down_trigger flag",
+        "ammoCounterHide and aim_aimAssistRangeScale dvars"
+      ],
+      "single_shared_owner_rule": "Store weapon snapshots and input state per player; retain one mission coordinator for shared flags and dvars.",
+      "resource_ids_to_acquire": [
+        0,
+        1,
+        2
+      ],
+      "resource_conflicts": [
+        {
+          "events": [
+            2,
+            3
+          ],
+          "resource_ids": [
+            0,
+            1
+          ]
+        }
+      ],
+      "ordered_refactor_steps": [
+        {
+          "step": "gun_down_trigger",
+          "source": "cornered_building_entry.gsc",
+          "node_status": "EXISTING_NODE_REQUIRES_PLAYER_OWNERSHIP_REVIEW",
+          "role": "shared_weapon_hide_coordinator",
+          "definition_line": 1280,
+          "level_player_references_before_refactor": 40
+        },
+        {
+          "step": "gun_down_trigger_internal",
+          "source": "cornered_building_entry.gsc",
+          "node_status": "EXISTING_NODE_REQUIRES_PLAYER_OWNERSHIP_REVIEW",
+          "role": "player_weapon_state_handler",
+          "definition_line": 1346,
+          "level_player_references_before_refactor": 78
+        },
+        {
+          "step": "determine_weapon",
+          "source": "cornered_building_entry.gsc",
+          "node_status": "EXISTING_NODE_REQUIRES_PLAYER_OWNERSHIP_REVIEW",
+          "role": "player_weapon_snapshot_helper",
+          "definition_line": 1465,
+          "level_player_references_before_refactor": 10
+        },
+        {
+          "step": "hold_count_check",
+          "source": "cornered_building_entry.gsc",
+          "node_status": "EXISTING_NODE_REQUIRES_PLAYER_OWNERSHIP_REVIEW",
+          "role": "player_input_watch",
+          "definition_line": 1495,
+          "level_player_references_before_refactor": 8
+        }
+      ],
+      "carrier_entity_contract": null,
+      "runtime_acceptance_tests": [
+        "Weapon snapshots and input checks are independent for each validated player.",
+        "The shared ammoCounterHide and aim_aimAssistRangeScale dvars have one serialized owner.",
+        "Weapon switching, firing, interruption and player death do not leak state between players."
+      ],
+      "patch_authorized": false
+    },
+    {
+      "event_lock_id": 3,
+      "mission": "Cornered",
+      "handler": "upload_virus_enter",
+      "source_file": "cornered_building_entry.gsc",
+      "source_sha256": "723471a1f7aa700b982ce5b7225decd2d2e274bd88206352c083dc119bab8214",
+      "handler_definition_line": 941,
+      "original_call_sites": [
+        {
+          "source": "Ghosts_Campaign_Missions_Phase31/missions/cornered/decompiled_gsc/maps/cornered_building_entry.gsc",
+          "line": 839,
+          "caller": "upload_progress",
+          "arguments": []
+        },
+        {
+          "source": "Ghosts_Campaign_Missions_Phase31/missions/cornered/decompiled_gsc/maps/cornered_building_entry.gsc",
+          "line": 853,
+          "caller": "upload_virus_exit",
+          "arguments": []
+        }
+      ],
+      "activation_boundary": {
+        "trigger_helper": "waittill_trigger",
+        "trigger_helper_source": "player_scripted_anim_util.gsc",
+        "helper_level_player_references_before_refactor": 3,
+        "handler_level_player_references_before_refactor": 44,
+        "current_has_explicit_player_context": false,
+        "current_safe_to_wire_event_lock": false,
+        "required_activator_refactor": "Propagate the validated activator through the upload trigger, upload_progress, upload_virus_exit and upload_virus_enter; retain one owner for the shared device, flags, dynamic DOF and allow-fire state."
+      },
+      "player_owned_state_targets": [
+        "player camera, weapon, movement and input state",
+        "player upload progress and area-leave watcher state"
+      ],
+      "shared_mission_state": [
+        "level.device and shared upload animation arrays",
+        "level.virus_dynamic_dof and shadowkill_phone_show",
+        "global upload flags",
+        "ammoCounterHide dvar and shared allow_fire"
+      ],
+      "single_shared_owner_rule": "One owner controls the physical upload device and shared animation/flags; camera, weapon, movement and input state are player-scoped.",
+      "resource_ids_to_acquire": [
+        0,
+        1,
+        3
+      ],
+      "resource_conflicts": [
+        {
+          "events": [
+            2,
+            3
+          ],
+          "resource_ids": [
+            0,
+            1
+          ]
+        }
+      ],
+      "ordered_refactor_steps": [
+        {
+          "step": "upload_virus_loop_anims",
+          "source": "cornered_building_entry.gsc",
+          "node_status": "EXISTING_NODE_REQUIRES_PLAYER_OWNERSHIP_REVIEW",
+          "role": "mission_upload_and_patrol_coordinator",
+          "definition_line": 632,
+          "level_player_references_before_refactor": 13
+        },
+        {
+          "step": "upload_virus_anims",
+          "source": "cornered_building_entry.gsc",
+          "node_status": "EXISTING_NODE_REQUIRES_PLAYER_OWNERSHIP_REVIEW",
+          "role": "player_upload_animation_handler",
+          "definition_line": 748,
+          "level_player_references_before_refactor": 2
+        },
+        {
+          "step": "upload_progress",
+          "source": "cornered_building_entry.gsc",
+          "node_status": "EXISTING_NODE_REQUIRES_PLAYER_OWNERSHIP_REVIEW",
+          "role": "player_upload_progress_handler",
+          "definition_line": 802,
+          "level_player_references_before_refactor": 11
+        },
+        {
+          "step": "upload_virus_enter",
+          "source": "cornered_building_entry.gsc",
+          "node_status": "EXISTING_NODE_REQUIRES_PLAYER_OWNERSHIP_REVIEW",
+          "role": "player_upload_state_handler",
+          "definition_line": 941,
+          "level_player_references_before_refactor": 44
+        },
+        {
+          "step": "watch_player_leave_area",
+          "source": "cornered_building_entry.gsc",
+          "node_status": "EXISTING_NODE_REQUIRES_PLAYER_OWNERSHIP_REVIEW",
+          "role": "player_area_watcher",
+          "definition_line": 920,
+          "level_player_references_before_refactor": 1
+        },
+        {
+          "step": "player_scripted_anim_util::waittill_trigger",
+          "source": "player_scripted_anim_util",
+          "node_status": "EXTERNAL_SHARED_HELPER_NOT_REWRITTEN",
+          "level_player_references_before_refactor": null
+        }
+      ],
+      "carrier_entity_contract": null,
+      "runtime_acceptance_tests": [
+        "The actual trigger activator is propagated through upload_progress, upload_virus_exit and upload_virus_enter.",
+        "Only one coordinator owns the physical device, shared animation arrays and mission flags.",
+        "Camera, weapon, movement and input state remain player-scoped.",
+        "Leaving the area, aborting, checkpoint reload and mission transition release player watchers safely."
+      ],
+      "patch_authorized": false
+    }
+  ],
+  "cross_interaction_resource_conflicts": [
+    {
+      "events": [
+        2,
+        3
+      ],
+      "resource_ids": [
+        0,
+        1
+      ]
+    }
+  ],
+  "runtime_preconditions": {
+    "native_campaign_player_two": "NOT_PROVEN",
+    "independent_controller_input": "NOT_PROVEN_IN_CAMPAIGN_RUNTIME",
+    "independent_player_state": "NOT_PROVEN",
+    "independent_camera_and_hud": "NOT_PROVEN"
+  },
+  "authorization": {
+    "mission_handler_patch_authorized": false,
+    "original_mission_handlers_modified": false,
+    "retail_eboot_modified": false,
+    "retail_self_modified": false,
+    "retail_fastfiles_modified": false,
+    "native_campaign_player_two_proven": false,
+    "player_two": "NOT_PROVEN",
+    "shared_interactions_ready": "0/4"
+  },
+  "limitations": [
+    "The ownership matrix is derived from the previously pinned Phase 89, 90, 125 and 130 reports; the source archive is not reopened.",
+    "Player-owned state targets describe the required refactor, not a claim that native Campaign Player 2 already exists.",
+    "Generic shared trigger helpers must not be globally rewritten; a mission-scoped activator-aware path is required.",
+    "The matrix does not modify GSC, compile a FastFile, patch retail EBOOT/SELF files or produce a playable co-op build.",
+    "Native Campaign Player 2 and all four shared interactions remain unproven."
+  ]
+}
