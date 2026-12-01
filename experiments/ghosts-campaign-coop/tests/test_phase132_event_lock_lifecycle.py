@@ -1,5 +1,6 @@
 import copy
 import json
+import json
 import unittest
 from pathlib import Path
 
@@ -24,6 +25,17 @@ class Phase132EventLockLifecycleTests(unittest.TestCase):
         self.assertEqual(plan["status"], "STATIC_LEASE_LIFECYCLE_VALIDATED_NOT_WIRED")
         self.assertEqual([item["event_lock_id"] for item in plan["leases"]], [0, 1, 2, 3])
         self.assertEqual([item["resource_ids_acquire_in_order"] for item in plan["leases"]], [[4], [5], [0, 1, 2], [0, 1, 3]])
+
+    def test_checked_in_phase132_plan_and_validation_match_live_audit(self):
+        plan, validation = self.audit()
+        checked_plan = json.loads(
+            (PROJECT / "reports" / "PHASE132_EVENT_LOCK_LIFECYCLE_PLAN.json").read_text(encoding="utf-8")
+        )
+        checked_validation = json.loads(
+            (PROJECT / "reports" / "PHASE132_VALIDATION.json").read_text(encoding="utf-8")
+        )
+        self.assertEqual(plan, checked_plan)
+        self.assertEqual(validation, checked_validation)
 
     def test_checked_in_phase132_plan_and_validation_match_live_audit(self):
         plan, validation = self.audit()
