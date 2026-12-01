@@ -31,6 +31,7 @@
 #include "ps3scale/ps2_config_db.h"
 #include "ps3scale/ps2_config_store.h"
 #include "ps3scale/ps2_config_path.h"
+#include "ps3scale/ps2_auto_enhancer.h"
 #include "ps3scale/ps2_game_patch.h"
 #include "ps3scale/iso9660.h"
 #include "ps3scale/atomic_file.h"
@@ -138,6 +139,7 @@ static volatile size_t g_ps2_config_download_total = 0;
 static volatile int g_ps2_config_download_done = 0;
 static volatile int g_ps2_config_download_result = 0;
 static int g_ps2_auto_launch_after_config = 0;
+static int g_ps2_auto_enhance_after_config = 0;
 static int g_ps2_skip_auto_config_once = 0;
 static ps3scale_game_t g_ps2_auto_launch_target;
 static char g_ps2_config_download_url[512];
@@ -145,6 +147,8 @@ static char g_ps2_config_download_path[PS3SCALE_PATH_MAX];
 static char g_ps2_config_download_temp_path[PS3SCALE_PATH_MAX];
 static char g_ps2_config_download_backup_path[PS3SCALE_PATH_MAX],g_ps2_config_download_rollback_path[PS3SCALE_PATH_MAX];
 static char g_ps2_config_download_type[PS3SCALE_PS2_CONFIG_TYPE_MAX];
+static unsigned long g_ps2_config_download_expected_size = 0;
+static char g_ps2_config_download_expected_sha1[PS3SCALE_PS2_CONFIG_SHA1_MAX] = "";
 static volatile int g_network_task_running = 0;
 static volatile int g_community_download_running = 0;
 static volatile size_t g_community_downloaded = 0;
@@ -235,6 +239,7 @@ static int g_ps2_patch_fps_available=0;
 static int g_ps2_patch_widescreen_available=0;
 static int g_ps2_patch_480p_available=0;
 static char g_ps2_patch_serial[16] = "";
+static char g_ps2_patch_probe_path[PS3SCALE_PATH_MAX] = "";
 static uint32_t g_ps2_patch_elf_hash = 0;
 static uint32_t g_ps2_patch_preview_original[3][PS3SCALE_PS2_CONFIG_MAX_CODE_PATCHES];
 static size_t g_ps2_patch_preview_count[3] = {0, 0, 0};
@@ -383,6 +388,7 @@ static void start_ps2_config_download(void);
 static void refresh_ps2_config_manager_cache(void);
 static void refresh_ps2_patch_availability(void);
 static void perform_ps2_config_manager_action(void);
+static void auto_enhance_selected_ps2_game(void);
 static void service_community_download(void);
 static void start_community_file_download(const ps3scale_community_file_t *entry,
                                           const ps3scale_game_t *game);
@@ -1568,6 +1574,7 @@ static void refresh_ps2_patch_availability(void)
     g_ps2_patch_widescreen_available = 0;
     g_ps2_patch_480p_available = 0;
     g_ps2_patch_serial[0] = '\0';
+    g_ps2_patch_probe_path[0] = '\0';
     g_ps2_patch_elf_hash = 0;
     g_ps2_patch_preview_count[0] = 0;
     g_ps2_patch_preview_count[1] = 0;
@@ -1586,6 +1593,8 @@ static void refresh_ps2_patch_availability(void)
             serial, sizeof(serial), &elf_hash) == 0) {
         g_ps2_patch_probe_valid = 1;
         snprintf(g_ps2_patch_serial, sizeof(g_ps2_patch_serial), "%s", serial);
+        snprintf(g_ps2_patch_probe_path, sizeof(g_ps2_patch_probe_path),
+                 "%s", game->path);
         g_ps2_patch_elf_hash = elf_hash;
         g_ps2_patch_fps_available = cache_ps2_patch_preview(
             PS3SCALE_PS2_PATCH_FPS, serial, elf_hash, elf_data, elf_size);
@@ -3373,6 +3382,12 @@ static int ps2_netemu_iso_supported(void)
         ps3scale_hardware_supports_netemu_ps2_iso(&g_hardware_info);
 }
 
+static int ps2_netemu_supports_l2h(void)
+{
+    return ps2_netemu_iso_supported() &&
+        ps3scale_hardware_firmware_at_least(&g_hardware_info, 4u, 40u);
+}
+
 static int ps2_netemu_supports_frame_pacing(void)
 {
     return ps2_netemu_iso_supported() &&
@@ -3410,7 +3425,10 @@ static const ps3scale_ps2_config_entry_t *ps2_config_for_game(
 
     if (game->kind == PS3SCALE_GAME_PS2_ISO) {
         const char *preferred_type = ps2_config_preferred_type();
-        id = game->disc_id;
+        id = (g_ps2_patch_probe_valid == 1 &&
+              g_ps2_patch_probe_path[0] &&
+              strcmp(g_ps2_patch_probe_path, game->path) == 0) ?
+             g_ps2_patch_serial : game->disc_id;
         if (!id[0] || !preferred_type)
             return NULL;
         return ps3scale_ps2_config_db_find(
@@ -3642,6 +3660,13 @@ static void apply_ps2_local_profile(void)
         snprintf(g_ps2_config_manager_message,
                  sizeof(g_ps2_config_manager_message),
                  "LOCAL PROFILES REQUIRE CONFIRMED PS2 NETEMU HARDWARE (SLIM / SUPER SLIM).");
+        return;
+    }
+    if ((g_ps2_enhancement_flags & PS3SCALE_PS2_CFG_ENABLE_L2H) &&
+        !ps2_netemu_supports_l2h()) {
+        snprintf(g_ps2_config_manager_message,
+                 sizeof(g_ps2_config_manager_message),
+                 "L2H PERFORMANCE REQUIRES FIRMWARE 4.40 OR NEWER.");
         return;
     }
     if ((g_ps2_enhancement_flags & PS3SCALE_PS2_CFG_FRAME_PACING) &&
@@ -4017,6 +4042,14 @@ static void ps2_config_download_worker(void *arg)
                     fread(data, 1, (size_t)file_size, fp) != (size_t)file_size ||
                     ferror(fp)) {
                     result = -3;
+                } else if (strcmp(g_ps2_config_download_type, "NET") == 0 &&
+                   (g_ps2_config_download_expected_size == 0 ||
+                    strlen(g_ps2_config_download_expected_sha1) != 40u ||
+                    ps3scale_community_verify_git_blob_sha1(
+                        g_ps2_config_download_temp_path,
+                        g_ps2_config_download_expected_size,
+                        g_ps2_config_download_expected_sha1) != 1)) {
+                    result = -7;
                 } else if (ps3scale_ps2_config_validate_external(
                                data, (size_t)file_size,
                                g_ps2_config_download_type) != 0) {
@@ -4054,6 +4087,10 @@ static void start_ps2_config_download(void){
  size_t max_bytes=PS3SCALE_PS2_CONFIG_MAX_BYTES;int state;
  if(g_network_task_running||g_ps2_config_download_running||g_ps2_config_download_done||g_ps2_config_download_thread_started){set_details_message("WAIT FOR THE CURRENT PS2 CONFIG TASK TO FINISH.");goto copy_message;}
  if(!game||!entry){set_details_message("NO VERIFIED PS2 CONFIG MATCHES THIS GAME ID.");goto copy_message;}
+ if(strcmp(entry->type,"NET")==0 &&
+    (entry->file_size==0 || strlen(entry->git_blob_sha1)!=40u)){
+  set_details_message("NET CONFIG SOURCE HAS NO PINNED SIZE / SHA-1. DOWNLOAD BLOCKED.");goto copy_message;
+ }
  if(ps3scale_ps2_config_build_url(entry,url,sizeof(url))!=0){set_details_message("PS2 CONFIG SOURCE URL IS INVALID.");goto copy_message;}
  if((strcmp(entry->type,"ENC")==0&&game->kind!=PS3SCALE_GAME_PS2_CLASSIC)||(strcmp(entry->type,"ENC")!=0&&game->kind!=PS3SCALE_GAME_PS2_ISO)){set_details_message("CONFIG TYPE DOES NOT MATCH THIS PS2 GAME FORMAT.");goto copy_message;}
  if(ps2_config_paths_for_game(game,target,sizeof(target),backup,sizeof(backup),backup_temp,sizeof(backup_temp),rollback,sizeof(rollback),restore_temp,sizeof(restore_temp),temporary,sizeof(temporary),&max_bytes)!=0){set_details_message("PS2 CONFIG TARGET PATH IS INVALID OR TOO LONG.");goto copy_message;}
@@ -4070,6 +4107,9 @@ static void start_ps2_config_download(void){
  snprintf(g_ps2_config_download_backup_path,sizeof(g_ps2_config_download_backup_path),"%s",backup);
  snprintf(g_ps2_config_download_rollback_path,sizeof(g_ps2_config_download_rollback_path),"%s",rollback);
  snprintf(g_ps2_config_download_type,sizeof(g_ps2_config_download_type),"%s",entry->type);
+ g_ps2_config_download_expected_size=entry->file_size;
+ snprintf(g_ps2_config_download_expected_sha1,
+          sizeof(g_ps2_config_download_expected_sha1),"%s",entry->git_blob_sha1);
  g_ps2_config_download_result=-1;g_ps2_config_downloaded=0;g_ps2_config_download_total=0;g_ps2_config_download_done=0;g_ps2_config_download_running=1;g_network_task_running=1;
  if(sysThreadCreate(&g_ps2_config_download_thread,ps2_config_download_worker,NULL,1001,64*1024,THREAD_JOINABLE,"ps3scale_ps2cfg")!=0){
   g_ps2_config_download_running=0;g_ps2_config_downloaded=0;g_ps2_config_download_total=0;g_network_task_running=0;set_details_message("COULD NOT START PS2 CONFIG DOWNLOAD WORKER.");goto copy_message;}
@@ -4077,6 +4117,121 @@ static void start_ps2_config_download(void){
 copy_message:
  snprintf(g_ps2_config_manager_message,sizeof(g_ps2_config_manager_message),"%s",g_details_message);
 }
+static void auto_enhance_selected_ps2_game(void)
+{
+    const ps3scale_game_t *game = selected_game();
+    const ps3scale_ps2_config_entry_t *entry = NULL;
+    ps3scale_ps2_auto_input_t input;
+    ps3scale_ps2_auto_plan_t plan;
+
+    if (g_network_task_running || g_ps2_config_download_running ||
+        g_ps2_config_download_done || g_ps2_config_download_thread_started) {
+        snprintf(g_ps2_config_manager_message,
+                 sizeof(g_ps2_config_manager_message),
+                 "WAIT FOR THE CURRENT PS2 CONFIG TASK TO FINISH.");
+        return;
+    }
+    if (!game || game->kind != PS3SCALE_GAME_PS2_ISO) {
+        snprintf(g_ps2_config_manager_message,
+                 sizeof(g_ps2_config_manager_message),
+                 "AUTO ENHANCE REQUIRES A PS2 ISO ON NETEMU HARDWARE.");
+        return;
+    }
+
+    /* Re-read the actual boot ELF; never trust a filename-derived serial. */
+    refresh_ps2_patch_availability();
+    refresh_ps2_config_manager_cache();
+
+    memset(&input, 0, sizeof(input));
+    input.netemu_supported = ps2_netemu_iso_supported();
+    input.identity_valid =
+        g_ps2_patch_probe_valid == 1 &&
+        g_ps2_patch_probe_path[0] &&
+        strcmp(g_ps2_patch_probe_path, game->path) == 0 &&
+        g_ps2_patch_serial[0] != '\0';
+    input.target_valid =
+        g_ps2_config_manager_target_state >= 0 &&
+        !g_ps2_cache_mismatch;
+    input.existing_config =
+        g_ps2_config_manager_target_state == 1;
+    input.l2h_supported = ps2_netemu_supports_l2h();
+
+    if (input.identity_valid) {
+        entry = ps3scale_ps2_config_db_find(
+            &g_ps2_config_db, g_ps2_patch_serial, "NET");
+    }
+    input.net_config_available =
+        entry && strcmp(entry->type, "NET") == 0;
+    input.net_config_verified =
+        input.net_config_available &&
+        entry->file_size > 0 &&
+        strlen(entry->git_blob_sha1) == 40u;
+
+    if (ps3scale_ps2_auto_plan_build(&input, &plan) != 0) {
+        snprintf(g_ps2_config_manager_message,
+                 sizeof(g_ps2_config_manager_message),
+                 "AUTO ENHANCER COULD NOT BUILD A SAFE PLAN.");
+        return;
+    }
+
+    switch (plan.action) {
+    case PS3SCALE_PS2_AUTO_UNSUPPORTED_HARDWARE:
+        snprintf(g_ps2_config_manager_message,
+                 sizeof(g_ps2_config_manager_message),
+                 "AUTO ENHANCE REQUIRES A CONFIRMED PS3 SLIM / SUPER SLIM.");
+        return;
+    case PS3SCALE_PS2_AUTO_IDENTITY_UNAVAILABLE:
+        snprintf(g_ps2_config_manager_message,
+                 sizeof(g_ps2_config_manager_message),
+                 "BOOT ELF IDENTITY COULD NOT BE VERIFIED. NO CONFIG WAS CHANGED.");
+        return;
+    case PS3SCALE_PS2_AUTO_INVALID_TARGET:
+        snprintf(g_ps2_config_manager_message,
+                 sizeof(g_ps2_config_manager_message),
+                 g_ps2_cache_mismatch ?
+                 "WEBMAN HDD CACHE DOES NOT MATCH THIS ISO. AUTO APPLY BLOCKED." :
+                 "CONFIG TARGET IS INVALID. NO FILE WAS CHANGED.");
+        return;
+    case PS3SCALE_PS2_AUTO_KEEP_EXISTING_CONFIG:
+        snprintf(g_ps2_config_manager_message,
+                 sizeof(g_ps2_config_manager_message),
+                 "EXISTING CONFIG PRESERVED. AUTO MODE WILL NOT OVERWRITE IT.");
+        return;
+    case PS3SCALE_PS2_AUTO_DOWNLOAD_VERIFIED_NET_CONFIG:
+        g_ps2_auto_enhance_after_config = 0;
+        start_ps2_config_download();
+        if (!g_ps2_config_download_running) {
+            g_ps2_auto_enhance_after_config = 0;
+            return;
+        }
+        g_ps2_auto_enhance_after_config = 1;
+        snprintf(g_ps2_config_manager_message,
+                 sizeof(g_ps2_config_manager_message),
+                 "AUTO ENHANCER: DOWNLOADING PINNED NET CONFIG WITH SHA-1 CHECK.");
+        return;
+    case PS3SCALE_PS2_AUTO_BUILD_SAFE_L2H_PROFILE:
+        g_ps2_enhancement_flags = plan.config_flags;
+        apply_ps2_local_profile();
+        if (g_ps2_config_manager_target_state == 1 &&
+            ps3scale_ps2_config_store_is_generated(
+                g_ps2_config_manager_target,
+                g_ps2_config_manager_max_bytes) == 1) {
+            snprintf(g_ps2_config_manager_message,
+                     sizeof(g_ps2_config_manager_message),
+                     input.net_config_available ?
+                     "AUTO ENHANCE COMPLETE: SAFE L2H FALLBACK INSTALLED; NET SOURCE UNVERIFIED." :
+                     "AUTO ENHANCE COMPLETE: SAFE L2H FALLBACK INSTALLED; NO NET CONFIG EXISTS.");
+        }
+        return;
+    case PS3SCALE_PS2_AUTO_NO_SAFE_PROFILE:
+    default:
+        snprintf(g_ps2_config_manager_message,
+                 sizeof(g_ps2_config_manager_message),
+                 "NO SAFE AUTOMATIC PROFILE FOR THIS FIRMWARE.");
+        return;
+    }
+}
+
 static void export_ps2_hardware_test_report(void)
 {
     char report[4096];
@@ -4273,6 +4428,13 @@ static void perform_ps2_config_manager_action(void)
                      "NETEMU OPTIONS ARE DISABLED: CONFIRM A PS3 SLIM / SUPER SLIM FIRST.");
             return;
         }
+        if (flag == PS3SCALE_PS2_CFG_ENABLE_L2H &&
+            !ps2_netemu_supports_l2h()) {
+            snprintf(g_ps2_config_manager_message,
+                     sizeof(g_ps2_config_manager_message),
+                     "L2H PERFORMANCE REQUIRES FIRMWARE 4.40 OR NEWER.");
+            return;
+        }
         if (flag == PS3SCALE_PS2_CFG_FRAME_PACING &&
             !ps2_netemu_supports_frame_pacing()) {
             snprintf(g_ps2_config_manager_message,
@@ -4315,7 +4477,7 @@ static void perform_ps2_config_manager_action(void)
     }
 
     if (g_ps2_config_manager_selection == 4) {
-        apply_ps2_local_profile();
+        auto_enhance_selected_ps2_game();
         return;
     }
 
@@ -4893,8 +5055,12 @@ static void service_ps2_config_download(void)
     auto_launch = g_ps2_auto_launch_after_config;
     g_ps2_auto_launch_after_config = 0;
 
-    if (result == 0)
+    if (result == 0 && g_ps2_auto_enhance_after_config)
+        set_details_message("AUTO ENHANCE COMPLETE: VERIFIED NETEMU CONFIG INSTALLED.");
+    else if (result == 0)
         set_details_message("PS2 CONFIG INSTALLED. GAME ISO AND EBOOT WERE NOT MODIFIED.");
+    else if (result == -7)
+        set_details_message("NET CONFIG HASH MISMATCH. DOWNLOAD REMOVED; NO FILE WAS INSTALLED.");
     else if (result == -2)
         set_details_message("CONFIG CHANGED OR WAS NOT BACKED UP. NO REPLACEMENT WAS MADE.");
     else if (result == -4)
@@ -4911,6 +5077,9 @@ static void service_ps2_config_download(void)
     g_ps2_config_download_done = 0;
     g_ps2_config_downloaded = 0;
     g_ps2_config_download_total = 0;
+    g_ps2_config_download_expected_size = 0;
+    g_ps2_config_download_expected_sha1[0] = '\0';
+    g_ps2_auto_enhance_after_config = 0;
     g_details_cache_valid = 0;
 
     if (g_screen == SCREEN_PS2_CONFIG)
@@ -6797,7 +6966,7 @@ static void draw_ps2_config_manager(void)
 
     draw_page_header(
         "PS2 ENHANCER",
-        "Per-game netemu CONFIG tools; ISO remains untouched.");
+        "Automatic per-game optimization; original ISO remains untouched.");
     draw_soft_card(24.0f, 92.0f, 806.0f, 348.0f, 0);
 
     set_ui_font_size(10, 16);
@@ -6875,14 +7044,20 @@ static void draw_ps2_config_manager(void)
 
     draw_soft_card(48.0f, 232.0f, 352.0f, 38.0f,
                    g_ps2_config_manager_selection == 0);
-    draw_text(62.0f, 238.0f, local_profile_supported ? 0x29243fff : 0x77718fff, "L2H PERFORMANCE (0x46)");
+    draw_text(62.0f, 238.0f,
+              local_profile_supported && ps2_netemu_supports_l2h() ?
+              0x29243fff : 0x77718fff, "L2H PERFORMANCE (0x46)");
     draw_text(62.0f, 253.0f, 0x77718fff,
-              "May help titles using L2H downloads.");
+              ps2_netemu_supports_l2h() ?
+              "May help titles using L2H downloads; title-dependent." :
+              "Requires firmware 4.40+.");
     draw_text(350.0f, 244.0f,
-              local_profile_supported && (g_ps2_enhancement_flags & PS3SCALE_PS2_CFG_ENABLE_L2H) ?
-              0x26794bff : 0x77718fff,
+              local_profile_supported && ps2_netemu_supports_l2h() &&
               (g_ps2_enhancement_flags & PS3SCALE_PS2_CFG_ENABLE_L2H) ?
-              "ON" : "OFF");
+              0x26794bff : 0x77718fff,
+              ps2_netemu_supports_l2h() ?
+              ((g_ps2_enhancement_flags & PS3SCALE_PS2_CFG_ENABLE_L2H) ?
+               "ON" : "OFF") : "LOCKED");
 
     draw_soft_card(48.0f, 275.0f, 352.0f, 38.0f,
                    g_ps2_config_manager_selection == 1);
@@ -6929,8 +7104,8 @@ static void draw_ps2_config_manager(void)
                      can_generate ?
                      (!netemu_supported ? "NETEMU HARDWARE REQUIRED" :
                       (g_ps2_config_manager_target_state == 1 ?
-                       "EXISTING CONFIG PRESERVED" : "APPLY LOCAL PROFILE")) :
-                     "ISO PROFILE ONLY",
+                       "EXISTING CONFIG PRESERVED" : "AUTO ENHANCE THIS GAME")) :
+                     "PS2 ISO REQUIRED",
                      g_ps2_config_manager_selection == 4);
     draw_soft_button(430.0f, 246.0f, 350.0f, 22.0f,
                      fps_patch_label,
