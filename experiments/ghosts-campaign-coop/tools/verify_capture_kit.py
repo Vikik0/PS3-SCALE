@@ -49,6 +49,10 @@ REQUIRED_FILES = (
     "Reports/PHASE133_REPORT_AR.md",
     "Reports/PHASE133_EVENT_LOCK_HELPER_CONTRACT_PLAN.json",
     "Reports/PHASE133_VALIDATION.json",
+    "Docs/PHASE134_GSC_RESOURCE_TABLE_AUDIT.md",
+    "Reports/PHASE134_REPORT_AR.md",
+    "Reports/PHASE134_RESOURCE_TABLE_IMPLEMENTATION_PLAN.json",
+    "Reports/PHASE134_VALIDATION.json",
 )
 
 RUNTIME_ANALYZER_REQUIRED_FILES = (
@@ -72,6 +76,7 @@ RUNTIME_ANALYZER_REQUIRED_FILES = (
     "Tools/verify_phase131_player_state_ownership.py",
     "Tools/verify_phase132_event_lock_lifecycle.py",
     "Tools/verify_phase133_event_lock_helper_contract.py",
+    "Tools/verify_phase134_resource_table_implementation.py",
     "Tools/ps3mapi/CAMPAIGN_BEHAVIOR_MEASUREMENTS_TEMPLATE.json",
     "Tools/ps3mapi/compare_runtime_strings.py",
     "Tools/ps3mapi/diff_runtime_elfs.py",
