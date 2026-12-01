@@ -1,4 +1,5 @@
 import copy
+import json
 import unittest
 from pathlib import Path
 
@@ -24,6 +25,17 @@ class Phase131PlayerStateOwnershipTests(unittest.TestCase):
         self.assertEqual([item["event_lock_id"] for item in plan["interactions"]], [0, 1, 2, 3])
         self.assertEqual([item["resource_ids_to_acquire"] for item in plan["interactions"]], [[4], [5], [0, 1, 2], [0, 1, 3]])
         self.assertEqual(plan["authorization"]["player_two"], "NOT_PROVEN")
+
+    def test_checked_in_phase131_plan_and_validation_match_live_audit(self):
+        plan, validation = self.audit()
+        checked_plan = json.loads(
+            (PROJECT / "reports" / "PHASE131_PLAYER_STATE_OWNERSHIP_PLAN.json").read_text(encoding="utf-8")
+        )
+        checked_validation = json.loads(
+            (PROJECT / "reports" / "PHASE131_VALIDATION.json").read_text(encoding="utf-8")
+        )
+        self.assertEqual(plan, checked_plan)
+        self.assertEqual(validation, checked_validation)
 
     def test_phase90_player_reference_counts_must_match_phase89_audit(self):
         phase90 = copy.deepcopy(self.inputs["phase90"])
