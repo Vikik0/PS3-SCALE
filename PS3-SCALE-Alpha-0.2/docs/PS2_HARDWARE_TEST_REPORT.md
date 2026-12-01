@@ -28,7 +28,7 @@ Alpha 0.37 adds `EXPORT HARDWARE TEST REPORT` to the PS2 Enhancer menu. It write
 | Display refresh rate | NOT RECORDED |
 | Controller model | NOT RECORDED |
 | Test date / tester | NOT RECORDED |
-| PS3 SCALE build commit | `da3c88f61eea95aa0f8bcd7c0d5503f23d8f1fab` |
+| PS3 SCALE build commit | TO BE RECORDED FROM THE EXPORTED ON-CONSOLE REPORT |
 
 ## Required procedure for each title
 
