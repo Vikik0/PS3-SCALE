@@ -15,9 +15,9 @@ int main(int argc, char **argv)
 
     assert(fp != NULL);
     fputs("# type\ttitle_id\ttitle\n", fp);
-    fputs("CUSTOM\tSLUS_209.09\tCrash Bandicoot: Twinsanity\n", fp);
+    fputs("CUSTOM\tSLUS_209.09\tCrash Bandicoot: Twinsanity\t156\tc3e7370171f7b82ca2a99338f9d4200fe368d132\n", fp);
     fputs("NET\tSLUS_209.09\tCrash Bandicoot: Twinsanity (NETEMU)\t38\t676eb53e6efd76adfcef994ff9bed0b7be3ba51d\n", fp);
-    fputs("CUSTOM\tSLES_525.68\tCrash Twinsanity\n", fp);
+    fputs("CUSTOM\tSLES_525.68\tCrash Twinsanity\t100\t9909562e5d07d4c775ff880c30bf0dd02f604efb\n", fp);
     fputs("ENC\tNPUD21770\tExample PS2 Classic\n", fp);
     fputs("NET\tSLES_555.55\tBad hash entry\t38\tnot-a-sha1\n", fp);
     fclose(fp);
@@ -51,6 +51,8 @@ int main(int argc, char **argv)
 
     found = ps3scale_ps2_config_db_find(&db, "SLES52568", "NET");
     assert(found != NULL && strcmp(found->type, "CUSTOM") == 0);
+    assert(found->file_size == 100u);
+    assert(strlen(found->git_blob_sha1) == 40u);
     assert(ps3scale_ps2_config_build_url(found, url, sizeof(url)) == 0);
     assert(strstr(url, "/CUSTOM/SLES_525.68.CONFIG") != NULL);
     assert(strstr(url, PS3SCALE_PS2_CONFIG_SOURCE_COMMIT) != NULL);
