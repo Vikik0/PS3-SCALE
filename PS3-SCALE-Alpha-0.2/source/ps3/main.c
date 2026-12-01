@@ -4042,7 +4042,8 @@ static void ps2_config_download_worker(void *arg)
                     fread(data, 1, (size_t)file_size, fp) != (size_t)file_size ||
                     ferror(fp)) {
                     result = -3;
-                } else if (strcmp(g_ps2_config_download_type, "NET") == 0 &&
+                } else if ((strcmp(g_ps2_config_download_type, "NET") == 0 ||
+                    strcmp(g_ps2_config_download_type, "CUSTOM") == 0) &&
                    (g_ps2_config_download_expected_size == 0 ||
                     strlen(g_ps2_config_download_expected_sha1) != 40u ||
                     ps3scale_community_verify_git_blob_sha1(
@@ -4087,9 +4088,9 @@ static void start_ps2_config_download(void){
  size_t max_bytes=PS3SCALE_PS2_CONFIG_MAX_BYTES;int state;
  if(g_network_task_running||g_ps2_config_download_running||g_ps2_config_download_done||g_ps2_config_download_thread_started){set_details_message("WAIT FOR THE CURRENT PS2 CONFIG TASK TO FINISH.");goto copy_message;}
  if(!game||!entry){set_details_message("NO VERIFIED PS2 CONFIG MATCHES THIS GAME ID.");goto copy_message;}
- if(strcmp(entry->type,"NET")==0 &&
+ if((strcmp(entry->type,"NET")==0 || strcmp(entry->type,"CUSTOM")==0) &&
     (entry->file_size==0 || strlen(entry->git_blob_sha1)!=40u)){
-  set_details_message("NET CONFIG SOURCE HAS NO PINNED SIZE / SHA-1. DOWNLOAD BLOCKED.");goto copy_message;
+  set_details_message("CONFIG SOURCE HAS NO PINNED SIZE / SHA-1. DOWNLOAD BLOCKED.");goto copy_message;
  }
  if(ps3scale_ps2_config_build_url(entry,url,sizeof(url))!=0){set_details_message("PS2 CONFIG SOURCE URL IS INVALID.");goto copy_message;}
  if((strcmp(entry->type,"ENC")==0&&game->kind!=PS3SCALE_GAME_PS2_CLASSIC)||(strcmp(entry->type,"ENC")!=0&&game->kind!=PS3SCALE_GAME_PS2_ISO)){set_details_message("CONFIG TYPE DOES NOT MATCH THIS PS2 GAME FORMAT.");goto copy_message;}
@@ -4160,9 +4161,10 @@ static void auto_enhance_selected_ps2_game(void)
         entry = ps3scale_ps2_config_db_find(
             &g_ps2_config_db, g_ps2_patch_serial, "NET");
     }
-    input.net_config_available =
-        entry && strcmp(entry->type, "NET") == 0;
-    input.net_config_verified =
+    input.game_config_available =
+        entry && (strcmp(entry->type, "NET") == 0 ||
+                  strcmp(entry->type, "CUSTOM") == 0);
+    input.game_config_verified =
         input.net_config_available &&
         entry->file_size > 0 &&
         strlen(entry->git_blob_sha1) == 40u;
@@ -4197,7 +4199,7 @@ static void auto_enhance_selected_ps2_game(void)
                  sizeof(g_ps2_config_manager_message),
                  "EXISTING CONFIG PRESERVED. AUTO MODE WILL NOT OVERWRITE IT.");
         return;
-    case PS3SCALE_PS2_AUTO_DOWNLOAD_VERIFIED_NET_CONFIG:
+    case PS3SCALE_PS2_AUTO_DOWNLOAD_VERIFIED_GAME_CONFIG:
         g_ps2_auto_enhance_after_config = 0;
         start_ps2_config_download();
         if (!g_ps2_config_download_running) {
@@ -4207,7 +4209,7 @@ static void auto_enhance_selected_ps2_game(void)
         g_ps2_auto_enhance_after_config = 1;
         snprintf(g_ps2_config_manager_message,
                  sizeof(g_ps2_config_manager_message),
-                 "AUTO ENHANCER: DOWNLOADING PINNED NET CONFIG WITH SHA-1 CHECK.");
+                 "AUTO ENHANCER: DOWNLOADING PINNED TITLE CONFIG WITH SHA-1 CHECK.");
         return;
     case PS3SCALE_PS2_AUTO_BUILD_SAFE_L2H_PROFILE:
         g_ps2_enhancement_flags = plan.config_flags;
@@ -4219,8 +4221,8 @@ static void auto_enhance_selected_ps2_game(void)
             snprintf(g_ps2_config_manager_message,
                      sizeof(g_ps2_config_manager_message),
                      input.net_config_available ?
-                     "AUTO ENHANCE COMPLETE: SAFE L2H FALLBACK INSTALLED; NET SOURCE UNVERIFIED." :
-                     "AUTO ENHANCE COMPLETE: SAFE L2H FALLBACK INSTALLED; NO NET CONFIG EXISTS.");
+                     "AUTO ENHANCE COMPLETE: SAFE L2H FALLBACK INSTALLED; GAME CONFIG SOURCE UNVERIFIED." :
+                     "AUTO ENHANCE COMPLETE: SAFE L2H FALLBACK INSTALLED; NO VERIFIED GAME CONFIG EXISTS.");
         }
         return;
     case PS3SCALE_PS2_AUTO_NO_SAFE_PROFILE:
@@ -5056,11 +5058,11 @@ static void service_ps2_config_download(void)
     g_ps2_auto_launch_after_config = 0;
 
     if (result == 0 && g_ps2_auto_enhance_after_config)
-        set_details_message("AUTO ENHANCE COMPLETE: VERIFIED NETEMU CONFIG INSTALLED.");
+        set_details_message("AUTO ENHANCE COMPLETE: VERIFIED GAME CONFIG INSTALLED.");
     else if (result == 0)
         set_details_message("PS2 CONFIG INSTALLED. GAME ISO AND EBOOT WERE NOT MODIFIED.");
     else if (result == -7)
-        set_details_message("NET CONFIG HASH MISMATCH. DOWNLOAD REMOVED; NO FILE WAS INSTALLED.");
+        set_details_message("CONFIG HASH MISMATCH. DOWNLOAD REMOVED; NO FILE WAS INSTALLED.");
     else if (result == -2)
         set_details_message("CONFIG CHANGED OR WAS NOT BACKED UP. NO REPLACEMENT WAS MADE.");
     else if (result == -4)
