@@ -45,6 +45,11 @@ int main(void)
     assert(ps3scale_hardware_firmware_at_least(&info, 4u, 45u));
     assert(ps3scale_hardware_firmware_at_least(&info, 4u, 78u));
     assert(!ps3scale_hardware_firmware_at_least(&info, 4u, 93u));
+    strcpy(info.firmware_version, "4.39");
+    assert(!ps3scale_hardware_firmware_at_least(&info, 4u, 40u));
+    strcpy(info.firmware_version, "4.40");
+    assert(ps3scale_hardware_firmware_at_least(&info, 4u, 40u));
+    strcpy(info.firmware_version, "4.92");
 
     memset(raw, 0, sizeof(raw));
     raw[0] = 0x04;
