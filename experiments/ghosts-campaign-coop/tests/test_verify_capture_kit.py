@@ -27,6 +27,10 @@ REQUIRED = (
     "Docs/PHASE124_CAMERA_HUD_BEHAVIOR_GATE.md",
     "Reports/PHASE124_REPORT_AR.md",
     "Reports/PHASE124_VALIDATION.json",
+    "Docs/PHASE128_RUNTIME_EVIDENCE_BUNDLE.md",
+    "Reports/PHASE128_REPORT_AR.md",
+    "Reports/PHASE128_VALIDATION.json",
+    "Tools/ps3mapi/build_runtime_evidence_bundle.py",
 )
 
 
@@ -121,6 +125,22 @@ def write_package(root: Path):
     shutil.copy2(
         source_root / "reports" / "PHASE123_VALIDATION.json",
         root / "Reports" / "PHASE123_VALIDATION.json",
+    )
+    shutil.copy2(
+        source_root / "reports" / "PHASE128_VALIDATION.json",
+        root / "Reports" / "PHASE128_VALIDATION.json",
+    )
+    shutil.copy2(
+        source_root / "reports" / "PHASE128_REPORT_AR.md",
+        root / "Reports" / "PHASE128_REPORT_AR.md",
+    )
+    shutil.copy2(
+        source_root / "docs" / "phase128-runtime-evidence-bundle.md",
+        root / "Docs" / "PHASE128_RUNTIME_EVIDENCE_BUNDLE.md",
+    )
+    shutil.copy2(
+        source_root / "tools" / "ps3mapi" / "build_runtime_evidence_bundle.py",
+        root / "Tools" / "ps3mapi" / "build_runtime_evidence_bundle.py",
     )
     shutil.copy2(
         source_root / "docs" / "phase124-camera-hud-behavior-gate.md",
