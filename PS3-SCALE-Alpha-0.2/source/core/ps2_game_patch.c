@@ -1,5 +1,6 @@
 #include "ps3scale/ps2_game_patch.h"
 #include "ps3scale/iso9660.h"
+#include "ps3scale/ps2_config.h"
 #include <string.h>
 /* Pinned PCSX2 patch values. Original opcodes are read from the exact matched
  * boot ELF and used as guards in netemu CONFIG command 0x0A. */
@@ -172,11 +173,22 @@ int ps3scale_ps2_game_patch_elf_addresses_valid(
  const unsigned char *elf_data, size_t elf_size)
 {
  size_t i;
- if(!patch||!elf_data||elf_size==0||!patch->words||!patch->word_count)return 0;
+ if(!patch||!elf_data||elf_size==0||!patch->words||!patch->word_count||
+    patch->word_count>PS3SCALE_PS2_CONFIG_MAX_CODE_PATCHES||
+    (patch->kind!=PS3SCALE_PS2_PATCH_FPS&&
+     patch->kind!=PS3SCALE_PS2_PATCH_WIDESCREEN&&
+     patch->kind!=PS3SCALE_PS2_PATCH_480P))return 0;
  for(i=0;i<patch->word_count;++i){
   uint32_t original_word=0;
+  size_t j;
+  uint32_t address=patch->words[i].ee_address;
+  if((address&3u)!=0||address>=0x10000000u)return 0;
+  for(j=0;j<i;++j)
+   if(patch->words[j].ee_address==address)return 0;
   if(ps3scale_ps2_elf_read_exec_word(elf_data,elf_size,
-      patch->words[i].ee_address,&original_word)!=0)return 0;
+      address,&original_word)!=0)return 0;
+  /* A replacement already present in the boot ELF is not an applicable patch. */
+  if(original_word==patch->words[i].replacement_word)return 0;
  }
  return 1;
 }
