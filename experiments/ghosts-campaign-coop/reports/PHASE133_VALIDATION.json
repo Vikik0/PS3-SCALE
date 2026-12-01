@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "phase": 133,
+  "title": "GSC event-lock helper contract validation",
+  "status": "PASS_HELPER_CONTRACT_NOT_WIRED",
+  "checks": {
+    "resource_set_acquire_is_atomic_and_ascending": true,
+    "resource_set_release_validates_before_mutation": true,
+    "event_release_requires_zero_active_resource_leases": true,
+    "abort_releases_resources_without_completing_event": true,
+    "trigger_wait_revalidates_native_pair_before_acquire": true,
+    "player_command_wait_revalidates_native_pair_before_acquire": true,
+    "release_and_abort_wrappers_delegate_to_lock_api": true,
+    "original_mission_handlers_are_not_defined_in_helper_module": true
+  },
+  "errors": []
+}
