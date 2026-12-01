@@ -245,11 +245,14 @@ static uint32_t g_ps2_patch_preview_original[3][PS3SCALE_PS2_CONFIG_MAX_CODE_PAT
 static size_t g_ps2_patch_preview_count[3] = {0, 0, 0};
 static int g_ps2_patch_confirm_pending = 0;
 static ps3scale_ps2_patch_kind_t g_ps2_patch_confirm_kind = PS3SCALE_PS2_PATCH_FPS;
-static unsigned int g_ps2_enhancement_flags = PS3SCALE_PS2_CFG_ENABLE_L2H;
-static size_t g_ps2_config_manager_target_size=0,g_ps2_config_manager_backup_size=0,g_ps2_config_manager_max_bytes=PS3SCALE_PS2_CONFIG_MAX_BYTES;
-static int g_ps2_cache_mismatch = 0;
-static char g_ps2_config_manager_message[128]="SELECT AN ACTION.";
-static char g_ps2_config_manager_target[PS3SCALE_PATH_MAX],g_ps2_config_manager_backup[PS3SCALE_PATH_MAX];
+                         g_ps2_enhancement_flags =
+                             ps2_netemu_supports_l2h() ?
+                             PS3SCALE_PS2_CFG_ENABLE_L2H : 0u;
+                         snprintf(g_ps2_config_manager_message,
+                                  sizeof(g_ps2_config_manager_message),
+                                  "AUTO ENHANCE READY. GAME ID WILL BE READ FROM THE BOOT ELF.");
+                         refresh_ps2_patch_availability();
+                         refresh_ps2_config_manager_cache();
 static char g_ps2_config_manager_backup_temp[PS3SCALE_PATH_MAX],g_ps2_config_manager_rollback[PS3SCALE_PATH_MAX];
 static char g_ps2_config_manager_restore_temp[PS3SCALE_PATH_MAX],g_ps2_config_manager_download_temp[PS3SCALE_PATH_MAX];
 static int g_details_script_state = 0;
