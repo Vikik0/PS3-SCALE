@@ -261,6 +261,19 @@ class CaptureKitBuilderTests(unittest.TestCase):
                 )
                 self.assertEqual(smoke.returncode, 0, smoke.stderr)
 
+                bundle_smoke = subprocess.run(
+                    [
+                        sys.executable,
+                        str(package_root / "Tools" / "ps3mapi" / "build_runtime_evidence_bundle.py"),
+                        "--help",
+                    ],
+                    cwd=package_root,
+                    capture_output=True,
+                    text=True,
+                    check=False,
+                )
+                self.assertEqual(bundle_smoke.returncode, 0, bundle_smoke.stderr)
+
     def test_missing_ci_artifact_payload_fails_closed(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
