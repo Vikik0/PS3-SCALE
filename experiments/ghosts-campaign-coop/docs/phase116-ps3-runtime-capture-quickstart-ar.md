@@ -228,3 +228,20 @@ python tools/verify_phase134_resource_table_implementation.py --overwrite
 التحقق يراجع موارد كل Event ID، وعدد خانات جداول owner/active/complete/resource، وتهيئتها، وتنظيف الموارد عند Abort، والتعامل مع الحالة الفاسدة بشكل fail-closed.
 
 النجاح لا يعني أن Event Lock مربوط بالـhandlers الأصلية أو أن لاعب Campaign ثانياً يعمل فعلياً.
+
+
+## 12. مطابقة جدول الموارد وجداول الحالة داخل GSC — Phase 134
+
+شغّل:
+
+~~~powershell
+python tools/verify_phase134_resource_table_implementation.py --overwrite
+~~~
+
+هذا الفحص يقارن allowlist داخل ghc_campaign_local_session.gsc مع Phase 125 وPhase 132، ويتأكد من حدود Event IDs وResource IDs، وأحجام جداول lock، والتهيئة والتنظيف عند Abort.
+
+الملفات الناتجة:
+- reports/PHASE134_RESOURCE_TABLE_IMPLEMENTATION_PLAN.json
+- reports/PHASE134_VALIDATION.json
+
+النجاح هنا لا يثبت سلوك الأقفال على جهاز حقيقي ولا يفعّل أي handler أصلي.
