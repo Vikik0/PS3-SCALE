@@ -91,7 +91,14 @@ class Phase134ResourceTableImplementationTests(unittest.TestCase):
         self.assertTrue(any("fail closed" in error for error in validation["errors"]))
 
     def test_lock_state_validator_must_keep_exact_resource_table_sizes(self):
-        source = self.source.replace("level.ghc_campaign_event_lock_resource_owner.size != 6", "level.ghc_campaign_event_lock_resource_owner.size != 5", 1)
+        start = self.source.index("ghc_campaign_event_lock_state_is_valid(")
+        end = self.source.index("ghc_campaign_event_lock_init(", start)
+        body = self.source[start:end].replace(
+            "level.ghc_campaign_event_lock_resource_owner.size != 6",
+            "level.ghc_campaign_event_lock_resource_owner.size != 5",
+            1,
+        )
+        source = self.source[:start] + body + self.source[end:]
         _, validation = self.audit(source=source)
         self.assertEqual(validation["status"], "FAIL")
         self.assertTrue(any("resource owner table" in error for error in validation["errors"]))
