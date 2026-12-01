@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "phase": 132,
+  "title": "Event-lock lease lifecycle validation",
+  "status": "PASS_STATIC_LEASE_LIFECYCLE",
+  "checks": {
+    "phase85_api_built_compiled_and_round_trip_valid": true,
+    "all_four_phase88_and_phase125_event_mappings_match": true,
+    "all_resource_sets_are_sorted_and_match_phase131": true,
+    "lease_release_abort_and_invalidation_contracts_are_preserved": true,
+    "cornered_shared_resource_conflict_is_preserved": true,
+    "mission_coordinator_events_remain_unlocked": true,
+    "original_handlers_remain_unmodified_and_unwired": true,
+    "player_two_and_patch_authorization_remain_unproven": true
+  },
+  "errors": []
+}
