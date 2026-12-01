@@ -149,9 +149,6 @@ CUSTOM	SLES_525.07	Def Jam: Fight for NY	16	a1a2ca0cbbe8a5aaf5b4405f135ce6afec58
 CUSTOM	SLAJ_250.55	Def Jam: Fight for NY	16	a1a2ca0cbbe8a5aaf5b4405f135ce6afec5810d9
 CUSTOM	SLPM_664.63	Def Jam: Fight for NY [EA Best Hits]	16	a1a2ca0cbbe8a5aaf5b4405f135ce6afec5810d9
 CUSTOM	SLPM_550.78	Def Jam: Fight for NY [EA:SY! 1980]	16	a1a2ca0cbbe8a5aaf5b4405f135ce6afec5810d9
-CUSTOM	SLPM_664.63	Def Jam: Fight for NY [EA Best Hits]	16	a1a2ca0cbbe8a5aaf5b4405f135ce6afec5810d9
-CUSTOM	SLPM_550.78	Def Jam: Fight for NY [EA:SY! 1980]	16	a1a2ca0cbbe8a5aaf5b4405f135ce6afec5810d9
-CUSTOM	SLAJ_250.55	Def Jam: Fight for NY	16	a1a2ca0cbbe8a5aaf5b4405f135ce6afec5810d9
 CUSTOM	SLPM_659.07	Def Jam: Fight for NY	16	a1a2ca0cbbe8a5aaf5b4405f135ce6afec5810d9
 CUSTOM	SLKA_252.30	Def Jam: Fight for NY	16	a1a2ca0cbbe8a5aaf5b4405f135ce6afec5810d9
 CUSTOM	SLUS_290.47	Def Jam: Vendetta [Demo]	16	a1a2ca0cbbe8a5aaf5b4405f135ce6afec5810d9
@@ -1983,7 +1980,6 @@ ENC	TCES_520.42	Formula One 04
 ENC	SCES_520.42	Formula One 04
 ENC	SCED_526.87	Formula One 04
 ENC	SCPS_150.83	Formula One 04
-ENC	SCCS_400.19	Formula One 04
 ENC	TCES_530.33	Formula One 05
 ENC	SCED_534.47	Formula One 05
 ENC	SCED_534.48	Formula One 05
@@ -2250,10 +2246,8 @@ ENC	SLES_509.14	International Cue Club
 ENC	SLES_500.36	International Track & Field
 ENC	SLUS_209.13	Inuyasha: The Secret of The Cursed Mask
 ENC	SLKA_250.60	I.Q Remix+: Intelligent Qube
-ENC	SLUS_213.07	Ice Age 2: The Meltdown
 ENC	SLES_539.84	Ice Age 2: The Meltdown
 ENC	SLES_541.47	Ice Age 2: The Meltdown [RUS]
-ENC	SCES_507.60	Ico
 ENC	SCPS_560.01	Ico
 ENC	SLUS_211.96	Indigo Prophecy
 ENC	SLKA_253.09	Indigo Prophecy
@@ -2882,7 +2876,6 @@ ENC	SLES_511.25	Sega Soccer Slam
 ENC	SLUS_217.33	Sega Superstars Tennis
 ENC	SCKA_201.01	Seiken Densetsu 4
 ENC	SLPM_476.42	Seiken Densetsu 4
-ENC	SLPM_665.76	Seiken Densetsu 4
 ENC	SLPM_668.48	Sengoku Basara 2 Heroes
 ENC	SLPM_655.17	Sengoku Musou
 ENC	SLUS_203.47	Shadow Hearts
