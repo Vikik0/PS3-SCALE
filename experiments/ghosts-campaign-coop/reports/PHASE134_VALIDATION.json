@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "phase": 134,
+  "title": "GSC resource table implementation validation",
+  "status": "PASS_RESOURCE_TABLE_IMPLEMENTATION_NOT_WIRED",
+  "checks": {
+    "event_ids_limited_to_0_through_15": true,
+    "resource_ids_limited_to_0_through_5": true,
+    "event_resource_allowlist_matches_phase125": true,
+    "abort_clears_all_owned_resource_slots": true,
+    "invalid_active_resource_state_fails_closed": true,
+    "state_validator_checks_all_table_sizes": true,
+    "initializer_populates_and_validates_all_tables": true
+  },
+  "errors": []
+}
