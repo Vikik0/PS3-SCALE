@@ -4,7 +4,7 @@
 #include <stdio.h>
 #include <string.h>
 
-int main(void)
+int main(int argc, char **argv)
 {
     static const char *path = "/tmp/ps3scale_ps2_config_index_test.tsv";
     ps3scale_ps2_config_db_t db = {0};
@@ -57,6 +57,24 @@ int main(void)
 
     ps3scale_ps2_config_db_free(&db);
     remove(path);
+
+    if (argc > 1) {
+        size_t i;
+        size_t net_count = 0;
+        assert(ps3scale_ps2_config_db_load(argv[1], &db) == 3529);
+        for (i = 0; i < db.count; ++i) {
+            if (strcmp(db.items[i].type, "NET") == 0) {
+                ++net_count;
+                assert(db.items[i].file_size > 0);
+                assert(strlen(db.items[i].git_blob_sha1) == 40u);
+            }
+        }
+        assert(net_count == 131u);
+        found = ps3scale_ps2_config_db_find(&db, "SLPM_657.32", "NET");
+        assert(found != NULL && found->file_size == 30u);
+        assert(strlen(found->git_blob_sha1) == 40u);
+        ps3scale_ps2_config_db_free(&db);
+    }
     puts("PS3 SCALE PS2 CONFIG database tests: PASS");
     return 0;
 }
