@@ -69,8 +69,8 @@ class Phase135NativePairBindingContractTests(unittest.TestCase):
 
     def test_event_lock_must_initialize_before_session_ready(self):
         source = self.source.replace(
-            "level.ghc_campaign_session_ready = 1;\n    level.ghc_campaign_session_status = 1;",
-            "level.ghc_campaign_session_status = 1;\n    level.ghc_campaign_session_ready = 1;",
+            "if ( !ghc_campaign_event_lock_init() )",
+            "level.ghc_campaign_session_ready = 1;\n    if ( !ghc_campaign_event_lock_init() )",
             1,
         )
         _, validation = self.audit(source=source)
@@ -78,7 +78,14 @@ class Phase135NativePairBindingContractTests(unittest.TestCase):
         self.assertTrue(any("event-lock initialization must succeed" in error for error in validation["errors"]))
 
     def test_native_pair_current_must_reenumerate_live_engine_players(self):
-        source = self.source.replace('getentarray( "player", "classname" )', 'getentarray( "other", "classname" )', 1)
+        start = self.source.index("ghc_campaign_native_pair_is_current(")
+        end = self.source.index("ghc_campaign_player_for_slot(", start)
+        body = self.source[start:end].replace(
+            'getentarray( "player", "classname" )',
+            'getentarray( "other", "classname" )',
+            1,
+        )
+        source = self.source[:start] + body + self.source[end:]
         _, validation = self.audit(source=source)
         self.assertEqual(validation["status"], "FAIL")
         self.assertTrue(any("fresh engine player array" in error for error in validation["errors"]))
