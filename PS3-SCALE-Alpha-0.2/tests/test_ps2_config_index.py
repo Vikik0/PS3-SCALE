@@ -29,6 +29,5 @@ for line in text.splitlines():
 
 assert counts["NET"] == 131, counts
 assert counts["CUSTOM"] == 1275, counts
-assert counts["CUSTOM"] == 1275, counts
 assert counts["ENC"] == 2123, counts
 print("PS3 SCALE PS2 config index integrity tests: PASS")
