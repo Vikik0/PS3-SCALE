@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "phase": 127,
+  "title": "Mission event resource-profile parity and atomicity gate",
+  "status": "STATIC_CONTRACT_PARITY_PASS",
+  "checks": {
+    "canonical_map_has_four_sorted_event_profiles": true,
+    "gsc_mapping_matches_canonical_map": true,
+    "c_model_mapping_matches_canonical_map": true,
+    "resource_count_matches_canonical_map": true,
+    "gsc_acquire_is_validate_then_commit": true,
+    "gsc_release_is_validate_then_clear": true,
+    "c_model_acquire_is_validate_then_commit": true,
+    "c_model_release_is_validate_then_clear": true,
+    "critical_sections_are_non_yielding": true,
+    "only_cornered_events_two_and_three_share_resources": true,
+    "phase126_runtime_boundary_remains_unproven": true
+  },
+  "event_resource_map": [
+    {
+      "event_lock_id": 0,
+      "mission": "Black Ice",
+      "interaction": "event_player_turns_key",
+      "resource_ids": [4]
+    },
+    {
+      "event_lock_id": 1,
+      "mission": "Carrier",
+      "interaction": "cut_the_rope",
+      "resource_ids": [5]
+    },
+    {
+      "event_lock_id": 2,
+      "mission": "Cornered",
+      "interaction": "gun_down_trigger_internal",
+      "resource_ids": [0, 1, 2]
+    },
+    {
+      "event_lock_id": 3,
+      "mission": "Cornered",
+      "interaction": "upload_virus_enter",
+      "resource_ids": [0, 1, 3]
+    }
+  ],
+  "conflicts": [
+    {
+      "events": [2, 3],
+      "resource_ids": [0, 1]
+    }
+  ],
+  "runtime_boundary": {
+    "physical_ps3_tested": false,
+    "native_campaign_player_two_proven": false,
+    "player_two": "NOT_PROVEN",
+    "shared_interactions_ready": "0/4",
+    "original_mission_handlers_modified": false,
+    "retail_eboot_modified": false,
+    "retail_self_modified": false,
+    "retail_fastfiles_modified": false
+  },
+  "errors": []
+}
