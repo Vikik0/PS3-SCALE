@@ -185,7 +185,7 @@ The source URL is immutable for this release; it no longer follows the moving `m
 
 ### Research references
 
-- [webMAN-MOD PS2CONFIG database, pinned source](https://github.com/aldostools/webMAN-MOD/tree/9e2952e131d6fc7ccc717d9d224a74644328a591/_Projects_/updater/PS2CONFIG/USRDIR/CONFIG/NET)
+- [webMAN-MOD PS2CONFIG database, pinned source](https://github.com/aldostools/webMAN-MOD/tree/9e2952e131d6fc7ccc717d9d224a74644328a591/_Projects_/updater/PS2CONFIG/USRDIR/CONFIG) (NET and CUSTOM folders)
 - [PS2 netemu CONFIG command reference](https://github.com/aldostools/webMAN-MOD/blob/9e2952e131d6fc7ccc717d9d224a74644328a591/_Projects_/tools/ps2_netemu_config_commands.html)
 - [PCSX2 patch catalogue snapshot used by experimental code patches](https://github.com/PCSX2/pcsx2_patches/tree/1fd98102b8e2fffe3e0c29aab55339d48af0ffe5)
 
