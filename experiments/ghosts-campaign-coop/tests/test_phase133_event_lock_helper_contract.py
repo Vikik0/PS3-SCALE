@@ -58,16 +58,11 @@ class Phase133EventLockHelperContractTests(unittest.TestCase):
         self.assertTrue(any("trigger helper must wait for input before acquiring" in error for error in validation["errors"]))
 
     def test_trigger_wait_must_revalidate_native_pair_after_wait(self):
-        source = self.source.replace(
-            "if ( !ghc_campaign_native_pair_is_current() )",
-            "if ( 0 )",
-            1,
-        )
-        source = source.replace(
-            "if ( !ghc_campaign_native_pair_is_current() )",
-            "if ( 0 )",
-            1,
-        )
+        start = self.source.index("ghc_campaign_wait_for_owned_trigger(")
+        end = self.source.index("ghc_campaign_wait_for_owned_player_command(", start)
+        body = self.source[start:end]
+        body = body.replace("if ( !ghc_campaign_native_pair_is_current() )", "if ( 0 )")
+        source = self.source[:start] + body + self.source[end:]
         _, validation = self.audit(source=source)
         self.assertEqual(validation["status"], "FAIL")
         self.assertTrue(any("trigger helper must revalidate the native player pair" in error for error in validation["errors"]))
