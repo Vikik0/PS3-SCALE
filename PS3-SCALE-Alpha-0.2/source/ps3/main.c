@@ -4165,7 +4165,7 @@ static void auto_enhance_selected_ps2_game(void)
         entry && (strcmp(entry->type, "NET") == 0 ||
                   strcmp(entry->type, "CUSTOM") == 0);
     input.game_config_verified =
-        input.net_config_available &&
+        input.game_config_available &&
         entry->file_size > 0 &&
         strlen(entry->git_blob_sha1) == 40u;
 
@@ -4220,7 +4220,7 @@ static void auto_enhance_selected_ps2_game(void)
                 g_ps2_config_manager_max_bytes) == 1) {
             snprintf(g_ps2_config_manager_message,
                      sizeof(g_ps2_config_manager_message),
-                     input.net_config_available ?
+                     input.game_config_available ?
                      "AUTO ENHANCE COMPLETE: SAFE L2H FALLBACK INSTALLED; GAME CONFIG SOURCE UNVERIFIED." :
                      "AUTO ENHANCE COMPLETE: SAFE L2H FALLBACK INSTALLED; NO VERIFIED GAME CONFIG EXISTS.");
         }
