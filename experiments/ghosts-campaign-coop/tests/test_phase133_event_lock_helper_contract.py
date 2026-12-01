@@ -3,7 +3,7 @@ import json
 import unittest
 from pathlib import Path
 
-from tools.verify_phase133_event_lock_helper_contract import audit_helper_contract, load_inputs
+from tools.verify_phase133_event_lock_helper_contract import audit_helper_contract, load_inputs, sha256_file
 
 PROJECT = Path(__file__).resolve().parents[1]
 SOURCE_PATH = PROJECT / "client" / "ps3" / "gsc" / "ghc_campaign_local_session.gsc"
@@ -21,7 +21,7 @@ class Phase133EventLockHelperContractTests(unittest.TestCase):
             phase88=copy.deepcopy(self.phase88) if phase88 is None else phase88,
             phase132=copy.deepcopy(self.phase132) if phase132 is None else phase132,
             source_path=str(SOURCE_PATH),
-            source_sha256="test-source-hash",
+            source_sha256=sha256_file(SOURCE_PATH),
         )
 
     def test_current_helper_module_satisfies_the_static_contract(self):
