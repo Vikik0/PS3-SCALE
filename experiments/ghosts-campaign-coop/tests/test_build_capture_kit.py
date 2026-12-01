@@ -55,6 +55,7 @@ def make_project(root: Path):
         "verify_phase131_player_state_ownership.py",
         "verify_phase132_event_lock_lifecycle.py",
         "verify_phase133_event_lock_helper_contract.py",
+        "verify_phase134_resource_table_implementation.py",
         "compare_ppu_function_inventories.py",
         "compare_splitscreen_builtin_xrefs.py",
         "ps3_elf_inspect.py",
@@ -118,6 +119,9 @@ def make_project(root: Path):
         "PHASE133_REPORT_AR.md",
         "PHASE133_EVENT_LOCK_HELPER_CONTRACT_PLAN.json",
         "PHASE133_VALIDATION.json",
+        "PHASE134_REPORT_AR.md",
+        "PHASE134_RESOURCE_TABLE_IMPLEMENTATION_PLAN.json",
+        "PHASE134_VALIDATION.json",
         "PHASE129_REPORT_AR.md",
         "PHASE129_VALIDATION.json",
     ):
@@ -139,6 +143,7 @@ def make_project(root: Path):
         "phase131-player-state-ownership-matrix.md",
         "phase132-event-lock-lease-lifecycle.md",
         "phase133-event-lock-helper-contract-audit.md",
+        "phase134-gsc-resource-table-audit.md",
         "phase129-runtime-evidence-bundle-verifier.md",
     ):
         shutil.copy2(source_root / "docs" / filename, docs / filename)
@@ -289,6 +294,11 @@ class CaptureKitBuilderTests(unittest.TestCase):
                 self.assertTrue(any(name.endswith("/Reports/PHASE133_EVENT_LOCK_HELPER_CONTRACT_PLAN.json") for name in names))
                 self.assertTrue(any(name.endswith("/Reports/PHASE133_VALIDATION.json") for name in names))
                 self.assertTrue(any(name.endswith("/Tools/verify_phase133_event_lock_helper_contract.py") for name in names))
+                self.assertTrue(any(name.endswith("/Docs/PHASE134_GSC_RESOURCE_TABLE_AUDIT.md") for name in names))
+                self.assertTrue(any(name.endswith("/Reports/PHASE134_REPORT_AR.md") for name in names))
+                self.assertTrue(any(name.endswith("/Reports/PHASE134_RESOURCE_TABLE_IMPLEMENTATION_PLAN.json") for name in names))
+                self.assertTrue(any(name.endswith("/Reports/PHASE134_VALIDATION.json") for name in names))
+                self.assertTrue(any(name.endswith("/Tools/verify_phase134_resource_table_implementation.py") for name in names))
                 self.assertTrue(any(name.endswith("/Tools/ps3mapi/build_behavior_samples.py") for name in names))
                 self.assertTrue(any(name.endswith("/Tools/ps3mapi/CAMPAIGN_BEHAVIOR_MEASUREMENTS_TEMPLATE.json") for name in names))
                 self.assertTrue(any(name.endswith("/Reports/PHASE122_REPORT_AR.md") for name in names))
@@ -389,6 +399,19 @@ class CaptureKitBuilderTests(unittest.TestCase):
                     check=False,
                 )
                 self.assertEqual(helper_contract_smoke.returncode, 0, helper_contract_smoke.stderr)
+
+                resource_table_smoke = subprocess.run(
+                    [
+                        sys.executable,
+                        str(package_root / "Tools" / "verify_phase134_resource_table_implementation.py"),
+                        "--help",
+                    ],
+                    cwd=package_root,
+                    capture_output=True,
+                    text=True,
+                    check=False,
+                )
+                self.assertEqual(resource_table_smoke.returncode, 0, resource_table_smoke.stderr)
 
     def test_missing_ci_artifact_payload_fails_closed(self):
         with tempfile.TemporaryDirectory() as temp:
