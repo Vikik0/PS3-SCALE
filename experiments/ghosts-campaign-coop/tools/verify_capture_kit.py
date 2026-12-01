@@ -53,6 +53,10 @@ REQUIRED_FILES = (
     "Reports/PHASE134_REPORT_AR.md",
     "Reports/PHASE134_RESOURCE_TABLE_IMPLEMENTATION_PLAN.json",
     "Reports/PHASE134_VALIDATION.json",
+    "Docs/PHASE135_NATIVE_PAIR_BINDING_CONTRACT.md",
+    "Reports/PHASE135_REPORT_AR.md",
+    "Reports/PHASE135_NATIVE_PAIR_BINDING_PLAN.json",
+    "Reports/PHASE135_VALIDATION.json",
 )
 
 RUNTIME_ANALYZER_REQUIRED_FILES = (
@@ -77,6 +81,7 @@ RUNTIME_ANALYZER_REQUIRED_FILES = (
     "Tools/verify_phase132_event_lock_lifecycle.py",
     "Tools/verify_phase133_event_lock_helper_contract.py",
     "Tools/verify_phase134_resource_table_implementation.py",
+    "Tools/verify_phase135_native_pair_binding_contract.py",
     "Tools/ps3mapi/CAMPAIGN_BEHAVIOR_MEASUREMENTS_TEMPLATE.json",
     "Tools/ps3mapi/compare_runtime_strings.py",
     "Tools/ps3mapi/diff_runtime_elfs.py",
