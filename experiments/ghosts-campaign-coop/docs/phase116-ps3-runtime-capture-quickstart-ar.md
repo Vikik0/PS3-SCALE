@@ -211,3 +211,20 @@ python tools/verify_phase133_event_lock_helper_contract.py --overwrite
 الفحص يتأكد من أن الحجز والتحرير atomic، وأن trigger wait لا يحجز القفل قبل وصول activator، وأن إعادة التحقق من native player pair تحصل بعد الانتظار، وأن Abort لا يحوّل الحدث إلى completed.
 
 النجاح يعني أن helper source يطابق العقد الساكن فقط. لا يعني أن الـhelpers مرتبطة بالـmission handlers أو أن Campaign Player 2 يعمل فعلياً.
+
+
+## 11. مطابقة Resource Allowlist وجداول Lock State — Phase 134
+
+للتأكد من أن جدول الموارد داخل GSC مطابق لخريطة Phase 125 وخطة Phase 132:
+
+~~~powershell
+python tools/verify_phase134_resource_table_implementation.py --overwrite
+~~~
+
+يقرأ الملف GSC source وتقارير Phase 85 و125 و132، وينشئ:
+- reports/PHASE134_RESOURCE_TABLE_IMPLEMENTATION_PLAN.json
+- reports/PHASE134_VALIDATION.json
+
+التحقق يراجع موارد كل Event ID، وعدد خانات جداول owner/active/complete/resource، وتهيئتها، وتنظيف الموارد عند Abort، والتعامل مع الحالة الفاسدة بشكل fail-closed.
+
+النجاح لا يعني أن Event Lock مربوط بالـhandlers الأصلية أو أن لاعب Campaign ثانياً يعمل فعلياً.
