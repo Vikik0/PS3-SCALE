@@ -31,7 +31,6 @@ REQUIRED_FILES = (
     "Docs/PHASE128_RUNTIME_EVIDENCE_BUNDLE.md",
     "Reports/PHASE128_REPORT_AR.md",
     "Reports/PHASE128_VALIDATION.json",
-    "Tools/ps3mapi/build_runtime_evidence_bundle.py",
 )
 
 RUNTIME_ANALYZER_REQUIRED_FILES = (
@@ -49,6 +48,7 @@ RUNTIME_ANALYZER_REQUIRED_FILES = (
     "Tools/ps3mapi/validate_campaign_player_pair_capture.py",
     "Tools/ps3mapi/CAMPAIGN_NATIVE_PLAYER_CAPTURE_TEMPLATE.json",
     "Tools/ps3mapi/build_behavior_samples.py",
+    "Tools/ps3mapi/build_runtime_evidence_bundle.py",
     "Tools/ps3mapi/CAMPAIGN_BEHAVIOR_MEASUREMENTS_TEMPLATE.json",
     "Tools/ps3mapi/compare_runtime_strings.py",
     "Tools/ps3mapi/diff_runtime_elfs.py",
