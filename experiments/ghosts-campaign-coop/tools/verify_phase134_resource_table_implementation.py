@@ -90,6 +90,10 @@ def validate_resource_table(
         errors.append("resource ID validator must accept exactly resource IDs 0 through 5")
     if "return 0;" not in event_valid or "return 0;" not in resource_valid:
         errors.append("event and resource ID validators must reject all unallocated IDs")
+    if re.search(r"event_id\\s*==\\s*(?:1[6-9]|[2-9]\\d*)\\b", event_valid):
+        errors.append("event ID validator must reject IDs 16 and above")
+    if re.search(r"resource_id\\s*==\\s*(?:[6-9]|[1-9]\\d+)\\b", resource_valid):
+        errors.append("resource ID validator must reject resource IDs 6 and above")
 
     for event_id, resource_ids in EXPECTED_EVENT_RESOURCES.items():
         for resource_id in resource_ids:
@@ -120,6 +124,13 @@ def validate_resource_table(
     for expression, label in expected_sizes.items():
         if expression not in state_valid:
             errors.append(f"state validator must check the exact size of the {label}")
+    for expression, label in (
+        ("level.ghc_campaign_event_lock_owner[var_5] != var_4", "resource owner/event pair"),
+        ("level.ghc_campaign_event_lock_active[var_4] != var_5", "resource slot active-event pair"),
+        ("ghc_campaign_event_lock_event_allows_resource( var_5, var_3 )", "resource/event allowlist consistency"),
+    ):
+        if expression not in state_valid:
+            errors.append(f"state validator must verify the {label}")
     for expression, label in (
         ("var_0 < 16", "event owner/completion arrays"),
         ("var_1 < 2", "player active-event array"),
