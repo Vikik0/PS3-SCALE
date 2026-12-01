@@ -3,9 +3,12 @@
 # PROCESS GETNAME is diagnostic metadata only, not automatic mode detection.
 # capture_date_local format: YYYY-MM-DD HH:MM:SS (24-hour local time).
 # Record the PID and process name returned while the matching mode is active.
+# Generate one UUID v4 before capturing either mode; copy the same value into both files.
+# Example: python -c "import uuid; print(uuid.uuid4())"
 
 profile_title_id=BLUS31270
 profile_app_ver=01.16
+capture_session_id=REPLACE_WITH_SHARED_UUID_V4
 operator_selected_mode=CAMPAIGN_OR_MULTIPLAYER
 capture_date_local=
 ps3mapi_current_pid=
