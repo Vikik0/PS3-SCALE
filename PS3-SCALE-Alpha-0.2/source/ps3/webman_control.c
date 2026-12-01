@@ -9,7 +9,6 @@
 #endif
 #include <netinet/in.h>
 #include <sys/socket.h>
-#include <time.h>
 #include <sys/time.h>
 #include <sys/types.h>
 #include <sys/select.h>
@@ -314,7 +313,6 @@ int ps3scale_webman_ensure_ps3mapi(void)
 {
     char response[1024];
     int attempt;
-    const struct timespec pause = {0, 250000000L};
 
     if (ps3scale_webman_ps3mapi_available() == 0)
         return 0;
@@ -327,7 +325,7 @@ int ps3scale_webman_ensure_ps3mapi(void)
     for (attempt = 0; attempt < 12; attempt++) {
         if (ps3scale_webman_ps3mapi_available() == 0)
             return 0;
-        (void)nanosleep(&pause, NULL);
+        (void)usleep(250000u);
     }
 
     return -2;
