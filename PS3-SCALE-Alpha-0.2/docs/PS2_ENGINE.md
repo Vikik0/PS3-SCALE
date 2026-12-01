@@ -157,6 +157,38 @@ This confirms source-data parity, not compatibility or performance on a PS3. All
 
 Candidate validation now also rejects duplicate EE addresses, unsupported patch kinds, lists over the netemu 32-write limit, and any candidate whose replacement word is already present in the boot ELF. This avoids presenting a no-op or malformed candidate as applicable. The same validation runs again immediately before the CONFIG is written.
 
+## Universal PS2 Auto Enhancer — Alpha 0.41
+
+The PS2 Enhancer now has a one-action automatic path for PS2 ISO titles on confirmed Slim / Super Slim `ps2_netemu` hardware.
+
+### Detection and selection
+
+1. The app reads the boot ELF from the selected ISO and takes the serial from the executable, rather than trusting the filename or scanner's guessed disc ID.
+2. It looks up that serial in the hardware-specific `NET` config catalogue.
+3. When an exact NET entry exists, automatic mode downloads the source at the pinned webMAN-MOD commit `9e2952e131d6fc7ccc717d9d224a74644328a591`.
+4. Before install, the download must match both the indexed file size and the Git blob SHA-1. A mismatch deletes the temporary file and blocks installation.
+5. If no verified NET config exists, automatic mode builds the conservative local L2H profile (`0x46`) only when firmware 4.40 or newer is detected.
+6. If a CONFIG already exists, automatic mode preserves it. It does not silently replace a user's configuration.
+
+### Verified source coverage
+
+The pinned webMAN-MOD PS2CONFIG index contains **131 NET entries**. Their exact file sizes and Git blob SHA-1 values are stored in `data/ps2_config_index.tsv`; host tests check that every NET row has unique identity and complete integrity metadata. Hardware-specific selection now prefers NET over a generic CUSTOM fallback when both exist.
+
+The source URL is immutable for this release; it no longer follows the moving `master` branch. Manual NET downloads use the same hash verification as automatic mode.
+
+### What automatic mode does not claim
+
+- L2H is a documented performance hint for titles that use the relevant GS download path. It is not a guaranteed FPS boost and is not expected to improve every title.
+- The 60 FPS, widescreen and 480p code patches remain experimental, exact-serial + ELF-hash matches. They are not silently injected by Auto Enhance until physical-console compatibility testing exists.
+- The automatic path currently targets PS2 ISO / netemu. Encrypted PS2 Classics `.ENC` files and FAT PS2 emulators use different paths and are not treated as interchangeable.
+- Existing custom CONFIG files are preserved; automatic mode reports that it did not overwrite them.
+
+### Research references
+
+- [webMAN-MOD PS2CONFIG database, pinned source](https://github.com/aldostools/webMAN-MOD/tree/9e2952e131d6fc7ccc717d9d224a74644328a591/_Projects_/updater/PS2CONFIG/USRDIR/CONFIG/NET)
+- [PS2 netemu CONFIG command reference](https://github.com/aldostools/webMAN-MOD/blob/9e2952e131d6fc7ccc717d9d224a74644328a591/_Projects_/tools/ps2_netemu_config_commands.html)
+- [PCSX2 patch catalogue snapshot used by experimental code patches](https://github.com/PCSX2/pcsx2_patches/tree/1fd98102b8e2fffe3e0c29aab55339d48af0ffe5)
+
 ## Next stage: broaden PS2 game enhancement coverage
 
 1. Build a per-title validation matrix for 60 FPS, 16:9, 480p/Y-fix, FMV playback and controller behavior.
