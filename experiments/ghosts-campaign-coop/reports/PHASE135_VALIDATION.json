@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "phase": 135,
+  "title": "Native Campaign pair binding contract validation",
+  "status": "PASS_NATIVE_PAIR_BINDING_CONTRACT_NOT_PROVEN",
+  "checks": {
+    "bind_rejects_missing_or_duplicate_native_identities": true,
+    "aliases_point_to_validated_primary_and_secondary": true,
+    "event_lock_and_drill_init_precede_ready_flag": true,
+    "native_pair_revalidation_uses_fresh_engine_array": true,
+    "watcher_rebind_and_invalidation_lifecycle_is_safe": true,
+    "invalidation_clears_all_player_owned_state": true,
+    "cleanup_restores_original_campaign_player_array": true,
+    "player_lookup_is_bound_to_validated_slots": true,
+    "native_players_are_never_created_or_cloned": true
+  },
+  "errors": []
+}
