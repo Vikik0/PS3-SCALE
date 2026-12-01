@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Any
 
 EXPECTED_EVENT_IDS = [0, 1, 2, 3]
+EXPECTED_RESOURCE_MAP = {0: [4], 1: [5], 2: [0, 1, 2], 3: [0, 1, 3]}
 EXPECTED_SOURCE_ARCHIVE_SHA256 = "ca4c0fb46a12b6179b406bc6f7ee5e10729c66ac7a7d2664bf9c3d3cfa14a77a"
 
 
@@ -55,7 +56,7 @@ def validate_migration_plan(
 
     if phase89.get("phase") != 89 or phase90.get("phase") != 90 or phase125.get("phase") != 125:
         errors.append("input reports must be exactly Phase 89, Phase 90 and Phase 125")
-    if phase90.get("status") != "REFACTOR_DEPENDENCIES_MAPPED_PATCHES_BLOCKED_PENDING_NATIVE_PLAYER":
+    if phase90.get("status") != "REFRACTOR_DEPENDENCIES_MAPPED_PATCHES_BLOCKED_PENDING_NATIVE_PLAYER":
         errors.append("Phase 90 must retain its pending-native-player patch boundary")
 
     interactions = phase89.get("shared_interactions")
@@ -138,6 +139,8 @@ def validate_migration_plan(
         resource_ids = profile.get("resource_ids")
         if not isinstance(resource_ids, list) or not resource_ids or resource_ids != sorted(set(resource_ids)):
             errors.append(f"event {event_id} resource IDs must be non-empty, sorted and unique")
+        elif resource_ids != EXPECTED_RESOURCE_MAP[event_id]:
+            errors.append(f"event {event_id} Phase 125 resource profile differs from the pinned migration plan")
 
         plan_interactions.append({
             "event_lock_id": event_id,
