@@ -458,8 +458,26 @@ int main(void)
             size_t word_index;
 
             assert(candidate != NULL);
+            assert(candidate->serial != NULL && candidate->serial[0] != '\0');
+            assert(candidate->title != NULL && candidate->title[0] != '\0');
+            assert(candidate->source_url != NULL);
+            assert(strstr(candidate->source_url,
+                "1fd98102b8e2fffe3e0c29aab55339d48af0ffe5") != NULL);
             assert(candidate->kind >= PS3SCALE_PS2_PATCH_FPS &&
                    candidate->kind <= PS3SCALE_PS2_PATCH_480P);
+            assert(candidate->word_count > 0u &&
+                   candidate->word_count <= 32u);
+            {
+                size_t prior_index;
+                for (prior_index = 0; prior_index < catalogue_index;
+                     ++prior_index) {
+                    const ps3scale_ps2_game_patch_t *prior =
+                        ps3scale_ps2_game_patch_catalogue_at(prior_index);
+                    assert(strcmp(candidate->serial, prior->serial) != 0 ||
+                           candidate->pcsx2_elf_hash != prior->pcsx2_elf_hash ||
+                           candidate->kind != prior->kind);
+                }
+            }
             ++counts[candidate->kind];
             assert(ps3scale_ps2_game_patch_elf_addresses_valid(
                 candidate, catalogue_elf, catalogue_elf_size) == 1);
