@@ -30,6 +30,7 @@ int main(void)
     assert(info.family == PS3SCALE_HARDWARE_FAT);
     assert(strstr(info.model_series, "CECHC") != NULL);
     assert(!ps3scale_hardware_supports_netemu_ps2_iso(&info));
+    assert(!ps3scale_hardware_firmware_at_least(&info, 4u, 45u));
 
     memset(raw, 0, sizeof(raw));
     raw[0] = 0x04;
@@ -41,6 +42,9 @@ int main(void)
     assert(info.family == PS3SCALE_HARDWARE_SLIM);
     assert(strstr(info.model_series, "CECH-25xx") != NULL);
     assert(ps3scale_hardware_supports_netemu_ps2_iso(&info));
+    assert(ps3scale_hardware_firmware_at_least(&info, 4u, 45u));
+    assert(ps3scale_hardware_firmware_at_least(&info, 4u, 78u));
+    assert(!ps3scale_hardware_firmware_at_least(&info, 4u, 93u));
 
     memset(raw, 0, sizeof(raw));
     raw[0] = 0x04;
@@ -62,6 +66,10 @@ int main(void)
     assert(strcmp(info.model_series, "Unknown PS3 hardware revision") == 0);
     assert(!ps3scale_hardware_supports_netemu_ps2_iso(&info));
     assert(!ps3scale_hardware_supports_netemu_ps2_iso(NULL));
+    strcpy(info.firmware_version, "4.x");
+    assert(!ps3scale_hardware_firmware_at_least(&info, 4u, 45u));
+    strcpy(info.firmware_version, "5.00");
+    assert(ps3scale_hardware_firmware_at_least(&info, 4u, 78u));
 
     assert(ps3scale_hardware_info_parse(raw, 23, &info) == -1);
     assert(ps3scale_hardware_info_parse(NULL, 24, &info) == -1);
