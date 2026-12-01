@@ -335,8 +335,19 @@ def build_ownership_plan(
     return plan, validation
 
 
+def _reports_dir(project_root: Path) -> Path:
+    root = Path(project_root)
+    lower = root / "reports"
+    upper = root / "Reports"
+    if lower.is_dir():
+        return lower
+    if upper.is_dir():
+        return upper
+    return lower
+
+
 def load_inputs(project_root: Path) -> dict[str, Any]:
-    reports = Path(project_root) / "reports"
+    reports = _reports_dir(project_root)
     filenames = {
         "phase89": "PHASE89_MISSION_EVENT_ACTIVATOR_AUDIT.json",
         "phase90": "PHASE90_MISSION_EVENT_REFACTOR_GRAPH.json",
@@ -363,8 +374,9 @@ def main(argv: list[str] | None = None) -> int:
     default_root = Path(__file__).resolve().parents[1]
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--project-root", type=Path, default=default_root)
-    parser.add_argument("--plan-output", type=Path, default=default_root / "reports" / "PHASE131_PLAYER_STATE_OWNERSHIP_PLAN.json")
-    parser.add_argument("--validation-output", type=Path, default=default_root / "reports" / "PHASE131_VALIDATION.json")
+    default_reports = _reports_dir(default_root)
+    parser.add_argument("--plan-output", type=Path, default=default_reports / "PHASE131_PLAYER_STATE_OWNERSHIP_PLAN.json")
+    parser.add_argument("--validation-output", type=Path, default=default_reports / "PHASE131_VALIDATION.json")
     parser.add_argument("--overwrite", action="store_true")
     args = parser.parse_args(argv)
     try:
