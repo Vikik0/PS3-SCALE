@@ -309,6 +309,18 @@ int ps3scale_webman_ps3mapi_available(void)
     return 0;
 }
 
+static void webman_retry_pause(void)
+{
+    struct timeval pause;
+    int result;
+
+    pause.tv_sec = 0;
+    pause.tv_usec = 250000;
+    do {
+        result = select(0, NULL, NULL, NULL, &pause);
+    } while (result < 0 && errno == EINTR);
+}
+
 int ps3scale_webman_ensure_ps3mapi(void)
 {
     char response[1024];
@@ -325,7 +337,7 @@ int ps3scale_webman_ensure_ps3mapi(void)
     for (attempt = 0; attempt < 12; attempt++) {
         if (ps3scale_webman_ps3mapi_available() == 0)
             return 0;
-        (void)usleep(250000u);
+        webman_retry_pause();
     }
 
     return -2;
