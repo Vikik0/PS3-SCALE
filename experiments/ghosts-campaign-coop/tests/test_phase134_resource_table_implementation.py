@@ -47,6 +47,17 @@ class Phase134ResourceTableImplementationTests(unittest.TestCase):
         self.assertEqual(plan, checked_plan)
         self.assertEqual(validation, checked_validation)
 
+    def test_checked_in_phase134_plan_and_validation_match_live_source_audit(self):
+        plan, validation = self.audit()
+        checked_plan = json.loads(
+            (PROJECT / "reports" / "PHASE134_RESOURCE_TABLE_IMPLEMENTATION_PLAN.json").read_text(encoding="utf-8")
+        )
+        checked_validation = json.loads(
+            (PROJECT / "reports" / "PHASE134_VALIDATION.json").read_text(encoding="utf-8")
+        )
+        self.assertEqual(plan, checked_plan)
+        self.assertEqual(validation, checked_validation)
+
     def test_event_zero_must_only_own_flarestack_resource_four(self):
         source = self.source.replace("event_id == 0 && resource_id == 4", "event_id == 0 && resource_id == 5", 1)
         _, validation = self.audit(source=source)
