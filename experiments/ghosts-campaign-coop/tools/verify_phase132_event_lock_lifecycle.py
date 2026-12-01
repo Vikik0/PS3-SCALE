@@ -183,7 +183,7 @@ def validate_event_lock_lifecycle(
         "resource_policy": policy,
         "leases": leases,
         "cross_event_conflicts": actual_conflicts,
-        "mission_coordinator_only_events": [
+        "unlocked_mission_coordinator_events": [
             {"mission": item.get("mission"), "routine": item.get("routine"), "policy": item.get("policy")}
             for item in unassigned
         ],
@@ -214,7 +214,7 @@ def validate_event_lock_lifecycle(
             "phase85_api_built_compiled_and_round_trip_valid": phase85.get("status") == "REUSABLE_CAMPAIGN_EVENT_LOCK_BUILT_AND_PINNED" and phase85.get("build", {}).get("compile") == "PASS" and phase85.get("build", {}).get("decompile_round_trip") == "PASS",
             "all_four_phase88_and_phase125_event_mappings_match": sorted(by_id) == sorted(EXPECTED_EVENTS) and sorted(resource_by_id) == sorted(EXPECTED_EVENTS),
             "all_resource_sets_are_sorted_and_match_phase131": len(leases) == 4 and not any("resource IDs differ" in error for error in errors),
-            "lease_release_abort_and_invalidation_contracts_are_preserved": not any("lease" in error or "release" in error or "abort" in error for error in errors),
+            "lease_release_abort_and_invalidation_contracts_are_preserved": not any("lease" in error or "release" in error or "abort" in error or "acquisition" in error or "resource" in error for error in errors),
             "cornered_shared_resource_conflict_is_preserved": actual_conflicts == EXPECTED_CONFLICT,
             "mission_coordinator_events_remain_unlocked": not any("must not be assigned" in error for error in errors),
             "original_handlers_remain_unmodified_and_unwired": phase88.get("mission_handlers_modified") is False and implementation.get("wired_to_original_mission_events") is False,
