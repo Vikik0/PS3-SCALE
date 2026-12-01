@@ -115,7 +115,7 @@ def _if_conditions(body: str) -> list[str]:
         if depth:
             break
         condition = masked[opening + 1:index - 1]
-        if re.search(r"\bevent_id\b", condition) and re.search(r"\bresource_id\b", condition):
+        if re.search(r"\bevent_id\s*==", condition) and re.search(r"\bresource_id\s*==", condition):
             conditions.append(condition)
         cursor = index
 
