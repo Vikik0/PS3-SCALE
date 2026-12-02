@@ -14,7 +14,7 @@ typedef enum ps3scale_ps2_auto_action {
 } ps3scale_ps2_auto_action_t;
 
 typedef struct ps3scale_ps2_auto_input {
-    int netemu_supported;
+    int platform_supported;
     int identity_valid;
     int target_valid;
     int existing_config;
