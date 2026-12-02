@@ -482,7 +482,7 @@ int ps3scale_ps2_config_validate_external(const uint8_t *data, size_t size,
     if (!data || !type)
         return -1;
     if (strcmp(type, "ENC") == 0) {
-        if (size < 16u || size > (PS3SCALE_PS2_CONFIG_MAX_BYTES * 2u) ||
+        if (size < 16u || size > PS3SCALE_PS2_CLASSICS_CONFIG_MAX_BYTES ||
             memcmp(data, "PS2\0", 4) != 0)
             return -2;
         return 0;
