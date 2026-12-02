@@ -81,14 +81,11 @@ class Phase136RebindProgressPersistenceTests(unittest.TestCase):
         self.assertTrue(any("clear-active must preserve" in error for error in validation["errors"]))
 
     def test_explicit_event_reset_must_refuse_active_owner(self):
-        start = self.source.index("ghc_campaign_event_lock_reset( event_id )\n{")
-        end = self.source.index("ghc_campaign_event_lock_resource_slot_has_active_for_event(", start)
-        body = self.source[start:end].replace(
+        source = self.source.replace(
             "if ( level.ghc_campaign_event_lock_owner[event_id] != -1\n        || level.ghc_campaign_event_lock_active[0] == event_id\n        || level.ghc_campaign_event_lock_active[1] == event_id )",
             "if ( 0 )",
             1,
         )
-        source = self.source[:start] + body + self.source[end:]
         _, validation = self.audit(source=source)
         self.assertEqual(validation["status"], "FAIL")
         self.assertTrue(any("event reset must refuse" in error for error in validation["errors"]))
