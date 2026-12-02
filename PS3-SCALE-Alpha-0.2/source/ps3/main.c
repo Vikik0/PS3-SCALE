@@ -6947,6 +6947,9 @@ static void draw_ps2_config_manager(void)
     const ps3scale_ps2_config_entry_t *entry = ps2_config_for_game(game);
     const int can_generate =
         game && game->kind == PS3SCALE_GAME_PS2_ISO;
+    const int auto_supported =
+        game && (game->kind == PS3SCALE_GAME_PS2_ISO ||
+                 game->kind == PS3SCALE_GAME_PS2_CLASSIC);
     const int netemu_supported = ps2_netemu_iso_supported();
     const int local_profile_supported = can_generate && netemu_supported;
     const int frame_pacing_supported =
@@ -6997,7 +7000,7 @@ static void draw_ps2_config_manager(void)
 
     draw_page_header(
         "PS2 ENHANCER",
-        "Automatic per-game optimization; original ISO remains untouched.");
+        "Automatic PS2 optimization; original game files remain untouched.");
     draw_soft_card(24.0f, 92.0f, 806.0f, 348.0f, 0);
 
     set_ui_font_size(10, 16);
@@ -7132,11 +7135,12 @@ static void draw_ps2_config_manager(void)
                "ON" : "OFF") : "LOCKED");
 
     draw_soft_button(430.0f, 218.0f, 350.0f, 22.0f,
-                     can_generate ?
-                     (!netemu_supported ? "NETEMU HARDWARE REQUIRED" :
+                     auto_supported ?
+                     ((can_generate && !netemu_supported) ?
+                      "NETEMU HARDWARE REQUIRED" :
                       (g_ps2_config_manager_target_state == 1 ?
                        "EXISTING CONFIG PRESERVED" : "AUTO ENHANCE THIS GAME")) :
-                     "PS2 ISO REQUIRED",
+                     "PS2 GAME REQUIRED",
                      g_ps2_config_manager_selection == 4);
     draw_soft_button(430.0f, 246.0f, 350.0f, 22.0f,
                      fps_patch_label,
