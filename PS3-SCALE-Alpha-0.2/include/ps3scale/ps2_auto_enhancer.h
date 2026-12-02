@@ -30,7 +30,7 @@ typedef struct ps3scale_ps2_auto_plan {
 
 /*
  * Selects the safest automatic per-game path.
- * A verified NET config or CUSTOM fallback wins; otherwise only the generic L2H hint is
+ * A verified NET/CUSTOM ISO profile or ENC Classics profile wins; otherwise only the generic L2H hint is
  * generated, and only on a firmware revision known to support command 0x46.
  * Existing CONFIG files are never overwritten by automatic mode.
  */
