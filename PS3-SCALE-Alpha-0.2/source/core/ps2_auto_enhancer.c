@@ -10,7 +10,7 @@ int ps3scale_ps2_auto_plan_build(
     plan->action = PS3SCALE_PS2_AUTO_NO_SAFE_PROFILE;
     plan->config_flags = 0;
 
-    if (!input->netemu_supported) {
+    if (!input->platform_supported) {
         plan->action = PS3SCALE_PS2_AUTO_UNSUPPORTED_HARDWARE;
         return 0;
     }
