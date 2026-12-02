@@ -2,6 +2,7 @@
 
 #include <assert.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 int main(void)
@@ -255,6 +256,21 @@ int main(void)
             external_config, sizeof(external_config), "CUSTOM") == 0);
         assert(ps3scale_ps2_config_validate_external(
             external_enc, sizeof(external_enc), "ENC") == 0);
+        {
+            uint8_t *large_enc = (uint8_t *)malloc(
+                PS3SCALE_PS2_CLASSICS_CONFIG_MAX_BYTES + 1u);
+            assert(large_enc != NULL);
+            memset(large_enc, 0, PS3SCALE_PS2_CLASSICS_CONFIG_MAX_BYTES + 1u);
+            memcpy(large_enc, "PS2\\0", 4u);
+            assert(ps3scale_ps2_config_validate_external(
+                large_enc, 49152u, "ENC") == 0);
+            assert(ps3scale_ps2_config_validate_external(
+                large_enc, PS3SCALE_PS2_CLASSICS_CONFIG_MAX_BYTES, "ENC") == 0);
+            assert(ps3scale_ps2_config_validate_external(
+                large_enc, PS3SCALE_PS2_CLASSICS_CONFIG_MAX_BYTES + 1u,
+                "ENC") == -2);
+            free(large_enc);
+        }
         assert(ps3scale_ps2_config_validate_external(
             external_config, sizeof(external_config), "UNKNOWN") < 0);
     }
