@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "phase": 136,
+  "title": "Session rebind transient-state cleanup and mission-progress persistence",
+  "status": "REBIND_PROGRESS_PERSISTENCE_VALIDATED_NOT_PROVEN",
+  "source": {
+    "path": "client/ps3/gsc/ghc_campaign_local_session.gsc",
+    "sha256": "a9105e4ee1d02f10596b56f46e1a92c60c0629c864754777b5491b09fecec726",
+    "original_mission_handlers_modified": false
+  },
+  "persistence_contract": {
+    "event_completion_survives_valid_event_lock_reinit": true,
+    "event_abort_clears_owner_and_active_slot_only": true,
+    "clear_active_aborts_both_slots_without_resetting_completion": true,
+    "explicit_event_reset_is_required_to_clear_completion": true,
+    "event_reset_rejects_active_owner_or_slot": true,
+    "drill_completion_survives_reinit": true,
+    "drill_abort_clears_active_owner_only": true,
+    "session_invalidation_clears_transient_event_and_drill_ownership": true,
+    "session_invalidation_preserves_event_and_drill_completion": true,
+    "rebind_initializes_both_apis_before_ready": true
+  },
+  "helper_checks": {
+    "event_lock_reinit_preserves_completion": true,
+    "event_abort_preserves_completion": true,
+    "clear_active_aborts_both_slots_and_preserves_completion": true,
+    "explicit_reset_is_the_only_completion_clear_path": true,
+    "drill_reinit_and_abort_preserve_completion": true,
+    "session_invalidation_clears_only_transient_state": true,
+    "rebind_initializes_apis_before_ready": true
+  },
+  "runtime_boundary": {
+    "physical_ps3_tested": false,
+    "native_campaign_player_two_proven": false,
+    "player_two": "NOT_PROVEN",
+    "shared_interactions_ready": "0/4",
+    "mission_handler_patch_authorized": false
+  },
+  "limitations": [
+    "This phase audits source-level persistence semantics only; it does not prove mission progress persistence in a live Campaign session.",
+    "A controller disconnect/reconnect test on physical PS3 is still required.",
+    "Original mission handlers remain unchanged and unwired.",
+    "Native Campaign Player 2 remains NOT_PROVEN."
+  ]
+}
