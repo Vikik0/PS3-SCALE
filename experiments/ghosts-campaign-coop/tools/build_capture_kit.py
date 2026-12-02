@@ -262,6 +262,11 @@ def build_capture_kit(
             raise FileNotFoundError(f"missing Phase 135 native pair binding contract document: {phase135_doc}")
         shutil.copy2(phase135_doc, root / "Docs" / "PHASE135_NATIVE_PAIR_BINDING_CONTRACT.md")
 
+        phase136_doc = project_root / "docs" / "phase136-rebind-progress-persistence.md"
+        if not phase136_doc.is_file():
+            raise FileNotFoundError(f"missing Phase 136 rebind persistence document: {phase136_doc}")
+        shutil.copy2(phase136_doc, root / "Docs" / "PHASE136_REBIND_PROGRESS_PERSISTENCE.md")
+
         quickstart = (
             project_root / "docs" / "phase116-ps3-runtime-capture-quickstart-ar.md"
         )
@@ -289,6 +294,7 @@ def build_capture_kit(
             "verify_phase133_event_lock_helper_contract.py",
             "verify_phase134_resource_table_implementation.py",
             "verify_phase135_native_pair_binding_contract.py",
+            "verify_phase136_rebind_progress_persistence.py",
             "compare_ppu_function_inventories.py",
             "compare_splitscreen_builtin_xrefs.py",
             "ps3_elf_inspect.py",
@@ -392,6 +398,9 @@ def build_capture_kit(
             "PHASE135_REPORT_AR.md",
             "PHASE135_NATIVE_PAIR_BINDING_PLAN.json",
             "PHASE135_VALIDATION.json",
+            "PHASE136_REPORT_AR.md",
+            "PHASE136_REBIND_PROGRESS_PERSISTENCE_PLAN.json",
+            "PHASE136_VALIDATION.json",
         ):
             source = project_root / "reports" / filename
             if source.is_file():
@@ -435,8 +444,9 @@ The Phase 118 call-site inventory is validated with:
 - Phase 133 source-level GSC helper audit for atomic leases, trigger revalidation and abort/release safety.
 - Phase 134 GSC resource allowlist and lock-state table verification against the shared-resource map.
 - Phase 135 native Campaign pair-binding, identity validation and session invalidation audit.
+- Phase 136 rebind persistence audit: transient locks clear while mission completion survives reconnect.
 - Phase 129 evidence-bundle re-verifier for post-copy SHA-256 and session-integrity checks.
-- Selected Phase 84–90 and Phase 112–135 reports, event-lock map, activator-lineage audit, mission refactor graph, complete Campaign/Multiplayer analyzer dependency set, native player-pair capture template/validator, Phase 123 DualShock-to-behavior evidence binder, Phase 124 camera/HUD behavior gate, Phase 128 session-bound evidence bundler, cross-platform Python import shim, Arabic runtime capture quick start, validated trigger call-site inventory and MANIFEST.json with per-file SHA-256 checksums.
+- Selected Phase 84–90 and Phase 112–136 reports, event-lock map, activator-lineage audit, mission refactor graph, complete Campaign/Multiplayer analyzer dependency set, native player-pair capture template/validator, Phase 123 DualShock-to-behavior evidence binder, Phase 124 camera/HUD behavior gate, Phase 128 session-bound evidence bundler, cross-platform Python import shim, Arabic runtime capture quick start, validated trigger call-site inventory and MANIFEST.json with per-file SHA-256 checksums.
 
 ## Recommended offline test
 
