@@ -12,7 +12,7 @@ static ps3scale_ps2_auto_plan_t evaluate(
     ps3scale_ps2_auto_plan_t plan;
     memset(&input, 0, sizeof(input));
     memset(&plan, 0xA5, sizeof(plan));
-    input.netemu_supported = netemu;
+    input.platform_supported = netemu;
     input.identity_valid = identity;
     input.target_valid = target;
     input.existing_config = existing;
