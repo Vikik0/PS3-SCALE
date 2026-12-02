@@ -262,3 +262,20 @@ python tools/verify_phase135_native_pair_binding_contract.py --overwrite
 يفحص وجود لاعبين native فقط، Primary/Secondary identity، ربط aliases، إعادة التحقق من اللاعبين، وإبطال الجلسة وتنظيف الحالة.
 
 هذا فحص ساكن ولا يثبت وجود Local Client 1 داخل Campaign على جهاز PS3. لا تعتبر Player 2 مثبتاً حتى تكتمل تجربة الجهاز الحقيقية.
+
+
+## 14. الحفاظ على تقدم المهمة عند Rebind — Phase 136
+
+شغّل:
+
+~~~powershell
+python tools/verify_phase136_rebind_progress_persistence.py --overwrite
+~~~
+
+يقرأ الملف GSC source وتقارير Phase 85 و135، وينشئ:
+- reports/PHASE136_REBIND_PROGRESS_PERSISTENCE_PLAN.json
+- reports/PHASE136_VALIDATION.json
+
+يتأكد أن إعادة ربط اللاعب تنظف الأقفال والحالات المؤقتة، لكنها لا تصفر completion flags الخاصة بالمهمة أو التدريب. Reset الصريح فقط يمسح إكمال الحدث.
+
+هذا لا يغني عن اختبار disconnect/reconnect حقيقي أثناء اللعب على PS3.
