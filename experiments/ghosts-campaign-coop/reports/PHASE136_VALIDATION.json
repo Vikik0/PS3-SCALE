@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "phase": 136,
+  "title": "Rebind progress persistence validation",
+  "status": "PASS_REBIND_PROGRESS_PERSISTENCE_NOT_PROVEN",
+  "checks": {
+    "event_lock_reinit_preserves_completion": true,
+    "event_abort_preserves_completion": true,
+    "clear_active_aborts_both_slots_and_preserves_completion": true,
+    "explicit_reset_is_the_only_completion_clear_path": true,
+    "drill_reinit_and_abort_preserve_completion": true,
+    "session_invalidation_clears_only_transient_state": true,
+    "rebind_initializes_apis_before_ready": true
+  },
+  "errors": []
+}
