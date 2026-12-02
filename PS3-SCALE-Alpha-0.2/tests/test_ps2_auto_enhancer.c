@@ -46,6 +46,11 @@ int main(void)
     assert(plan.action == PS3SCALE_PS2_AUTO_DOWNLOAD_VERIFIED_GAME_CONFIG);
     assert(plan.config_flags == 0);
 
+    /* An ENC Classics profile also downloads without an ISO L2H fallback. */
+    plan = evaluate(1, 1, 1, 0, 1, 1, 0);
+    assert(plan.action == PS3SCALE_PS2_AUTO_DOWNLOAD_VERIFIED_GAME_CONFIG);
+    assert(plan.config_flags == 0);
+
     plan = evaluate(1, 1, 1, 0, 1, 0, 1);
     assert(plan.action == PS3SCALE_PS2_AUTO_BUILD_SAFE_L2H_PROFILE);
     assert(plan.config_flags == PS3SCALE_PS2_CFG_ENABLE_L2H);
