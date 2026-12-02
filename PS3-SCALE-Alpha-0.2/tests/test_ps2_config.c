@@ -261,7 +261,7 @@ int main(void)
                 PS3SCALE_PS2_CLASSICS_CONFIG_MAX_BYTES + 1u);
             assert(large_enc != NULL);
             memset(large_enc, 0, PS3SCALE_PS2_CLASSICS_CONFIG_MAX_BYTES + 1u);
-            memcpy(large_enc, "PS2\\0", 4u);
+            memcpy(large_enc, "PS2\0", 4u);
             assert(ps3scale_ps2_config_validate_external(
                 large_enc, 49152u, "ENC") == 0);
             assert(ps3scale_ps2_config_validate_external(
