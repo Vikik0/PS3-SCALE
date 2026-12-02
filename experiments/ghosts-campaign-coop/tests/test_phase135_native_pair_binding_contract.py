@@ -120,7 +120,7 @@ class Phase135NativePairBindingContractTests(unittest.TestCase):
         source = self.source[:start] + body + self.source[end:]
         _, validation = self.audit(source=source)
         self.assertEqual(validation["status"], "FAIL")
-        self.assertTrue(any("rebuild the original Campaign playerpiggyback" in error for error in validation["errors"]))
+        self.assertTrue(any("session alias cleanup must rebuild the original playerpiggyback" in error for error in validation["errors"]))
 
 
 if __name__ == "__main__":
