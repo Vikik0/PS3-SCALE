@@ -142,7 +142,7 @@ static int parse_line(char *line, ps3scale_ps2_config_entry_t *entry)
         char *end = NULL;
         unsigned long size;
         sha1 = strchr(metadata, '\t');
-        if (!sha1 || (strcmp(type, "NET") != 0 && strcmp(type, "CUSTOM") != 0))
+        if (!sha1 || (strcmp(type, "NET") != 0 && strcmp(type, "CUSTOM") != 0 && strcmp(type, "ENC") != 0))
             return -1;
         *sha1++ = '\0';
         errno = 0;
