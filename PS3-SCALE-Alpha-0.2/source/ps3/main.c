@@ -4126,6 +4126,9 @@ static void auto_enhance_selected_ps2_game(void)
     const ps3scale_ps2_config_entry_t *entry = NULL;
     ps3scale_ps2_auto_input_t input;
     ps3scale_ps2_auto_plan_t plan;
+    int is_iso;
+    int is_classic;
+    const char *classic_id;
 
     if (g_network_task_running || g_ps2_config_download_running ||
         g_ps2_config_download_done || g_ps2_config_download_thread_started) {
@@ -4134,38 +4137,52 @@ static void auto_enhance_selected_ps2_game(void)
                  "WAIT FOR THE CURRENT PS2 CONFIG TASK TO FINISH.");
         return;
     }
-    if (!game || game->kind != PS3SCALE_GAME_PS2_ISO) {
+    is_iso = game && game->kind == PS3SCALE_GAME_PS2_ISO;
+    is_classic = game && game->kind == PS3SCALE_GAME_PS2_CLASSIC;
+    if (!is_iso && !is_classic) {
         snprintf(g_ps2_config_manager_message,
                  sizeof(g_ps2_config_manager_message),
-                 "AUTO ENHANCE REQUIRES A PS2 ISO ON NETEMU HARDWARE.");
+                 "AUTO ENHANCE SUPPORTS PS2 ISO AND PS2 CLASSICS GAMES.");
         return;
     }
 
-    /* Re-read the actual boot ELF; never trust a filename-derived serial. */
-    refresh_ps2_patch_availability();
+    if (is_iso) {
+        /* Use the actual boot ELF serial, not the ISO filename. */
+        refresh_ps2_patch_availability();
+    } else {
+        g_ps2_patch_probe_valid = 0;
+        g_ps2_patch_probe_path[0] = '\0';
+        g_ps2_patch_serial[0] = '\0';
+        g_ps2_patch_elf_hash = 0;
+    }
     refresh_ps2_config_manager_cache();
 
     memset(&input, 0, sizeof(input));
-    input.netemu_supported = ps2_netemu_iso_supported();
-    input.identity_valid =
-        g_ps2_patch_probe_valid == 1 &&
-        g_ps2_patch_probe_path[0] &&
-        strcmp(g_ps2_patch_probe_path, game->path) == 0 &&
-        g_ps2_patch_serial[0] != '\0';
+    input.platform_supported = is_classic || ps2_netemu_iso_supported();
+    input.identity_valid = is_iso ?
+        (g_ps2_patch_probe_valid == 1 &&
+         g_ps2_patch_probe_path[0] &&
+         strcmp(g_ps2_patch_probe_path, game->path) == 0 &&
+         g_ps2_patch_serial[0] != '\0') : 0;
+    classic_id = is_classic ?
+        (game->disc_id[0] ? game->disc_id : game->title_id) : "";
+    if (is_classic)
+        input.identity_valid = classic_id[0] != '\0';
+
     input.target_valid =
         g_ps2_config_manager_target_state >= 0 &&
         !g_ps2_cache_mismatch;
     input.existing_config =
         g_ps2_config_manager_target_state == 1;
-    input.l2h_supported = ps2_netemu_supports_l2h();
+    input.l2h_supported = is_iso && ps2_netemu_supports_l2h();
 
-    if (input.identity_valid) {
-        entry = ps3scale_ps2_config_db_find(
-            &g_ps2_config_db, g_ps2_patch_serial, "NET");
-    }
-    input.game_config_available =
-        entry && (strcmp(entry->type, "NET") == 0 ||
-                  strcmp(entry->type, "CUSTOM") == 0);
+    if (input.identity_valid)
+        entry = ps2_config_for_game(game);
+
+    input.game_config_available = entry &&
+        ((is_iso && (strcmp(entry->type, "NET") == 0 ||
+                     strcmp(entry->type, "CUSTOM") == 0)) ||
+         (is_classic && strcmp(entry->type, "ENC") == 0));
     input.game_config_verified =
         input.game_config_available &&
         entry->file_size > 0 &&
@@ -4182,12 +4199,14 @@ static void auto_enhance_selected_ps2_game(void)
     case PS3SCALE_PS2_AUTO_UNSUPPORTED_HARDWARE:
         snprintf(g_ps2_config_manager_message,
                  sizeof(g_ps2_config_manager_message),
-                 "AUTO ENHANCE REQUIRES A CONFIRMED PS3 SLIM / SUPER SLIM.");
+                 "PS2 ISO AUTO ENHANCE REQUIRES CONFIRMED SLIM / SUPER SLIM HARDWARE.");
         return;
     case PS3SCALE_PS2_AUTO_IDENTITY_UNAVAILABLE:
         snprintf(g_ps2_config_manager_message,
                  sizeof(g_ps2_config_manager_message),
-                 "BOOT ELF IDENTITY COULD NOT BE VERIFIED. NO CONFIG WAS CHANGED.");
+                 is_iso ?
+                 "BOOT ELF IDENTITY COULD NOT BE VERIFIED. NO CONFIG WAS CHANGED." :
+                 "PS2 CLASSICS TITLE ID COULD NOT BE VERIFIED.");
         return;
     case PS3SCALE_PS2_AUTO_INVALID_TARGET:
         snprintf(g_ps2_config_manager_message,
@@ -4211,9 +4230,15 @@ static void auto_enhance_selected_ps2_game(void)
         g_ps2_auto_enhance_after_config = 1;
         snprintf(g_ps2_config_manager_message,
                  sizeof(g_ps2_config_manager_message),
-                 "AUTO ENHANCER: DOWNLOADING PINNED TITLE CONFIG WITH SHA-1 CHECK.");
+                 "AUTO ENHANCER: DOWNLOADING PINNED GAME CONFIG / ENC WITH SHA-1 CHECK.");
         return;
     case PS3SCALE_PS2_AUTO_BUILD_SAFE_L2H_PROFILE:
+        if (!is_iso) {
+            snprintf(g_ps2_config_manager_message,
+                     sizeof(g_ps2_config_manager_message),
+                     "NO VERIFIED ENC PROFILE EXISTS FOR THIS PS2 CLASSIC.");
+            return;
+        }
         g_ps2_enhancement_flags = plan.config_flags;
         apply_ps2_local_profile();
         if (g_ps2_config_manager_target_state == 1 &&
@@ -4231,6 +4256,8 @@ static void auto_enhance_selected_ps2_game(void)
     default:
         snprintf(g_ps2_config_manager_message,
                  sizeof(g_ps2_config_manager_message),
+                 is_classic ?
+                 "NO VERIFIED ENC CONFIG EXISTS FOR THIS PS2 CLASSIC. NO CHANGE MADE." :
                  "NO SAFE AUTOMATIC PROFILE FOR THIS FIRMWARE.");
         return;
     }
