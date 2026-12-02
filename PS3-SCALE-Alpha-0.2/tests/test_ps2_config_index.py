@@ -17,7 +17,7 @@ for line in text.splitlines():
     fields = line.split("\t")
     kind = fields[0]
     counts[kind] += 1
-    if kind in ("NET", "CUSTOM"):
+    if kind in ("NET", "CUSTOM", "ENC"):
         assert len(fields) == 5, line
         title_id, size, sha1 = fields[1], int(fields[3]), fields[4]
         assert (kind, title_id) not in config_ids, title_id
