@@ -194,7 +194,7 @@ static char g_cover_path[PS3SCALE_PATH_MAX] = "";
 #define PS3SCALE_PS2_CONFIG_INDEX_PATH "/dev_hdd0/game/PS3SCALE1/USRDIR/ps2_config_index.tsv"
 #define PS3SCALE_PS2_TEST_REPORT_PATH "/dev_hdd0/game/PS3SCALE1/USRDIR/PS2_HARDWARE_TEST_REPORT.txt"
 #define PS3SCALE_PS2_CLASSICS_CONFIG_DIR "/dev_hdd0/game/PS2CONFIG/USRDIR/CONFIG/ENC"
-#define PS3SCALE_PS2_CONFIG_DOWNLOAD_LIMIT (PS3SCALE_PS2_CONFIG_MAX_BYTES * 2u)
+#define PS3SCALE_PS2_CONFIG_DOWNLOAD_LIMIT PS3SCALE_PS2_CLASSICS_CONFIG_MAX_BYTES
 #define PS3SCALE_GAME_LAUNCH_ERROR_IDENTITY (-20)
 #define PS3SCALE_GAME_LAUNCH_ERROR_SCRIPT (-21)
 
@@ -4043,7 +4043,8 @@ static void ps2_config_download_worker(void *arg)
                     ferror(fp)) {
                     result = -3;
                 } else if ((strcmp(g_ps2_config_download_type, "NET") == 0 ||
-                    strcmp(g_ps2_config_download_type, "CUSTOM") == 0) &&
+                    strcmp(g_ps2_config_download_type, "CUSTOM") == 0 ||
+                    strcmp(g_ps2_config_download_type, "ENC") == 0) &&
                    (g_ps2_config_download_expected_size == 0 ||
                     strlen(g_ps2_config_download_expected_sha1) != 40u ||
                     ps3scale_community_verify_git_blob_sha1(
@@ -4088,7 +4089,8 @@ static void start_ps2_config_download(void){
  size_t max_bytes=PS3SCALE_PS2_CONFIG_MAX_BYTES;int state;
  if(g_network_task_running||g_ps2_config_download_running||g_ps2_config_download_done||g_ps2_config_download_thread_started){set_details_message("WAIT FOR THE CURRENT PS2 CONFIG TASK TO FINISH.");goto copy_message;}
  if(!game||!entry){set_details_message("NO VERIFIED PS2 CONFIG MATCHES THIS GAME ID.");goto copy_message;}
- if((strcmp(entry->type,"NET")==0 || strcmp(entry->type,"CUSTOM")==0) &&
+ if((strcmp(entry->type,"NET")==0 || strcmp(entry->type,"CUSTOM")==0 ||
+     strcmp(entry->type,"ENC")==0) &&
     (entry->file_size==0 || strlen(entry->git_blob_sha1)!=40u)){
   set_details_message("CONFIG SOURCE HAS NO PINNED SIZE / SHA-1. DOWNLOAD BLOCKED.");goto copy_message;
  }
