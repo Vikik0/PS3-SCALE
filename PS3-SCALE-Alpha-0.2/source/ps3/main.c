@@ -4165,7 +4165,7 @@ static void auto_enhance_selected_ps2_game(void)
          strcmp(g_ps2_patch_probe_path, game->path) == 0 &&
          g_ps2_patch_serial[0] != '\0') : 0;
     classic_id = is_classic ?
-        (game->disc_id[0] ? game->disc_id : game->title_id) : "";
+        (game->title_id[0] ? game->title_id : game->disc_id) : "";
     if (is_classic)
         input.identity_valid = classic_id[0] != '\0';
 
