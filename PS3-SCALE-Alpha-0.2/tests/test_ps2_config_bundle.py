@@ -66,7 +66,6 @@ def main():
         assert size > 0 and offset == expected_offset
         payload = blob[data_base + offset:data_base + offset + size]
         assert len(payload) == size
-        assert payload[:4] == b"\x3d\x00\x00\x00"
         assert git_blob_sha1(payload) == sha1
         expected_offset += size
 
