@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "phase": 144,
+  "title": "Runtime Campaign trigger adapter hardening",
+  "status": "RUNTIME_TRIGGER_ADAPTERS_VALIDATED_NOT_WIRED",
+  "source": {
+    "path": "client/ps3/gsc/ghc_campaign_local_session.gsc",
+    "sha256": "df931ca8ce8816fd8a00d604415c6c7aca54898dd48e071f195a6575c364526e"
+  },
+  "adapter_contract": {
+    "entity_trigger_captures_real_activator": true,
+    "entity_trigger_checks_trigger_and_activator_after_wait": true,
+    "both_adapters_revalidate_native_pair_around_wait": true,
+    "player_command_registers_on_explicit_player": true,
+    "player_command_uses_explicit_player_not_global_alias": true,
+    "both_adapters_acquire_shared_event_lock": true,
+    "release_validates_event_id_and_completion_boolean": true,
+    "abort_uses_shared_event_lock_cleanup": true
+  },
+  "mission_migration_boundary": {
+    "original_generic_trigger_callsites": 15,
+    "migrated_callsites": 0,
+    "critical_shared_interactions": 4,
+    "critical_interactions_ready": "0/4",
+    "retail_mission_handlers_modified": false
+  },
+  "runtime_boundary": {
+    "physical_ps3_tested": false,
+    "native_campaign_player_two_proven": false,
+    "player_two": "NOT_PROVEN",
+    "playable_pkg": false
+  },
+  "limitations": [
+    "These are bridge primitives; no original mission call site is migrated.",
+    "The player-command adapter waits on one explicit player; a mission coordinator must own multi-player watcher lifetime and cancel losing watchers.",
+    "Adapter compilation is not proof that the target PS3 emits the expected trigger/command notifications.",
+    "Native Campaign Player 2 remains NOT_PROVEN."
+  ]
+}

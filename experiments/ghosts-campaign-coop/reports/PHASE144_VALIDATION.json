@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "phase": 144,
+  "title": "Runtime Campaign trigger adapter validation",
+  "status": "PASS_RUNTIME_TRIGGER_ADAPTERS_NOT_WIRED",
+  "checks": {
+    "entity_trigger_captures_real_activator": true,
+    "entity_trigger_checks_trigger_and_activator_after_wait": true,
+    "both_adapters_revalidate_native_pair_around_wait": true,
+    "player_command_registers_on_explicit_player": true,
+    "player_command_uses_explicit_player_not_global_alias": true,
+    "both_adapters_acquire_shared_event_lock": true,
+    "release_validates_event_id_and_completion_boolean": true,
+    "abort_uses_shared_event_lock_cleanup": true
+  },
+  "inventory_boundary": {
+    "original_generic_trigger_callsites": 15,
+    "migrated_callsites": 0,
+    "critical_shared_interactions": 4,
+    "critical_interactions_ready": "0/4",
+    "retail_mission_handlers_modified": false
+  },
+  "errors": []
+}

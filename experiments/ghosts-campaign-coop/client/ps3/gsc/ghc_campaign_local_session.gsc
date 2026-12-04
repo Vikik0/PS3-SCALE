@@ -1450,11 +1450,10 @@ ghc_campaign_wait_for_owned_trigger( trigger_ent, event_id )
     /* IW6 trigger events pass the actual activating entity as the first argument. */
     trigger_ent waittill( "trigger", activator );
 
-    if ( !isdefined( activator ) )
+    if ( !isdefined( trigger_ent ) || !isdefined( activator ) )
         return undefined;
 
-    /* Revalidate after the wait: a controller or local-client pair can change while suspended. */
-    if ( !ghc_campaign_native_pair_is_current() )
+    /* Revalidate after the wait: a controller or local-client pair can change while suspended.     if ( !ghc_campaign_native_pair_is_current() )
     {
         ghc_campaign_invalidate_local_session();
         return undefined;
@@ -1475,10 +1474,11 @@ ghc_campaign_wait_for_owned_trigger( trigger_ent, event_id )
  * must register notifyonplayercommand on this player before calling.
  * The native pair and player slot are checked both before and after waittill.
  */
-ghc_campaign_wait_for_owned_player_command( player, command, event_id )
+ghc_campaign_wait_for_owned_player_command( player, notify_name, command_string, event_id )
 {
     if ( !isdefined( player )
-        || !isdefined( command )
+        || !isdefined( notify_name )
+        || !isdefined( command_string )
         || !isdefined( level.ghc_campaign_session_ready )
         || !level.ghc_campaign_session_ready
         || !ghc_campaign_event_lock_event_id_is_valid( event_id ) )
@@ -1493,7 +1493,9 @@ ghc_campaign_wait_for_owned_player_command( player, command, event_id )
     if ( ghc_campaign_event_lock_player_slot( player ) < 0 )
         return undefined;
 
-    player waittill( command );
+    /* Register and wait on the explicit player entity; never fall back to level.player. */
+    player notifyonplayercommand( notify_name, command_string );
+    player waittill( notify_name );
 
     if ( !isdefined( player ) )
         return undefined;
@@ -1515,7 +1517,10 @@ ghc_campaign_wait_for_owned_player_command( player, command, event_id )
 
 ghc_campaign_release_owned_trigger( player, event_id, completed )
 {
-    if ( !isdefined( player ) )
+    if ( !isdefined( player )
+        || !ghc_campaign_event_lock_event_id_is_valid( event_id )
+        || !isdefined( completed )
+        || ( completed != 0 && completed != 1 ) )
         return 0;
 
     return ghc_campaign_event_lock_release( player, event_id, completed );
