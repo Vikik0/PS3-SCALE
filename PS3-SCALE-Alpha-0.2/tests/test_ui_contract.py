@@ -1133,8 +1133,8 @@ assert "CROSS: OPTIMIZE + START" in details_ui
 assert "CROSS: INSTALL CONFIG + START" in details_ui
 assert "Guarded patch delay" in details_ui
 assert "CROSS / START: OPTIMIZE + PLAY WHEN SAFE MATCHED" in details_ui
-assert "VALID EXISTING CONFIG FOUND. USE CROSS TO START." in src
-assert "EXISTING VALID PS2 CONFIG FOUND. PRESERVING IT." in src
+assert "RECOGNIZED EXISTING PS2 CONFIG FOUND. CROSS TO START." in src
+assert "EXISTING PS2 CONFIG RECOGNIZED. PRESERVING IT." in src
 
 # PS2 Enhancer uses only reviewed netemu CONFIG options and keeps the ISO read-only.
 ps2_download_service = section("static void service_ps2_config_download(void)\n{",
