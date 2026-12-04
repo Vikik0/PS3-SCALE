@@ -133,10 +133,16 @@ assert "g_auto_launch_target" in src
 auto_start = section("static void start_selected_game(void)\n{", "static void load_app_settings(void)")
 assert "confirm_profile_install();" in auto_start
 assert "ps3scale_profile_is_auto_apply_eligible(profile)" in auto_start
-assert "g_ps2_auto_launch_after_config = 1" in auto_start
-assert "start_ps2_config_download();" in auto_start
-assert "ps2_config_target_exists(game, ps2_config)" in auto_start
-assert "NO EXACT PS2 CONFIG. MOUNTING WITH DEFAULT NETEMU CONFIG." in auto_start
+assert "refresh_ps2_patch_availability();" in auto_start
+assert "ps2_config_target_exists(game, NULL)" in auto_start
+assert "apply_ps2_local_profile();" in auto_start
+assert "OFFLINE AUTO ENHANCE READY." in auto_start
+assert "start_ps2_config_download();" not in auto_start
+assert "NO LOCAL CONFIG INSTALLED. STARTING WITH DEFAULT NETEMU SETTINGS." in auto_start
+auto_enhance = section("static void auto_enhance_selected_ps2_game(void)",
+                       "static void export_ps2_hardware_test_report(void)")
+assert "start_ps2_config_download();" not in auto_enhance
+assert "ps2_config_target_exists(game, NULL)" in auto_enhance
 auto_service = section("static void service_profile_arm(void)\n{", "static void confirm_profile_install(void)")
 assert "start_selected_game();" in auto_service
 assert "ps3scale_profile_script_remove" in auto_service
