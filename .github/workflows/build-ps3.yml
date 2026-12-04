@@ -113,6 +113,18 @@ jobs:
       - name: Check out source
         uses: actions/checkout@v7
 
+      - name: Check out pinned offline PS2 CONFIG source
+        uses: actions/checkout@v7
+        with:
+          repository: aldostools/webMAN-MOD
+          ref: 9e2952e131d6fc7ccc717d9d224a74644328a591
+          path: ps2-config-source
+          sparse-checkout: |
+            LICENSE.TXT
+            _Projects_/updater/PS2CONFIG/USRDIR/CONFIG/CUSTOM
+            _Projects_/updater/PS2CONFIG/USRDIR/CONFIG/NET
+          sparse-checkout-cone-mode: false
+
       - name: Show toolchain
         run: |
           echo "PS3DEV=$PS3DEV"
