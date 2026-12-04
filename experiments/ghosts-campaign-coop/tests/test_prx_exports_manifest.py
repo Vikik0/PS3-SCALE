@@ -42,6 +42,13 @@ class PrxExportManifestTests(unittest.TestCase):
         )
         self.assertEqual(yaml_map, asm_map)
 
+    def test_local_input_frame_validity_is_exported(self):
+        yaml_text = EXPORTS_YML.read_text(encoding="utf-8")
+        asm_text = EXPORTS_ASM.read_text(encoding="utf-8")
+        self.assertIn("- name: ghc_local_input_player_frame_valid", yaml_text)
+        self.assertIn("nid: '0x4c504656'", yaml_text)
+        self.assertIn("PRX_EXPORT_FUNC(ghc_local_input_player_frame_valid, 0x4c504656)", asm_text)
+
     def test_read_only_script_override_diagnostics_are_exported(self):
         yaml_text = EXPORTS_YML.read_text(encoding="utf-8")
         asm_text = EXPORTS_ASM.read_text(encoding="utf-8")

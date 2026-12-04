@@ -58,6 +58,7 @@ Invoke-CBuildRun "ghc-protocol" @("client/ps3/ghc_protocol.c", "tests/protocol_c
 Invoke-CBuildRun "ghc-websocket" @("client/ps3/ghc_websocket.c", "tests/websocket_frame_test.c")
 Invoke-CBuildRun "mission-rules" @("client/ps3/mission_rules.c", "tests/mission_rules_test.c")
 Invoke-CBuildRun "local-input" @("client/ps3/local_input.c", "tests/local_input_test.c")
+Invoke-CBuildRun "local-input-module-bridge" @("client/ps3/prx/module.c", "client/ps3/local_input.c", "client/ps3/mission_rules.c", "tests/local_input_module_test.c")
 Invoke-CBuildRun "local-player-gate" @("client/ps3/local_player_gate.c", "tests/local_player_gate_test.c")
 Invoke-CBuildRun "campaign-event-lock-model" @("tests/campaign_event_lock_model.c", "tests/campaign_event_lock_model_test.c")
 Invoke-CBuildRun "ghc-lobby-json" @("client/ps3/ghc_lobby_json.c", "tests/lobby_json_test.c")

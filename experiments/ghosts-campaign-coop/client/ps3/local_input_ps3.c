@@ -24,6 +24,7 @@ int ghc_local_input_poll_ps3(GhcLocalInputSnapshot *snapshot)
 
     /* The title owns sys_io/cellPad initialization and shutdown. */
     if (cellPadGetInfo2(&info) != CELL_PAD_OK) {
+        snapshot->read_error_mask = (uint8_t)((1u << GHC_LOCAL_INPUT_PLAYER_COUNT) - 1u);
         return GHC_LOCAL_INPUT_ERROR_PAD_INFO;
     }
 

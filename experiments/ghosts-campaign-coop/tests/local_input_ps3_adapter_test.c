@@ -135,7 +135,7 @@ static void test_info_error_clears_snapshot_and_skips_data_calls(void)
     assert(g_data_calls[0] == 0u && g_data_calls[1] == 0u);
     assert(snapshot.connected_mask == 0u);
     assert(snapshot.connected_count == 0u);
-    assert(snapshot.read_error_mask == 0u);
+    assert(snapshot.read_error_mask == 0x03u);
     assert(snapshot.players[0].connected == 0u);
     assert(snapshot.players[1].connected == 0u);
 }
