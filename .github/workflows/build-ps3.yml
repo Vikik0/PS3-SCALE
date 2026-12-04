@@ -31,6 +31,18 @@ jobs:
       - name: Check out source
         uses: actions/checkout@v7
 
+      - name: Check out pinned offline PS2 CONFIG source
+        uses: actions/checkout@v7
+        with:
+          repository: aldostools/webMAN-MOD
+          ref: 9e2952e131d6fc7ccc717d9d224a74644328a591
+          path: ps2-config-source
+          sparse-checkout: |
+            LICENSE.TXT
+            _Projects_/updater/PS2CONFIG/USRDIR/CONFIG/CUSTOM
+            _Projects_/updater/PS2CONFIG/USRDIR/CONFIG/NET
+          sparse-checkout-cone-mode: false
+
       - name: Install host compiler
         run: |
           sudo apt-get update
@@ -38,6 +50,8 @@ jobs:
 
       - name: Run all host-side tests including GitHub index matching
         working-directory: PS3-SCALE-Alpha-0.2
+        env:
+          PS2_CONFIG_SOURCE_DIR: ${{ github.workspace }}/ps2-config-source
         run: |
           chmod +x scripts/test_host.sh
           ./scripts/test_host.sh
@@ -156,6 +170,8 @@ jobs:
 
       - name: Build and validate PS3 packages
         working-directory: PS3-SCALE-Alpha-0.2
+        env:
+          PS2_CONFIG_SOURCE_DIR: ${{ github.workspace }}/ps2-config-source
         run: |
           set -eu
           make clean
