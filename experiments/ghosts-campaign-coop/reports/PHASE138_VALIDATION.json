@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "phase": 138,
+  "title": "Capture tooling audit and hardening",
+  "status": "CI_PASS_CAPTURE_TOOLING_HARDENED_AWAITING_PHYSICAL_PS3_CAPTURE",
+  "source_commit": "a3e8441b81849e423aa960a1ef06cb8c848e3601",
+  "ci": {
+    "workflow_run_id": 47436348800,
+    "workflow_run_number": 1846,
+    "conclusion": "success",
+    "jobs_total": 7,
+    "jobs_passed": 7,
+    "python_tests_passed": 787,
+    "artifact_id": 15896280647,
+    "artifact_name": "ghosts-tu116-development-capture-kit",
+    "artifact_integrity": "PASS",
+    "files_verified": 159,
+    "files_declared": 159,
+    "target": "BLUS31270 / TU 01.16 / PS3 CEX"
+  },
+  "fixes": {
+    "pad_probe_any_sample_error_invalidates_capture": true,
+    "pad_probe_cli_nonzero_on_failed_or_inconclusive": true,
+    "input_probe_cli_nonzero_on_failed_or_inconclusive": true,
+    "single_mode_pad_probe_analyzer_added": true,
+    "phase137_guide_and_reports_packaged": true,
+    "both_arabic_probe_manuals_required": true,
+    "probe_execution_order_enforced": true,
+    "concurrent_probe_execution_prohibited": true
+  },
+  "local_smoke": {
+    "valid_synthetic_capture_exit_code": 0,
+    "between_checkpoint_error_exit_code": 1,
+    "between_checkpoint_error_status": "INCONCLUSIVE_INCOMPLETE_CAPTURE"
+  },
+  "runtime_boundary": {
+    "physical_ps3_capture_received": false,
+    "native_campaign_player_two_proven": false,
+    "player_two": "NOT_PROVEN",
+    "shared_interactions_ready": "0/4",
+    "playable_pkg": false
+  },
+  "next_operator_action": "Run Campaign Pad Probe v4 alone in Campaign Offline; validate the log with Tools/analyze_pad_probe_log.py; provide the log and JSON result.",
+  "errors": []
+}

@@ -241,8 +241,9 @@ def compare(campaign: dict, multiplayer: dict) -> dict:
         "multiplayer": multiplayer,
         "interpretation_limit": (
             "A complete capture requires the v4 read-only header, the completion marker, "
-            "and successful samples at indices 0, 5, 10, 15, 20, and 25 with no duplicate "
-            "or out-of-range sample indices. MODE is an operator-selected label from the "
+            "and successful samples at indices 0, 5, 10, 15, 20, and 25, no reported "
+            "cellPadGetInfo2 errors, no duplicate or out-of-range sample indices. MODE is "
+            "an operator-selected label from the "
             "manual mode file; it is not auto-detected. A simultaneous 0x03 port mask proves "
             "only that the pad subsystem reported ports 0 and 1 connected in the same sample. "
             "It does not prove that the game created a second local client, player entity, "
