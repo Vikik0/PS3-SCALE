@@ -549,9 +549,9 @@ def _validate_phase137_capture_gate(root: Path) -> list[str]:
         errors.append("Phase 137 guide must include the single-log Campaign Pad Probe analyzer command")
     if "BOTH_CONTROLLERS_SIMULTANEOUSLY_VISIBLE" not in doc or "NOT_PROVEN" not in doc:
         errors.append("Phase 137 guide must state the analyzer PASS condition and Player 2 evidence limit")
-    if "cellPadGetInfo2 only" not in pad_doc:
+    if "cellPadGetInfo2" not in pad_doc or "لا تقرأ أزرار التحكم" not in pad_doc:
         errors.append("Pad Probe documentation must distinguish port enumeration from button input")
-    if "Do not run v4 and Input Probe together" not in input_doc:
+    if "لا تشغّل v4 وInput Probe معاً" not in input_doc:
         errors.append("Input Probe documentation must prohibit concurrent probe execution")
     return errors
 
