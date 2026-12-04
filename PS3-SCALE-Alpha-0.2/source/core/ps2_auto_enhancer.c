@@ -26,10 +26,6 @@ int ps3scale_ps2_auto_plan_build(
         plan->action = PS3SCALE_PS2_AUTO_KEEP_EXISTING_CONFIG;
         return 0;
     }
-    if (input->game_config_available && input->game_config_verified) {
-        plan->action = PS3SCALE_PS2_AUTO_DOWNLOAD_VERIFIED_GAME_CONFIG;
-        return 0;
-    }
     if (input->l2h_supported) {
         plan->action = PS3SCALE_PS2_AUTO_BUILD_SAFE_L2H_PROFILE;
         plan->config_flags = PS3SCALE_PS2_CFG_ENABLE_L2H;
