@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "phase": 139,
+  "title": "Single-mode DualShock input evidence analyzer",
+  "status": "CI_PASS_DUAL_STAGE_CAPTURE_GATES_READY_AWAITING_PHYSICAL_PS3_CAPTURE",
+  "source_commit": "77de5c5bd0594e01c780cd516d9e2c3e01db4918",
+  "ci": {
+    "workflow_run_id": 47437617125,
+    "workflow_run_number": 1852,
+    "conclusion": "success",
+    "jobs_total": 7,
+    "jobs_passed": 7,
+    "python_tests_passed": 794,
+    "artifact_id": 15894544155,
+    "artifact_name": "ghosts-tu116-development-capture-kit",
+    "artifact_integrity": "PASS",
+    "files_verified": 160,
+    "files_declared": 160,
+    "target": "BLUS31270 / TU 01.16 / PS3 CEX"
+  },
+  "checks": {
+    "single_mode_pad_probe_analyzer": true,
+    "single_mode_input_probe_analyzer": true,
+    "pad_probe_any_error_invalidates_capture": true,
+    "both_two_mode_comparators_nonzero_on_nonpass": true,
+    "pad_then_input_sequence_enforced": true,
+    "probes_never_run_concurrently": true,
+    "phase137_docs_and_arabic_manuals_packaged": true
+  },
+  "local_smoke": {
+    "valid_pad_probe_exit_code": 0,
+    "pad_probe_error_between_checkpoints_exit_code": 1,
+    "valid_input_probe_exit_code": 0,
+    "input_probe_wrong_mode_exit_code": 1
+  },
+  "runtime_boundary": {
+    "physical_ps3_capture_received": false,
+    "native_campaign_player_two_proven": false,
+    "player_two": "NOT_PROVEN",
+    "shared_interactions_ready": "0/4",
+    "playable_pkg": false
+  },
+  "next_operator_action": "Run Campaign Pad Probe v4 alone, validate the log; only then run Campaign Input Probe v1 alone and validate its log.",
+  "errors": []
+}
