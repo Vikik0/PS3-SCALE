@@ -15,10 +15,11 @@ if [ -d "$PS2_CONFIG_SOURCE_DIR/.git" ]; then
   python3 "$ROOT/tests/test_ps2_config_bundle.py" \
     "$OUT/ps2configs.pack" "$ROOT/data/ps2_config_index.tsv"
 
-  cc -std=c99 -Wall -Wextra -Werror \
+  cc -std=c99 -D_XOPEN_SOURCE=700 -DPS3SCALE_HOST_TEST=1 -Wall -Wextra -Werror \
     -I"$ROOT/include" \
     "$ROOT/source/core/ps2_config_db.c" \
     "$ROOT/source/core/ps2_config.c" \
+    "$ROOT/source/core/ps2_config_store.c" \
     "$ROOT/source/core/ps2_config_bundle.c" \
     "$ROOT/tests/test_ps2_config_bundle.c" \
     -o "$OUT/test_ps2_config_bundle"
