@@ -193,11 +193,16 @@ int main(void)
     unsigned char *root;
     unsigned char *boot_dir;
     unsigned char elf[4096];
+    unsigned char fallback_elf[4096];
     const char cnf_root[] = "BOOT2 = cdrom0:\\SLUS_203.12;1\r\n";
     const char cnf_tail[] = "\r\nBOOT2 = cdrom0:\\SLUS_203.12;1\r\n";
     unsigned char cnf_first[SECTOR];
     const char cnf_nested[] = "BOOT2 = cdrom0:\\BOOT\\SLUS_203.12;1\r\n";
     const char cnf_traversal[] = "BOOT2 = cdrom0:\\..\\SLUS_203.12;1\r\n";
+    const char cnf_dual_boot[] =
+        "BOOT = cdrom0:\\SLUS_111.11;1\r\n"
+        "BOOT2 = cdrom0:\\SLUS_203.12;1\r\n";
+    const char cnf_boot_only[] = "BOOT = cdrom0:\\SLUS_111.11;1\r\n";
     char serial[16];
     char ps3id[16];
     char ps2id[16];
@@ -205,13 +210,15 @@ int main(void)
     size_t loaded_elf_size = 0;
     uint32_t elf_hash = 0;
     uint32_t word = 0;
-    size_t image_size = 28 * SECTOR;
+    size_t image_size = 30 * SECTOR;
     size_t pos = 0;
     size_t boot_pos = 0;
     size_t nested_boot_first_offset = 0;
     size_t nested_boot_second_offset = 0;
 
     make_test_elf(elf, sizeof(elf));
+    make_test_elf(fallback_elf, sizeof(fallback_elf));
+    put32le(fallback_elf + 0x100u, 0x24040004u);
     image = (unsigned char *)calloc(1, image_size);
     assert(image != NULL);
 
@@ -237,6 +244,9 @@ int main(void)
     make_record(root + pos, 27, SECTOR, "SLUS_203.12;1", 0);
     pos += root[pos];
     make_record(root + pos, 23, SECTOR, "BOOT;1", 1);
+    pos += root[pos];
+    make_record(root + pos, 28, sizeof(fallback_elf),
+                "SLUS_111.11;1", 0);
 
     boot_dir = image + 23 * SECTOR;
     boot_pos += make_special_record(boot_dir + boot_pos, 23, SECTOR, 0);
@@ -253,6 +263,7 @@ int main(void)
     memcpy(image + 26 * SECTOR, cnf_tail, sizeof(cnf_tail) - 1u);
     memcpy(image + 24 * SECTOR, elf, SECTOR);
     memcpy(image + 27 * SECTOR, elf + SECTOR, SECTOR);
+    memcpy(image + 28 * SECTOR, fallback_elf, sizeof(fallback_elf));
     fp = fopen(path, "wb");
     assert(fp != NULL);
     assert(fwrite(image, 1, image_size, fp) == image_size);
@@ -273,6 +284,40 @@ int main(void)
     assert(ps3scale_ps2_elf_read_exec_word(
         loaded_elf, loaded_elf_size, 0x00100004, &word) == 0);
     assert(word == 0x24030002);
+
+    /*
+     * A disc can list BOOT (PS1) before BOOT2 (PS2). The PS2 identity and
+     * ELF hash must come from BOOT2, not the first serial-looking string.
+     */
+    write_sector(path, 21, cnf_dual_boot, sizeof(cnf_dual_boot) - 1u);
+    write_sector(path, 26, NULL, 0u);
+    assert(ps3scale_ps2_iso_read_serial(path, serial, sizeof(serial)) == 0);
+    assert(strcmp(serial, "SLUS_203.12") == 0);
+    assert(ps3scale_ps2_iso_load_boot_elf(
+        path, &loaded_elf, &loaded_elf_size,
+        serial, sizeof(serial), &elf_hash) == 0);
+    assert(strcmp(serial, "SLUS_203.12") == 0);
+    assert(memcmp(loaded_elf, elf, sizeof(elf)) == 0);
+    assert(elf_hash == pcsx2_hash(elf, sizeof(elf)));
+    free(loaded_elf);
+    loaded_elf = NULL;
+
+    /* BOOT remains a fallback for legacy discs without a BOOT2 entry. */
+    write_sector(path, 21, cnf_boot_only, sizeof(cnf_boot_only) - 1u);
+    assert(ps3scale_ps2_iso_read_serial(path, serial, sizeof(serial)) == 0);
+    assert(strcmp(serial, "SLUS_111.11") == 0);
+    assert(ps3scale_ps2_iso_load_boot_elf(
+        path, &loaded_elf, &loaded_elf_size,
+        serial, sizeof(serial), &elf_hash) == 0);
+    assert(strcmp(serial, "SLUS_111.11") == 0);
+    assert(memcmp(loaded_elf, fallback_elf, sizeof(fallback_elf)) == 0);
+    assert(elf_hash == pcsx2_hash(fallback_elf, sizeof(fallback_elf)));
+    free(loaded_elf);
+    loaded_elf = NULL;
+
+    /* Restore the original two-extent SYSTEM.CNF fixture for later cases. */
+    write_sector(path, 21, cnf_root, sizeof(cnf_root) - 1u);
+    write_sector(path, 26, cnf_tail, sizeof(cnf_tail) - 1u);
 
     {
         static const ps3scale_ps2_patch_word_t valid_words[] = {
