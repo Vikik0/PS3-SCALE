@@ -8,18 +8,21 @@
 - Package metadata: `APP_VER=00.42`, `VERSION=00.42`
 - Package title ID: `PS3SCALE1`
 - Source branch: `feature/ps2-enhancement-engine`
-- Current source head: `1b283338b7ea1b899ab19178b2ae4e6fe4621894`
-- CI build: pending; do not distribute this revision until Host tests and ELF/SELF/PKG validation pass.
+- Validated implementation snapshot: `64c9d33851c122a8d5d14ed282c1724fdd0bbd7f`
+- CI: **PASS** — [run 47436874829](https://github.com/Vikik0/PS3-SCALE/actions/runs/47436874829). Host tests, Support Edge Function checks, ELF/SELF generation, standard PKG + GNPDRM PKG validation, and artifact uploads all passed.
+- Build artifact: [PS3-SCALE-Alpha-0.42-build-with-embedded-theme](https://github.com/Vikik0/PS3-SCALE/actions/runs/47436874829/artifacts/15896166692) (25,828,852 bytes).
+- SHA-256: `ps3scale.elf` = `48bec2abb16598162bb0fffdd19191248490c557aeb8baa5155394983f7776fd`; `ps3scale.self` = `be207048361c1270e1849b43b44af78b9a6a923a76eb1964f8d1503142e6bc38`.
+- SHA-256: `ps3scale.pkg` = `aad232da6057684fb8466484f6c349e29a18ecab573ae2736fa7d925c21d0d87`; `ps3scale.gnpdrm.pkg` = `43e3958be94a09f4c8c0c4fbb33a76f89613fde04f5bb229620cc9e999d1832e`.
 
 ## Alpha 0.42 — offline PS2 automatic enhancement
 
 - Auto Enhance and ordinary CROSS launch no longer download a CONFIG from the network.
-- When no valid sidecar exists, supported Slim / Super Slim netemu hardware with firmware 4.40+ can generate the allow-listed L2H (`0x46`) profile locally.
+- When no recognized CONFIG sidecar exists, supported Slim / Super Slim netemu hardware with firmware 4.40+ can generate the allow-listed L2H (`0x46`) profile locally.
 - The selected ISO serial is re-read from SYSTEM.CNF; the boot ELF identity is checked before the local profile is eligible.
-- Existing valid CONFIG files are preserved even without an online index entry. Invalid, oversized, or mismatched targets block automatic writes.
+- Existing CONFIG files with a recognized signature and bounded size are preserved even without an online index entry. Unknown command streams are not rewritten; invalid, oversized, or mismatched targets block automatic writes.
 - Exact NET/CUSTOM/ENC downloads remain a separate explicit action and retain pinned size, Git blob SHA-1, validation, backup and atomic install checks.
 - PS2 Classics do not receive a generated plaintext profile; their encrypted ENC route remains exact-match only.
-- Host-side tests and full PS3 package build: **PENDING**. Physical-console testing of L2H, rollback and game stability: **NOT DONE**.
+- Host-side tests and full PS3 package build: **PASS**. Physical-console testing of L2H, rollback and game stability: **NOT DONE**.
 
 ## Alpha 0.39 — one-button optimizer pipeline (validation pending)
 
@@ -28,7 +31,7 @@
 - Added a 120-second delayed one-launch webMAN script, split into two-second waits, with XMB and active-Title-ID abort guards.
 - Added a profile apply log. It records that the guarded request was sent; it does not claim post-write memory verification.
 - PS3MAPI is started through webMAN automatically when it is not already active.
-- CROSS on a PS2 ISO now downloads the exact serial/hardware CONFIG, validates it, backs up the original and installs atomically before launching. Unexpected CONFIG/rollback changes stop the launch.
+- Historical Alpha 0.39 behavior: CROSS on a PS2 ISO downloaded the exact serial/hardware CONFIG. Alpha 0.42 replaces this with offline local L2H generation; exact downloads are now a separate explicit action.
 - Added the PSUF real-PS3-tested Need for Speed Rivals 01.03 two-write profile as manual-only; Wheelman 01.01 is promoted to the one-write trusted tier.
 - Added ten exact-version community-tested profiles and documented source conflicts/manual-only decisions.
 - Research notes: `docs/PS3_OPTIMIZER_RESEARCH.md`.
