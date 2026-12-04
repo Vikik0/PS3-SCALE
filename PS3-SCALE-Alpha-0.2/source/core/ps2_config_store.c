@@ -260,7 +260,12 @@ static int copy_bounded(const char *source, const char *destination,
         }
     }
 
-    if (total != expected || fflush(dst) != 0)
+    /*
+     * The backup/restore copy is a recovery point. Flush stdio and ask the
+     * filesystem to persist the bytes before the temporary file can be
+     * renamed into the permanent backup/restore path.
+     */
+    if (total != expected || fflush(dst) != 0 || fsync(fileno(dst)) != 0)
         goto done;
     ok = 1;
 
