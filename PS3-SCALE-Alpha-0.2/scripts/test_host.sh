@@ -91,6 +91,16 @@ cc -std=c99 -D_XOPEN_SOURCE=700 -DPS3SCALE_HOST_TEST=1 -Wall -Wextra -Werror \
   -o "$OUT/test_ps2_config_store"
 "$OUT/test_ps2_config_store"
 
+# Exercise the same directory-entry symlink check used by the PS3 PPU build.
+cc -std=c99 -D_XOPEN_SOURCE=700 -DPS3SCALE_HOST_TEST=1 \
+  -DPS3SCALE_PS3_DIRTYPE_TEST=1 -Wall -Wextra -Werror \
+  -I"$ROOT/include" \
+  "$ROOT/source/core/ps2_config.c" \
+  "$ROOT/source/core/ps2_config_store.c" \
+  "$ROOT/tests/test_ps2_config_store.c" \
+  -o "$OUT/test_ps2_config_store_ps3_dirtype"
+"$OUT/test_ps2_config_store_ps3_dirtype"
+
 cc -std=c99 -D_XOPEN_SOURCE=700 -Wall -Wextra -Werror \
   -I"$ROOT/include" \
   "$ROOT/source/core/atomic_file.c" \
