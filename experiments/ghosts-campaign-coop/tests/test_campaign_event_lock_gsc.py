@@ -37,12 +37,16 @@ class CampaignEventLockTests(unittest.TestCase):
 
     def test_lock_supports_sixteen_shared_event_ids_and_two_player_slots(self):
         init = function_body(self.source, "ghc_campaign_event_lock_init")
-        self.assertIn("var_0 < 16", init)
-        self.assertIn("var_1 < 2", init)
-        self.assertIn("level.ghc_campaign_event_lock_owner[var_0] = -1", init)
+        recover = function_body(self.source, "ghc_campaign_event_lock_recover_transient_state")
+        self.assertIn("ghc_campaign_event_lock_recover_transient_state()", init)
+        self.assertIn("var_0 < 16", recover)
+        self.assertIn("var_1 < 2", recover)
+        self.assertIn("var_2 < 6", recover)
+        self.assertIn("level.ghc_campaign_event_lock_owner[var_0] = -1", recover)
+        self.assertIn("level.ghc_campaign_event_lock_active[var_1] = -1", recover)
+        self.assertIn("level.ghc_campaign_event_lock_resource_owner[var_2] = -1", recover)
+        self.assertIn("level.ghc_campaign_event_lock_initialized = 1", recover)
         self.assertIn("level.ghc_campaign_event_lock_complete[var_0] = 0", init)
-        self.assertIn("level.ghc_campaign_event_lock_active[var_1] = -1", init)
-        self.assertIn("level.ghc_campaign_event_lock_initialized = 1", init)
 
     def test_acquire_requires_current_native_pair_and_exclusive_event_owner(self):
         body = function_body(self.source, "ghc_campaign_event_lock_acquire")
@@ -141,14 +145,21 @@ class CampaignEventLockTests(unittest.TestCase):
         self.assertIn("owner[var_2] != var_1", body)
         self.assertIn("complete[var_0]", body)
 
-    def test_initialized_corrupt_event_state_is_not_silently_reset(self):
+    def test_initialized_corrupt_transient_state_recovers_only_with_valid_completion_history(self):
         init = function_body(self.source, "ghc_campaign_event_lock_init")
+        recover = function_body(self.source, "ghc_campaign_event_lock_recover_transient_state")
+        complete = function_body(self.source, "ghc_campaign_event_lock_complete_table_is_valid")
         self.assertIn("return ghc_campaign_event_lock_state_is_valid()", init)
+        self.assertIn("return ghc_campaign_event_lock_recover_transient_state()", init)
+        self.assertIn("ghc_campaign_event_lock_complete_table_is_valid()", recover)
         self.assertLess(
-            init.index("return ghc_campaign_event_lock_state_is_valid()"),
-            init.index("level.ghc_campaign_event_lock_owner = []"),
+            recover.index("ghc_campaign_event_lock_complete_table_is_valid()"),
+            recover.index("level.ghc_campaign_event_lock_owner = []"),
         )
-        self.assertIn("ghc_campaign_event_lock_state_is_valid()", self.source)
+        self.assertNotIn("level.ghc_campaign_event_lock_complete", recover)
+        self.assertIn("level.ghc_campaign_event_lock_complete.size != 16", complete)
+        self.assertIn("level.ghc_campaign_event_lock_complete[var_0] != 0", complete)
+        self.assertIn("level.ghc_campaign_event_lock_complete[var_0] != 1", complete)
 
     def test_invalid_event_queries_use_distinct_sentinels(self):
         owner = function_body(self.source, "ghc_campaign_event_lock_owner")

@@ -58,10 +58,13 @@ class CampaignEventLockModelTests(unittest.TestCase):
 
     def test_gsc_table_is_sized_for_sixteen_events_and_two_local_players(self):
         init = function_body(self.gsc, "ghc_campaign_event_lock_init")
-        self.assertIn("var_0 < 16", init)
-        self.assertIn("var_1 < 2", init)
-        self.assertIn("event_lock_owner", init)
-        self.assertIn("event_lock_active", init)
+        recover = function_body(self.gsc, "ghc_campaign_event_lock_recover_transient_state")
+        self.assertIn("ghc_campaign_event_lock_recover_transient_state()", init)
+        self.assertIn("var_0 < 16", recover)
+        self.assertIn("var_1 < 2", recover)
+        self.assertIn("event_lock_owner", recover)
+        self.assertIn("event_lock_active", recover)
+        self.assertIn("event_lock_resource_owner", recover)
         self.assertIn("event_lock_complete", init)
 
     def test_gsc_acquire_is_fail_closed_and_has_no_yield_in_critical_section(self):
