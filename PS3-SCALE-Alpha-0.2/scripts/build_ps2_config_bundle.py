@@ -62,7 +62,7 @@ def read_index(path: Path):
         kind, title_id, title, size_text, expected_sha = fields
         if kind not in ("NET", "CUSTOM"):
             continue
-        if not re.fullmatch(r"[A-Z0-9_]{1,15}", title_id):
+        if not re.fullmatch(r"[A-Z0-9_.-]{1,15}", title_id):
             raise ValueError(f"{path}:{number}: invalid title ID {title_id!r}")
         if not re.fullmatch(r"[0-9a-f]{40}", expected_sha):
             raise ValueError(f"{path}:{number}: invalid Git blob SHA-1")
