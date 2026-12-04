@@ -366,11 +366,11 @@ assert "PAGE %u / %u" in library_ui
 assert "PS3SCALE_SCAN_GRID_COUNT" in library_ui
 assert "COMMUNITY HW-TESTED - AUTO APPLY ON CROSS" in library_ui
 assert "CROSS: OPTIMIZE + START" in library_ui
-assert "PS2 CONFIG - AUTO INSTALL ON CROSS" in library_ui
+assert "OFFLINE L2H PROFILE ON CROSS" in library_ui
 assert "CROSS: START WITH EXISTING CONFIG" in library_ui
-assert "VALID CONFIG FOUND - PRESERVED" in library_ui
+assert "EXISTING CONFIG RECOGNIZED - PRESERVED" in library_ui
 assert "EXISTING CONFIG PRESERVED" in library_ui
-assert "NO MATCHED FILE - PLAY UNMODIFIED" in library_ui
+assert "DEFAULT NETEMU - NO SAFE OFFLINE PROFILE" in library_ui
 assert "REAL GAME COMPARISON" in library_ui
 assert "NO MATCHED SCREENSHOTS" in library_ui
 assert "This is NOT an HD texture replacement." in library_ui
