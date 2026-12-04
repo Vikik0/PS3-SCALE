@@ -145,6 +145,7 @@ def parse_log(path: Path) -> dict:
         and not missing_checkpoints
         and not duplicate_indices
         and not out_of_range_indices
+        and not data["errors"]
     )
     return data
 
@@ -265,9 +266,10 @@ def main(argv: list[str] | None = None) -> int:
     if args.output:
         args.output.parent.mkdir(parents=True, exist_ok=True)
         args.output.write_text(rendered + "\n", encoding="utf-8")
+    exit_code = 0 if result["status"] == "BOTH_CONTROLLERS_SIMULTANEOUSLY_VISIBLE_IN_BOTH" else 1
     if args.json:
         print(rendered)
-        return 0
+        return exit_code
     print(f"STATUS: {result['status']}")
     for label in ("campaign", "multiplayer"):
         data = result[label]
@@ -282,7 +284,7 @@ def main(argv: list[str] | None = None) -> int:
             f"complete={data['capture_complete']}"
         )
     print(result["interpretation_limit"])
-    return 0
+    return exit_code
 
 
 if __name__ == "__main__":

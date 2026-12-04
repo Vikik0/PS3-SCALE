@@ -1,8 +1,10 @@
+import io
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
-from tools.compare_pad_input_probe_logs import compare, parse_log
+from tools.compare_pad_input_probe_logs import compare, main, parse_log
 
 
 def write_log(root: Path, filename: str, mode: str, *, distinct=True, active=True, connected=True, finished=True, axes=False):
@@ -230,6 +232,24 @@ class PadInputProbeComparatorTests(unittest.TestCase):
             campaign_path.write_text("\n".join(line for line in lines if "sample=5 port=1 " not in line) + "\n", encoding="utf-8")
             campaign = parse_log(campaign_path)
             self.assertFalse(campaign["capture_complete"])
+
+    def test_cli_exit_code_is_nonzero_for_unproven_input_even_in_json_mode(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            campaign = write_log(root, "campaign.log", "CAMPAIGN", active=False)
+            multiplayer = write_log(root, "multiplayer.log", "MULTIPLAYER", active=False)
+            with patch("sys.stdout", new_callable=io.StringIO):
+                status = main([str(campaign), str(multiplayer), "--json"])
+        self.assertEqual(status, 1)
+
+    def test_cli_exit_code_is_zero_only_for_independent_input_in_both_modes(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            campaign = write_log(root, "campaign.log", "CAMPAIGN")
+            multiplayer = write_log(root, "multiplayer.log", "MULTIPLAYER")
+            with patch("sys.stdout", new_callable=io.StringIO):
+                status = main([str(campaign), str(multiplayer), "--json"])
+        self.assertEqual(status, 0)
 
 
 if __name__ == "__main__":

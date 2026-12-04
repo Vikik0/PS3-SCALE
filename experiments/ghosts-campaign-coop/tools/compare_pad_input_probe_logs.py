@@ -518,6 +518,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.output:
         args.output.parent.mkdir(parents=True, exist_ok=True)
         args.output.write_text(rendered + "\n", encoding="utf-8")
+    exit_code = 0 if result["status"] == "INDEPENDENT_PORT_INPUT_OBSERVED_IN_BOTH_MODES" else 1
     if args.json:
         print(rendered)
     else:
@@ -532,7 +533,7 @@ def main(argv: list[str] | None = None) -> int:
                 f"independent_samples={data['independent_button_samples']}"
             )
         print(result["interpretation_limit"])
-    return 0
+    return exit_code
 
 
 if __name__ == "__main__":

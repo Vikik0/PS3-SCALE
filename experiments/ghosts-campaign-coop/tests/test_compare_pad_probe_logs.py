@@ -1,8 +1,10 @@
+import io
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
-from tools.compare_pad_probe_logs import compare, parse_log
+from tools.compare_pad_probe_logs import compare, main, parse_log
 
 
 CHECKPOINTS = (0, 5, 10, 15, 20, 25)
@@ -206,6 +208,36 @@ class PadProbeComparatorTests(unittest.TestCase):
             ))
             self.assertFalse(old_version["capture_complete"])
             self.assertFalse(no_read_only["capture_complete"])
+
+    def test_error_between_periodic_checkpoints_invalidates_capture(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            campaign_path = write_log(root, "campaign.log", [0x03], "CAMPAIGN")
+            with campaign_path.open("a", encoding="utf-8") as stream:
+                stream.write("sample=1 result=ERROR rc=0x80000001\\n")
+            campaign = parse_log(campaign_path)
+            multiplayer = parse_log(write_log(root, "multiplayer.log", [0x03], "MULTIPLAYER"))
+            self.assertEqual(len(campaign["errors"]), 1)
+            self.assertFalse(campaign["capture_complete"])
+            self.assertEqual(compare(campaign, multiplayer)["status"], "INCONCLUSIVE_INCOMPLETE_CAPTURE")
+
+    def test_cli_exit_code_is_nonzero_for_inconclusive_json_result(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            campaign = write_log(root, "campaign.log", [0x01], "CAMPAIGN")
+            multiplayer = write_log(root, "multiplayer.log", [0x03], "MULTIPLAYER")
+            with patch("sys.stdout", new_callable=io.StringIO):
+                status = main([str(campaign), str(multiplayer), "--json"])
+        self.assertEqual(status, 1)
+
+    def test_cli_exit_code_is_zero_for_verified_pair(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            campaign = write_log(root, "campaign.log", [0x03], "CAMPAIGN")
+            multiplayer = write_log(root, "multiplayer.log", [0x03], "MULTIPLAYER")
+            with patch("sys.stdout", new_callable=io.StringIO):
+                status = main([str(campaign), str(multiplayer), "--json"])
+        self.assertEqual(status, 0)
 
 
 if __name__ == "__main__":
