@@ -6932,8 +6932,16 @@ static void draw_details(void)
               game_is_ps3(game) ?
               "CROSS / START: OPTIMIZE + PLAY WHEN SAFE MATCHED | TRIANGLE: REVIEW / ARM | CIRCLE / SELECT / LEFT: BACK" :
               (ps2_iso ?
-               "CROSS / START: OFFLINE AUTO-ENHANCE + PLAY | TRIANGLE: EXACT CONFIG / PREVIEW" :
-               "START PS2 CLASSIC FROM XMB | TRIANGLE: EXACT ENC DOWNLOAD / REVIEW"));
+               (ps2_config_exists ?
+                "CROSS / START: USE EXISTING CONFIG | TRIANGLE: EXACT CONFIG / PREVIEW" :
+                (ps2_offline_auto_available ?
+                 "CROSS / START: OFFLINE AUTO-ENHANCE + PLAY | TRIANGLE: EXACT CONFIG / PREVIEW" :
+                 "CROSS / START: DEFAULT CONFIG PLAY | TRIANGLE: EXACT CONFIG / PREVIEW")) :
+               (ps2_config_exists ?
+                "START PS2 CLASSIC FROM XMB | EXISTING ENC PRESERVED" :
+                (ps2_config ?
+                 "START PS2 CLASSIC FROM XMB | TRIANGLE: DOWNLOAD EXACT ENC" :
+                 "START PS2 CLASSIC FROM XMB | NO EXACT ENC PROFILE"))));
     set_ui_font_size(14, 22);
 }
 
