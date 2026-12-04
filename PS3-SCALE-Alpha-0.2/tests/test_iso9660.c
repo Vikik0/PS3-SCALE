@@ -304,18 +304,20 @@ int main(void)
     free(loaded_elf);
     loaded_elf = NULL;
 
-    /* BOOT remains a fallback for legacy discs without a BOOT2 entry. */
+    /*
+     * BOOT alone is the PS1 key. Even if a similarly named ELF exists, do not
+     * treat it as a PS2 title or expose it to PS2 CONFIG/code-patch matching.
+     */
     write_sector(path, 21, cnf_boot_only, sizeof(cnf_boot_only) - 1u);
-    assert(ps3scale_ps2_iso_read_serial(path, serial, sizeof(serial)) == 0);
-    assert(strcmp(serial, "SLUS_111.11") == 0);
+    assert(ps3scale_ps2_iso_read_serial(path, serial, sizeof(serial)) < 0);
+    assert(serial[0] == '\0');
     assert(ps3scale_ps2_iso_load_boot_elf(
         path, &loaded_elf, &loaded_elf_size,
-        serial, sizeof(serial), &elf_hash) == 0);
-    assert(strcmp(serial, "SLUS_111.11") == 0);
-    assert(memcmp(loaded_elf, fallback_elf, sizeof(fallback_elf)) == 0);
-    assert(elf_hash == pcsx2_hash(fallback_elf, sizeof(fallback_elf)));
-    free(loaded_elf);
-    loaded_elf = NULL;
+        serial, sizeof(serial), &elf_hash) < 0);
+    assert(loaded_elf == NULL);
+    assert(loaded_elf_size == 0u);
+    assert(elf_hash == 0u);
+    assert(serial[0] == '\0');
 
     /* Restore the original two-extent SYSTEM.CNF fixture for later cases. */
     write_sector(path, 21, cnf_root, sizeof(cnf_root) - 1u);
