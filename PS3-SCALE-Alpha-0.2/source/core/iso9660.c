@@ -30,7 +30,7 @@ static int find_root_file(const unsigned char *root, size_t root_size,
                           iso_file_t *file, unsigned char *flags);
 static int read_iso_file(FILE *fp, const iso_file_t *file,
                          unsigned char *out, size_t capacity);
-static int boot_filename_from_cnf(const unsigned char *data, size_t size,
+static int boot2_filename_from_cnf(const unsigned char *data, size_t size,
                                   char *out, size_t out_size);
 
 static uint32_t read_le32(const unsigned char *p)
@@ -143,7 +143,7 @@ int ps3scale_ps2_iso_read_serial(const char *iso_path,
     if (!system_cnf)
         goto cleanup;
     if (read_iso_file(fp, &cnf_file, system_cnf, cnf_file.total_size) != 0 ||
-        boot_filename_from_cnf(system_cnf, cnf_file.total_size,
+        boot2_filename_from_cnf(system_cnf, cnf_file.total_size,
                                boot_name, sizeof(boot_name)) != 0)
         goto cleanup;
 
@@ -546,145 +546,131 @@ static int find_iso_path(FILE *fp, uint32_t root_lba, uint32_t root_size,
     return -1;
 }
 
-static int boot_filename_from_cnf(const unsigned char *data, size_t size,
-                                  char *out, size_t out_size)
+static int boot2_filename_from_cnf(const unsigned char *data, size_t size,
+                                   char *out, size_t out_size)
 {
-    size_t pass;
+    size_t pos = 0;
 
     if (!data || !out || out_size < 8u)
         return -1;
     out[0] = '\0';
 
-    /*
-     * PS2 discs may contain both BOOT and BOOT2 entries. BOOT2 is the PS2
-     * executable and must win regardless of the order of lines in SYSTEM.CNF;
-     * BOOT is retained only as a compatibility fallback.
-     */
-    for (pass = 0; pass < 2u; ++pass) {
-        size_t pos = 0;
+    /* BOOT2 names the PS2 EE executable; BOOT is the PS1 boot key. */
+    while (pos < size) {
+        size_t line_start = pos;
+        size_t line_end;
+        size_t key_start;
+        size_t key_len;
+        size_t value_start;
+        size_t value_end;
+        size_t colon;
+        size_t i;
+        size_t output_len = 0;
+        size_t component_start = 0;
+        unsigned int depth = 0;
+        int is_boot2_key;
 
-        while (pos < size) {
-            size_t line_start = pos;
-            size_t line_end;
-            size_t key_start;
-            size_t key_len;
-            size_t value_start;
-            size_t value_end;
-            size_t colon;
-            size_t i;
-            size_t output_len = 0;
-            size_t component_start = 0;
-            unsigned int depth = 0;
-            int is_boot2_key;
-            int is_boot_key;
+        while (pos < size && data[pos] != '\n' && data[pos] != '\r')
+            ++pos;
+        line_end = pos;
+        while (pos < size && (data[pos] == '\n' || data[pos] == '\r'))
+            ++pos;
 
-            while (pos < size && data[pos] != '\n' && data[pos] != '\r')
-                ++pos;
-            line_end = pos;
-            while (pos < size && (data[pos] == '\n' || data[pos] == '\r'))
-                ++pos;
+        key_start = line_start;
+        while (key_start < line_end &&
+               (data[key_start] == ' ' || data[key_start] == '\t'))
+            ++key_start;
+        key_len = line_end - key_start;
+        is_boot2_key =
+            key_len >= 5u &&
+            equal_ci_n((const char *)data + key_start, "BOOT2", 5u) &&
+            (key_len == 5u || data[key_start + 5u] == ' ' ||
+             data[key_start + 5u] == '\t' || data[key_start + 5u] == '=');
+        if (!is_boot2_key)
+            continue;
 
-            key_start = line_start;
-            while (key_start < line_end &&
-                   (data[key_start] == ' ' || data[key_start] == '\t'))
-                ++key_start;
-            key_len = line_end - key_start;
-            is_boot2_key =
-                key_len >= 5u &&
-                equal_ci_n((const char *)data + key_start, "BOOT2", 5u) &&
-                (key_len == 5u || data[key_start + 5u] == ' ' ||
-                 data[key_start + 5u] == '\t' || data[key_start + 5u] == '=');
-            is_boot_key =
-                !is_boot2_key && key_len >= 4u &&
-                equal_ci_n((const char *)data + key_start, "BOOT", 4u) &&
-                (key_len == 4u || data[key_start + 4u] == ' ' ||
-                 data[key_start + 4u] == '\t' || data[key_start + 4u] == '=');
-            if ((pass == 0u && !is_boot2_key) ||
-                (pass == 1u && !is_boot_key))
-                continue;
+        while (key_start < line_end && data[key_start] != '=')
+            ++key_start;
+        if (key_start == line_end)
+            return -1;
 
-            while (key_start < line_end && data[key_start] != '=')
-                ++key_start;
-            if (key_start == line_end)
-                return -1;
+        value_start = key_start + 1u;
+        while (value_start < line_end &&
+               (data[value_start] == ' ' || data[value_start] == '\t'))
+            ++value_start;
 
-            value_start = key_start + 1u;
-            while (value_start < line_end &&
-                   (data[value_start] == ' ' || data[value_start] == '\t'))
-                ++value_start;
+        colon = value_start;
+        while (colon < line_end && data[colon] != ':')
+            ++colon;
+        if (colon == line_end)
+            return -1;
 
-            colon = value_start;
-            while (colon < line_end && data[colon] != ':')
-                ++colon;
-            if (colon == line_end)
-                return -1;
+        value_start = colon + 1u;
+        while (value_start < line_end &&
+               (data[value_start] == '\\' || data[value_start] == '/'))
+            ++value_start;
 
-            value_start = colon + 1u;
-            while (value_start < line_end &&
-                   (data[value_start] == '\\' || data[value_start] == '/'))
-                ++value_start;
+        value_end = line_end;
+        while (value_end > value_start &&
+               (data[value_end - 1u] == ' ' ||
+                data[value_end - 1u] == '\t'))
+            --value_end;
+        if (value_start >= value_end)
+            return -1;
 
-            value_end = line_end;
-            while (value_end > value_start &&
-                   (data[value_end - 1u] == ' ' ||
-                    data[value_end - 1u] == '\t'))
-                --value_end;
-            if (value_start >= value_end)
-                return -1;
-
-            /* Keep the full relative path; reject traversal and bad separators. */
-            for (i = value_start; i < value_end; ++i) {
-                unsigned char ch = data[i];
-                if (ch == '\\' || ch == '/') {
-                    if (output_len == 0u || out[output_len - 1u] == '/')
-                        return -1;
-                    if (output_len + 1u >= out_size)
-                        return -1;
-                    out[output_len++] = '/';
-                } else {
-                    if (ch == ':' || ch < 0x20u || ch == 0x7Fu ||
-                        output_len + 1u >= out_size)
-                        return -1;
-                    out[output_len++] = (char)toupper(ch);
-                }
+        /* Keep the full relative path; reject traversal and bad separators. */
+        for (i = value_start; i < value_end; ++i) {
+            unsigned char ch = data[i];
+            if (ch == '\\' || ch == '/') {
+                if (output_len == 0u || out[output_len - 1u] == '/')
+                    return -1;
+                if (output_len + 1u >= out_size)
+                    return -1;
+                out[output_len++] = '/';
+            } else {
+                if (ch == ':' || ch < 0x20u || ch == 0x7Fu ||
+                    output_len + 1u >= out_size)
+                    return -1;
+                out[output_len++] = (char)toupper(ch);
             }
-
-            if (output_len == 0u || out[output_len - 1u] == '/')
-                return -1;
-            out[output_len] = '\0';
-
-            for (i = 0; i <= output_len; ++i) {
-                if (i == output_len || out[i] == '/') {
-                    size_t component_len = i - component_start;
-                    if (component_len == 0u ||
-                        (component_len == 1u && out[component_start] == '.') ||
-                        (component_len == 2u && out[component_start] == '.' &&
-                         out[component_start + 1u] == '.'))
-                        return -1;
-                    if (++depth > 16u)
-                        return -1;
-                    component_start = i + 1u;
-                }
-            }
-
-            /* Add ISO9660's common ;1 version only to the final component. */
-            {
-                const char *last_separator = strrchr(out, '/');
-                size_t final_start = last_separator
-                    ? (size_t)(last_separator - out) + 1u : 0u;
-                if (memchr(out + final_start, ';',
-                           output_len - final_start) == NULL) {
-                    if (output_len + 3u > out_size)
-                        return -1;
-                    out[output_len++] = ';';
-                    out[output_len++] = '1';
-                    out[output_len] = '\0';
-                }
-            }
-            return 0;
         }
+
+        if (output_len == 0u || out[output_len - 1u] == '/')
+            return -1;
+        out[output_len] = '\0';
+
+        for (i = 0; i <= output_len; ++i) {
+            if (i == output_len || out[i] == '/') {
+                size_t component_len = i - component_start;
+                if (component_len == 0u ||
+                    (component_len == 1u && out[component_start] == '.') ||
+                    (component_len == 2u && out[component_start] == '.' &&
+                     out[component_start + 1u] == '.'))
+                    return -1;
+                if (++depth > 16u)
+                    return -1;
+                component_start = i + 1u;
+            }
+        }
+
+        /* Add ISO9660's common ;1 version only to the final component. */
+        {
+            const char *last_separator = strrchr(out, '/');
+            size_t final_start = last_separator
+                ? (size_t)(last_separator - out) + 1u : 0u;
+            if (memchr(out + final_start, ';',
+                       output_len - final_start) == NULL) {
+                if (output_len + 3u > out_size)
+                    return -1;
+                out[output_len++] = ';';
+                out[output_len++] = '1';
+                out[output_len] = '\0';
+            }
+        }
+        return 0;
     }
 
+    /* A PS2 ISO must provide BOOT2; never mistake a PS1 BOOT ELF for PS2. */
     return -1;
 }
 
@@ -763,7 +749,7 @@ int ps3scale_ps2_iso_load_boot_elf(const char *iso_path,
     if (read_iso_file(fp, &cnf_file, system_cnf, cnf_file.total_size) != 0)
         goto cleanup;
 
-    if (boot_filename_from_cnf(system_cnf, cnf_file.total_size,
+    if (boot2_filename_from_cnf(system_cnf, cnf_file.total_size,
                                boot_name, sizeof(boot_name)) != 0 ||
         serial_at((const unsigned char *)boot_name, strlen(boot_name),
                   serial, serial_size) != 0)
