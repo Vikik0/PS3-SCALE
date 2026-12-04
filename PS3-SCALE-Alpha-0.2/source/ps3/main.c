@@ -2722,7 +2722,7 @@ static void open_selected_online_match(void)
             g_config_preview = 0;
             if (selected_game() &&
                 ps2_config_target_exists(selected_game(), ps2_config))
-                set_details_message("VALID EXISTING PS2 CONFIG FOUND. CROSS TO START.");
+                set_details_message("RECOGNIZED EXISTING PS2 CONFIG FOUND. CROSS TO START.");
             else
                 set_details_message("MATCHED PS2 CONFIG FOUND. CROSS TO AUTO-INSTALL + START.");
             g_screen = SCREEN_DETAILS;
@@ -3166,7 +3166,7 @@ static void start_selected_game(void)
         }
         if (ps2_config_target_exists(game, NULL)) {
             set_details_message(
-                "EXISTING VALID PS2 CONFIG FOUND. PRESERVING IT.");
+                "EXISTING PS2 CONFIG RECOGNIZED. PRESERVING IT.");
         } else if (g_ps2_config_manager_target_state == 1) {
             set_details_message(
                 "EXISTING PS2 CONFIG IS NOT VALIDATED. LAUNCH CANCELLED; ORIGINAL PRESERVED.");
@@ -3245,7 +3245,7 @@ static void start_selected_game(void)
     if (is_ps2_iso) {
         if (ps2_config_target_exists(game, NULL))
             set_details_message(
-                "VALID PS2 CONFIG PRESERVED. STARTING WITH EXISTING SETTINGS.");
+                "RECOGNIZED PS2 CONFIG PRESERVED. STARTING WITH EXISTING SETTINGS.");
         else
             set_details_message(
                 "NO LOCAL CONFIG INSTALLED. STARTING WITH DEFAULT NETEMU SETTINGS.");
@@ -5151,8 +5151,8 @@ static int ps2_config_target_exists(const ps3scale_game_t *game,
             sizeof(config_data), max_bytes, &config_size) != 0)
         return 0;
 
-    /* A non-empty file is not enough: preserve only a syntactically valid
-       CONFIG of the exact hardware-selected database type. */
+    /* Recognize the bounded external CONFIG signature. Unknown command
+       streams are preserved rather than parsed, rewritten or discarded. */
     return ps3scale_ps2_config_validate_external(
         config_data, config_size, config_type) == 0;
 }
