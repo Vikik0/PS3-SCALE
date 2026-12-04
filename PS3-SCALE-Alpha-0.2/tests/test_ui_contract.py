@@ -385,7 +385,8 @@ assert "Higher Resolution (profile-dependent)" not in library_ui
 assert "Improved Texture Sharpness" not in library_ui
 assert "Smoother Performance (game-specific)" not in library_ui
 assert "TRIANGLE: ARM PROFILE" in library_ui
-assert "TRIANGLE: DOWNLOAD CONFIG" in library_ui
+assert "TRIANGLE: DOWNLOAD EXACT CONFIG" in library_ui
+assert "TRIANGLE: DOWNLOAD EXACT ENC" in library_ui
 assert "CROSS: START GAME" in library_ui
 assert "SQUARE: FPS CONTROL" in library_ui
 assert "NATIVE 60 FPS ADVISORY - NO PATCH" in library_ui
