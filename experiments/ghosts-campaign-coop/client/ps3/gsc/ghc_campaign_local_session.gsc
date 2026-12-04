@@ -386,6 +386,9 @@ ghc_campaign_clear_session_aliases()
 
 ghc_campaign_invalidate_local_session()
 {
+    /* Wake suspended trigger/command watchers before tearing down aliases. */
+    level notify( "ghc_campaign_session_invalidated" );
+
     if ( isdefined( level.ghc_campaign_event_lock_initialized )
         && level.ghc_campaign_event_lock_initialized )
         ghc_campaign_event_lock_clear_active();
@@ -1447,6 +1450,9 @@ ghc_campaign_wait_for_owned_trigger( trigger_ent, event_id )
         return undefined;
     }
 
+    /* Session invalidation must cancel a suspended trigger wait. */
+    level endon( "ghc_campaign_session_invalidated" );
+
     /* IW6 trigger events pass the actual activating entity as the first argument. */
     trigger_ent waittill( "trigger", activator );
 
@@ -1494,7 +1500,10 @@ ghc_campaign_wait_for_owned_player_command( player, notify_name, command_string,
     if ( ghc_campaign_event_lock_player_slot( player ) < 0 )
         return undefined;
 
-    /* A coordinator can cancel losing per-player watchers after the first lock winner. */
+    /* Cancel this wait if the native pair or this player disappears while suspended. */
+    level endon( "ghc_campaign_session_invalidated" );
+    player endon( "disconnect" );
+    player endon( "death" );
     player endon( "ghc_campaign_owned_command_watch_cancel" );
     player notifyonplayercommand( notify_name, command_string );
     player waittill( notify_name );

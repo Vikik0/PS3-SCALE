@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "phase": 146,
+  "title": "Campaign waiter lifetime validation",
+  "status": "PASS_WAITER_INVALIDATION_NOT_WIRED",
+  "checks": {
+    "session_invalidation_notifies_before_teardown": true,
+    "entity_trigger_wait_ends_on_session_invalidation": true,
+    "player_command_wait_ends_on_session_invalidation": true,
+    "player_command_wait_ends_on_disconnect": true,
+    "player_command_wait_ends_on_death": true,
+    "player_command_wait_ends_on_explicit_cancel": true,
+    "all_endon_guards_armed_before_wait": true,
+    "native_pair_revalidated_after_wait": true
+  },
+  "mission_migration_boundary": {
+    "original_generic_trigger_callsites": 15,
+    "migrated_callsites": 0,
+    "critical_shared_interactions": 4,
+    "critical_interactions_ready": "0/4",
+    "retail_mission_handlers_modified": false
+  },
+  "errors": []
+}

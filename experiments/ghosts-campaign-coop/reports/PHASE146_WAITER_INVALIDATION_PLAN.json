@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "phase": 146,
+  "title": "Session and player lifetime cancellation for suspended waiters",
+  "status": "WAITER_INVALIDATION_VALIDATED_NOT_WIRED",
+  "source": {
+    "path": "client/ps3/gsc/ghc_campaign_local_session.gsc",
+    "sha256": "54d8fe0bb935a7695052825eb26b05baee52665d08e6a1825506b1be798ea821"
+  },
+  "lifetime_contract": {
+    "session_invalidation_notifies_before_teardown": true,
+    "entity_trigger_wait_ends_on_session_invalidation": true,
+    "player_command_wait_ends_on_session_invalidation": true,
+    "player_command_wait_ends_on_disconnect": true,
+    "player_command_wait_ends_on_death": true,
+    "player_command_wait_ends_on_explicit_cancel": true,
+    "all_endon_guards_armed_before_wait": true,
+    "native_pair_revalidated_after_wait": true
+  },
+  "mission_migration_boundary": {
+    "original_generic_trigger_callsites": 15,
+    "migrated_callsites": 0,
+    "critical_shared_interactions": 4,
+    "critical_interactions_ready": "0/4",
+    "retail_mission_handlers_modified": false
+  },
+  "runtime_boundary": {
+    "physical_ps3_tested": false,
+    "native_campaign_player_two_proven": false,
+    "player_two": "NOT_PROVEN",
+    "playable_pkg": false
+  },
+  "limitations": [
+    "This cancels suspended bridge waiters; it does not release an already-acquired mission lock after a winner later dies. The mission coordinator must still abort/release that lock.",
+    "No retail mission coordinator calls these helpers yet.",
+    "GSC compilation does not prove real PS3 disconnect/death notify timing.",
+    "Native Campaign Player 2 remains NOT_PROVEN."
+  ]
+}

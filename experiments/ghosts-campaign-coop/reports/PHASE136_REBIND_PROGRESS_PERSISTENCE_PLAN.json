@@ -5,7 +5,7 @@
   "status": "REBIND_PROGRESS_PERSISTENCE_VALIDATED_NOT_PROVEN",
   "source": {
     "path": "client/ps3/gsc/ghc_campaign_local_session.gsc",
-    "sha256": "310123f77ddfb2cf4ba9d8728d7ba34c5cf199368880a8c3bd510075ea27621d",
+    "sha256": "54d8fe0bb935a7695052825eb26b05baee52665d08e6a1825506b1be798ea821",
     "original_mission_handlers_modified": false
   },
   "persistence_contract": {
