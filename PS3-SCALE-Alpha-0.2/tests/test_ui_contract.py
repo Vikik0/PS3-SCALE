@@ -1116,12 +1116,13 @@ details_cache = section("static void refresh_details_cache(void)",
 assert "ps2_config_target_exists(game, ps2_config)" in details_cache
 assert "refresh_ps2_patch_availability();" in details_cache
 assert "ps3scale_ps2_config_validate_external" in src
+assert 'config_type = "CUSTOM"' in src
+assert 'config_type = "ENC"' in src
 assert "g_ps2_config_serial_valid" in src
 assert "g_ps2_config_serial_path" in src
 assert "ps3scale_ps2_iso_read_serial(game->path" in src
 assert "filename-derived disc ID" in src
 assert "profile_script_state_for_game(game, profile)" in details_cache
-assert "selected_ps2_game_matches_target" in src
 assert "g_details_cache_valid = 1;" in details_cache
 assert "ps2_config_target_exists(game, ps2_config)" not in details_ui
 assert "profile_script_state_for_game(game, profile)" not in details_ui
@@ -1136,21 +1137,19 @@ assert "VALID EXISTING CONFIG FOUND. USE CROSS TO START." in src
 assert "EXISTING VALID PS2 CONFIG FOUND. PRESERVING IT." in src
 
 # PS2 Enhancer uses only reviewed netemu CONFIG options and keeps the ISO read-only.
-ps2_auto_service = section("static void service_ps2_config_download(void)\n{",
-                          "static int ps2_config_target_exists(")
-for token in ("selected_ps2_game_matches_target",
-              "g_ps2_auto_launch_after_config = 0",
-              "g_ps2_skip_auto_config_once = 1",
-              "start_selected_game();",
-              "CONFIG STATE NEEDS REVIEW"):
-    assert token in ps2_auto_service
+ps2_download_service = section("static void service_ps2_config_download(void)\n{",
+                              "static int ps2_config_target_exists(")
+assert "PS2 CONFIG INSTALLED." in ps2_download_service
+assert "start_selected_game();" not in ps2_download_service
+assert "g_ps2_auto_launch_after_config" not in src
+assert "g_ps2_auto_enhance_after_config" not in src
 
 ps2_enhancer_ui = section("static void draw_ps2_config_manager(void)",
                           "static void draw_fps_control(void)")
 for token in ("PS2 ENHANCER", "NETEMU HARDWARE REQUIRED", "L2H PERFORMANCE (0x46)",
               "SHARPER PIXELS (0x44)", "FRAME PACING (0x48)",
               "PRESSURE SENSITIVITY (0x50)",
-              "AUTO ENHANCE THIS GAME", "CONFIG FILE PRESENT - REVIEW",
+              "AUTO ENHANCE THIS GAME (OFFLINE)", "CONFIG FILE PRESENT - REVIEW",
               "APPLY EXPERIMENTAL 60 FPS PATCH",
               "APPLY 16:9 WIDESCREEN PATCH",
               "APPLY 480P GAME PATCH",
