@@ -138,10 +138,6 @@ static volatile size_t g_ps2_config_downloaded = 0;
 static volatile size_t g_ps2_config_download_total = 0;
 static volatile int g_ps2_config_download_done = 0;
 static volatile int g_ps2_config_download_result = 0;
-static int g_ps2_auto_launch_after_config = 0;
-static int g_ps2_auto_enhance_after_config = 0;
-static int g_ps2_skip_auto_config_once = 0;
-static ps3scale_game_t g_ps2_auto_launch_target;
 static char g_ps2_config_download_url[512];
 static char g_ps2_config_download_path[PS3SCALE_PATH_MAX];
 static char g_ps2_config_download_temp_path[PS3SCALE_PATH_MAX];
@@ -2820,16 +2816,6 @@ static int selected_game_matches_target(const ps3scale_game_t *target)
            strcmp(current->path, target->path) == 0;
 }
 
-static int selected_ps2_game_matches_target(const ps3scale_game_t *target)
-{
-    const ps3scale_game_t *current = selected_game();
-    return target && g_screen == SCREEN_DETAILS && current &&
-           current->kind == target->kind &&
-           strcmp(current->disc_id, target->disc_id) == 0 &&
-           strcmp(current->title_id, target->title_id) == 0 &&
-           strcmp(current->path, target->path) == 0;
-}
-
 static int selected_game_matches_auto_launch_target(void)
 {
     return selected_game_matches_target(&g_auto_launch_target);
@@ -3124,11 +3110,9 @@ static void start_selected_game(void)
     int rc;
     int cleanup_result;
     int force_unmodified = g_force_unmodified_launch;
-    int skip_ps2_auto_config = g_ps2_skip_auto_config_once;
     int is_ps2_iso = game && game->kind == PS3SCALE_GAME_PS2_ISO;
 
     g_force_unmodified_launch = 0;
-    g_ps2_skip_auto_config_once = 0;
 
     if (!game || (!game_is_ps3(game) && !is_ps2_iso)) {
         set_details_message("PS2 CLASSICS MUST BE STARTED WITH THEIR COMPATIBLE LAUNCHER.");
@@ -3168,7 +3152,7 @@ static void start_selected_game(void)
         refresh_ps2_patch_availability();
     }
 
-    if (is_ps2_iso && !force_unmodified && !skip_ps2_auto_config) {
+    if (is_ps2_iso && !force_unmodified) {
         refresh_ps2_config_manager_cache();
         if (g_ps2_cache_mismatch) {
             set_details_message(
@@ -3262,9 +3246,6 @@ static void start_selected_game(void)
         if (ps2_config_target_exists(game, NULL))
             set_details_message(
                 "VALID PS2 CONFIG PRESERVED. STARTING WITH EXISTING SETTINGS.");
-        else if (skip_ps2_auto_config)
-            set_details_message(
-                "MANUAL CONFIG ACTION FINISHED. STARTING WITH CURRENT NETEMU SETTINGS.");
         else
             set_details_message(
                 "NO LOCAL CONFIG INSTALLED. STARTING WITH DEFAULT NETEMU SETTINGS.");
@@ -5087,7 +5068,6 @@ static void service_community_download(void)
 static void service_ps2_config_download(void)
 {
     int result;
-    int auto_launch;
 
     if (!g_ps2_config_download_done)
         return;
@@ -5099,12 +5079,8 @@ static void service_ps2_config_download(void)
     }
 
     result = g_ps2_config_download_result;
-    auto_launch = g_ps2_auto_launch_after_config;
-    g_ps2_auto_launch_after_config = 0;
 
-    if (result == 0 && g_ps2_auto_enhance_after_config)
-        set_details_message("AUTO ENHANCE COMPLETE: VERIFIED GAME CONFIG INSTALLED.");
-    else if (result == 0)
+    if (result == 0)
         set_details_message("PS2 CONFIG INSTALLED. GAME ISO AND EBOOT WERE NOT MODIFIED.");
     else if (result == -7)
         set_details_message("CONFIG HASH MISMATCH. DOWNLOAD REMOVED; NO FILE WAS INSTALLED.");
@@ -5126,36 +5102,11 @@ static void service_ps2_config_download(void)
     g_ps2_config_download_total = 0;
     g_ps2_config_download_expected_size = 0;
     g_ps2_config_download_expected_sha1[0] = '\0';
-    g_ps2_auto_enhance_after_config = 0;
     g_details_cache_valid = 0;
 
     if (g_screen == SCREEN_PS2_CONFIG)
         refresh_ps2_config_manager_cache();
 
-    if (auto_launch) {
-        if (!selected_ps2_game_matches_target(&g_ps2_auto_launch_target)) {
-            set_details_message(
-                "PS2 CONFIG TASK FINISHED. GAME SELECTION CHANGED; NOT STARTED.");
-            return;
-        }
-
-        /* A concurrent CONFIG/rollback change is a hard stop. For ordinary
-           network/validation/install failures, preserve the original and
-           continue with the default/current netemu CONFIG after one retry skip. */
-        if (result == -2 || result == -6) {
-            set_details_message(
-                "CONFIG STATE NEEDS REVIEW. GAME NOT STARTED; ORIGINAL FILE PRESERVED.");
-            return;
-        }
-
-        g_ps2_skip_auto_config_once = 1;
-        if (result == 0)
-            set_details_message("PS2 CONFIG READY. STARTING GAME WITH THE INSTALLED CONFIG.");
-        else
-            set_details_message(
-                "CONFIG NOT INSTALLED. STARTING GAME WITH THE ORIGINAL/DEFAULT CONFIG.");
-        start_selected_game();
-    }
 }
 
 static int ps2_config_target_exists(const ps3scale_game_t *game,
