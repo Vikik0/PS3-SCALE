@@ -25,7 +25,7 @@
 
 ## تنزيل الحزمة
 
-استخدم Artifact باسم `ghosts-tu116-development-capture-kit` من [GitHub Actions run 1841](https://github.com/Vikik0/PS3-SCALE/actions/runs/47432053894). تم التحقق من سلامة الحزمة: 154 ملفاً من 154، وهدفها BLUS31270 / 01.16 / PS3 CEX.
+استخدم أحدث Artifact ناجح باسم `ghosts-tu116-development-capture-kit` من workflow الخاص بهذا الفرع. خط الأساس الذي فُحص يدوياً هو [run 1842](https://github.com/Vikik0/PS3-SCALE/actions/runs/47433761546)، artifact رقم `15895460528`؛ تحقق منه 154 ملفاً من 154 واستهدف BLUS31270 / 01.16 / PS3 CEX. عند وجود تشغيل أحدث ناجح، استخدم Artifact الأحدث بدلاً من النسخة القديمة.
 
 بعد فك ضغط Artifact الخارجي، فك ملف `Ghosts_TU116_Development_Capture_Kit.zip` الداخلي. استخدم فقط:
 
@@ -56,19 +56,25 @@
    وإذا ظهر ملف خطأ، انسخ أيضاً:
    `/dev_hdd0/tmp/ghosts_pad_probe_error.log`
 10. أزل الوحدة باستخدام `MODULE+UNLOAD+PID_HERE+PRX_ID`، ثم أعد طلب `MODULE+GETALLPRXID` للتأكد من اختفائها.
+11. على الكمبيوتر، بعد نسخ السجل، شغّل محلل السجل الواحد المرفق بالحزمة:
+
+    `python Tools/analyze_pad_probe_log.py ghosts_campaign_pad_probe.log --mode CAMPAIGN --json --output campaign_pad_probe_validation.json`
+
+12. لا تنتقل إلى Input Probe إلا إذا كانت النتيجة `BOTH_CONTROLLERS_SIMULTANEOUSLY_VISIBLE` ورمز الخروج 0. أي نتيجة أخرى تعني التوقف ومراجعة السجل أولاً.
 
 ## ما الذي نبحث عنه؟
 
 - ترويسة `Ghosts Pad Probe v4` و`READ_ONLY=1`.
 - `MODE=CAMPAIGN`.
-- العينات الدورية المطلوبة وعلامة اكتمال الالتقاط.
+- العينات الدورية الست المطلوبة: 0 و5 و10 و15 و20 و25، دون تكرار أو عينات خارج النطاق.
+- عدم وجود أي `result=ERROR` حتى لو حدث بين العينات الدورية.
 - ظهور `port_mask=0x03` في عينة واحدة على الأقل؛ هذا يعني أن port 0 وport 1 ظهرا متصلين في اللحظة نفسها.
 
 **تفسير النتيجة:** نجاح هذا الاختبار يثبت رؤية طبقة Pad للمنفذين فقط. لا يثبت وجود Local Client 1 أو Player Entity ثانية أو كاميرا/HUD مستقلة.
 
 ## ما ترسله لي الآن
 
-أرسل سجل `ghosts_campaign_pad_probe.log` فقط، أو سجل الخطأ إذا لم يبدأ الاختبار. لا ترسل ملفات SEG0/SEG1 أو ELF أو SELF أو أي بيانات ترخيص/هوية للجهاز في هذه الخطوة.
+أرسل سجل `ghosts_campaign_pad_probe.log` وملف `campaign_pad_probe_validation.json` الناتج، أو سجل الخطأ إذا لم يبدأ الاختبار. لا ترسل ملفات SEG0/SEG1 أو ELF أو SELF أو أي بيانات ترخيص/هوية للجهاز في هذه الخطوة.
 
 بعد مراجعة السجل:
 - إذا اجتاز الفحص، ننتقل إلى DualShock Input Probe v1 في Campaign.

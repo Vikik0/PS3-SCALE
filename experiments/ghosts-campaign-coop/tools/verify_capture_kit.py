@@ -61,11 +61,17 @@ REQUIRED_FILES = (
     "Reports/PHASE136_REPORT_AR.md",
     "Reports/PHASE136_REBIND_PROGRESS_PERSISTENCE_PLAN.json",
     "Reports/PHASE136_VALIDATION.json",
+    "README_AR.md",
+    "Docs/PHASE137_PHYSICAL_PS3_CAPTURE.md",
+    "Reports/PHASE137_REPORT_AR.md",
+    "Reports/PHASE137_PLAN.json",
+    "Reports/PHASE137_VALIDATION.json",
 )
 
 RUNTIME_ANALYZER_REQUIRED_FILES = (
     "tools/__init__.py",
     "Tools/compare_pad_probe_logs.py",
+    "Tools/analyze_pad_probe_log.py",
     "Tools/compare_pad_input_probe_logs.py",
     "Tools/compare_ppu_function_inventories.py",
     "Tools/compare_splitscreen_builtin_xrefs.py",
@@ -409,6 +415,145 @@ def _validate_phase124_camera_hud_gate(root: Path) -> list[str]:
 
 
 
+def _validate_phase137_capture_gate(root: Path) -> list[str]:
+    report_path = root / "Reports" / "PHASE137_VALIDATION.json"
+    plan_path = root / "Reports" / "PHASE137_PLAN.json"
+    doc_path = root / "Docs" / "PHASE137_PHYSICAL_PS3_CAPTURE.md"
+    readme_path = root / "README_AR.md"
+    pad_doc_path = root / "Docs" / "PAD_PROBE_README_AR.md"
+    input_doc_path = root / "Docs" / "PAD_INPUT_PROBE_README_AR.md"
+    paths = (report_path, plan_path, doc_path, readme_path, pad_doc_path, input_doc_path)
+    if not any(path.exists() for path in paths):
+        return []
+    missing = [str(path.relative_to(root)) for path in paths if not path.is_file()]
+    if missing:
+        return ["Phase 137 capture gate package is incomplete: " + ", ".join(missing)]
+
+    try:
+        report = json.loads(report_path.read_text(encoding="utf-8"))
+        plan = json.loads(plan_path.read_text(encoding="utf-8"))
+        doc = doc_path.read_text(encoding="utf-8")
+        readme = readme_path.read_text(encoding="utf-8")
+        pad_doc = pad_doc_path.read_text(encoding="utf-8")
+        input_doc = input_doc_path.read_text(encoding="utf-8")
+    except (OSError, json.JSONDecodeError) as exc:
+        return [f"Phase 137 capture gate could not be read: {exc}"]
+
+    errors: list[str] = []
+    if report.get("phase") != 137 or report.get("status") != "CAPTURE_KIT_VERIFIED_AWAITING_CAMPAIGN_PAD_PROBE":
+        errors.append("Phase 137 validation must remain awaiting the first Campaign Pad Probe capture")
+
+    target = report.get("target", {})
+    if (
+        target.get("platform") != "PS3 CEX"
+        or target.get("title_id") != "BLUS31270"
+        or target.get("title_update") != "01.16"
+        or target.get("mode") != "offline"
+        or target.get("controllers") != 2
+    ):
+        errors.append("Phase 137 target must remain offline BLUS31270 TU 1.16 on PS3 CEX with two controllers")
+
+    operator = report.get("operator_confirmation", {})
+    for key in (
+        "ps3_cex_available",
+        "webman_mod_ps3mapi_available",
+        "game_blus31270_tu116_available",
+        "two_dualshock3_controllers_available",
+    ):
+        if operator.get(key) is not True:
+            errors.append(f"Phase 137 operator confirmation missing: {key}")
+    if operator.get("remote_device_verification") is not False:
+        errors.append("Phase 137 must not claim remote verification of the physical PS3")
+
+    kit = report.get("capture_kit", {})
+    if (
+        kit.get("integrity_status") != "PASS"
+        or not isinstance(kit.get("files_verified"), int)
+        or kit.get("files_verified", 0) <= 0
+        or kit.get("files_verified") != kit.get("files_declared")
+        or not isinstance(kit.get("artifact_id"), int)
+        or kit.get("artifact_id", 0) <= 0
+        or not isinstance(kit.get("workflow_run_id"), int)
+        or kit.get("workflow_run_id", 0) <= 0
+    ):
+        errors.append("Phase 137 capture-kit evidence must record a verified artifact and matching file counts")
+
+    checks = report.get("checks", {})
+    for key in (
+        "campaign_pad_probe_log_received",
+        "multiplayer_pad_probe_log_received",
+        "campaign_input_probe_log_received",
+        "multiplayer_input_probe_log_received",
+        "campaign_seg0_seg1_received",
+        "multiplayer_seg0_seg1_received",
+        "real_ghidra_ppu_inventory_received",
+        "native_campaign_local_client_one_proven",
+    ):
+        if checks.get(key) is not False:
+            errors.append(f"Phase 137 must keep runtime evidence pending: {key}")
+    if report.get("errors") != []:
+        errors.append("Phase 137 validation errors must remain an explicit empty list")
+    if "Campaign Pad Probe v4" not in report.get("next_operator_action", ""):
+        errors.append("Phase 137 next action must request the Campaign Pad Probe v4 log")
+
+    if plan.get("phase") != 137 or plan.get("status") != "READY_FOR_OPERATOR_CAPTURE_NOT_RUNTIME_PROVEN":
+        errors.append("Phase 137 plan must remain ready for capture but not runtime-proven")
+    sequence = plan.get("sequence", [])
+    expected_steps = (
+        ("Campaign Pad Probe v4", "PENDING"),
+        ("Campaign DualShock Input Probe v1", "BLOCKED_ON_STEP_1"),
+        ("Multiplayer probes", "BLOCKED_ON_CAMPAIGN_PROBES"),
+        ("Campaign and Multiplayer TU 1.16 memory captures", "BLOCKED_ON_PROBES"),
+        ("Native PPU inventory and XREF analysis", "BLOCKED_ON_VALIDATED_DUMPS"),
+        ("Native Campaign Player 2 decision", "BLOCKED_ON_PPU_AND_RUNTIME_EVIDENCE"),
+    )
+    if len(sequence) != len(expected_steps):
+        errors.append("Phase 137 plan must contain the six ordered evidence gates")
+    else:
+        for index, (name, status) in enumerate(expected_steps):
+            step = sequence[index]
+            if step.get("step") != index + 1 or step.get("name") != name or step.get("status") != status:
+                errors.append(f"Phase 137 plan step {index + 1} is out of order or prematurely unblocked")
+    safety = plan.get("safety", {})
+    for key in (
+        "offline_only",
+        "read_only_probes_only",
+        "never_run_pad_probes_concurrently",
+        "do_not_load_main_bootstrap_as_mod",
+        "do_not_install_experimental_gsc",
+        "do_not_modify_eboot_fastfiles_or_game_memory",
+    ):
+        if safety.get(key) is not True:
+            errors.append(f"Phase 137 safety gate must remain enabled: {key}")
+    boundary = plan.get("runtime_boundary", {})
+    if (
+        boundary.get("physical_ps3_capture_received") is not False
+        or boundary.get("native_campaign_player_two_proven") is not False
+        or boundary.get("player_two") != "NOT_PROVEN"
+        or boundary.get("shared_interactions_ready") != "0/4"
+        or boundary.get("playable_pkg") is not False
+    ):
+        errors.append("Phase 137 runtime boundary must keep Campaign Player 2 and playable PKG unproven")
+
+    pad_index = readme.find("Pad Probe v4")
+    input_index = readme.find("DualShock Input Probe v1")
+    if pad_index < 0 or input_index < 0 or pad_index >= input_index:
+        errors.append("Package README must instruct Pad Probe v4 before DualShock Input Probe v1")
+    if "Do not run both probes at the same time" not in readme:
+        errors.append("Package README must explicitly prohibit concurrent Pad Probe execution")
+    if "not a playable co-op mod" not in readme.lower():
+        errors.append("Package README must state that the kit is not a playable co-op mod")
+    if "analyze_pad_probe_log.py" not in doc or "--mode CAMPAIGN" not in doc:
+        errors.append("Phase 137 guide must include the single-log Campaign Pad Probe analyzer command")
+    if "BOTH_CONTROLLERS_SIMULTANEOUSLY_VISIBLE" not in doc or "NOT_PROVEN" not in doc:
+        errors.append("Phase 137 guide must state the analyzer PASS condition and Player 2 evidence limit")
+    if "cellPadGetInfo2 only" not in pad_doc:
+        errors.append("Pad Probe documentation must distinguish port enumeration from button input")
+    if "Do not run v4 and Input Probe together" not in input_doc:
+        errors.append("Input Probe documentation must prohibit concurrent probe execution")
+    return errors
+
+
 def validate_package(root: Path) -> tuple[list[str], dict]:
     root = Path(root).resolve()
     manifest_path = root / "MANIFEST.json"
@@ -508,6 +653,14 @@ def validate_package(root: Path) -> tuple[list[str], dict]:
         and (root / "Docs" / "PHASE124_CAMERA_HUD_BEHAVIOR_GATE.md").is_file()
         and not phase124_errors
     )
+    phase137_errors = _validate_phase137_capture_gate(root)
+    errors.extend(phase137_errors)
+    phase137_verified = (
+        (root / "Reports" / "PHASE137_VALIDATION.json").is_file()
+        and (root / "Reports" / "PHASE137_PLAN.json").is_file()
+        and (root / "Docs" / "PHASE137_PHYSICAL_PS3_CAPTURE.md").is_file()
+        and not phase137_errors
+    )
 
     summary = {
         "package": manifest.get("package"),
@@ -523,6 +676,7 @@ def validate_package(root: Path) -> tuple[list[str], dict]:
         "phase122_behavioral_evidence_gate_verified": phase122_verified,
         "phase123_input_behavior_binding_verified": phase123_verified,
         "phase124_camera_hud_behavior_gate_verified": phase124_verified,
+        "phase137_physical_ps3_capture_gate_verified": phase137_verified,
         "runtime_analyzer_dependencies_verified": runtime_analyzer_verified,
     }
     return errors, summary

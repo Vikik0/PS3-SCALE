@@ -64,6 +64,11 @@ REQUIRED = (
     "Reports/PHASE136_REPORT_AR.md",
     "Reports/PHASE136_REBIND_PROGRESS_PERSISTENCE_PLAN.json",
     "Reports/PHASE136_VALIDATION.json",
+    "README_AR.md",
+    "Docs/PHASE137_PHYSICAL_PS3_CAPTURE.md",
+    "Reports/PHASE137_REPORT_AR.md",
+    "Reports/PHASE137_PLAN.json",
+    "Reports/PHASE137_VALIDATION.json",
 )
 
 
@@ -106,6 +111,10 @@ def write_package(root: Path):
 
     source_root = Path(__file__).resolve().parents[1]
     (root / "Tools").mkdir(parents=True, exist_ok=True)
+    shutil.copy2(
+        source_root / "tools" / "analyze_pad_probe_log.py",
+        root / "Tools" / "analyze_pad_probe_log.py",
+    )
     (root / "Reports").mkdir(parents=True, exist_ok=True)
     shutil.copy2(
         source_root / "tools" / "verify_mission_event_lock_map.py",
@@ -213,6 +222,20 @@ def write_package(root: Path):
         source_root / "tools" / "ps3mapi" / "CAMPAIGN_BEHAVIOR_MEASUREMENTS_TEMPLATE.json",
         ps3mapi / "CAMPAIGN_BEHAVIOR_MEASUREMENTS_TEMPLATE.json",
     )
+    shutil.copy2(
+        source_root / "docs" / "phase137-physical-ps3-capture.md",
+        docs / "PHASE137_PHYSICAL_PS3_CAPTURE.md",
+    )
+    for filename in ("PHASE137_REPORT_AR.md", "PHASE137_PLAN.json", "PHASE137_VALIDATION.json"):
+        shutil.copy2(source_root / "reports" / filename, root / "Reports" / filename)
+    (root / "README_AR.md").write_text(
+        "# Ghosts TU 1.16 Development & Capture Kit\\n\\n"
+        "This is not a playable co-op mod.\\n\\n"
+        "Run Pad Probe v4 first in Campaign Offline.\\n"
+        "Do not run both probes at the same time.\\n"
+        "After a passing capture, run DualShock Input Probe v1 alone.\\n",
+        encoding="utf-8",
+    )
 
     files = {}
     for path in sorted(p for p in root.rglob("*") if p.is_file() and p.name != "MANIFEST.json"):
@@ -244,6 +267,7 @@ class CaptureKitVerifierTests(unittest.TestCase):
         self.assertTrue(summary["phase122_behavioral_evidence_gate_verified"])
         self.assertTrue(summary["phase123_input_behavior_binding_verified"])
         self.assertTrue(summary["phase124_camera_hud_behavior_gate_verified"])
+        self.assertTrue(summary["phase137_physical_ps3_capture_gate_verified"])
         self.assertTrue(summary["runtime_analyzer_dependencies_verified"])
 
     def test_missing_runtime_analyzer_dependency_is_rejected(self):
@@ -468,6 +492,58 @@ class CaptureKitVerifierTests(unittest.TestCase):
             self._refresh_manifest(root)
             errors, _ = validate_package(root)
         self.assertIn("Phase 124 measurement template is missing camera/HUD player fields", errors)
+
+    def test_phase137_cannot_claim_a_native_campaign_player_pair(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            write_package(root)
+            path = root / "Reports" / "PHASE137_PLAN.json"
+            plan = json.loads(path.read_text(encoding="utf-8"))
+            plan["runtime_boundary"]["native_campaign_player_two_proven"] = True
+            path.write_text(json.dumps(plan), encoding="utf-8")
+            self._refresh_manifest(root)
+            errors, _ = validate_package(root)
+        self.assertIn("Phase 137 runtime boundary must keep Campaign Player 2 and playable PKG unproven", errors)
+
+    def test_phase137_readme_must_put_pad_probe_before_input_probe(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            write_package(root)
+            readme = root / "README_AR.md"
+            readme.write_text(
+                "DualShock Input Probe v1 first. Then Pad Probe v4.\\n"
+                "Do not run both probes at the same time.\\n"
+                "not a playable co-op mod",
+                encoding="utf-8",
+            )
+            self._refresh_manifest(root)
+            errors, _ = validate_package(root)
+        self.assertIn("Package README must instruct Pad Probe v4 before DualShock Input Probe v1", errors)
+
+    def test_phase137_requires_probes_to_remain_sequential(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            write_package(root)
+            path = root / "Reports" / "PHASE137_PLAN.json"
+            plan = json.loads(path.read_text(encoding="utf-8"))
+            plan["safety"]["never_run_pad_probes_concurrently"] = False
+            path.write_text(json.dumps(plan), encoding="utf-8")
+            self._refresh_manifest(root)
+            errors, _ = validate_package(root)
+        self.assertIn("Phase 137 safety gate must remain enabled: never_run_pad_probes_concurrently", errors)
+
+    def test_phase137_must_not_claim_remote_hardware_verification(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            write_package(root)
+            path = root / "Reports" / "PHASE137_VALIDATION.json"
+            report = json.loads(path.read_text(encoding="utf-8"))
+            report["operator_confirmation"]["remote_device_verification"] = True
+            path.write_text(json.dumps(report), encoding="utf-8")
+            self._refresh_manifest(root)
+            errors, _ = validate_package(root)
+        self.assertIn("Phase 137 must not claim remote verification of the physical PS3", errors)
+
 
 
 if __name__ == "__main__":

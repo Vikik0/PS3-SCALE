@@ -46,6 +46,7 @@ def make_project(root: Path):
         shutil.copy2(source_root / "tools" / "ps3mapi" / filename, ps3mapi / filename)
     for filename in (
         "compare_pad_probe_logs.py",
+        "analyze_pad_probe_log.py",
         "compare_pad_input_probe_logs.py",
         "verify_capture_kit.py",
         "verify_mission_event_lock_map.py",
@@ -130,6 +131,9 @@ def make_project(root: Path):
         "PHASE136_REPORT_AR.md",
         "PHASE136_REBIND_PROGRESS_PERSISTENCE_PLAN.json",
         "PHASE136_VALIDATION.json",
+        "PHASE137_REPORT_AR.md",
+        "PHASE137_PLAN.json",
+        "PHASE137_VALIDATION.json",
         "PHASE129_REPORT_AR.md",
         "PHASE129_VALIDATION.json",
     ):
@@ -154,6 +158,7 @@ def make_project(root: Path):
         "phase134-gsc-resource-table-audit.md",
         "phase135-native-pair-binding-contract.md",
         "phase136-rebind-progress-persistence.md",
+        "phase137-physical-ps3-capture.md",
         "phase129-runtime-evidence-bundle-verifier.md",
     ):
         shutil.copy2(source_root / "docs" / filename, docs / filename)
@@ -319,6 +324,14 @@ class CaptureKitBuilderTests(unittest.TestCase):
                 self.assertTrue(any(name.endswith("/Reports/PHASE136_REBIND_PROGRESS_PERSISTENCE_PLAN.json") for name in names))
                 self.assertTrue(any(name.endswith("/Reports/PHASE136_VALIDATION.json") for name in names))
                 self.assertTrue(any(name.endswith("/Tools/verify_phase136_rebind_progress_persistence.py") for name in names))
+                self.assertTrue(any(name.endswith("/Tools/analyze_pad_probe_log.py") for name in names))
+                self.assertTrue(any(name.endswith("/Docs/PHASE137_PHYSICAL_PS3_CAPTURE.md") for name in names))
+                self.assertTrue(any(name.endswith("/Reports/PHASE137_REPORT_AR.md") for name in names))
+                self.assertTrue(any(name.endswith("/Reports/PHASE137_PLAN.json") for name in names))
+                self.assertTrue(any(name.endswith("/Reports/PHASE137_VALIDATION.json") for name in names))
+                readme = archive.read("Ghosts_TU116_Development_Capture_Kit/README_AR.md").decode("utf-8")
+                self.assertLess(readme.index("Pad Probe v4"), readme.index("DualShock Input Probe v1"))
+                self.assertIn("Do not run both probes at the same time", readme)
                 self.assertTrue(any(name.endswith("/Docs/PHASE134_GSC_RESOURCE_TABLE_AUDIT.md") for name in names))
                 self.assertTrue(any(name.endswith("/Reports/PHASE134_REPORT_AR.md") for name in names))
                 self.assertTrue(any(name.endswith("/Reports/PHASE134_RESOURCE_TABLE_IMPLEMENTATION_PLAN.json") for name in names))
@@ -449,6 +462,19 @@ class CaptureKitBuilderTests(unittest.TestCase):
                     check=False,
                 )
                 self.assertEqual(native_pair_smoke.returncode, 0, native_pair_smoke.stderr)
+
+                pad_probe_analyzer_smoke = subprocess.run(
+                    [
+                        sys.executable,
+                        str(package_root / "Tools" / "analyze_pad_probe_log.py"),
+                        "--help",
+                    ],
+                    cwd=package_root,
+                    capture_output=True,
+                    text=True,
+                    check=False,
+                )
+                self.assertEqual(pad_probe_analyzer_smoke.returncode, 0, pad_probe_analyzer_smoke.stderr)
 
                 rebind_persistence_smoke = subprocess.run(
                     [
