@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "phase": 145,
+  "title": "Per-player command watcher lifecycle validation",
+  "status": "PASS_COMMAND_WATCHER_LIFECYCLE_NOT_WIRED",
+  "checks": {
+    "explicit_player_entity_required": true,
+    "cancellation_endon_armed_before_wait": true,
+    "coordinator_notified_only_after_event_lock_acquire": true,
+    "winner_notification_includes_player_and_event_id": true,
+    "cancel_helper_uses_matching_player_scoped_event": true,
+    "native_pair_and_player_slot_revalidated": true,
+    "shared_event_lock_serializes_simultaneous_candidates": true
+  },
+  "coordinator_contract": {
+    "arm_level_listener_before_starting_candidate_watchers": true,
+    "start_one_watcher_per_native_player": true,
+    "on_first_winner_cancel_all_candidate_watchers": true,
+    "continue_only_with_notified_winner_and_matching_event_id": true
+  },
+  "mission_migration_boundary": {
+    "original_generic_trigger_callsites": 15,
+    "migrated_callsites": 0,
+    "critical_shared_interactions": 4,
+    "critical_interactions_ready": "0/4",
+    "retail_mission_handlers_modified": false
+  },
+  "errors": []
+}

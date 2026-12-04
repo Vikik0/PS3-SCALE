@@ -1494,7 +1494,8 @@ ghc_campaign_wait_for_owned_player_command( player, notify_name, command_string,
     if ( ghc_campaign_event_lock_player_slot( player ) < 0 )
         return undefined;
 
-    /* Register and wait on the explicit player entity; never fall back to a global alias. */
+    /* A coordinator can cancel losing per-player watchers after the first lock winner. */
+    player endon( "ghc_campaign_owned_command_watch_cancel" );
     player notifyonplayercommand( notify_name, command_string );
     player waittill( notify_name );
 
@@ -1513,7 +1514,18 @@ ghc_campaign_wait_for_owned_player_command( player, notify_name, command_string,
     if ( !ghc_campaign_event_lock_acquire( player, event_id ) )
         return undefined;
 
+    /* A coordinator listener must be armed before it starts candidate watchers. */
+    level notify( "ghc_campaign_owned_player_command_ready", player, event_id );
     return player;
+}
+
+ghc_campaign_cancel_owned_player_command_watch( player )
+{
+    if ( !isdefined( player ) )
+        return 0;
+
+    player notify( "ghc_campaign_owned_command_watch_cancel" );
+    return 1;
 }
 
 ghc_campaign_release_owned_trigger( player, event_id, completed )

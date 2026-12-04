@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "phase": 145,
+  "title": "Per-player command watcher lifecycle and cancellation",
+  "status": "COMMAND_WATCHER_LIFECYCLE_VALIDATED_NOT_WIRED",
+  "source": {
+    "path": "client/ps3/gsc/ghc_campaign_local_session.gsc",
+    "sha256": "310123f77ddfb2cf4ba9d8728d7ba34c5cf199368880a8c3bd510075ea27621d"
+  },
+  "watcher_contract": {
+    "explicit_player_entity_required": true,
+    "cancellation_endon_armed_before_wait": true,
+    "coordinator_notified_only_after_event_lock_acquire": true,
+    "winner_notification_includes_player_and_event_id": true,
+    "cancel_helper_uses_matching_player_scoped_event": true,
+    "native_pair_and_player_slot_revalidated": true,
+    "shared_event_lock_serializes_simultaneous_candidates": true
+  },
+  "coordinator_contract": {
+    "arm_level_listener_before_starting_candidate_watchers": true,
+    "start_one_watcher_per_native_player": true,
+    "on_first_winner_cancel_all_candidate_watchers": true,
+    "continue_only_with_notified_winner_and_matching_event_id": true
+  },
+  "mission_migration_boundary": {
+    "original_generic_trigger_callsites": 15,
+    "migrated_callsites": 0,
+    "critical_shared_interactions": 4,
+    "critical_interactions_ready": "0/4",
+    "retail_mission_handlers_modified": false
+  },
+  "runtime_boundary": {
+    "physical_ps3_tested": false,
+    "native_campaign_player_two_proven": false,
+    "player_two": "NOT_PROVEN",
+    "playable_pkg": false
+  },
+  "limitations": [
+    "The per-player watcher and cancellation primitive are bridge code; no retail mission coordinator calls them yet.",
+    "The coordinator must arm its level listener before spawning candidate watchers or a notification could be missed.",
+    "Source tests and GSC compilation do not prove real PS3 command-notification timing.",
+    "Native Campaign Player 2 remains NOT_PROVEN."
+  ]
+}

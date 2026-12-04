@@ -5,7 +5,7 @@
   "status": "RESOURCE_TABLE_IMPLEMENTATION_VALIDATED_NOT_WIRED",
   "source": {
     "path": "client/ps3/gsc/ghc_campaign_local_session.gsc",
-    "sha256": "eb5105aef4736d0a5c1bdc35769a5406d18e6576a206f66793446caedd85fd20",
+    "sha256": "310123f77ddfb2cf4ba9d8728d7ba34c5cf199368880a8c3bd510075ea27621d",
     "original_mission_handlers_modified": false
   },
   "resource_allowlist": [
