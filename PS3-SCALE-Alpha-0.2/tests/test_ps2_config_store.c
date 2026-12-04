@@ -187,6 +187,13 @@ int main(void)
         symlink_path, TEST_LIMIT, NULL) == -1);
     assert(ps3scale_ps2_config_store_backup(
         symlink_path, symlink_backup, symlink_temp, TEST_LIMIT) == -4);
+    /* Staging must also refuse a symlink and leave its referent untouched. */
+    assert(ps3scale_ps2_config_store_stage(
+        symlink_path, "must-not-follow-link",
+        strlen("must-not-follow-link"), TEST_LIMIT) == -2);
+    expect_file(target, "second-download");
+    assert(ps3scale_ps2_config_store_probe(
+        symlink_path, TEST_LIMIT, NULL) == -1);
     assert(ps3scale_ps2_config_store_probe(
         target, TEST_LIMIT, NULL) == 1);
     assert(unlink(symlink_path) == 0);
