@@ -31,7 +31,7 @@ exports:
     nid: '0xa32aa35b'
     signature: 'uint32_t ghc_local_input_read_error_mask(void);'
   - name: ghc_local_input_player_frame_valid
-    nid: '0x4c504656'
+    nid: '0x896801b3'
     signature: 'uint32_t ghc_local_input_player_frame_valid(uint32_t player_slot);'
   - name: ghc_local_input_player_connected
     nid: '0x6d3440dd'

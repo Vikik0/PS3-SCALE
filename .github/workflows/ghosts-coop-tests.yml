@@ -225,6 +225,11 @@ jobs:
         run: |
           cc -std=c11 -O2 -Wall -Wextra -Werror -Itests/fixtures/ps3_sdk client/ps3/local_input.c client/ps3/local_input_ps3.c tests/local_input_ps3_adapter_test.c -o /tmp/local-input-ps3-adapter-test
           /tmp/local-input-ps3-adapter-test
+      - name: Build and run PRX local-input stale-frame quarantine tests
+        working-directory: experiments/ghosts-campaign-coop
+        run: |
+          cc -std=c11 -O2 -Wall -Wextra -Werror client/ps3/prx/module.c client/ps3/local_input.c client/ps3/mission_rules.c tests/local_input_module_test.c -o /tmp/local-input-module-test
+          /tmp/local-input-module-test
       - name: Build and run local player readiness gate tests
         working-directory: experiments/ghosts-campaign-coop
         run: |
