@@ -147,7 +147,6 @@ int ps3scale_ps2_config_bundle_load(const char *path,
         char id[17];
         uint32_t offset = read_le32(entry + 24u);
         uint32_t size = read_le32(entry + 28u);
-        const unsigned char *payload;
         int order;
 
         if (entry_strings(entry, type, id) != 0 ||
@@ -161,11 +160,6 @@ int ps3scale_ps2_config_bundle_load(const char *path,
             if (order > 0 || (order == 0 && strcmp(previous_id, id) >= 0))
                 goto cleanup;
         }
-
-        payload = storage + BUNDLE_HEADER_SIZE + index_size + offset;
-        if (size < 8u || payload[0] != 0x3du ||
-            payload[1] != 0 || payload[2] != 0 || payload[3] != 0)
-            goto cleanup;
 
         memcpy(previous_type, type, sizeof(previous_type));
         memcpy(previous_id, id, sizeof(previous_id));
