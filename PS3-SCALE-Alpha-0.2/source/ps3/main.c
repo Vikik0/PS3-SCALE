@@ -4362,6 +4362,8 @@ static void auto_enhance_selected_ps2_game(void)
     ps3scale_ps2_auto_plan_t plan;
     int is_iso;
     int is_classic;
+    int bundled_result;
+    const ps3scale_ps2_config_entry_t *offline_entry;
     const char *classic_id;
 
     if (g_network_task_running || g_ps2_config_download_running ||
@@ -4390,6 +4392,30 @@ static void auto_enhance_selected_ps2_game(void)
         g_ps2_patch_elf_hash = 0;
     }
     refresh_ps2_config_manager_cache();
+
+    if (is_iso) {
+        offline_entry = ps2_config_for_game(game);
+        bundled_result = ps2_config_install_bundled_profile(game, offline_entry);
+        if (bundled_result == 1) {
+            snprintf(g_ps2_config_manager_message,
+                     sizeof(g_ps2_config_manager_message),
+                     "OFFLINE GAME-SPECIFIC CONFIG INSTALLED AND VERIFIED.");
+            return;
+        }
+        if (bundled_result == 2) {
+            snprintf(g_ps2_config_manager_message,
+                     sizeof(g_ps2_config_manager_message),
+                     "EXISTING GAME CONFIG RECOGNIZED AND PRESERVED.");
+            return;
+        }
+        if (bundled_result < 0) {
+            refresh_ps2_config_manager_cache();
+            snprintf(g_ps2_config_manager_message,
+                     sizeof(g_ps2_config_manager_message),
+                     "OFFLINE GAME CONFIG FAILED VALIDATION. ORIGINAL PRESERVED.");
+            return;
+        }
+    }
 
     memset(&input, 0, sizeof(input));
     input.platform_supported = is_classic || ps2_netemu_iso_supported();
