@@ -43,7 +43,7 @@ int main(void)
     assert(plan.action == PS3SCALE_PS2_AUTO_BUILD_SAFE_L2H_PROFILE);
     assert(plan.config_flags == PS3SCALE_PS2_CFG_ENABLE_L2H);
 
-    /* Offline mode never selects a remote catalogue even if one exists. */
+    /* No local L2H support means no offline profile is safe to generate. */
     plan = evaluate(1, 1, 1, 0, 0);
     assert(plan.action == PS3SCALE_PS2_AUTO_NO_SAFE_PROFILE);
     assert(plan.config_flags == 0);
