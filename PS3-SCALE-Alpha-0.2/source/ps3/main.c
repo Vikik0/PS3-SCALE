@@ -3119,7 +3119,6 @@ static void start_selected_game(void)
 {
     const ps3scale_game_t *game = selected_game();
     const ps3scale_profile_t *profile = NULL;
-    const ps3scale_ps2_config_entry_t *ps2_config = NULL;
     int script_state = 0;
     int native_60_advisory = 0;
     int rc;
@@ -3161,31 +3160,51 @@ static void start_selected_game(void)
     }
 
     /*
-     * A PS2 ISO gets its exact, hardware-type-matched netemu CONFIG before
-     * launch. The installer validates the download and preserves a backup.
-     * No ISO/EBOOT bytes are changed. If no exact entry exists, launch with
-     * the emulator's default CONFIG instead.
+     * PS2 ISO launch is offline-first: no network catalogue lookup or
+     * automatic CONFIG download. Preserve any valid existing sidecar; when
+     * none exists, build the generic L2H profile locally on supported netemu.
      */
     if (is_ps2_iso) {
-        /* Re-probe on launch so a stale or filename-derived ID cannot select a CONFIG. */
         refresh_ps2_patch_availability();
-        ps2_config = ps2_config_for_game(game);
     }
 
     if (is_ps2_iso && !force_unmodified && !skip_ps2_auto_config) {
-        if (ps2_config && !ps2_config_target_exists(game, ps2_config)) {
-            g_ps2_auto_launch_target = *game;
-            g_ps2_auto_launch_after_config = 1;
-            start_ps2_config_download();
-            if (g_ps2_config_download_running) {
+        refresh_ps2_config_manager_cache();
+        if (g_ps2_cache_mismatch) {
+            set_details_message(
+                "WEBMAN HDD CACHE DOES NOT MATCH THIS ISO. LAUNCH CANCELLED.");
+            return;
+        }
+        if (g_ps2_config_manager_target_state < 0) {
+            set_details_message(
+                "PS2 CONFIG TARGET IS INVALID. LAUNCH CANCELLED; NO FILE WAS CHANGED.");
+            return;
+        }
+        if (ps2_config_target_exists(game, NULL)) {
+            set_details_message(
+                "EXISTING VALID PS2 CONFIG FOUND. PRESERVING IT.");
+        } else if (g_ps2_config_manager_target_state == 1) {
+            set_details_message(
+                "EXISTING PS2 CONFIG IS NOT VALIDATED. LAUNCH CANCELLED; ORIGINAL PRESERVED.");
+            return;
+        } else if (ps2_netemu_supports_l2h() &&
+                   g_ps2_patch_probe_valid == 1 &&
+                   g_ps2_patch_probe_path[0] &&
+                   strcmp(g_ps2_patch_probe_path, game->path) == 0 &&
+                   g_ps2_patch_serial[0]) {
+            g_ps2_enhancement_flags = PS3SCALE_PS2_CFG_ENABLE_L2H;
+            apply_ps2_local_profile();
+            refresh_ps2_config_manager_cache();
+            if (!ps2_config_target_exists(game, NULL)) {
                 set_details_message(
-                    "OPTIMIZING PS2 GAME: DOWNLOADING EXACT CONFIG BEFORE START.");
+                    "OFFLINE AUTO PROFILE COULD NOT BE VERIFIED. GAME NOT STARTED.");
                 return;
             }
-            g_ps2_auto_launch_after_config = 0;
-            /* A validation/cache/backup refusal must stop rather than launch
-               against a CONFIG file whose state could not be established. */
-            return;
+            set_details_message(
+                "OFFLINE AUTO ENHANCE READY. LOCAL L2H CONFIG VERIFIED.");
+        } else {
+            set_details_message(
+                "NO SAFE OFFLINE PROFILE FOR THIS HARDWARE. USING DEFAULT CONFIG.");
         }
     }
 
@@ -3240,18 +3259,15 @@ static void start_selected_game(void)
     g_network_task_running = 1;
 
     if (is_ps2_iso) {
-        if (ps2_config && ps2_config_target_exists(game, ps2_config))
+        if (ps2_config_target_exists(game, NULL))
             set_details_message(
-                "EXISTING VALID PS2 CONFIG FOUND. PRESERVING IT.");
-        else if (ps2_config && skip_ps2_auto_config)
+                "VALID PS2 CONFIG PRESERVED. STARTING WITH EXISTING SETTINGS.");
+        else if (skip_ps2_auto_config)
             set_details_message(
-                "CONFIG NOT INSTALLED. MOUNTING WITH ORIGINAL/DEFAULT NETEMU CONFIG.");
-        else if (ps2_config)
-            set_details_message(
-                "EXACT CONFIG NOT INSTALLED. MOUNTING WITH DEFAULT NETEMU CONFIG.");
+                "MANUAL CONFIG ACTION FINISHED. STARTING WITH CURRENT NETEMU SETTINGS.");
         else
             set_details_message(
-                "NO EXACT PS2 CONFIG. MOUNTING WITH DEFAULT NETEMU CONFIG.");
+                "NO LOCAL CONFIG INSTALLED. STARTING WITH DEFAULT NETEMU SETTINGS.");
     } else if (script_state == 1) {
         set_details_message("STARTING GAME WITH ONE-LAUNCH PROFILE.");
     } else if (native_60_advisory) {
