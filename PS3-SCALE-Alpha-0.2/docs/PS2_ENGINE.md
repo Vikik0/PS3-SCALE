@@ -157,31 +157,33 @@ This confirms source-data parity, not compatibility or performance on a PS3. All
 
 Candidate validation now also rejects duplicate EE addresses, unsupported patch kinds, lists over the netemu 32-write limit, and any candidate whose replacement word is already present in the boot ELF. This avoids presenting a no-op or malformed candidate as applicable. The same validation runs again immediately before the CONFIG is written.
 
-## Universal PS2 Auto Enhancer — Alpha 0.41
+## Offline Universal PS2 Auto Enhancer — Alpha 0.42
 
-The PS2 Enhancer now has a one-action automatic path for PS2 ISO titles on confirmed Slim / Super Slim `ps2_netemu` hardware, plus PS2 Classics packages using the separate encrypted `.ENC` config route.
+The one-action Auto Enhance path is now deliberately offline. It does not query the online CONFIG index and never downloads NET, CUSTOM or ENC files. This keeps the automatic path deterministic and avoids replacing a user's setup with an external file.
 
-### Detection and selection
+### Automatic path
 
-1. For PS2 ISO, the app reads the boot ELF and uses the executable's serial, not the filename or scanner's guessed disc ID. For PS2 Classics, it uses the package Title ID / disc ID.
-2. ISO titles resolve to `NET` first and `CUSTOM` second; PS2 Classics resolve only to their matching encrypted `ENC` entry. The formats are never mixed.
-3. The selected source is downloaded from the pinned webMAN-MOD commit `9e2952e131d6fc7ccc717d9d224a74644328a591`.
-4. Before install, the download must match both indexed file size and Git blob SHA-1. A mismatch deletes the temporary file and blocks installation.
-5. If no verified ISO config exists, automatic mode builds the conservative local L2H profile (`0x46`) only when firmware 4.40 or newer is detected. Classics have no generic fallback; they require an exact ENC entry.
-6. If a CONFIG / ENC already exists, automatic mode preserves it. It does not silently replace a user's configuration.
+1. For a PS2 ISO, the app re-reads the disc serial from the ISO's actual SYSTEM.CNF and, on supported netemu hardware, confirms the boot ELF identity. It never selects a CONFIG using a filename-derived serial.
+2. Before generating anything, the app checks the sidecar path and validates an existing CONFIG. A valid existing CONFIG is preserved even if that title is absent from the online index. An invalid, oversized or mismatched target blocks automatic writes.
+3. If no CONFIG exists and the detected console is a supported Slim / Super Slim using `ps2_netemu` with firmware 4.40 or newer, the app builds the small allow-listed L2H profile (`0x46`) in memory and installs it locally as an ISO sidecar. No network request is made.
+4. If the hardware, firmware, boot identity or target cannot be verified, Auto Enhance makes no change. Game launch may continue with the emulator's default settings when no unsafe CONFIG is present.
+5. PS2 Classics remain different: their CONFIG is encrypted `.ENC`, so the app does not invent or generate a plaintext replacement. Auto Enhance preserves a valid existing ENC and otherwise reports that no offline profile is available.
+
+Exact game-specific NET/CUSTOM/ENC downloads remain available only through the separate, explicit `DOWNLOAD EXACT GAME CONFIG` action. Those downloads retain the pinned source, exact file-size and Git blob SHA-1 checks, temporary-file validation, backup and atomic install. They are not part of Auto Enhance or ordinary game launch.
+
+### What the offline profile does — and does not do
+
+- L2H (`0x46`) is a documented performance hint for titles that use the relevant GS download path. It is not a guaranteed FPS boost and is not expected to improve every title.
+- The automatic profile deliberately leaves smoothing, experimental frame pacing, pressure sensitivity and game-code patches unchanged. The sharper-pixel toggle (`0x44`) remains optional because disabling smoothing can make aliasing more visible.
+- There is no universal PS2 HD upscaler, frame generation switch or safe 60 FPS unlock. XMB PS / PS2 upscaling and smoothing remain separate global display settings.
+- The experimental FPS, widescreen and 480p code patches still require exact serial + ELF-hash matches and explicit review. They are not silently applied.
+- Existing CONFIG files are preserved; automatic mode does not overwrite a user's custom or community settings.
 
 ### Verified source coverage
 
-The pinned webMAN-MOD PS2CONFIG index contains **131 NET records and 1,272 CUSTOM records** for **1,385 unique PS2 ISO serials**. All 1,403 records have exact file sizes and Git blob SHA-1 values stored in `data/ps2_config_index.tsv`; host tests load the full index through the C parser and validate every NET/CUSTOM integrity record. Hardware-specific selection prefers NET over CUSTOM when both exist, and uses CUSTOM only as a fallback.
+The pinned webMAN-MOD PS2CONFIG index contains **131 NET records and 1,272 CUSTOM records** for **1,385 unique PS2 ISO serials**. The 1,403 records retain exact file sizes and Git blob SHA-1 values in `data/ps2_config_index.tsv`; host tests load the full index through the C parser and validate every NET/CUSTOM integrity record. Hardware-specific manual selection prefers NET over CUSTOM when both exist.
 
-The source URL is immutable for this release; it no longer follows the moving `master` branch. Manual NET, CUSTOM and ENC downloads use the same hash verification as automatic mode.
-
-### What automatic mode does not claim
-
-- L2H is a documented performance hint for titles that use the relevant GS download path. It is not a guaranteed FPS boost and is not expected to improve every title.
-- The 60 FPS, widescreen and 480p code patches remain experimental, exact-serial + ELF-hash matches. They are not silently injected by Auto Enhance until physical-console compatibility testing exists.
-- The automatic path currently targets PS2 ISO / netemu. Encrypted PS2 Classics `.ENC` files and FAT PS2 emulators use different paths and are not treated as interchangeable.
-- Existing custom CONFIG files are preserved; automatic mode reports that it did not overwrite them.
+The online index remains useful for the explicit manual-download action, but the offline Auto Enhance path does not depend on its availability.
 
 ### Research references
 
