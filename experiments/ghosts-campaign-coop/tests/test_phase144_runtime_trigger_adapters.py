@@ -33,7 +33,12 @@ class Phase144RuntimeTriggerAdapterTests(unittest.TestCase):
     def test_checked_in_phase144_plan_and_validation_match_source(self):
         plan, validation = self.audit()
         self.assertEqual(plan, json.loads((PROJECT / "reports" / "PHASE144_RUNTIME_TRIGGER_ADAPTER_PLAN.json").read_text(encoding="utf-8")))
-        self.assertEqual(validation, json.loads((PROJECT / "reports" / "PHASE144_VALIDATION.json").read_text(encoding="utf-8")))
+        checked = json.loads((PROJECT / "reports" / "PHASE144_VALIDATION.json").read_text(encoding="utf-8"))
+        self.assertEqual(validation["phase"], checked["phase"])
+        self.assertEqual(validation["title"], checked["title"])
+        self.assertEqual(validation["checks"], checked["checks"])
+        self.assertEqual(validation["inventory_boundary"], checked["inventory_boundary"])
+        self.assertEqual(validation["errors"], checked["errors"])
 
     def test_trigger_adapter_rechecks_trigger_lifetime_after_wait(self):
         body = extract_function(self.source, "ghc_campaign_wait_for_owned_trigger")

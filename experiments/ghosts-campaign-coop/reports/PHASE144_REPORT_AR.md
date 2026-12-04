@@ -15,3 +15,9 @@
 
 ## حدود الإثبات
 ترجمة GSC واختبارات المصدر لا تثبت أن جهاز PS3 يرسل إشعارات trigger/command كما نتوقع. Player 2 ما زال `NOT_PROVEN`، ولم نستلم أدلة فعلية من Campaign على الجهاز.
+
+## التحقق النهائي عبر CI — Phase 144
+- GitHub Actions run **#1869**: 7/7 وظائف ناجحة، و809 اختبار Python ناجح.
+- GSC Tool 1.6.2.364: ترجمة وفحص manifest بنجاح. بصمة المصدر `eb5105aef4736d0a5c1bdc35769a5406d18e6576a206f66793446caedd85fd20`، وبصمة GSCBIN `bfefa821803a0af83ab7c5c5e02f9cee42f17d551d95b8059ed73732fe2ff302`، الحجم 7,948 بايت.
+- بناء PS3 CEX PRX وregistry/Pad/Input probes: نجاح.
+- حزمة التطوير artifact 15899033627: تم تنزيلها وفحصها مستقلاً؛ 160/160 ملفاً وملفا GSC manifest وجرد Phase 118 اجتازت التحقق.

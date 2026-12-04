@@ -37,16 +37,18 @@ Phase 142 event-lock recovery passed CI run [#1862](https://github.com/Vikik0/PS
 Phase 143 Campaign interaction invariants passed CI run [#1863](https://github.com/Vikik0/PS3-SCALE/actions/runs/47442548525): 7/7 jobs, 802 Python tests, C host tests, GSC compilation and PS3 CEX PRX build. Its capture kit was independently verified at 160/160 files.
 
 Phase 144 hardens the existing runtime bridge adapters:
-- The entity-trigger adapter now checks that the trigger entity and activator still exist after the wait, then revalidates the native pair, maps the activator to a native player slot and acquires the shared event lock.
-- The player-command adapter now registers `notifyonplayercommand` on the explicit player argument itself before waiting; it no longer relies on the caller to remember the registration step.
-- The release wrapper validates the event ID and completion boolean before forwarding to the event-lock release path.
+- The entity-trigger adapter checks trigger and activator lifetime after the wait, revalidates the native pair and acquires the shared event lock.
+- The player-command adapter registers `notifyonplayercommand` on the explicit player before waiting, then revalidates the pair and player slot.
+- The release wrapper validates event ID and completion boolean.
 - The 15 original generic trigger call sites and four critical shared mission chains remain unmigrated.
+
+GitHub Actions run [#1869](https://github.com/Vikik0/PS3-SCALE/actions/runs/47444904413) passed **7/7 jobs** and **809 Python tests**. GSC Tool 1.6.2.364 compile/manifest checks, PS3 CEX PRX build and all capture-kit packaging checks passed. Artifact [15899033627](https://github.com/Vikik0/PS3-SCALE/actions/runs/47444904413/artifacts/15899033627) was downloaded and independently verified: **160/160 files**, both GSC manifests, and the Phase 118 trigger inventory.
 
 **Hardware boundary unchanged:** no real PS3 Pad Probe/Input Probe logs or Campaign memory captures have been received. Native Campaign Player 2 remains **NOT_PROVEN**, shared mission interactions remain **0/4 ready**, retail mission handlers remain unchanged, and no playable PKG is claimed.
 
-**Next gate:** compile and round-trip the GSC bridge, pin its bytecode hash, verify the PRX/capture kit, and test the adapter contracts. Only then proceed to physical activator evidence; no original mission call site will be changed before that evidence.
+**Next gate:** harden cancellation/lifetime management for per-player command watchers, then obtain physical activator evidence. No original mission call site will be changed before native-player and trigger-lineage proof.
 
-The agreed order remains **local offline Campaign co-op first; online/lobby work stays deferred**. See [the Phase 142 event-lock recovery report](reports/PHASE142_REPORT_AR.md) and [the Phase 143 interaction invariant report](reports/PHASE143_REPORT_AR.md).
+The agreed order remains **local offline Campaign co-op first; online/lobby work stays deferred**. See [the Phase 142 event-lock recovery report](reports/PHASE142_REPORT_AR.md), [the Phase 143 interaction invariant report](reports/PHASE143_REPORT_AR.md), and [the Phase 144 trigger-adapter report](reports/PHASE144_REPORT_AR.md).
 
 Phase 140 completed with GitHub Actions run [#1856](https://github.com/Vikik0/PS3-SCALE/actions/runs/47439711910): **7/7 jobs passed**, **795 Python tests passed**, and the PS3 CEX bootstrap, both controller probes and PRX importer built successfully. The generated development kit was downloaded and independently verified at **160/160 files**.
 

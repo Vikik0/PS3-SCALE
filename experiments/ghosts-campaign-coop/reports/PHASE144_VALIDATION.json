@@ -2,7 +2,7 @@
   "schema_version": 1,
   "phase": 144,
   "title": "Runtime Campaign trigger adapter validation",
-  "status": "PASS_RUNTIME_TRIGGER_ADAPTERS_NOT_WIRED",
+  "status": "PASS_RUNTIME_TRIGGER_ADAPTERS_CI_VERIFIED_NOT_WIRED",
   "checks": {
     "entity_trigger_captures_real_activator": true,
     "entity_trigger_checks_trigger_and_activator_after_wait": true,
@@ -20,5 +20,24 @@
     "critical_interactions_ready": "0/4",
     "retail_mission_handlers_modified": false
   },
-  "errors": []
+  "errors": [],
+  "ci": {
+    "workflow_run_id": 47444904413,
+    "workflow_run_number": 1869,
+    "conclusion": "success",
+    "jobs_total": 7,
+    "jobs_passed": 7,
+    "python_tests_passed": 809,
+    "gsc_tool": "1.6.2.364",
+    "gsc_compile": "PASS",
+    "gsc_source_sha256": "eb5105aef4736d0a5c1bdc35769a5406d18e6576a206f66793446caedd85fd20",
+    "gscbin_sha256": "bfefa821803a0af83ab7c5c5e02f9cee42f17d551d95b8059ed73732fe2ff302",
+    "gscbin_bytes": 7948,
+    "ps3_cex_prx_build": "PASS",
+    "capture_kit_artifact_id": 15899033627,
+    "capture_kit_files_verified": 160,
+    "capture_kit_files_declared": 160,
+    "gsc_manifests_verified": 2,
+    "trigger_inventory_verified": true
+  }
 }
