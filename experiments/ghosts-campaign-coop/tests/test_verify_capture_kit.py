@@ -66,6 +66,8 @@ REQUIRED = (
     "Reports/PHASE136_VALIDATION.json",
     "README_AR.md",
     "Docs/PHASE137_PHYSICAL_PS3_CAPTURE.md",
+    "Docs/PAD_PROBE_README_AR.md",
+    "Docs/PAD_INPUT_PROBE_README_AR.md",
     "Reports/PHASE137_REPORT_AR.md",
     "Reports/PHASE137_PLAN.json",
     "Reports/PHASE137_VALIDATION.json",
@@ -225,6 +227,14 @@ def write_package(root: Path):
     shutil.copy2(
         source_root / "docs" / "phase137-physical-ps3-capture.md",
         docs / "PHASE137_PHYSICAL_PS3_CAPTURE.md",
+    )
+    shutil.copy2(
+        source_root / "client" / "ps3" / "probes" / "pad_probe" / "README_AR.md",
+        docs / "PAD_PROBE_README_AR.md",
+    )
+    shutil.copy2(
+        source_root / "client" / "ps3" / "probes" / "pad_input_probe" / "README_AR.md",
+        docs / "PAD_INPUT_PROBE_README_AR.md",
     )
     for filename in ("PHASE137_REPORT_AR.md", "PHASE137_PLAN.json", "PHASE137_VALIDATION.json"):
         shutil.copy2(source_root / "reports" / filename, root / "Reports" / filename)

@@ -192,7 +192,11 @@ def make_artifacts(root: Path, project: Path):
         target = dirs["pad-probe"] / "build" / filename
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(filename.encode())
-    (dirs["pad-probe"] / "README_AR.md").write_text("pad probe readme", encoding="utf-8")
+    source_root = Path(__file__).resolve().parents[1]
+    shutil.copy2(
+        source_root / "client" / "ps3" / "probes" / "pad_probe" / "README_AR.md",
+        dirs["pad-probe"] / "README_AR.md",
+    )
     modes = dirs["pad-probe"] / "mode_files"
     modes.mkdir()
     (modes / "ghosts_probe_mode_CAMPAIGN.txt").write_text("CAMPAIGN\n", encoding="utf-8")
@@ -202,7 +206,10 @@ def make_artifacts(root: Path, project: Path):
         target = dirs["input-probe"] / "build" / filename
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(filename.encode())
-    (dirs["input-probe"] / "README_AR.md").write_text("input probe readme", encoding="utf-8")
+    shutil.copy2(
+        source_root / "client" / "ps3" / "probes" / "pad_input_probe" / "README_AR.md",
+        dirs["input-probe"] / "README_AR.md",
+    )
 
     for filename in ("ghosts_coop.prx", "ghosts_coop.fake.sprx", "ghosts_coop.elf", "libghosts_coop_stub.a"):
         target = dirs["bootstrap"] / "build" / filename
@@ -326,6 +333,8 @@ class CaptureKitBuilderTests(unittest.TestCase):
                 self.assertTrue(any(name.endswith("/Tools/verify_phase136_rebind_progress_persistence.py") for name in names))
                 self.assertTrue(any(name.endswith("/Tools/analyze_pad_probe_log.py") for name in names))
                 self.assertTrue(any(name.endswith("/Docs/PHASE137_PHYSICAL_PS3_CAPTURE.md") for name in names))
+                self.assertTrue(any(name.endswith("/Docs/PAD_PROBE_README_AR.md") for name in names))
+                self.assertTrue(any(name.endswith("/Docs/PAD_INPUT_PROBE_README_AR.md") for name in names))
                 self.assertTrue(any(name.endswith("/Reports/PHASE137_REPORT_AR.md") for name in names))
                 self.assertTrue(any(name.endswith("/Reports/PHASE137_PLAN.json") for name in names))
                 self.assertTrue(any(name.endswith("/Reports/PHASE137_VALIDATION.json") for name in names))

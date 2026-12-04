@@ -63,6 +63,8 @@ REQUIRED_FILES = (
     "Reports/PHASE136_VALIDATION.json",
     "README_AR.md",
     "Docs/PHASE137_PHYSICAL_PS3_CAPTURE.md",
+    "Docs/PAD_PROBE_README_AR.md",
+    "Docs/PAD_INPUT_PROBE_README_AR.md",
     "Reports/PHASE137_REPORT_AR.md",
     "Reports/PHASE137_PLAN.json",
     "Reports/PHASE137_VALIDATION.json",
