@@ -8781,9 +8781,15 @@ int main(int argc, char *argv[])
                     else if (selected_game() &&
                              (selected_game()->kind == PS3SCALE_GAME_PS2_ISO ||
                               selected_game()->kind == PS3SCALE_GAME_PS2_CLASSIC))
-                        set_details_message(ps2_config_for_game(selected_game()) ?
-                            "MATCHED PS2 CONFIG FOUND. CROSS TO AUTO-INSTALL + START." :
-                            "NO MATCHED PS2 CONFIG FOUND FOR THIS GAME ID.");
+                        if (selected_game()->kind == PS3SCALE_GAME_PS2_ISO) {
+                            set_details_message(ps2_config_for_game(selected_game()) ?
+                                "EXACT PS2 CONFIG AVAILABLE. TRIANGLE TO DOWNLOAD." :
+                                "NO EXACT CONFIG. CROSS USES LOCAL L2H IF SUPPORTED.");
+                        } else {
+                            set_details_message(ps2_config_for_game(selected_game()) ?
+                                "EXACT ENC CONFIG AVAILABLE. TRIANGLE TO DOWNLOAD." :
+                                "NO EXACT ENC CONFIG FOR THIS TITLE ID.");
+                        }
                     else
                         set_details_message("NO EXACT ONLINE PROFILE FOR THIS GAME UPDATE.");
                     g_screen = SCREEN_DETAILS;
@@ -8870,18 +8876,18 @@ int main(int argc, char *argv[])
                         {
                             const ps3scale_ps2_config_entry_t *entry =
                                 ps2_config_for_game(game);
-                            if (entry && ps2_config_target_exists(game, entry)) {
+                            if (ps2_config_target_exists(game, entry)) {
                                 set_details_message(
-                                    "VALID EXISTING CONFIG FOUND. USE CROSS TO START.");
+                                    "EXISTING CONFIG RECOGNIZED. USE CROSS TO START.");
                             } else if (entry) {
                                 start_ps2_config_download();
                             } else if (game->kind == PS3SCALE_GAME_PS2_ISO) {
                                 g_config_preview = !g_config_preview;
                                 set_details_message(
-                                    "NO VERIFIED CONFIG. THIS IS PREVIEW ONLY.");
+                                    "NO EXACT DOWNLOAD MATCH. CROSS USES LOCAL L2H IF SUPPORTED.");
                             } else {
                                 set_details_message(
-                                    "NO VERIFIED ENC CONFIG FOR THIS TITLE ID.");
+                                    "NO EXACT ENC CONFIG FOR THIS TITLE ID.");
                             }
                         }
                     }
