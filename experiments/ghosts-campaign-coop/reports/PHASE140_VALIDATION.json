@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "phase": 140,
+  "title": "PRX input-frame freshness and stale-data quarantine",
+  "status": "CI_PASS_PRX_INPUT_FRAME_FRESHNESS_QUARANTINE",
+  "source_commit": "c8b14fdb06b5bc727d2ea2deb15135a7c502cc5d",
+  "ci": {
+    "workflow_run_id": 47439711910,
+    "workflow_run_number": 1856,
+    "conclusion": "success",
+    "jobs_total": 7,
+    "jobs_passed": 7,
+    "python_tests_passed": 795,
+    "c_suites_passed": [
+      "local-input-decoder",
+      "ps3-cellpad-adapter-mock",
+      "prx-local-input-module-bridge",
+      "local-player-gate",
+      "campaign-interaction",
+      "campaign-event-lock-model",
+      "gsc-wrapper-format",
+      "gsc-wrapper-loader",
+      "campaign-session-monitor-model",
+      "ghosts-runtime-sim"
+    ],
+    "ps3_cex_prx_build": "PASS",
+    "pad_probe_v4_build": "PASS",
+    "dualshock_input_probe_v1_build": "PASS",
+    "nidgen_export_verification": "PASS"
+  },
+  "artifact": {
+    "id": 15898445247,
+    "name": "ghosts-tu116-development-capture-kit",
+    "outer_sha256": "2919956e5c25ea9c94fd5df75e20673e5d1ea6db7e0c651fa6e09c999d1a75f0",
+    "size_bytes": 710760,
+    "integrity": "PASS",
+    "files_verified": 160,
+    "files_declared": 160,
+    "gsc_manifests_verified": 2,
+    "target": "BLUS31270 / TU 01.16 / PS3 CEX"
+  },
+  "fixes": {
+    "global_cellpad_info_failure_marks_both_ports_invalid": true,
+    "prx_tracker_updated_on_poll_failure": true,
+    "invalid_frame_getters_fail_closed": true,
+    "connected_mask_only_includes_valid_ports": true,
+    "no_synthetic_release_on_read_error": true,
+    "module_bridge_host_regression_added_to_ci": true
+  },
+  "runtime_boundary": {
+    "physical_ps3_capture_received": false,
+    "native_campaign_player_two_proven": false,
+    "player_two": "NOT_PROVEN",
+    "shared_interactions_ready": "0/4",
+    "playable_pkg": false,
+    "verified_campaign_frame_hook": false
+  },
+  "next_action": "Audit stateful native-pair observation freshness and transient Campaign event-lock recovery without changing original mission handlers.",
+  "errors": []
+}
