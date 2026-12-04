@@ -64,6 +64,8 @@ static int entry_strings(const unsigned char *entry,
     size_t type_len;
     size_t id_len;
 
+    type[0] = '\0';
+    id[0] = '\0';
     type_end = (const unsigned char *)memchr(entry, 0, 8u);
     id_end = (const unsigned char *)memchr(entry + 8u, 0, 16u);
     if (!type_end || !id_end)
