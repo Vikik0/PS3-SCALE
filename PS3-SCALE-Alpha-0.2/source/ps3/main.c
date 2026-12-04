@@ -6851,11 +6851,12 @@ static void draw_details(void)
 
     ps2_iso = game->kind == PS3SCALE_GAME_PS2_ISO;
     ps2_offline_auto_available = ps2_iso &&
-        ps2_netemu_supports_l2h() &&
+        ps2_netemu_iso_supported() &&
         g_ps2_patch_probe_valid == 1 &&
         g_ps2_patch_probe_path[0] &&
         strcmp(g_ps2_patch_probe_path, game->path) == 0 &&
-        g_ps2_patch_serial[0];
+        g_ps2_patch_serial[0] &&
+        (ps2_config != NULL || ps2_netemu_supports_l2h());
 
     if (game_is_ps3(game) && profile) {
         if (profile_native_60) {
@@ -6872,7 +6873,8 @@ static void draw_details(void)
     } else if (ps2_iso) {
         start_label = ps2_config_exists ? "CROSS: START WITH EXISTING CONFIG" :
             (ps2_offline_auto_available ?
-             "CROSS: OFFLINE AUTO-ENHANCE + START" :
+             (ps2_config ? "CROSS: OFFLINE GAME CONFIG + START" :
+                           "CROSS: OFFLINE L2H + START") :
              "CROSS: START WITH DEFAULT CONFIG");
     } else if (game->kind == PS3SCALE_GAME_PS2_CLASSIC) {
         start_label = "START PS2 CLASSIC FROM XMB";
@@ -6908,7 +6910,8 @@ static void draw_details(void)
         status_text = ps2_config_exists ?
             "EXISTING CONFIG RECOGNIZED - PRESERVED" :
             (ps2_offline_auto_available ?
-             "OFFLINE L2H PROFILE ON CROSS" :
+             (ps2_config ? "OFFLINE GAME CONFIG ON CROSS" :
+                           "OFFLINE L2H FALLBACK ON CROSS") :
              (ps2_config ? "EXACT CONFIG - MANUAL DOWNLOAD" :
               (!ps2_config_preferred_type() ? "HARDWARE NOT IDENTIFIED" :
                "DEFAULT NETEMU - NO SAFE OFFLINE PROFILE")));
@@ -6978,11 +6981,16 @@ static void draw_details(void)
                       "PS2 CONFIG FORMAT RECOGNIZED.");
             draw_text(204.0f, 346.0f, 0x77718fff,
                       "Existing sidecar is preserved.");
+        } else if (ps2_offline_auto_available && ps2_config) {
+            draw_text(204.0f, 320.0f, 0x2c9f8eff,
+                      "OFFLINE GAME CONFIG READY.");
+            draw_text(204.0f, 346.0f, 0x77718fff,
+                      "Exact serial-matched CONFIG is bundled.");
         } else if (ps2_offline_auto_available) {
             draw_text(204.0f, 320.0f, 0x2c9f8eff,
-                      "OFFLINE L2H PROFILE READY.");
+                      "OFFLINE L2H FALLBACK READY.");
             draw_text(204.0f, 346.0f, 0x77718fff,
-                      "Generated locally when you press CROSS.");
+                      "Used when no game-specific CONFIG exists.");
         } else if (!ps2_config_preferred_type()) {
             draw_text(204.0f, 320.0f, 0xffcc66ff,
                       "CONSOLE HARDWARE NOT IDENTIFIED.");
@@ -7104,16 +7112,18 @@ static void draw_details(void)
         draw_text(544.0f, 342.0f, 0x875be8ff, line);
     } else if (ps2_iso) {
         draw_text(544.0f, 285.0f, 0x26794bff,
-                  "OFFLINE PS2 AUTO PROFILE");
+                  "OFFLINE PS2 GAME OPTIMIZER");
         draw_text(544.0f, 304.0f, 0x514b69ff,
                   ps2_config_exists ? "Existing CONFIG will be preserved." :
-                  (ps2_offline_auto_available ?
-                   "L2H performance hint is ready." :
-                   "No safe local profile is available."));
+                  (ps2_offline_auto_available && ps2_config ?
+                   "Exact game-specific CONFIG is bundled." :
+                   (ps2_offline_auto_available ?
+                    "L2H performance hint is the fallback." :
+                    "No safe local profile is available.")));
         draw_text(544.0f, 323.0f, 0x514b69ff,
-                  "CROSS never downloads a game CONFIG.");
+                  "CROSS installs locally; no runtime download.");
         draw_text(544.0f, 342.0f, 0x875be8ff,
-                  "XMB upscaler is a separate display setting.");
+                  "Not an HD texture or internal-resolution upscaler.");
     } else if (game->kind == PS3SCALE_GAME_PS2_CLASSIC) {
         draw_text(544.0f, 285.0f, 0x26794bff,
                   "PS2 CLASSICS / ENC");
@@ -7147,7 +7157,9 @@ static void draw_details(void)
                                 "NO EXACT FPS PROFILE") :
                      (ps2_iso ?
                       (ps2_config_exists ? "EXISTING CONFIG PRESERVED" :
-                       (ps2_offline_auto_available ? "OFFLINE AUTO ON CROSS" :
+                       (ps2_offline_auto_available ?
+                        (ps2_config ? "OFFLINE GAME CONFIG ON CROSS" :
+                                      "OFFLINE L2H ON CROSS") :
                         (ps2_config ? "TRIANGLE: DOWNLOAD EXACT CONFIG" :
                                       "NO SAFE OFFLINE PROFILE"))) :
                       (ps2_config_exists ? "EXISTING ENC PRESERVED" :
@@ -7171,9 +7183,11 @@ static void draw_details(void)
               (ps2_iso ?
                (ps2_config_exists ?
                 "CROSS / START: USE EXISTING CONFIG | TRIANGLE: EXACT CONFIG / PREVIEW" :
-                (ps2_offline_auto_available ?
-                 "CROSS / START: OFFLINE AUTO-ENHANCE + PLAY | TRIANGLE: EXACT CONFIG / PREVIEW" :
-                 "CROSS / START: DEFAULT CONFIG PLAY | TRIANGLE: EXACT CONFIG / PREVIEW")) :
+                (ps2_offline_auto_available && ps2_config ?
+                 "CROSS / START: INSTALL OFFLINE GAME CONFIG + PLAY | TRIANGLE: PREVIEW" :
+                 (ps2_offline_auto_available ?
+                  "CROSS / START: APPLY L2H FALLBACK + PLAY | TRIANGLE: PREVIEW" :
+                  "CROSS / START: DEFAULT CONFIG PLAY | TRIANGLE: EXACT CONFIG / PREVIEW"))) :
                (ps2_config_exists ?
                 "START PS2 CLASSIC FROM XMB | EXISTING ENC PRESERVED" :
                 (ps2_config ?
