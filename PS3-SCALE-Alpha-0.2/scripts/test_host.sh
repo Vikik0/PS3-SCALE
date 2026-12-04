@@ -4,6 +4,28 @@ ROOT="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
 OUT="$ROOT/build-host"
 mkdir -p "$OUT"
 
+PS2_CONFIG_SOURCE_DIR=\${PS2_CONFIG_SOURCE_DIR:-"$ROOT/../ps2-config-source"}
+if [ -d "$PS2_CONFIG_SOURCE_DIR/.git" ]; then
+  python3 "$ROOT/scripts/build_ps2_config_bundle.py" \
+    --source-root "$PS2_CONFIG_SOURCE_DIR" \
+    --index "$ROOT/data/ps2_config_index.tsv" \
+    --output "$OUT/ps2configs.pack" \
+    --license-output "$OUT/PS2CONFIGS-LICENSE.TXT" \
+    --source-note-output "$OUT/PS2CONFIGS-SOURCE.txt"
+  python3 "$ROOT/tests/test_ps2_config_bundle.py" \
+    "$OUT/ps2configs.pack" "$ROOT/data/ps2_config_index.tsv"
+
+  cc -std=c99 -Wall -Wextra -Werror \
+    -I"$ROOT/include" \
+    "$ROOT/source/core/ps2_config_db.c" \
+    "$ROOT/source/core/ps2_config_bundle.c" \
+    "$ROOT/tests/test_ps2_config_bundle.c" \
+    -o "$OUT/test_ps2_config_bundle"
+  "$OUT/test_ps2_config_bundle" "$OUT/ps2configs.pack"
+else
+  echo "SKIP: pinned webMAN-MOD checkout not found; offline CONFIG pack tests require PS2_CONFIG_SOURCE_DIR."
+fi
+
 cc -std=c99 -Wall -Wextra -Werror \
   -I"$ROOT/include" \
   "$ROOT/source/core/sfo.c" \
