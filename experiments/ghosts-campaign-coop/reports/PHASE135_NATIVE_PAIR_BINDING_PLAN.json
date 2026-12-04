@@ -5,7 +5,7 @@
   "status": "NATIVE_PAIR_BINDING_CONTRACT_VALIDATED_NOT_PROVEN",
   "source": {
     "path": "client/ps3/gsc/ghc_campaign_local_session.gsc",
-    "sha256": "f486482141438033435894455a6c53dc3d8219421606c05db419d574f2ffeea2",
+    "sha256": "6eab56b24a7d9c90c0c83c31f7bb6454b54233eda18a024d057ce588d8394f62",
     "original_mission_handlers_modified": false
   },
   "binding_contract": {
@@ -20,8 +20,7 @@
     "watcher_retry_interval_ms": 250,
     "session_invalidation_clears_event_locks_and_drill_state": true,
     "session_cleanup_rebuilds_original_playerpiggyback": true,
-    "creates_or_clones_players": false,
-    "transient_event_lock_recovery_preserves_completion": true
+    "creates_or_clones_players": false
   },
   "helper_checks": {
     "bind_rejects_missing_or_duplicate_native_identities": true,
@@ -32,8 +31,7 @@
     "invalidation_clears_all_player_owned_state": true,
     "cleanup_restores_original_campaign_player_array": true,
     "player_lookup_is_bound_to_validated_slots": true,
-    "native_players_are_never_created_or_cloned": true,
-    "transient_event_lock_recovery_validates_completion_table": true
+    "native_players_are_never_created_or_cloned": true
   },
   "runtime_boundary": {
     "native_campaign_player_two_proven": false,

@@ -45,14 +45,17 @@ class Phase136RebindProgressPersistenceTests(unittest.TestCase):
         self.assertEqual(validation, checked_validation)
 
     def test_event_lock_reinit_must_preserve_existing_completion(self):
-        source = self.source.replace(
+        start = self.source.index("ghc_campaign_event_lock_recover_transient_state()\n{")
+        end = self.source.index("ghc_campaign_event_lock_init()\n{", start)
+        body = self.source[start:end].replace(
             "level.ghc_campaign_event_lock_owner = [];",
             "level.ghc_campaign_event_lock_complete = [];\n    level.ghc_campaign_event_lock_owner = [];",
             1,
         )
+        source = self.source[:start] + body + self.source[end:]
         _, validation = self.audit(source=source)
         self.assertEqual(validation["status"], "FAIL")
-        self.assertTrue(any("event-lock reinitialization must preserve" in error for error in validation["errors"]))
+        self.assertTrue(any("transient recovery must never mutate" in error for error in validation["errors"]))
 
     def test_event_abort_must_not_clear_completion(self):
         start = self.source.index("ghc_campaign_event_lock_abort_slot( slot )\n{")

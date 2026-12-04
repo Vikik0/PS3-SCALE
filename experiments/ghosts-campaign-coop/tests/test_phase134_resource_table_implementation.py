@@ -130,8 +130,8 @@ class Phase134ResourceTableImplementationTests(unittest.TestCase):
         self.assertTrue(any("resource owner table" in error for error in validation["errors"]))
 
     def test_initializer_must_fill_all_six_resource_slots(self):
-        start = self.source.index("ghc_campaign_event_lock_init(")
-        end = self.source.index("ghc_campaign_event_lock_player_slot(", start)
+        start = self.source.index("ghc_campaign_event_lock_recover_transient_state()\n{")
+        end = self.source.index("ghc_campaign_event_lock_init()\n{", start)
         body = self.source[start:end].replace("var_2 < 6", "var_2 < 5", 1)
         source = self.source[:start] + body + self.source[end:]
         _, validation = self.audit(source=source)

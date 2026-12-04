@@ -2,6 +2,7 @@ import json
 import unittest
 from pathlib import Path
 from tools.verify_phase142_event_lock_recovery import audit_event_lock_recovery, sha256_file
+from tools.verify_phase136_rebind_progress_persistence import extract_function
 
 PROJECT = Path(__file__).resolve().parents[1]
 SOURCE_PATH = PROJECT / "client" / "ps3" / "gsc" / "ghc_campaign_local_session.gsc"
@@ -45,21 +46,27 @@ class Phase142EventLockRecoveryTests(unittest.TestCase):
         self.assertTrue(any("never replace" in e for e in validation["errors"]))
 
     def test_init_must_recover_invalid_transient_state(self):
-        source = self.source.replace("return ghc_campaign_event_lock_recover_transient_state();", "return 0;", 1)
+        body = extract_function(self.source, "ghc_campaign_event_lock_init")
+        source = self.source.replace(body, body.replace("return ghc_campaign_event_lock_recover_transient_state();", "return 0;"))
         _, validation = self.audit(source)
         self.assertEqual(validation["status"], "FAIL")
         self.assertTrue(any("event-lock init" in e for e in validation["errors"]))
 
     def test_clear_active_must_recover_invalid_transient_state(self):
-        source = self.source.replace("return ghc_campaign_event_lock_recover_transient_state();", "return 0;", 2)
+        body = extract_function(self.source, "ghc_campaign_event_lock_clear_active")
+        source = self.source.replace(body, body.replace("return ghc_campaign_event_lock_recover_transient_state();", "return 0;"))
         _, validation = self.audit(source)
         self.assertEqual(validation["status"], "FAIL")
         self.assertTrue(any("clear-active must recover" in e for e in validation["errors"]))
 
     def test_corrupt_completion_table_must_fail_closed(self):
+        body = extract_function(self.source, "ghc_campaign_event_lock_complete_table_is_valid")
         source = self.source.replace(
-            "level.ghc_campaign_event_lock_complete[var_0] != 1",
-            "level.ghc_campaign_event_lock_complete[var_0] != 2", 1
+            body,
+            body.replace(
+                "level.ghc_campaign_event_lock_complete[var_0] != 1",
+                "level.ghc_campaign_event_lock_complete[var_0] != 2", 1
+            )
         )
         _, validation = self.audit(source)
         self.assertEqual(validation["status"], "FAIL")

@@ -67,6 +67,7 @@ def validate_resource_table(
         "ghc_campaign_event_lock_resource_release_all_for_slot",
         "ghc_campaign_event_lock_resource_slot_has_active_for_event",
         "ghc_campaign_event_lock_state_is_valid",
+        "ghc_campaign_event_lock_recover_transient_state",
         "ghc_campaign_event_lock_init",
     )
     bodies: dict[str, str] = {}
@@ -82,7 +83,8 @@ def validate_resource_table(
     release_all = bodies.get(names[3], "")
     has_active = bodies.get(names[4], "")
     state_valid = bodies.get(names[5], "")
-    init = bodies.get(names[6], "")
+    recover = bodies.get(names[6], "")
+    init = bodies.get(names[7], "")
 
     if not all(re.search(rf"event_id\s*==\s*{value}\b", event_valid) for value in range(16)):
         errors.append("event ID validator must accept exactly the 16 allocated IDs 0 through 15")
@@ -132,14 +134,18 @@ def validate_resource_table(
         if expression not in state_valid:
             errors.append(f"state validator must verify the {label}")
     for expression, label in (
-        ("var_0 < 16", "event owner/completion arrays"),
+        ("var_0 < 16", "event owner array"),
         ("var_1 < 2", "player active-event array"),
         ("var_2 < 6", "resource owner/event arrays"),
     ):
-        if expression not in init:
-            errors.append(f"initializer must populate the {label}")
-    if "level.ghc_campaign_event_lock_initialized = 1" not in init or "return ghc_campaign_event_lock_state_is_valid()" not in init:
-        errors.append("initializer must mark readiness only after populating and validating every table")
+        if expression not in recover:
+            errors.append(f"transient recovery must populate the {label}")
+    if (
+        "level.ghc_campaign_event_lock_initialized = 1" not in recover
+        or "return ghc_campaign_event_lock_state_is_valid()" not in recover
+        or "return ghc_campaign_event_lock_recover_transient_state()" not in init
+    ):
+        errors.append("initializer must use the guarded recovery path before declaring readiness")
 
     resources = phase125.get("resources", [])
     resource_index = {item.get("id"): item for item in resources if isinstance(item, dict)}

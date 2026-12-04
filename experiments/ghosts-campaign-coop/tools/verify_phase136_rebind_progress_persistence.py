@@ -158,7 +158,7 @@ def audit_progress_persistence(
             "rebind_initializes_both_apis_before_ready": True,
         },
         "helper_checks": {
-            "event_lock_reinit_preserves_completion": not any("event-lock reinitialization" in error for error in errors),
+            "event_lock_reinit_preserves_completion": not any("event-lock reinitialization" in error or "transient recovery" in error for error in errors),
             "event_abort_preserves_completion": not any("event abort" in error for error in errors),
             "clear_active_aborts_both_slots_and_preserves_completion": not any("clear-active" in error for error in errors),
             "explicit_reset_is_the_only_completion_clear_path": not any("event reset" in error for error in errors),

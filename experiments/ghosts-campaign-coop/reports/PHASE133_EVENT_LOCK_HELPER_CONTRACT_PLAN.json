@@ -5,7 +5,7 @@
   "status": "HELPER_CONTRACT_VALIDATED_NOT_WIRED",
   "source": {
     "path": "client/ps3/gsc/ghc_campaign_local_session.gsc",
-    "sha256": "a9105e4ee1d02f10596b56f46e1a92c60c0629c864754777b5491b09fecec726",
+    "sha256": "6eab56b24a7d9c90c0c83c31f7bb6454b54233eda18a024d057ce588d8394f62",
     "mission_handler_definitions_found": [],
     "original_mission_handlers_modified": false
   },

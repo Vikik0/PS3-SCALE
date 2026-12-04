@@ -1104,30 +1104,6 @@ ghc_campaign_event_lock_init()
         return 0;
 
     return ghc_campaign_event_lock_recover_transient_state();
-
-    level.ghc_campaign_event_lock_owner = [];
-    level.ghc_campaign_event_lock_active = [];
-    level.ghc_campaign_event_lock_complete = [];
-    level.ghc_campaign_event_lock_resource_owner = [];
-    level.ghc_campaign_event_lock_resource_event = [];
-
-    for ( var_0 = 0; var_0 < 16; var_0++ )
-    {
-        level.ghc_campaign_event_lock_owner[var_0] = -1;
-        level.ghc_campaign_event_lock_complete[var_0] = 0;
-    }
-
-    for ( var_1 = 0; var_1 < 2; var_1++ )
-        level.ghc_campaign_event_lock_active[var_1] = -1;
-
-    for ( var_2 = 0; var_2 < 6; var_2++ )
-    {
-        level.ghc_campaign_event_lock_resource_owner[var_2] = -1;
-        level.ghc_campaign_event_lock_resource_event[var_2] = -1;
-    }
-
-    level.ghc_campaign_event_lock_initialized = 1;
-    return ghc_campaign_event_lock_state_is_valid();
 }
 
 ghc_campaign_event_lock_player_slot( player )

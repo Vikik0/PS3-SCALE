@@ -5,7 +5,7 @@
   "status": "TRANSIENT_EVENT_LOCK_RECOVERY_VALIDATED_NOT_PROVEN",
   "source": {
     "path": "client/ps3/gsc/ghc_campaign_local_session.gsc",
-    "sha256": "f486482141438033435894455a6c53dc3d8219421606c05db419d574f2ffeea2",
+    "sha256": "6eab56b24a7d9c90c0c83c31f7bb6454b54233eda18a024d057ce588d8394f62",
     "original_mission_handlers_modified": false
   },
   "recovery_contract": {
