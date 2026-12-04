@@ -117,6 +117,10 @@ def write_package(root: Path):
         source_root / "tools" / "analyze_pad_probe_log.py",
         root / "Tools" / "analyze_pad_probe_log.py",
     )
+    shutil.copy2(
+        source_root / "tools" / "analyze_pad_input_probe_log.py",
+        root / "Tools" / "analyze_pad_input_probe_log.py",
+    )
     (root / "Reports").mkdir(parents=True, exist_ok=True)
     shutil.copy2(
         source_root / "tools" / "verify_mission_event_lock_map.py",
@@ -243,7 +247,8 @@ def write_package(root: Path):
         "This is not a playable co-op mod.\\n\\n"
         "Run Pad Probe v4 first in Campaign Offline.\\n"
         "Do not run both probes at the same time.\\n"
-        "After a passing capture, run DualShock Input Probe v1 alone.\\n",
+        "After a passing capture, run DualShock Input Probe v1 alone.\\n"
+        "Then validate with analyze_pad_input_probe_log.py.\\n",
         encoding="utf-8",
     )
 

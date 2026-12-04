@@ -47,6 +47,7 @@ def make_project(root: Path):
     for filename in (
         "compare_pad_probe_logs.py",
         "analyze_pad_probe_log.py",
+        "analyze_pad_input_probe_log.py",
         "compare_pad_input_probe_logs.py",
         "verify_capture_kit.py",
         "verify_mission_event_lock_map.py",
@@ -332,6 +333,7 @@ class CaptureKitBuilderTests(unittest.TestCase):
                 self.assertTrue(any(name.endswith("/Reports/PHASE136_VALIDATION.json") for name in names))
                 self.assertTrue(any(name.endswith("/Tools/verify_phase136_rebind_progress_persistence.py") for name in names))
                 self.assertTrue(any(name.endswith("/Tools/analyze_pad_probe_log.py") for name in names))
+                self.assertTrue(any(name.endswith("/Tools/analyze_pad_input_probe_log.py") for name in names))
                 self.assertTrue(any(name.endswith("/Docs/PHASE137_PHYSICAL_PS3_CAPTURE.md") for name in names))
                 self.assertTrue(any(name.endswith("/Docs/PAD_PROBE_README_AR.md") for name in names))
                 self.assertTrue(any(name.endswith("/Docs/PAD_INPUT_PROBE_README_AR.md") for name in names))
@@ -341,6 +343,7 @@ class CaptureKitBuilderTests(unittest.TestCase):
                 readme = archive.read("Ghosts_TU116_Development_Capture_Kit/README_AR.md").decode("utf-8")
                 self.assertLess(readme.index("Pad Probe v4"), readme.index("DualShock Input Probe v1"))
                 self.assertIn("Do not run both probes at the same time", readme)
+                self.assertLess(readme.index("DualShock Input Probe v1"), readme.index("analyze_pad_input_probe_log.py"))
                 self.assertTrue(any(name.endswith("/Docs/PHASE134_GSC_RESOURCE_TABLE_AUDIT.md") for name in names))
                 self.assertTrue(any(name.endswith("/Reports/PHASE134_REPORT_AR.md") for name in names))
                 self.assertTrue(any(name.endswith("/Reports/PHASE134_RESOURCE_TABLE_IMPLEMENTATION_PLAN.json") for name in names))
@@ -484,6 +487,19 @@ class CaptureKitBuilderTests(unittest.TestCase):
                     check=False,
                 )
                 self.assertEqual(pad_probe_analyzer_smoke.returncode, 0, pad_probe_analyzer_smoke.stderr)
+
+                pad_input_analyzer_smoke = subprocess.run(
+                    [
+                        sys.executable,
+                        str(package_root / "Tools" / "analyze_pad_input_probe_log.py"),
+                        "--help",
+                    ],
+                    cwd=package_root,
+                    capture_output=True,
+                    text=True,
+                    check=False,
+                )
+                self.assertEqual(pad_input_analyzer_smoke.returncode, 0, pad_input_analyzer_smoke.stderr)
 
                 rebind_persistence_smoke = subprocess.run(
                     [
