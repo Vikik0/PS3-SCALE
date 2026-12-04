@@ -1130,7 +1130,11 @@ assert "CIRCLE / SELECT / LEFT: BACK" in details_ui
 assert "g_ps2_config_download_running" in details_ui
 assert "PS2 CONFIG: %u%%" in details_ui
 assert "CROSS: OPTIMIZE + START" in details_ui
-assert "CROSS: INSTALL CONFIG + START" in details_ui
+assert "CROSS: OFFLINE AUTO-ENHANCE + START" in details_ui
+assert "OFFLINE L2H PROFILE READY." in details_ui
+assert "CROSS never downloads a game CONFIG." in details_ui
+assert "TRIANGLE: DOWNLOAD EXACT CONFIG" in details_ui
+assert "NO EXACT DOWNLOAD MATCH. CROSS USES LOCAL L2H IF SUPPORTED." in src
 assert "Guarded patch delay" in details_ui
 assert "CROSS / START: OPTIMIZE + PLAY WHEN SAFE MATCHED" in details_ui
 assert "RECOGNIZED EXISTING PS2 CONFIG FOUND. CROSS TO START." in src
