@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "phase": 141,
+  "title": "Stateful native-player observation freshness gate",
+  "status": "SOURCE_TESTS_ADDED_AWAITING_CI",
+  "source_commit": "f8e13cb6231f929412c70b7be6a27b7660ff7da0",
+  "checks": {
+    "first_valid_pair_accepted": true,
+    "only_strictly_newer_shared_frames_accepted": true,
+    "duplicate_and_backward_frames_rejected": true,
+    "uint32_frame_counter_wraparound_supported": true,
+    "native_identity_pinned_across_both_players": true,
+    "identity_change_poisoned_until_explicit_reset": true,
+    "temporary_invalid_input_does_not_advance_baseline": true,
+    "temporary_invalid_input_does_not_poison_identity": true,
+    "null_arguments_fail_closed": true
+  },
+  "runtime_boundary": {
+    "physical_ps3_tested": false,
+    "verified_campaign_observation_adapter": false,
+    "native_campaign_player_two_proven": false,
+    "player_two": "NOT_PROVEN",
+    "shared_interactions_ready": "0/4",
+    "mission_handlers_wired": false,
+    "playable_pkg": false
+  },
+  "next_action": "Run CI and review C gate regression results; then continue auditing GSC transient event-lock recovery."
+}

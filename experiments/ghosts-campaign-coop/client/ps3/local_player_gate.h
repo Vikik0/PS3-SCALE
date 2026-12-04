@@ -37,7 +37,11 @@ typedef enum {
     GHC_LOCAL_GATE_DUPLICATE_ENGINE_CONTEXT_ADDRESS = 21,
     GHC_LOCAL_GATE_INVALID_BOOLEAN_FLAG = 22,
     GHC_LOCAL_GATE_OBSERVATION_FRAME_MISSING = 23,
-    GHC_LOCAL_GATE_INPUT_FRAME_STALE = 24
+    GHC_LOCAL_GATE_INPUT_FRAME_STALE = 24,
+    GHC_LOCAL_GATE_STALE_OBSERVATION_FRAME = 25,
+    GHC_LOCAL_GATE_NON_MONOTONIC_OBSERVATION_FRAME = 26,
+    GHC_LOCAL_GATE_PLAYER_IDENTITY_CHANGED = 27,
+    GHC_LOCAL_GATE_TRACKER_POISONED = 28
 } GhcLocalPlayerGateStatus;
 
 typedef struct {
@@ -74,6 +78,15 @@ typedef struct {
     uint8_t reserved;
 } GhcLocalPlayerGateResult;
 
+typedef struct {
+    uint8_t initialized;
+    uint8_t poisoned;
+    uint8_t ready;
+    uint8_t reserved;
+    uint32_t last_observation_frame;
+    GhcLocalPlayerObservation identity[GHC_LOCAL_PLAYER_SLOT_COUNT];
+} GhcLocalPlayerGateTracker;
+
 /*
  * Pure safety gate. Observations must come from verified engine state; this
  * function does not read memory or create players. Slot 0 must be Logan on
@@ -87,6 +100,21 @@ typedef struct {
  */
 GhcLocalPlayerGateStatus ghc_local_player_gate_validate(
     const GhcLocalPlayerObservation players[GHC_LOCAL_PLAYER_SLOT_COUNT],
+    GhcLocalPlayerGateResult *result
+);
+
+/*
+ * Stateful freshness gate for a sequence of observations. It accepts only
+ * strictly newer shared engine frames and the same native player identities.
+ * A changed client/entity/local-client/context identity poisons the tracker;
+ * callers must explicitly reset it before accepting a new native pair.
+ * Temporary invalid observations and stale frame counters fail closed but
+ * do not silently advance the accepted frame.
+ */
+void ghc_local_player_gate_tracker_reset(GhcLocalPlayerGateTracker *tracker);
+GhcLocalPlayerGateStatus ghc_local_player_gate_tracker_update(
+    const GhcLocalPlayerObservation players[GHC_LOCAL_PLAYER_SLOT_COUNT],
+    GhcLocalPlayerGateTracker *tracker,
     GhcLocalPlayerGateResult *result
 );
 

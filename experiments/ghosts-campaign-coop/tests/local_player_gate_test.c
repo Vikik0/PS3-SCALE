@@ -292,6 +292,135 @@ static void test_null_arguments_fail_closed(void) {
     assert(ghc_local_player_gate_validate(players, 0) == GHC_LOCAL_GATE_INVALID_ARGUMENT);
 }
 
+
+static void test_tracker_accepts_first_and_strictly_newer_frames(void) {
+    GhcLocalPlayerObservation players[2];
+    GhcLocalPlayerGateResult result;
+    GhcLocalPlayerGateTracker tracker;
+    ghc_local_player_gate_tracker_reset(&tracker);
+    make_ready_pair(players);
+    assert(ghc_local_player_gate_tracker_update(players, &tracker, &result) == GHC_LOCAL_GATE_READY);
+    assert(tracker.initialized == 1u && tracker.ready == 1u);
+    players[0].observation_frame = 78u;
+    players[1].observation_frame = 78u;
+    players[0].input_frame_number = 78u;
+    players[1].input_frame_number = 78u;
+    assert(ghc_local_player_gate_tracker_update(players, &tracker, &result) == GHC_LOCAL_GATE_READY);
+    assert(tracker.last_observation_frame == 78u && tracker.ready == 1u);
+}
+
+static void test_tracker_rejects_duplicate_frame_without_advancing_baseline(void) {
+    GhcLocalPlayerObservation players[2];
+    GhcLocalPlayerGateResult result;
+    GhcLocalPlayerGateTracker tracker;
+    ghc_local_player_gate_tracker_reset(&tracker);
+    make_ready_pair(players);
+    assert(ghc_local_player_gate_tracker_update(players, &tracker, &result) == GHC_LOCAL_GATE_READY);
+    assert(ghc_local_player_gate_tracker_update(players, &tracker, &result) == GHC_LOCAL_GATE_STALE_OBSERVATION_FRAME);
+    assert(result.ready == 0u && tracker.ready == 0u && tracker.last_observation_frame == 77u);
+    players[0].observation_frame = 78u;
+    players[1].observation_frame = 78u;
+    players[0].input_frame_number = 78u;
+    players[1].input_frame_number = 78u;
+    assert(ghc_local_player_gate_tracker_update(players, &tracker, &result) == GHC_LOCAL_GATE_READY);
+}
+
+static void test_tracker_rejects_backward_frame_and_recovers_on_newer_frame(void) {
+    GhcLocalPlayerObservation players[2];
+    GhcLocalPlayerGateResult result;
+    GhcLocalPlayerGateTracker tracker;
+    ghc_local_player_gate_tracker_reset(&tracker);
+    make_ready_pair(players);
+    assert(ghc_local_player_gate_tracker_update(players, &tracker, &result) == GHC_LOCAL_GATE_READY);
+    players[0].observation_frame = 76u;
+    players[1].observation_frame = 76u;
+    players[0].input_frame_number = 76u;
+    players[1].input_frame_number = 76u;
+    assert(ghc_local_player_gate_tracker_update(players, &tracker, &result) == GHC_LOCAL_GATE_NON_MONOTONIC_OBSERVATION_FRAME);
+    players[0].observation_frame = 78u;
+    players[1].observation_frame = 78u;
+    players[0].input_frame_number = 78u;
+    players[1].input_frame_number = 78u;
+    assert(ghc_local_player_gate_tracker_update(players, &tracker, &result) == GHC_LOCAL_GATE_READY);
+}
+
+static void test_tracker_accepts_uint32_frame_counter_wraparound(void) {
+    GhcLocalPlayerObservation players[2];
+    GhcLocalPlayerGateResult result;
+    GhcLocalPlayerGateTracker tracker;
+    ghc_local_player_gate_tracker_reset(&tracker);
+    make_ready_pair(players);
+    players[0].observation_frame = UINT32_MAX;
+    players[1].observation_frame = UINT32_MAX;
+    players[0].input_frame_number = UINT32_MAX;
+    players[1].input_frame_number = UINT32_MAX;
+    assert(ghc_local_player_gate_tracker_update(players, &tracker, &result) == GHC_LOCAL_GATE_READY);
+    players[0].observation_frame = 0u;
+    players[1].observation_frame = 0u;
+    players[0].input_frame_number = 0u;
+    players[1].input_frame_number = 0u;
+    assert(ghc_local_player_gate_tracker_update(players, &tracker, &result) == GHC_LOCAL_GATE_READY);
+}
+
+static void test_tracker_poisoned_on_native_identity_change_until_explicit_reset(void) {
+    GhcLocalPlayerObservation players[2];
+    GhcLocalPlayerObservation changed[2];
+    GhcLocalPlayerGateResult result;
+    GhcLocalPlayerGateTracker tracker;
+    ghc_local_player_gate_tracker_reset(&tracker);
+    make_ready_pair(players);
+    assert(ghc_local_player_gate_tracker_update(players, &tracker, &result) == GHC_LOCAL_GATE_READY);
+    changed[0] = players[0];
+    changed[1] = players[1];
+    changed[1].entity_id = 99u;
+    changed[0].observation_frame = 78u;
+    changed[1].observation_frame = 78u;
+    changed[0].input_frame_number = 78u;
+    changed[1].input_frame_number = 78u;
+    assert(ghc_local_player_gate_tracker_update(changed, &tracker, &result) == GHC_LOCAL_GATE_PLAYER_IDENTITY_CHANGED);
+    assert(result.failing_slot == 1u && tracker.poisoned == 1u);
+    players[0].observation_frame = 79u;
+    players[1].observation_frame = 79u;
+    players[0].input_frame_number = 79u;
+    players[1].input_frame_number = 79u;
+    assert(ghc_local_player_gate_tracker_update(players, &tracker, &result) == GHC_LOCAL_GATE_TRACKER_POISONED);
+    ghc_local_player_gate_tracker_reset(&tracker);
+    changed[0].observation_frame = 80u;
+    changed[1].observation_frame = 80u;
+    changed[0].input_frame_number = 80u;
+    changed[1].input_frame_number = 80u;
+    assert(ghc_local_player_gate_tracker_update(changed, &tracker, &result) == GHC_LOCAL_GATE_READY);
+}
+
+static void test_tracker_temporary_invalid_observation_does_not_poison_pair(void) {
+    GhcLocalPlayerObservation players[2];
+    GhcLocalPlayerGateResult result;
+    GhcLocalPlayerGateTracker tracker;
+    ghc_local_player_gate_tracker_reset(&tracker);
+    make_ready_pair(players);
+    assert(ghc_local_player_gate_tracker_update(players, &tracker, &result) == GHC_LOCAL_GATE_READY);
+    players[1].input_frame_number = 78u;
+    players[0].observation_frame = 78u;
+    players[1].observation_frame = 78u;
+    assert(ghc_local_player_gate_tracker_update(players, &tracker, &result) == GHC_LOCAL_GATE_INPUT_FRAME_STALE);
+    players[0].input_frame_number = 79u;
+    players[1].input_frame_number = 79u;
+    players[0].observation_frame = 79u;
+    players[1].observation_frame = 79u;
+    assert(ghc_local_player_gate_tracker_update(players, &tracker, &result) == GHC_LOCAL_GATE_READY);
+    assert(tracker.poisoned == 0u && tracker.last_observation_frame == 79u);
+}
+
+static void test_tracker_null_arguments_fail_closed(void) {
+    GhcLocalPlayerObservation players[2];
+    GhcLocalPlayerGateResult result;
+    GhcLocalPlayerGateTracker tracker;
+    make_ready_pair(players);
+    ghc_local_player_gate_tracker_reset(&tracker);
+    assert(ghc_local_player_gate_tracker_update(players, 0, &result) == GHC_LOCAL_GATE_INVALID_ARGUMENT);
+    assert(ghc_local_player_gate_tracker_update(players, &tracker, 0) == GHC_LOCAL_GATE_INVALID_ARGUMENT);
+}
+
 int main(void) {
     test_valid_pair_passes();
     test_split_screen_must_be_active();
@@ -311,6 +440,13 @@ int main(void) {
     test_command_view_and_hud_contexts_are_required();
     test_command_view_and_hud_contexts_must_be_independent();
     test_null_arguments_fail_closed();
-    puts("Ghosts local-player readiness gate tests: PASS");
+    test_tracker_accepts_first_and_strictly_newer_frames();
+    test_tracker_rejects_duplicate_frame_without_advancing_baseline();
+    test_tracker_rejects_backward_frame_and_recovers_on_newer_frame();
+    test_tracker_accepts_uint32_frame_counter_wraparound();
+    test_tracker_poisoned_on_native_identity_change_until_explicit_reset();
+    test_tracker_temporary_invalid_observation_does_not_poison_pair();
+    test_tracker_null_arguments_fail_closed();
+    puts("Ghosts local-player readiness gate and freshness tracker tests: PASS");
     return 0;
 }

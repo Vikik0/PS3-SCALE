@@ -153,3 +153,140 @@ GhcLocalPlayerGateStatus ghc_local_player_gate_validate(
     result->reserved = 0u;
     return GHC_LOCAL_GATE_READY;
 }
+
+static int same_native_player_identity(
+    const GhcLocalPlayerObservation *left,
+    const GhcLocalPlayerObservation *right
+) {
+    return left->split_screen_active == right->split_screen_active
+        && left->is_split_screen_player == right->is_split_screen_player
+        && left->is_primary == right->is_primary
+        && left->controller_port == right->controller_port
+        && left->role == right->role
+        && left->client_id == right->client_id
+        && left->entity_id == right->entity_id
+        && left->local_client_num == right->local_client_num
+        && left->gclient_address == right->gclient_address
+        && left->gentity_address == right->gentity_address
+        && left->player_state_address == right->player_state_address
+        && left->input_command_address == right->input_command_address
+        && left->view_context_address == right->view_context_address
+        && left->hud_context_address == right->hud_context_address;
+}
+
+static GhcLocalPlayerGateStatus tracker_fail(
+    GhcLocalPlayerGateTracker *tracker,
+    GhcLocalPlayerGateResult *result,
+    uint8_t failing_slot,
+    GhcLocalPlayerGateStatus status
+) {
+    tracker->ready = 0u;
+    result->ready = 0u;
+    result->failing_slot = failing_slot;
+    result->status = (uint8_t)status;
+    result->reserved = 0u;
+    return status;
+}
+
+void ghc_local_player_gate_tracker_reset(GhcLocalPlayerGateTracker *tracker)
+{
+    uint32_t i;
+    if (!tracker) return;
+    tracker->initialized = 0u;
+    tracker->poisoned = 0u;
+    tracker->ready = 0u;
+    tracker->reserved = 0u;
+    tracker->last_observation_frame = 0u;
+    for (i = 0u; i < GHC_LOCAL_PLAYER_SLOT_COUNT; ++i) {
+        tracker->identity[i].split_screen_active = 0u;
+        tracker->identity[i].is_split_screen_player = 0u;
+        tracker->identity[i].is_primary = 0u;
+        tracker->identity[i].controller_port = 0u;
+        tracker->identity[i].input_connected = 0u;
+        tracker->identity[i].input_frame_valid = 0u;
+        tracker->identity[i].observation_frame_valid = 0u;
+        tracker->identity[i].client_id_valid = 0u;
+        tracker->identity[i].entity_id_valid = 0u;
+        tracker->identity[i].local_client_num_valid = 0u;
+        tracker->identity[i].role = 0u;
+        tracker->identity[i].client_id = 0u;
+        tracker->identity[i].entity_id = 0u;
+        tracker->identity[i].local_client_num = 0u;
+        tracker->identity[i].observation_frame = 0u;
+        tracker->identity[i].input_frame_number = 0u;
+        tracker->identity[i].gclient_address = 0u;
+        tracker->identity[i].gentity_address = 0u;
+        tracker->identity[i].player_state_address = 0u;
+        tracker->identity[i].input_command_address = 0u;
+        tracker->identity[i].view_context_address = 0u;
+        tracker->identity[i].hud_context_address = 0u;
+    }
+}
+
+GhcLocalPlayerGateStatus ghc_local_player_gate_tracker_update(
+    const GhcLocalPlayerObservation players[GHC_LOCAL_PLAYER_SLOT_COUNT],
+    GhcLocalPlayerGateTracker *tracker,
+    GhcLocalPlayerGateResult *result
+) {
+    GhcLocalPlayerGateStatus status;
+    uint32_t frame;
+    uint32_t delta;
+    uint8_t slot;
+
+    if (!tracker || !result) {
+        if (result) {
+            result->ready = 0u;
+            result->failing_slot = GHC_LOCAL_PLAYER_NO_SLOT;
+            result->status = GHC_LOCAL_GATE_INVALID_ARGUMENT;
+            result->reserved = 0u;
+        }
+        return GHC_LOCAL_GATE_INVALID_ARGUMENT;
+    }
+
+    if (tracker->poisoned) {
+        return tracker_fail(
+            tracker, result, GHC_LOCAL_PLAYER_NO_SLOT, GHC_LOCAL_GATE_TRACKER_POISONED
+        );
+    }
+
+    status = ghc_local_player_gate_validate(players, result);
+    if (status != GHC_LOCAL_GATE_READY) {
+        tracker->ready = 0u;
+        return status;
+    }
+
+    frame = players[0].observation_frame;
+    if (!tracker->initialized) {
+        for (slot = 0u; slot < GHC_LOCAL_PLAYER_SLOT_COUNT; ++slot)
+            tracker->identity[slot] = players[slot];
+        tracker->last_observation_frame = frame;
+        tracker->initialized = 1u;
+        tracker->ready = 1u;
+        return GHC_LOCAL_GATE_READY;
+    }
+
+    for (slot = 0u; slot < GHC_LOCAL_PLAYER_SLOT_COUNT; ++slot) {
+        if (!same_native_player_identity(&tracker->identity[slot], &players[slot])) {
+            tracker->poisoned = 1u;
+            return tracker_fail(
+                tracker, result, slot, GHC_LOCAL_GATE_PLAYER_IDENTITY_CHANGED
+            );
+        }
+    }
+
+    delta = frame - tracker->last_observation_frame;
+    if (delta == 0u) {
+        return tracker_fail(
+            tracker, result, GHC_LOCAL_PLAYER_NO_SLOT, GHC_LOCAL_GATE_STALE_OBSERVATION_FRAME
+        );
+    }
+    if (delta >= 0x80000000u) {
+        return tracker_fail(
+            tracker, result, GHC_LOCAL_PLAYER_NO_SLOT, GHC_LOCAL_GATE_NON_MONOTONIC_OBSERVATION_FRAME
+        );
+    }
+
+    tracker->last_observation_frame = frame;
+    tracker->ready = 1u;
+    return GHC_LOCAL_GATE_READY;
+}
