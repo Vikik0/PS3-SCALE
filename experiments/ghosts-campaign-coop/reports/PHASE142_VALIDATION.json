@@ -2,7 +2,7 @@
   "schema_version": 1,
   "phase": 142,
   "title": "Campaign event-lock transient-state recovery validation",
-  "status": "PASS_TRANSIENT_EVENT_LOCK_RECOVERY_NOT_PROVEN",
+  "status": "PASS_TRANSIENT_EVENT_LOCK_RECOVERY_CI_VERIFIED_NOT_PROVEN",
   "checks": {
     "completion_table_validated": true,
     "recovery_validates_before_mutation": true,
@@ -11,5 +11,23 @@
     "clear_active_recovers_transient_state": true,
     "clear_active_aborts_both_slots": true
   },
-  "errors": []
+  "errors": [],
+  "ci": {
+    "workflow_run_id": 47442291871,
+    "workflow_run_number": 1862,
+    "conclusion": "success",
+    "jobs_total": 7,
+    "jobs_passed": 7,
+    "python_tests_passed": 802,
+    "gsc_tool": "1.6.2",
+    "gsc_compile": "PASS",
+    "gscbin_bytes": 7888,
+    "gscbin_sha256": "70b10a2a95ce6a7f411514139806d062d79b876b2cc26b607f093d198421ecb6",
+    "ps3_cex_prx_build": "PASS",
+    "capture_kit_artifact_id": 15896783766,
+    "capture_kit_files_verified": 160,
+    "capture_kit_files_declared": 160,
+    "gsc_manifests_verified": 2
+  },
+  "source_sha256": "6eab56b24a7d9c90c0c83c31f7bb6454b54233eda18a024d057ce588d8394f62"
 }

@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "phase": 143,
+  "title": "Campaign interaction state invariant hardening",
+  "status": "CI_PASS_INTERACTION_STATE_INVARIANTS_NOT_PROVEN",
+  "source_commit": "c44a857824b64eff14ed2f55bdb58dcd5dec7fa3",
+  "invariants": {
+    "completed_mask_restricted_to_declared_spots": true,
+    "reserved_data_must_be_zero": true,
+    "owner_and_active_slot_mappings_bidirectional": true,
+    "completed_spot_cannot_have_active_owner": true,
+    "at_most_one_active_interaction": true
+  },
+  "api_contract": {
+    "begin_fails_closed_on_corrupt_state": true,
+    "finish_fails_closed_on_corrupt_state": true,
+    "cancel_fails_closed_on_corrupt_state": true,
+    "abort_fails_closed_on_corrupt_state": true,
+    "queries_fail_closed_on_corrupt_state": true,
+    "invalid_state_is_not_mutated": true
+  },
+  "runtime_boundary": {
+    "physical_ps3_tested": false,
+    "native_campaign_player_two_proven": false,
+    "player_two": "NOT_PROVEN",
+    "shared_interactions_ready": "0/4",
+    "retail_mission_handlers_wired": false,
+    "playable_pkg": false
+  }
+}

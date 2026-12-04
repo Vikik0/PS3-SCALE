@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "phase": 143,
+  "title": "Campaign interaction state invariant validation",
+  "status": "PASS_INTERACTION_STATE_INVARIANTS_NOT_PROVEN",
+  "ci": {
+    "workflow_run_id": 47442548525,
+    "workflow_run_number": 1863,
+    "conclusion": "success",
+    "jobs_total": 7,
+    "jobs_passed": 7,
+    "python_tests_passed": 802,
+    "campaign_interaction_c_tests": "PASS",
+    "gsc_compile": "PASS",
+    "ps3_cex_prx_build": "PASS",
+    "capture_kit_artifact_id": 15897498514,
+    "capture_kit_files_verified": 160,
+    "capture_kit_files_declared": 160,
+    "gsc_manifests_verified": 2
+  },
+  "checks": {
+    "completed_mask_restricted_to_declared_spots": true,
+    "reserved_data_must_be_zero": true,
+    "owner_and_active_slot_mappings_bidirectional": true,
+    "completed_spot_cannot_have_active_owner": true,
+    "at_most_one_active_interaction": true
+  },
+  "api_contract": {
+    "begin_fails_closed_on_corrupt_state": true,
+    "finish_fails_closed_on_corrupt_state": true,
+    "cancel_fails_closed_on_corrupt_state": true,
+    "abort_fails_closed_on_corrupt_state": true,
+    "queries_fail_closed_on_corrupt_state": true,
+    "invalid_state_is_not_mutated": true
+  },
+  "runtime_boundary": {
+    "physical_ps3_tested": false,
+    "native_campaign_player_two_proven": false,
+    "player_two": "NOT_PROVEN",
+    "shared_interactions_ready": "0/4",
+    "retail_mission_handlers_wired": false,
+    "playable_pkg": false
+  },
+  "errors": []
+}
