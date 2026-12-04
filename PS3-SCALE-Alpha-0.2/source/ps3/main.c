@@ -6597,6 +6597,10 @@ static void draw_details(void)
     int script_state = g_details_cache_valid ? g_details_script_state : 0;
     int profile_auto_apply = ps3scale_profile_is_auto_apply_eligible(profile);
     int profile_native_60 = ps3scale_profile_is_native_60(profile);
+    int ps2_iso = 0;
+    int ps2_offline_auto_available = 0;
+    int status_available = 0;
+    const char *status_text = "NO PROFILE";
     const char *start_label = "CROSS: START GAME";
 
     draw_page_header("Game Details", "Review compatibility and available enhancements");
@@ -6607,6 +6611,14 @@ static void draw_details(void)
         set_ui_font_size(14, 22);
         return;
     }
+
+    ps2_iso = game->kind == PS3SCALE_GAME_PS2_ISO;
+    ps2_offline_auto_available = ps2_iso &&
+        ps2_netemu_supports_l2h() &&
+        g_ps2_patch_probe_valid == 1 &&
+        g_ps2_patch_probe_path[0] &&
+        strcmp(g_ps2_patch_probe_path, game->path) == 0 &&
+        g_ps2_patch_serial[0];
 
     if (game_is_ps3(game) && profile) {
         if (profile_native_60) {
@@ -6620,9 +6632,11 @@ static void draw_details(void)
         } else {
             start_label = "CROSS: START UNMODIFIED";
         }
-    } else if (game->kind == PS3SCALE_GAME_PS2_ISO && ps2_config) {
+    } else if (ps2_iso) {
         start_label = ps2_config_exists ? "CROSS: START WITH EXISTING CONFIG" :
-                                          "CROSS: INSTALL CONFIG + START";
+            (ps2_offline_auto_available ?
+             "CROSS: OFFLINE AUTO-ENHANCE + START" :
+             "CROSS: START WITH DEFAULT CONFIG");
     } else if (game->kind == PS3SCALE_GAME_PS2_CLASSIC) {
         start_label = "START PS2 CLASSIC FROM XMB";
     }
@@ -6642,24 +6656,38 @@ static void draw_details(void)
 
     draw_soft_card(186.0f, 92.0f, 326.0f, 292.0f, 0);
     /* Status pill tells the user what is actually available. */
+    if (profile) {
+        status_available = profile_auto_apply || profile_native_60;
+        status_text = profile_native_60 ?
+            "NATIVE 60 FPS ADVISORY - NO PATCH" :
+            (profile_auto_apply ?
+             "COMMUNITY HW-TESTED - AUTO APPLY ON CROSS" :
+             "MANUAL PROFILE - REVIEW FIRST");
+    } else if (game_is_ps3(game)) {
+        status_text = "NO PROFILE - START UNMODIFIED";
+    } else if (ps2_iso) {
+        status_available = ps2_config_exists || ps2_offline_auto_available ||
+                           ps2_config != NULL;
+        status_text = ps2_config_exists ?
+            "EXISTING CONFIG RECOGNIZED - PRESERVED" :
+            (ps2_offline_auto_available ?
+             "OFFLINE L2H PROFILE ON CROSS" :
+             (ps2_config ? "EXACT CONFIG - MANUAL DOWNLOAD" :
+              (!ps2_config_preferred_type() ? "HARDWARE NOT IDENTIFIED" :
+               "DEFAULT NETEMU - NO SAFE OFFLINE PROFILE")));
+    } else {
+        status_available = ps2_config_exists || ps2_config != NULL;
+        status_text = ps2_config_exists ?
+            "ENC CONFIG RECOGNIZED - PRESERVED" :
+            (ps2_config ? "EXACT ENC - MANUAL DOWNLOAD" :
+                          "NO OFFLINE ENC PROFILE");
+    }
     draw_rounded_rect(203.0f, 270.0f, 290.0f, 21.0f, 7.0f,
-                      (profile_auto_apply || profile_native_60 || ps2_config) ?
-                      0xe5f5eaff : 0xfff3e5ff);
+                      status_available ? 0xe5f5eaff : 0xfff3e5ff);
     set_ui_font_size(7, 11);
     draw_text(212.0f, 275.0f,
-              (profile_auto_apply || profile_native_60 || ps2_config) ?
-              0x26794bff : 0xb27b35ff,
-              profile ? (profile_native_60 ?
-                          "NATIVE 60 FPS ADVISORY - NO PATCH" :
-                          (profile_auto_apply ?
-                           "COMMUNITY HW-TESTED - AUTO APPLY ON CROSS" :
-                           "MANUAL PROFILE - REVIEW FIRST")) :
-              ps2_config ? (ps2_config_exists ?
-                          "VALID CONFIG FOUND - PRESERVED" :
-                          "PS2 CONFIG - AUTO INSTALL ON CROSS") :
-              (game->kind == PS3SCALE_GAME_PS2_ISO &&
-               !ps2_config_preferred_type() ? "HARDWARE NOT IDENTIFIED" :
-                                              "NO MATCHED FILE - PLAY UNMODIFIED"));
+              status_available ? 0x26794bff : 0xb27b35ff,
+              status_text);
     set_ui_font_size(11, 17);
     snprintf(line, sizeof(line), "%.26s", game->title);
     draw_text(204.0f, 110.0f, 0x29243fff, line);
@@ -6707,24 +6735,55 @@ static void draw_details(void)
             draw_text(204.0f, 346.0f, 0x77718fff,
                       "GAME WILL START UNMODIFIED.");
         }
-    } else if (ps2_config) {
-        snprintf(line, sizeof(line), "Community config: %.10s", ps2_config->type);
-        draw_text(204.0f, 320.0f, 0x2c9f8eff, line);
-        draw_text(204.0f, 346.0f,
-                  ps2_config_exists ? 0xffcc66ff : 0x2c9f8eff,
-                  ps2_config_exists ? "Existing valid CONFIG preserved." :
-                                      "Cross installs it before launch.");
-    } else if (game->kind == PS3SCALE_GAME_PS2_ISO &&
-               !ps2_config_preferred_type()) {
-        draw_text(204.0f, 320.0f, 0xffcc66ff,
-                  "CONSOLE HARDWARE NOT IDENTIFIED.");
-        draw_text(204.0f, 346.0f, 0x77718fff,
-                  "PS2 ISO CONFIG MATCHING DISABLED.");
+    } else if (ps2_iso) {
+        if (ps2_config_exists) {
+            draw_text(204.0f, 320.0f, 0x2c9f8eff,
+                      "PS2 CONFIG FORMAT RECOGNIZED.");
+            draw_text(204.0f, 346.0f, 0x77718fff,
+                      "Existing sidecar is preserved.");
+        } else if (ps2_offline_auto_available) {
+            draw_text(204.0f, 320.0f, 0x2c9f8eff,
+                      "OFFLINE L2H PROFILE READY.");
+            draw_text(204.0f, 346.0f, 0x77718fff,
+                      "Generated locally when you press CROSS.");
+        } else if (!ps2_config_preferred_type()) {
+            draw_text(204.0f, 320.0f, 0xffcc66ff,
+                      "CONSOLE HARDWARE NOT IDENTIFIED.");
+            draw_text(204.0f, 346.0f, 0x77718fff,
+                      "No local PS2 profile will be generated.");
+        } else if (ps2_config) {
+            draw_text(204.0f, 320.0f, 0x2c9f8eff,
+                      "EXACT GAME CONFIG AVAILABLE.");
+            draw_text(204.0f, 346.0f, 0x77718fff,
+                      "Triangle downloads it manually.");
+        } else {
+            draw_text(204.0f, 320.0f, 0xffcc66ff,
+                      "NO SAFE OFFLINE PROFILE.");
+            draw_text(204.0f, 346.0f, 0x77718fff,
+                      "Game will use default netemu settings.");
+        }
+    } else if (game->kind == PS3SCALE_GAME_PS2_CLASSIC) {
+        if (ps2_config_exists) {
+            draw_text(204.0f, 320.0f, 0x2c9f8eff,
+                      "ENC CONFIG FORMAT RECOGNIZED.");
+            draw_text(204.0f, 346.0f, 0x77718fff,
+                      "Existing encrypted CONFIG is preserved.");
+        } else if (ps2_config) {
+            draw_text(204.0f, 320.0f, 0x2c9f8eff,
+                      "EXACT ENC PROFILE AVAILABLE.");
+            draw_text(204.0f, 346.0f, 0x77718fff,
+                      "Triangle downloads it manually.");
+        } else {
+            draw_text(204.0f, 320.0f, 0xffcc66ff,
+                      "NO OFFLINE ENC PROFILE.");
+            draw_text(204.0f, 346.0f, 0x77718fff,
+                      "Start the Classic from XMB.");
+        }
     } else {
         draw_text(204.0f, 320.0f, 0xffcc66ff,
-                  "No verified PS2 config matches this ID.");
+                  "NO VERIFIED ENHANCEMENT AVAILABLE.");
         draw_text(204.0f, 346.0f, 0x77718fff,
-                  "Original game image will not be modified.");
+                  "Original game files are not modified.");
     }
 
     draw_soft_card(526.0f, 92.0f, 308.0f, 292.0f, 0);
@@ -6806,23 +6865,29 @@ static void draw_details(void)
         else
             snprintf(line, sizeof(line), "Automatic apply is disabled for this profile.");
         draw_text(544.0f, 342.0f, 0x875be8ff, line);
-    } else if (!game_is_ps3(game) && ps2_config) {
+    } else if (ps2_iso) {
         draw_text(544.0f, 285.0f, 0x26794bff,
-                  "PS2 CONFIG / ENHANCEMENT AVAILABLE");
+                  "OFFLINE PS2 AUTO PROFILE");
         draw_text(544.0f, 304.0f, 0x514b69ff,
-                  "Game-specific timing and compatibility fixes.");
+                  ps2_config_exists ? "Existing CONFIG will be preserved." :
+                  (ps2_offline_auto_available ?
+                   "L2H performance hint is ready." :
+                   "No safe local profile is available."));
         draw_text(544.0f, 323.0f, 0x514b69ff,
-                  "No universal 60 FPS or HD texture unlock.");
+                  "CROSS never downloads a game CONFIG.");
         draw_text(544.0f, 342.0f, 0x875be8ff,
                   "XMB upscaler is a separate display setting.");
-    } else if (game->kind == PS3SCALE_GAME_PS2_ISO &&
-               !ps2_config_preferred_type()) {
-        draw_text(544.0f, 290.0f, 0xb27b35ff,
-                  "CONSOLE HARDWARE NOT IDENTIFIED");
-        draw_text(544.0f, 311.0f, 0x514b69ff,
-                  "PS2 ISO CONFIG MATCHING IS DISABLED.");
-        draw_text(544.0f, 332.0f, 0x77718fff,
-                  "HARDWARE DETECTION IS REQUIRED.");
+    } else if (game->kind == PS3SCALE_GAME_PS2_CLASSIC) {
+        draw_text(544.0f, 285.0f, 0x26794bff,
+                  "PS2 CLASSICS / ENC");
+        draw_text(544.0f, 304.0f, 0x514b69ff,
+                  ps2_config_exists ? "Existing ENC is preserved." :
+                  (ps2_config ? "Exact ENC; manual download only." :
+                                "No offline ENC profile."));
+        draw_text(544.0f, 323.0f, 0x514b69ff,
+                  "No plaintext profile is generated.");
+        draw_text(544.0f, 342.0f, 0x875be8ff,
+                  "Start the Classic from its XMB launcher.");
     } else {
         draw_text(544.0f, 290.0f, 0xb27b35ff,
                   "NO VERIFIED ENHANCEMENT AVAILABLE");
@@ -6843,10 +6908,14 @@ static void draw_details(void)
                                   "TRIANGLE: ARM PROFILE" :
                                   "TRIANGLE: REVIEW PROFILE")) :
                                 "NO EXACT FPS PROFILE") :
-                     (ps2_config ? (ps2_config_exists ?
-                                    "EXISTING CONFIG PRESERVED" :
-                                    "TRIANGLE: DOWNLOAD CONFIG") :
-                                   "NO CONFIG MATCH"), 1);
+                     (ps2_iso ?
+                      (ps2_config_exists ? "EXISTING CONFIG PRESERVED" :
+                       (ps2_offline_auto_available ? "OFFLINE AUTO ON CROSS" :
+                        (ps2_config ? "TRIANGLE: DOWNLOAD EXACT CONFIG" :
+                                      "NO SAFE OFFLINE PROFILE"))) :
+                      (ps2_config_exists ? "EXISTING ENC PRESERVED" :
+                       (ps2_config ? "TRIANGLE: DOWNLOAD EXACT ENC" :
+                                     "NO ENC MATCH"))), 1);
     draw_soft_button(282.0f, 400.0f, 250.0f, 44.0f,
                      game_is_ps3(game) ?
                      (profile_native_60 ? "NATIVE 60 FPS INFO" :
@@ -6860,7 +6929,11 @@ static void draw_details(void)
               "COMMUNITY PATCH: TRIANGLE CONFIRMS; CIRCLE CANCELS." :
               g_details_message);
     draw_text(24.0f, PS3SCALE_UI_FOOTER_SECONDARY_Y, 0x875be8ff,
-              "CROSS / START: OPTIMIZE + PLAY WHEN SAFE MATCHED | TRIANGLE: REVIEW / ARM | CIRCLE / SELECT / LEFT: BACK");
+              game_is_ps3(game) ?
+              "CROSS / START: OPTIMIZE + PLAY WHEN SAFE MATCHED | TRIANGLE: REVIEW / ARM | CIRCLE / SELECT / LEFT: BACK" :
+              (ps2_iso ?
+               "CROSS / START: OFFLINE AUTO-ENHANCE + PLAY | TRIANGLE: EXACT CONFIG / PREVIEW" :
+               "START PS2 CLASSIC FROM XMB | TRIANGLE: EXACT ENC DOWNLOAD / REVIEW"));
     set_ui_font_size(14, 22);
 }
 
