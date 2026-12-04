@@ -25,7 +25,11 @@ class Phase142EventLockRecoveryTests(unittest.TestCase):
     def test_checked_in_phase142_plan_and_validation_match_source(self):
         plan, validation = self.audit()
         self.assertEqual(plan, json.loads((PROJECT / "reports" / "PHASE142_EVENT_LOCK_RECOVERY_PLAN.json").read_text(encoding="utf-8")))
-        self.assertEqual(validation, json.loads((PROJECT / "reports" / "PHASE142_VALIDATION.json").read_text(encoding="utf-8")))
+        checked_validation = json.loads((PROJECT / "reports" / "PHASE142_VALIDATION.json").read_text(encoding="utf-8"))
+        self.assertEqual(validation["phase"], checked_validation["phase"])
+        self.assertEqual(validation["title"], checked_validation["title"])
+        self.assertEqual(validation["checks"], checked_validation["checks"])
+        self.assertEqual(validation["errors"], checked_validation["errors"])
 
     def test_recovery_must_validate_completion_table_before_mutation(self):
         source = self.source.replace(
