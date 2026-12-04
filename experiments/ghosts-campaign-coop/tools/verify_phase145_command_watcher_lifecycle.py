@@ -47,7 +47,7 @@ def audit_command_watcher_lifecycle(source: str, inventory: dict[str, Any], *, s
     if "ghc_campaign_native_pair_is_current()" not in wait or "ghc_campaign_event_lock_player_slot( player )" not in wait:
         errors.append("watcher must continue validating the native pair and explicit player slot")
     if "level.player" in wait or "level.playengineeffects" in wait:
-        errors.append("watcher must remain bound to the explicit player entity")
+        errors.append("watcher must not use a global player alias; keep the explicit player entity")
 
     if f'player notify( "{CANCEL_EVENT}" );' not in cancel:
         errors.append("cancellation helper must notify the same event used by the waiter's endon")
