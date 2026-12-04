@@ -3119,6 +3119,8 @@ static void start_selected_game(void)
     int native_60_advisory = 0;
     int rc;
     int cleanup_result;
+    int offline_config_result = 0;
+    const ps3scale_ps2_config_entry_t *offline_config_entry = NULL;
     int force_unmodified = g_force_unmodified_launch;
     int is_ps2_iso = game && game->kind == PS3SCALE_GAME_PS2_ISO;
 
@@ -3154,9 +3156,10 @@ static void start_selected_game(void)
     }
 
     /*
-     * PS2 ISO launch is offline-first: no network catalogue lookup or
-     * automatic CONFIG download. Preserve any valid existing sidecar; when
-     * none exists, build the generic L2H profile locally on supported netemu.
+     * PS2 ISO launch is offline-first. Prefer the exact serial-matched CONFIG
+     * bundled with the application; preserve user/community sidecars. If no
+     * bundled title profile exists, fall back to the conservative local L2H
+     * hint on supported netemu hardware. No network CONFIG download occurs.
      */
     if (is_ps2_iso) {
         refresh_ps2_patch_availability();
@@ -3174,7 +3177,23 @@ static void start_selected_game(void)
                 "PS2 CONFIG TARGET IS INVALID. LAUNCH CANCELLED; NO FILE WAS CHANGED.");
             return;
         }
-        if (ps2_config_target_exists(game, NULL)) {
+
+        offline_config_entry = ps2_config_for_game(game);
+        offline_config_result = ps2_config_install_bundled_profile(
+            game, offline_config_entry);
+        if (offline_config_result < 0) {
+            refresh_ps2_config_manager_cache();
+            set_details_message(
+                "OFFLINE CONFIG CHECK/INSTALL FAILED. GAME NOT STARTED; ORIGINAL PRESERVED.");
+            return;
+        }
+        if (offline_config_result == 1) {
+            set_details_message(
+                "EXACT OFFLINE GAME CONFIG VERIFIED. STARTING WITH GAME-SPECIFIC SETTINGS.");
+        } else if (offline_config_result == 2) {
+            set_details_message(
+                "EXISTING GAME CONFIG RECOGNIZED. PRESERVING IT.");
+        } else if (ps2_config_target_exists(game, NULL)) {
             set_details_message(
                 "EXISTING PS2 CONFIG RECOGNIZED. PRESERVING IT.");
         } else if (g_ps2_config_manager_target_state == 1) {
@@ -3195,10 +3214,10 @@ static void start_selected_game(void)
                 return;
             }
             set_details_message(
-                "OFFLINE AUTO ENHANCE READY. LOCAL L2H CONFIG VERIFIED.");
+                "GENERIC L2H PROFILE INSTALLED. GAME-SPECIFIC CONFIG NOT AVAILABLE.");
         } else {
             set_details_message(
-                "NO SAFE OFFLINE PROFILE FOR THIS HARDWARE. USING DEFAULT CONFIG.");
+                "NO OFFLINE GAME CONFIG OR SAFE L2H PROFILE. USING DEFAULT NETEMU.");
         }
     }
 
