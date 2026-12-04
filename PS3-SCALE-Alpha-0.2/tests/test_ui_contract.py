@@ -1108,7 +1108,12 @@ details_ui = section("static void draw_details(void)",
 details_cache = section("static void refresh_details_cache(void)",
                         "static int file_contains_text_readonly")
 assert "ps2_config_target_exists(game, ps2_config)" in details_cache
+assert "refresh_ps2_patch_availability();" in details_cache
 assert "ps3scale_ps2_config_validate_external" in src
+assert "g_ps2_config_serial_valid" in src
+assert "g_ps2_config_serial_path" in src
+assert "ps3scale_ps2_iso_read_serial(game->path" in src
+assert "filename-derived disc ID" in src
 assert "profile_script_state_for_game(game, profile)" in details_cache
 assert "selected_ps2_game_matches_target" in src
 assert "g_details_cache_valid = 1;" in details_cache
@@ -1139,7 +1144,7 @@ ps2_enhancer_ui = section("static void draw_ps2_config_manager(void)",
 for token in ("PS2 ENHANCER", "NETEMU HARDWARE REQUIRED", "L2H PERFORMANCE (0x46)",
               "SHARPER PIXELS (0x44)", "FRAME PACING (0x48)",
               "PRESSURE SENSITIVITY (0x50)",
-              "AUTO ENHANCE THIS GAME", "EXISTING CONFIG PRESERVED",
+              "AUTO ENHANCE THIS GAME", "CONFIG FILE PRESENT - REVIEW",
               "APPLY EXPERIMENTAL 60 FPS PATCH",
               "APPLY 16:9 WIDESCREEN PATCH",
               "APPLY 480P GAME PATCH",
