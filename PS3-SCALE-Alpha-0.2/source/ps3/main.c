@@ -233,6 +233,7 @@ static char g_details_message[128] = "NO VERIFIED GRAPHICS PROFILE FOR THIS VERS
 static int g_details_cache_valid = 0;
 static int g_details_ps2_config_exists = 0;
 static int g_ps2_config_manager_selection=0,g_ps2_config_manager_target_state=0,g_ps2_config_manager_backup_state=0,g_ps2_config_manager_rollback_state=0;
+static int g_ps2_local_profile_verified = 0;
 static int g_ps2_enhancer_guide_open=0;
 static int g_ps2_patch_probe_valid=0;
 static int g_ps2_patch_fps_available=0;
@@ -3874,6 +3875,10 @@ static void apply_ps2_local_profile(void)
     const ps3scale_game_t *game = selected_game();
     int result;
     int had_existing_config;
+    uint8_t verify_data[64];
+    size_t verify_size = 0;
+
+    g_ps2_local_profile_verified = 0;
 
     if (g_network_task_running || g_ps2_config_download_running ||
         g_ps2_config_download_done || g_ps2_config_download_thread_started) {
@@ -3997,11 +4002,31 @@ static void apply_ps2_local_profile(void)
         g_ps2_config_manager_rollback,
         g_ps2_config_manager_max_bytes);
     if (result == 0) {
+        if (ps3scale_ps2_config_store_read(
+                g_ps2_config_manager_target, verify_data,
+                sizeof(verify_data), g_ps2_config_manager_max_bytes,
+                &verify_size) != 0 ||
+            verify_size != config_size ||
+            memcmp(verify_data, config_data, config_size) != 0 ||
+            ps3scale_ps2_config_validate_generated(
+                verify_data, verify_size) != 0) {
+            if (unlink(g_ps2_config_manager_target) == 0) {
+                snprintf(g_ps2_config_manager_message,
+                         sizeof(g_ps2_config_manager_message),
+                         "CONFIG READBACK FAILED. UNVERIFIED PROFILE REMOVED.");
+            } else {
+                snprintf(g_ps2_config_manager_message,
+                         sizeof(g_ps2_config_manager_message),
+                         "CONFIG READBACK FAILED. CHECK THE CONFIG FILE BEFORE STARTING.");
+            }
+            refresh_ps2_config_manager_cache();
+            g_details_cache_valid = 0;
+            return;
+        }
+        g_ps2_local_profile_verified = 1;
         snprintf(g_ps2_config_manager_message,
                  sizeof(g_ps2_config_manager_message),
-                 had_existing_config ?
-                 "PS2 ENHANCEMENT CONFIG INSTALLED. ORIGINAL CONFIG BACKED UP." :
-                 "PS2 ENHANCEMENT CONFIG INSTALLED. NO PREVIOUS CONFIG EXISTED.");
+                 "PS2 ENHANCEMENT CONFIG INSTALLED AND VERIFIED BYTE-FOR-BYTE.");
     } else {
         (void)unlink(g_ps2_config_manager_download_temp);
         if (result == -2)
@@ -4477,13 +4502,14 @@ static void auto_enhance_selected_ps2_game(void)
         }
         g_ps2_enhancement_flags = plan.config_flags;
         apply_ps2_local_profile();
-        if (g_ps2_config_manager_target_state == 1 &&
+        if (g_ps2_local_profile_verified &&
+            g_ps2_config_manager_target_state == 1 &&
             ps3scale_ps2_config_store_is_generated(
                 g_ps2_config_manager_target,
                 g_ps2_config_manager_max_bytes) == 1) {
             snprintf(g_ps2_config_manager_message,
                      sizeof(g_ps2_config_manager_message),
-                     "AUTO ENHANCE COMPLETE: LOCAL OFFLINE L2H PROFILE INSTALLED.");
+                     "AUTO ENHANCE COMPLETE: LOCAL OFFLINE L2H PROFILE INSTALLED AND VERIFIED.");
         }
         return;
     case PS3SCALE_PS2_AUTO_NO_SAFE_PROFILE:
