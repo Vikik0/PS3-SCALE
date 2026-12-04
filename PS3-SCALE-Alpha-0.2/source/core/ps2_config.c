@@ -479,6 +479,8 @@ int ps3scale_ps2_config_validate_generated(const uint8_t *data, size_t size)
 int ps3scale_ps2_config_validate_external(const uint8_t *data, size_t size,
                                           const char *type)
 {
+    size_t i;
+
     if (!data || !type)
         return -1;
     if (strcmp(type, "ENC") == 0) {
@@ -490,8 +492,34 @@ int ps3scale_ps2_config_validate_external(const uint8_t *data, size_t size,
     if (strcmp(type, "CUSTOM") != 0 && strcmp(type, "NET") != 0 &&
         strcmp(type, "GX") != 0 && strcmp(type, "SOFT") != 0)
         return -3;
+    if (size == 0u || size > PS3SCALE_PS2_CONFIG_MAX_BYTES)
+        return -4;
+
+    /*
+     * Some official CUSTOM profiles consist solely of netemu command 0x0A
+     * (EE_INSN_REPLACE32), without the optional 0x3D revision header.
+     * Accept only mode-0, aligned EE replacements with an exact bounded
+     * record count. Modes 1 and 2 are deliberately rejected.
+     */
+    if (size >= 8u && read_u32_le(data) == 0x0Au) {
+        uint32_t count = read_u32_le(data + 4u);
+
+        if (count == 0u || count > PS3SCALE_PS2_CONFIG_MAX_CODE_PATCHES ||
+            size != 8u + (size_t)count * 12u)
+            return -5;
+
+        for (i = 0; i < count; ++i) {
+            uint32_t mode_address = read_u32_le(data + 8u + i * 12u);
+            uint32_t mode = mode_address >> 28;
+            uint32_t address = mode_address & 0x0FFFFFFFu;
+
+            if (mode != 0u || address == 0u || (address & 3u) != 0u)
+                return -6;
+        }
+        return 0;
+    }
+
     if (size < sizeof(ps2_config_header) ||
-        size > PS3SCALE_PS2_CONFIG_MAX_BYTES ||
         memcmp(data, ps2_config_header, 4) != 0)
         return -4;
     return 0;
