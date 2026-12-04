@@ -301,6 +301,7 @@ def build_capture_kit(
             "verify_phase135_native_pair_binding_contract.py",
             "verify_phase136_rebind_progress_persistence.py",
             "analyze_pad_probe_log.py",
+            "analyze_pad_input_probe_log.py",
             "compare_ppu_function_inventories.py",
             "compare_splitscreen_builtin_xrefs.py",
             "ps3_elf_inspect.py",
@@ -454,7 +455,7 @@ The Phase 118 call-site inventory is validated with:
 - Phase 134 GSC resource allowlist and lock-state table verification against the shared-resource map.
 - Phase 135 native Campaign pair-binding, identity validation and session invalidation audit.
 - Phase 136 rebind persistence audit: transient locks clear while mission completion survives reconnect.
-- Phase 137 physical PS3 capture guide, single-log Pad Probe analyzer, and explicit evidence gates.
+- Phase 137 physical PS3 capture guide, single-log Pad Probe and DualShock Input Probe analyzers, and explicit evidence gates.
 - Selected Phase 84–90 and Phase 112–137 reports, event-lock map, activator-lineage audit, mission refactor graph, complete Campaign/Multiplayer analyzer dependency set, native player-pair capture template/validator, Phase 123 DualShock-to-behavior evidence binder, Phase 124 camera/HUD behavior gate, Phase 128 session-bound evidence bundler, cross-platform Python import shim, Arabic runtime capture quick start, validated trigger call-site inventory and MANIFEST.json with per-file SHA-256 checksums.
 
 ## Recommended offline capture order
@@ -468,8 +469,13 @@ This is a diagnostic/capture kit, **not a playable co-op mod**.
 
    Continue only when the status is `BOTH_CONTROLLERS_SIMULTANEOUSLY_VISIBLE` and the command exits with code 0.
 3. Unload Pad Probe v4 completely, then run **DualShock Input Probe v1 alone** in Campaign Offline. It calls `cellPadGetData` from a separate worker thread, so real-console stability still needs to be verified.
-4. Do not run both probes at the same time. Repeat each probe separately in Multiplayer Offline only after the Campaign results have been reviewed.
-5. Use the two-mode comparators after both Campaign and Multiplayer logs are available. A passing controller-port result proves only that the pad subsystem reports two ports; it does not prove a second native Local Client or a playable Campaign player.
+4. Copy `ghosts_campaign_pad_input_probe.log` to the PC and validate it:
+
+       python Tools/analyze_pad_input_probe_log.py ghosts_campaign_pad_input_probe.log --mode CAMPAIGN --json --output campaign_pad_input_validation.json
+
+   Continue only when the status is `INDEPENDENT_PORT_INPUT_OBSERVED` and the command exits with code 0.
+5. Do not run both probes at the same time. Repeat each probe separately in Multiplayer Offline only after the Campaign Pad and Input Probe results have been reviewed.
+6. Use the two-mode comparators after both Campaign and Multiplayer logs are available. A passing controller-port result proves only that the pad subsystem reports two ports and distinct button data; it does not prove a second native Local Client or a playable Campaign player.
 
 ## Experimental GSC warning
 

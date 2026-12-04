@@ -74,6 +74,7 @@ RUNTIME_ANALYZER_REQUIRED_FILES = (
     "tools/__init__.py",
     "Tools/compare_pad_probe_logs.py",
     "Tools/analyze_pad_probe_log.py",
+    "Tools/analyze_pad_input_probe_log.py",
     "Tools/compare_pad_input_probe_logs.py",
     "Tools/compare_ppu_function_inventories.py",
     "Tools/compare_splitscreen_builtin_xrefs.py",
@@ -541,14 +542,25 @@ def _validate_phase137_capture_gate(root: Path) -> list[str]:
     input_index = readme.find("DualShock Input Probe v1")
     if pad_index < 0 or input_index < 0 or pad_index >= input_index:
         errors.append("Package README must instruct Pad Probe v4 before DualShock Input Probe v1")
+    input_analyzer_index = readme.find("analyze_pad_input_probe_log.py")
+    if input_analyzer_index < 0 or input_analyzer_index <= input_index:
+        errors.append("Package README must validate Campaign Input Probe after Pad Probe")
     if "Do not run both probes at the same time" not in readme:
         errors.append("Package README must explicitly prohibit concurrent Pad Probe execution")
     if "not a playable co-op mod" not in readme.lower():
         errors.append("Package README must state that the kit is not a playable co-op mod")
-    if "analyze_pad_probe_log.py" not in doc or "--mode CAMPAIGN" not in doc:
-        errors.append("Phase 137 guide must include the single-log Campaign Pad Probe analyzer command")
-    if "BOTH_CONTROLLERS_SIMULTANEOUSLY_VISIBLE" not in doc or "NOT_PROVEN" not in doc:
-        errors.append("Phase 137 guide must state the analyzer PASS condition and Player 2 evidence limit")
+    if (
+        "analyze_pad_probe_log.py" not in doc
+        or "analyze_pad_input_probe_log.py" not in doc
+        or "--mode CAMPAIGN" not in doc
+    ):
+        errors.append("Phase 137 guide must include both single-log Campaign probe analyzer commands")
+    if (
+        "BOTH_CONTROLLERS_SIMULTANEOUSLY_VISIBLE" not in doc
+        or "INDEPENDENT_PORT_INPUT_OBSERVED" not in doc
+        or "NOT_PROVEN" not in doc
+    ):
+        errors.append("Phase 137 guide must state both analyzer PASS conditions and Player 2 evidence limit")
     if "cellPadGetInfo2" not in pad_doc or "لا تقرأ أزرار التحكم" not in pad_doc:
         errors.append("Pad Probe documentation must distinguish port enumeration from button input")
     if "لا تشغّل v4 وInput Probe معاً" not in input_doc:
