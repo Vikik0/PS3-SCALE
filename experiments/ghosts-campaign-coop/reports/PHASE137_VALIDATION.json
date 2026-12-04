@@ -36,7 +36,8 @@
     "campaign_seg0_seg1_received": false,
     "multiplayer_seg0_seg1_received": false,
     "real_ghidra_ppu_inventory_received": false,
-    "native_campaign_local_client_one_proven": false
+    "native_campaign_local_client_one_proven": false,
+    "single_mode_pad_input_probe_analyzer_available": true
   },
   "next_operator_action": "Run Campaign Pad Probe v4 alone in Campaign Offline and provide ghosts_campaign_pad_probe.log.",
   "errors": []

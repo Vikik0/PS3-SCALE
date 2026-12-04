@@ -498,6 +498,8 @@ def _validate_phase137_capture_gate(root: Path) -> list[str]:
         errors.append("Phase 137 validation errors must remain an explicit empty list")
     if "Campaign Pad Probe v4" not in report.get("next_operator_action", ""):
         errors.append("Phase 137 next action must request the Campaign Pad Probe v4 log")
+    if checks.get("single_mode_pad_input_probe_analyzer_available") is not True:
+        errors.append("Phase 137 must include the single-mode DualShock Input Probe analyzer")
 
     if plan.get("phase") != 137 or plan.get("status") != "READY_FOR_OPERATOR_CAPTURE_NOT_RUNTIME_PROVEN":
         errors.append("Phase 137 plan must remain ready for capture but not runtime-proven")
@@ -517,6 +519,8 @@ def _validate_phase137_capture_gate(root: Path) -> list[str]:
             step = sequence[index]
             if step.get("step") != index + 1 or step.get("name") != name or step.get("status") != status:
                 errors.append(f"Phase 137 plan step {index + 1} is out of order or prematurely unblocked")
+    if "analyze_pad_input_probe_log.py" not in sequence[1].get("analysis_command", ""):
+        errors.append("Phase 137 Campaign Input Probe gate must include its single-log analyzer command")
     safety = plan.get("safety", {})
     for key in (
         "offline_only",
