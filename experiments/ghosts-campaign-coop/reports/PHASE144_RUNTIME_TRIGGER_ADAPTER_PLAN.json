@@ -5,7 +5,7 @@
   "status": "RUNTIME_TRIGGER_ADAPTERS_VALIDATED_NOT_WIRED",
   "source": {
     "path": "client/ps3/gsc/ghc_campaign_local_session.gsc",
-    "sha256": "7a0cab869476f0e2bb2aad2333996d26f077ca703cacd5a68f7395492fba976c"
+    "sha256": "139f84dc1a41930023a2569783bcfc8ce9f85b15be9334c08c551c8f7d746bf5"
   },
   "adapter_contract": {
     "entity_trigger_captures_real_activator": true,

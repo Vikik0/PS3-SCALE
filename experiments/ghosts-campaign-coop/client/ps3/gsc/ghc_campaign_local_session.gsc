@@ -1471,8 +1471,8 @@ ghc_campaign_wait_for_owned_trigger( trigger_ent, event_id )
 
 
 /*
- * Wait for a player-scoped command notification such as "cut". The mission
- * must register notifyonplayercommand on this player before calling.
+ * Wait for a player-scoped command notification such as "cut". The adapter
+ * registers notifyonplayercommand on the explicit player before waiting.
  * The native pair and player slot are checked both before and after waittill.
  */
 ghc_campaign_wait_for_owned_player_command( player, notify_name, command_string, event_id )
