@@ -240,6 +240,10 @@ static int g_ps2_patch_widescreen_available=0;
 static int g_ps2_patch_480p_available=0;
 static char g_ps2_patch_serial[16] = "";
 static char g_ps2_patch_probe_path[PS3SCALE_PATH_MAX] = "";
+/* Exact ISO serial cache: SYSTEM.CNF for all hardware, boot probe on netemu. */
+static int g_ps2_config_serial_valid = 0;
+static char g_ps2_config_serial[16] = "";
+static char g_ps2_config_serial_path[PS3SCALE_PATH_MAX] = "";
 static uint32_t g_ps2_patch_elf_hash = 0;
 static uint32_t g_ps2_patch_preview_original[3][PS3SCALE_PS2_CONFIG_MAX_CODE_PATCHES];
 static size_t g_ps2_patch_preview_count[3] = {0, 0, 0};
@@ -1580,8 +1584,20 @@ static void refresh_ps2_patch_availability(void)
     g_ps2_patch_preview_count[1] = 0;
     g_ps2_patch_preview_count[2] = 0;
     g_ps2_patch_confirm_pending = 0;
+    g_ps2_config_serial_valid = 0;
+    g_ps2_config_serial[0] = '\0';
+    g_ps2_config_serial_path[0] = '\0';
     if (!game || game->kind != PS3SCALE_GAME_PS2_ISO)
         return;
+
+    /* Do not use a filename-derived serial to select a CONFIG. Read the
+       actual SYSTEM.CNF identity even on FAT consoles using GX/SOFT. */
+    if (ps3scale_ps2_iso_read_serial(game->path, g_ps2_config_serial,
+            sizeof(g_ps2_config_serial)) == 0) {
+        g_ps2_config_serial_valid = 1;
+        snprintf(g_ps2_config_serial_path,
+                 sizeof(g_ps2_config_serial_path), "%s", game->path);
+    }
 
     if (!ps2_netemu_iso_supported()) {
         g_ps2_patch_probe_valid = -2;
@@ -1595,6 +1611,11 @@ static void refresh_ps2_patch_availability(void)
         snprintf(g_ps2_patch_serial, sizeof(g_ps2_patch_serial), "%s", serial);
         snprintf(g_ps2_patch_probe_path, sizeof(g_ps2_patch_probe_path),
                  "%s", game->path);
+        /* Prefer the serial returned with the validated boot ELF on netemu. */
+        snprintf(g_ps2_config_serial, sizeof(g_ps2_config_serial), "%s", serial);
+        snprintf(g_ps2_config_serial_path,
+                 sizeof(g_ps2_config_serial_path), "%s", game->path);
+        g_ps2_config_serial_valid = 1;
         g_ps2_patch_elf_hash = elf_hash;
         g_ps2_patch_fps_available = cache_ps2_patch_preview(
             PS3SCALE_PS2_PATCH_FPS, serial, elf_hash, elf_data, elf_size);
@@ -3145,8 +3166,11 @@ static void start_selected_game(void)
      * No ISO/EBOOT bytes are changed. If no exact entry exists, launch with
      * the emulator's default CONFIG instead.
      */
-    if (is_ps2_iso)
+    if (is_ps2_iso) {
+        /* Re-probe on launch so a stale or filename-derived ID cannot select a CONFIG. */
+        refresh_ps2_patch_availability();
         ps2_config = ps2_config_for_game(game);
+    }
 
     if (is_ps2_iso && !force_unmodified && !skip_ps2_auto_config) {
         if (ps2_config && !ps2_config_target_exists(game, ps2_config)) {
@@ -3425,14 +3449,13 @@ static const ps3scale_ps2_config_entry_t *ps2_config_for_game(
 
     if (game->kind == PS3SCALE_GAME_PS2_ISO) {
         const char *preferred_type = ps2_config_preferred_type();
-        id = (g_ps2_patch_probe_valid == 1 &&
-              g_ps2_patch_probe_path[0] &&
-              strcmp(g_ps2_patch_probe_path, game->path) == 0) ?
-             g_ps2_patch_serial : game->disc_id;
-        if (!id[0] || !preferred_type)
+        if (!g_ps2_config_serial_valid ||
+            !g_ps2_config_serial[0] ||
+            strcmp(g_ps2_config_serial_path, game->path) != 0 ||
+            !preferred_type)
             return NULL;
         return ps3scale_ps2_config_db_find(
-            &g_ps2_config_db, id, preferred_type);
+            &g_ps2_config_db, g_ps2_config_serial, preferred_type);
     }
 
     if (game->kind == PS3SCALE_GAME_PS2_CLASSIC) {
@@ -4084,9 +4107,11 @@ static void ps2_config_download_worker(void *arg)
 }
 
 static void start_ps2_config_download(void){
- const ps3scale_game_t *game=selected_game();const ps3scale_ps2_config_entry_t *entry=ps2_config_for_game(game);
+ const ps3scale_game_t *game=selected_game();const ps3scale_ps2_config_entry_t *entry;
  char url[512],target[PS3SCALE_PATH_MAX],backup[PS3SCALE_PATH_MAX],backup_temp[PS3SCALE_PATH_MAX],rollback[PS3SCALE_PATH_MAX],restore_temp[PS3SCALE_PATH_MAX],temporary[PS3SCALE_PATH_MAX];
  size_t max_bytes=PS3SCALE_PS2_CONFIG_MAX_BYTES;int state;
+ if(game && game->kind==PS3SCALE_GAME_PS2_ISO)refresh_ps2_patch_availability();
+ entry=ps2_config_for_game(game);
  if(g_network_task_running||g_ps2_config_download_running||g_ps2_config_download_done||g_ps2_config_download_thread_started){set_details_message("WAIT FOR THE CURRENT PS2 CONFIG TASK TO FINISH.");goto copy_message;}
  if(!game||!entry){set_details_message("NO VERIFIED PS2 CONFIG MATCHES THIS GAME ID.");goto copy_message;}
  if((strcmp(entry->type,"NET")==0 || strcmp(entry->type,"CUSTOM")==0 ||
@@ -4172,12 +4197,12 @@ static void auto_enhance_selected_ps2_game(void)
     input.target_valid =
         g_ps2_config_manager_target_state >= 0 &&
         !g_ps2_cache_mismatch;
-    input.existing_config =
-        g_ps2_config_manager_target_state == 1;
-    input.l2h_supported = is_iso && ps2_netemu_supports_l2h();
-
     if (input.identity_valid)
         entry = ps2_config_for_game(game);
+
+    /* A file's presence alone is not proof of a usable matching CONFIG. */
+    input.existing_config = ps2_config_target_exists(game, entry);
+    input.l2h_supported = is_iso && ps2_netemu_supports_l2h();
 
     input.game_config_available = entry &&
         ((is_iso && (strcmp(entry->type, "NET") == 0 ||
@@ -5185,7 +5210,12 @@ static void refresh_details_cache(void)
 {
     const ps3scale_game_t *game = selected_game();
     const ps3scale_profile_t *profile = profile_for_game(game);
-    const ps3scale_ps2_config_entry_t *ps2_config = ps2_config_for_game(game);
+    const ps3scale_ps2_config_entry_t *ps2_config;
+
+    /* Probe once on details entry; never trust a filename-only disc ID. */
+    if (game && game->kind == PS3SCALE_GAME_PS2_ISO)
+        refresh_ps2_patch_availability();
+    ps2_config = ps2_config_for_game(game);
 
     /* Filesystem checks belong to screen entry / action completion, never
        to the render loop. Reopening these files every frame can stall pad input. */
@@ -7139,7 +7169,7 @@ static void draw_ps2_config_manager(void)
                      ((can_generate && !netemu_supported) ?
                       "NETEMU HARDWARE REQUIRED" :
                       (g_ps2_config_manager_target_state == 1 ?
-                       "EXISTING CONFIG PRESERVED" : "AUTO ENHANCE THIS GAME")) :
+                       "CONFIG FILE PRESENT - REVIEW" : "AUTO ENHANCE THIS GAME")) :
                      "PS2 GAME REQUIRED",
                      g_ps2_config_manager_selection == 4);
     draw_soft_button(430.0f, 246.0f, 350.0f, 22.0f,
