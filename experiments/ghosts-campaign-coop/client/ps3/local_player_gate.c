@@ -154,6 +154,38 @@ GhcLocalPlayerGateStatus ghc_local_player_gate_validate(
     return GHC_LOCAL_GATE_READY;
 }
 
+static void copy_native_player_identity(
+    GhcLocalPlayerObservation *destination,
+    const GhcLocalPlayerObservation *source
+) {
+    destination->split_screen_active = source->split_screen_active;
+    destination->is_split_screen_player = source->is_split_screen_player;
+    destination->is_primary = source->is_primary;
+    destination->controller_port = source->controller_port;
+    destination->input_connected = source->input_connected;
+    destination->input_frame_valid = source->input_frame_valid;
+    destination->observation_frame_valid = source->observation_frame_valid;
+    destination->client_id_valid = source->client_id_valid;
+    destination->entity_id_valid = source->entity_id_valid;
+    destination->local_client_num_valid = source->local_client_num_valid;
+    destination->role = source->role;
+    destination->reserved[0] = 0u;
+    destination->client_id = source->client_id;
+    destination->entity_id = source->entity_id;
+    destination->local_client_num = source->local_client_num;
+    destination->reserved2[0] = 0u;
+    destination->reserved2[1] = 0u;
+    destination->reserved2[2] = 0u;
+    destination->observation_frame = source->observation_frame;
+    destination->input_frame_number = source->input_frame_number;
+    destination->gclient_address = source->gclient_address;
+    destination->gentity_address = source->gentity_address;
+    destination->player_state_address = source->player_state_address;
+    destination->input_command_address = source->input_command_address;
+    destination->view_context_address = source->view_context_address;
+    destination->hud_context_address = source->hud_context_address;
+}
+
 static int same_native_player_identity(
     const GhcLocalPlayerObservation *left,
     const GhcLocalPlayerObservation *right
@@ -209,9 +241,13 @@ void ghc_local_player_gate_tracker_reset(GhcLocalPlayerGateTracker *tracker)
         tracker->identity[i].entity_id_valid = 0u;
         tracker->identity[i].local_client_num_valid = 0u;
         tracker->identity[i].role = 0u;
+        tracker->identity[i].reserved[0] = 0u;
         tracker->identity[i].client_id = 0u;
         tracker->identity[i].entity_id = 0u;
         tracker->identity[i].local_client_num = 0u;
+        tracker->identity[i].reserved2[0] = 0u;
+        tracker->identity[i].reserved2[1] = 0u;
+        tracker->identity[i].reserved2[2] = 0u;
         tracker->identity[i].observation_frame = 0u;
         tracker->identity[i].input_frame_number = 0u;
         tracker->identity[i].gclient_address = 0u;
@@ -258,7 +294,7 @@ GhcLocalPlayerGateStatus ghc_local_player_gate_tracker_update(
     frame = players[0].observation_frame;
     if (!tracker->initialized) {
         for (slot = 0u; slot < GHC_LOCAL_PLAYER_SLOT_COUNT; ++slot)
-            tracker->identity[slot] = players[slot];
+            copy_native_player_identity(&tracker->identity[slot], &players[slot]);
         tracker->last_observation_frame = frame;
         tracker->initialized = 1u;
         tracker->ready = 1u;
