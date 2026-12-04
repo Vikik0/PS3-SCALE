@@ -45,6 +45,7 @@ int main(void)
     char staged[192];
     char oversized[192], oversized_backup[192], oversized_temp[192];
     char symlink_path[192], symlink_backup[192], symlink_temp[192];
+    char real_dir[192], alias_dir[192], nested_target[192], alias_target[192];
     char large[TEST_LIMIT + 2u];
     int written;
 
@@ -75,6 +76,10 @@ int main(void)
     MAKE_PATH(symlink_path, "linked.CONFIG");
     MAKE_PATH(symlink_backup, "linked.CONFIG.bak");
     MAKE_PATH(symlink_temp, "linked.CONFIG.tmp");
+    MAKE_PATH(real_dir, "real-config-dir");
+    MAKE_PATH(alias_dir, "linked-config-dir");
+    MAKE_PATH(nested_target, "real-config-dir/nested.CONFIG");
+    MAKE_PATH(alias_target, "linked-config-dir/nested.CONFIG");
 
     {
         static const unsigned char external_config[] = {
@@ -197,6 +202,22 @@ int main(void)
     assert(ps3scale_ps2_config_store_probe(
         target, TEST_LIMIT, NULL) == 1);
     assert(unlink(symlink_path) == 0);
+
+    /* Reject a symlink in a parent directory, not just the final filename. */
+    assert(mkdir(real_dir, 0700) == 0);
+    write_file(nested_target, "nested-original");
+    assert(symlink(real_dir, alias_dir) == 0);
+    assert(ps3scale_ps2_config_store_probe(
+        nested_target, TEST_LIMIT, NULL) == 1);
+    assert(ps3scale_ps2_config_store_probe(
+        alias_target, TEST_LIMIT, NULL) == -1);
+    assert(ps3scale_ps2_config_store_stage(
+        alias_target, "must-not-follow-parent-link",
+        strlen("must-not-follow-parent-link"), TEST_LIMIT) == -2);
+    expect_file(nested_target, "nested-original");
+    assert(unlink(alias_dir) == 0);
+    assert(unlink(nested_target) == 0);
+    assert(rmdir(real_dir) == 0);
 
     assert(symlink(target2, symlink_temp) == 0);
     assert(ps3scale_ps2_config_store_backup(
