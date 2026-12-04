@@ -1,5 +1,17 @@
 # PS3 SCALE roadmap
 
+## Alpha 0.42 — offline PS2 automatic enhancement
+
+- [x] Make PS2 Auto Enhance and ordinary PS2 ISO launch independent of the online CONFIG index.
+- [x] Build the conservative L2H (`0x46`) sidecar locally on supported PS3 Slim / Super Slim netemu firmware (4.40+).
+- [x] Never download NET, CUSTOM or ENC files as part of Auto Enhance or ordinary game launch.
+- [x] Preserve valid existing CONFIG files even when a title is not present in the online index; block invalid, oversized or mismatched targets.
+- [x] Re-read the ISO's SYSTEM.CNF serial and verify the boot ELF identity before the automatic local profile is eligible.
+- [x] Keep exact title-specific CONFIG downloads available only as a separate explicit menu action with pinned size / SHA-1 validation.
+- [x] Keep PS2 Classics on encrypted ENC files; do not synthesize plaintext CONFIG data for Classics.
+- [ ] Complete Host tests and full PS3 ELF/SELF/PKG build for Alpha 0.42.
+- [ ] Physically validate the local L2H profile, rollback and game stability on the target PS3 Slim.
+
 ## Alpha 0.39 — one-button optimizer pipeline
 
 - [x] Restrict automatic PS3 memory writes to exact-version, single-write `A_HARDWARE_TESTED` profiles.
