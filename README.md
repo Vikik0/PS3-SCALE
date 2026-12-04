@@ -4,13 +4,13 @@ PS3 SCALE is a PS3 homebrew application for managing PS3/PS2 game libraries and 
 
 ## Current development snapshot
 
-- Application: **Alpha 0.39**
-- Package metadata: `APP_VER=00.39`, `VERSION=00.39`
+- Application: **Alpha 0.42**
+- Package metadata: `APP_VER=00.42`, `VERSION=00.42`
 - Package ID: `PS3SCALE1`
 - Development branch: `feature/ps2-enhancement-engine`
 - Review: [Draft PR #20](https://github.com/Vikik0/PS3-SCALE/pull/20), targeting `design/splash-transitions-ui-v6`
 
-Alpha 0.39 changes the launch path into a one-button optimizer. PS3 profiles now require exact Title ID + APP_VER and an `A_HARDWARE_TESTED` single-write trust tier; PS3MAPI is started automatically when possible, then the one-launch webMAN script waits 120 seconds in two-second chunks and aborts if the console returns to XMB or the active Title ID changes. The expected original bytes are still checked by webMAN's guarded `/patch.ps3` request, and a local log records that the request was sent (not that the write was verified). 34 profiles are eligible for this guarded path; 33 reported/conflicting/reference-only/multi-write profiles remain manual-only. Six additional Title ID-level native-60 advisories are shown as “no patch required” and never trigger a memory write. For PS2 ISOs, CROSS now downloads the exact hardware-matched CONFIG, validates it, preserves a backup and installs it atomically before launching. Original ISO/EBOOT files remain read-only. See [optimizer research and safety model](PS3-SCALE-Alpha-0.2/docs/PS3_OPTIMIZER_RESEARCH.md). Physical-console validation is still required.
+Alpha 0.39 changes the launch path into a one-button optimizer. PS3 profiles now require exact Title ID + APP_VER and an `A_HARDWARE_TESTED` single-write trust tier; PS3MAPI is started automatically when possible, then the one-launch webMAN script waits 120 seconds in two-second chunks and aborts if the console returns to XMB or the active Title ID changes. The expected original bytes are still checked by webMAN's guarded `/patch.ps3` request, and a local log records that the request was sent (not that the write was verified). 34 profiles are eligible for this guarded path; 33 reported/conflicting/reference-only/multi-write profiles remain manual-only. Six additional Title ID-level native-60 advisories are shown as “no patch required” and never trigger a memory write. For PS2 ISOs, CROSS now uses an offline local L2H profile when no valid sidecar exists and the console supports netemu; it does not download a CONFIG during launch. Exact game-specific downloads remain a separate explicit action. Original ISO/EBOOT files remain read-only. See [optimizer research and safety model](PS3-SCALE-Alpha-0.2/docs/PS3_OPTIMIZER_RESEARCH.md). Physical-console validation is still required.
 
 ## Current features
 
@@ -41,7 +41,7 @@ Alpha 0.39 changes the launch path into a one-button optimizer. PS3 profiles now
 ### PS2 CONFIG Manager and Enhancer
 - Builds restricted netemu CONFIG profiles for supported PS2 ISO sidecars; PS2 Classics remain on the exact encrypted ENC catalogue route.
 - Supports verified backup, restore, guarded replacement and rollback; existing backups and rollback files are not silently overwritten.
-- On CROSS from a PS2 ISO, downloads the exact serial/hardware CONFIG when no valid sidecar exists, validates it, backs up the current sidecar and installs atomically before launch. A syntactically valid existing CONFIG is preserved and used rather than silently replaced; the app does not claim it is byte-identical to the catalogue download. If the CONFIG/rollback state changes unexpectedly, launch is stopped.
+- On CROSS from a PS2 ISO, preserves a valid existing CONFIG or creates a local L2H sidecar on supported netemu hardware. The automatic path is offline and does not download files. Exact serial/hardware CONFIG downloads are available through a separate explicit action. Invalid or mismatched CONFIG targets block automatic writes.
 - Shows the exact detected boot serial and PCSX2 ELF hash before exposing per-title FPS, 16:9 and 480p code-patch candidates.
 - Requires a second CROSS confirmation before writing an experimental EE patch; CIRCLE or D-pad navigation cancels the pending action.
 - Detects an exact already-installed patch and refuses partial/conflicting overlaps without changing CONFIG.
