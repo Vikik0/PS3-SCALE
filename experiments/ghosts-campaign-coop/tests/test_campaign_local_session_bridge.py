@@ -491,7 +491,11 @@ class CampaignLocalSessionBridgeTests(unittest.TestCase):
 
     def test_owned_trigger_adapter_requires_a_registered_native_player(self):
         body = function_body(self.source, "ghc_campaign_wait_for_owned_trigger")
-        self.assertIn("if ( !isdefined( activator ) )", body)
+        self.assertIn("if ( !isdefined( trigger_ent ) || !isdefined( activator ) )", body)
+        self.assertGreater(
+            body.index("if ( !isdefined( trigger_ent ) || !isdefined( activator ) )"),
+            body.index('trigger_ent waittill( "trigger", activator )'),
+        )
         self.assertIn("ghc_campaign_event_lock_player_slot( activator ) < 0", body)
         self.assertNotIn("level.player )", body)
         self.assertNotIn("self )", body)
@@ -501,7 +505,9 @@ class CampaignLocalSessionBridgeTests(unittest.TestCase):
         abort = function_body(self.source, "ghc_campaign_abort_owned_trigger")
         self.assertIn("ghc_campaign_event_lock_release( player, event_id, completed )", release)
         self.assertIn("ghc_campaign_event_lock_abort_player( player )", abort)
-        self.assertIn("if ( !isdefined( player ) )", release)
+        self.assertIn("!isdefined( player )", release)
+        self.assertIn("ghc_campaign_event_lock_event_id_is_valid( event_id )", release)
+        self.assertIn("( completed != 0 && completed != 1 )", release)
         self.assertIn("if ( !isdefined( player ) )", abort)
 
 
@@ -509,15 +515,18 @@ class CampaignLocalSessionBridgeTests(unittest.TestCase):
         body = function_body(self.source, "ghc_campaign_wait_for_owned_player_command")
         precheck = body.index("ghc_campaign_native_pair_is_current()")
         pre_slot = body.index("ghc_campaign_event_lock_player_slot( player )")
-        wait = body.index("player waittill( command )")
+        register = body.index("player notifyonplayercommand( notify_name, command_string )")
+        wait = body.index("player waittill( notify_name )")
         postcheck = body.index("ghc_campaign_native_pair_is_current()", wait)
         post_slot = body.index("ghc_campaign_event_lock_player_slot( player )", pre_slot + 1)
         acquire = body.index("ghc_campaign_event_lock_acquire( player, event_id )")
         result = body.index("return player")
-        self.assertIn("!isdefined( command )", body)
+        self.assertIn("!isdefined( notify_name )", body)
+        self.assertIn("!isdefined( command_string )", body)
         self.assertIn("ghc_campaign_event_lock_event_id_is_valid( event_id )", body)
         self.assertLess(precheck, pre_slot)
-        self.assertLess(pre_slot, wait)
+        self.assertLess(pre_slot, register)
+        self.assertLess(register, wait)
         self.assertLess(wait, postcheck)
         self.assertLess(postcheck, post_slot)
         self.assertLess(post_slot, acquire)

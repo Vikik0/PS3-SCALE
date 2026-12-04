@@ -1494,7 +1494,7 @@ ghc_campaign_wait_for_owned_player_command( player, notify_name, command_string,
     if ( ghc_campaign_event_lock_player_slot( player ) < 0 )
         return undefined;
 
-    /* Register and wait on the explicit player entity; never fall back to level.player. */
+    /* Register and wait on the explicit player entity; never fall back to a global alias. */
     player notifyonplayercommand( notify_name, command_string );
     player waittill( notify_name );
 

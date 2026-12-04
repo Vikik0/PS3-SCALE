@@ -5,7 +5,7 @@
   "status": "NATIVE_PAIR_BINDING_CONTRACT_VALIDATED_NOT_PROVEN",
   "source": {
     "path": "client/ps3/gsc/ghc_campaign_local_session.gsc",
-    "sha256": "139f84dc1a41930023a2569783bcfc8ce9f85b15be9334c08c551c8f7d746bf5",
+    "sha256": "eb5105aef4736d0a5c1bdc35769a5406d18e6576a206f66793446caedd85fd20",
     "original_mission_handlers_modified": false
   },
   "binding_contract": {

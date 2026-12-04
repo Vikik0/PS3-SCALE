@@ -122,7 +122,7 @@ def audit_helper_contract(
 
     for name, body, wait_token, player_expr in (
         ("trigger", wait_trigger, 'waittill( "trigger", activator )', "activator"),
-        ("player-command", wait_command, "waittill( command )", "player"),
+        ("player-command", wait_command, "waittill( notify_name )", "player"),
     ):
         wait_pos = body.find(wait_token)
         acquire_pos = body.find("ghc_campaign_event_lock_acquire")

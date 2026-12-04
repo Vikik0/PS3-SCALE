@@ -65,7 +65,7 @@ def audit_runtime_trigger_adapters(source: str, inventory: dict[str, Any], *, so
     if "ghc_campaign_event_lock_event_id_is_valid( event_id )" not in release:
         errors.append("release adapter must validate the event ID")
     if "!isdefined( completed )" not in release or "( completed != 0 && completed != 1 )" not in release:
-        errors.append("release adapter must accept only numeric completion flags 0 or 1")
+        errors.append("release adapter must validate the completion boolean as numeric 0 or 1")
     if "ghc_campaign_event_lock_release( player, event_id, completed )" not in release:
         errors.append("release adapter must delegate to the shared event-lock release path")
     if "ghc_campaign_event_lock_abort_player( player )" not in abort:
