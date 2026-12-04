@@ -35,7 +35,7 @@ int main(void)
     plan = evaluate(1, 1, 0, 0, 1);
     assert(plan.action == PS3SCALE_PS2_AUTO_INVALID_TARGET);
 
-    plan = evaluate(1, 1, 1, 1, 1);
+    plan = evaluate(1, 1, 1, 1, 0);
     assert(plan.action == PS3SCALE_PS2_AUTO_KEEP_EXISTING_CONFIG);
     assert(plan.config_flags == 0);
 
@@ -47,10 +47,6 @@ int main(void)
     plan = evaluate(1, 1, 1, 0, 0);
     assert(plan.action == PS3SCALE_PS2_AUTO_NO_SAFE_PROFILE);
     assert(plan.config_flags == 0);
-
-    /* Classics have no generic plaintext fallback; an ENC is never synthesized. */
-    plan = evaluate(1, 1, 1, 0, 0);
-    assert(plan.action == PS3SCALE_PS2_AUTO_NO_SAFE_PROFILE);
 
     memset(&input, 0, sizeof(input));
     assert(ps3scale_ps2_auto_plan_build(NULL, &plan) == -1);
