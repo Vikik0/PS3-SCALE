@@ -1590,7 +1590,7 @@ static void refresh_ps2_patch_availability(void)
     if (!game || game->kind != PS3SCALE_GAME_PS2_ISO)
         return;
 
-    /* Do not use a filename-derived serial to select a CONFIG. Read the
+    /* Do not use a filename-derived disc ID to select a CONFIG. Read the
        actual SYSTEM.CNF identity even on FAT consoles using GX/SOFT. */
     if (ps3scale_ps2_iso_read_serial(game->path, g_ps2_config_serial,
             sizeof(g_ps2_config_serial)) == 0) {
