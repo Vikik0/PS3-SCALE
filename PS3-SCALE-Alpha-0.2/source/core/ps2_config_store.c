@@ -1,3 +1,6 @@
+#ifndef _DEFAULT_SOURCE
+#define _DEFAULT_SOURCE 1
+#endif
 #ifndef _XOPEN_SOURCE
 #define _XOPEN_SOURCE 700
 #endif
@@ -7,6 +10,9 @@
 
 #include <errno.h>
 #include <fcntl.h>
+#if !defined(PS3SCALE_HOST_TEST) || defined(PS3SCALE_PS3_DIRTYPE_TEST)
+#include <dirent.h>
+#endif
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -14,6 +20,90 @@
 #include <unistd.h>
 
 #define COPY_CHUNK 4096u
+
+/*
+ * PPU newlib does not provide lstat(): its stat wrapper maps directly to
+ * sys_fs_stat. PS3 SCALE therefore checks the parent directory entry type
+ * (sysFsReaddir exposes DT_LNK) before trusting a path. Host tests use lstat
+ * as the equivalent primitive; a second host test build exercises this
+ * PS3-specific directory-entry implementation.
+ */
+static int path_is_symlink(const char *path)
+{
+#if defined(PS3SCALE_HOST_TEST) && !defined(PS3SCALE_PS3_DIRTYPE_TEST)
+    struct stat st;
+
+    if (lstat(path, &st) == 0)
+        return S_ISLNK(st.st_mode) ? 1 : 0;
+    return errno == ENOENT ? 0 : -1;
+#else
+    const char *slash;
+    const char *basename;
+    size_t parent_length;
+    char *parent;
+    DIR *directory;
+    struct dirent *entry;
+    int result = 0;
+
+    if (!path || !path[0])
+        return -1;
+
+    slash = strrchr(path, '/');
+    basename = slash ? slash + 1 : path;
+    if (!basename[0])
+        return -1;
+
+    if (slash) {
+        parent_length = (size_t)(slash - path);
+        parent = (char *)malloc(parent_length + 2u);
+        if (!parent)
+            return -1;
+        if (parent_length == 0u) {
+            parent[0] = '/';
+            parent[1] = '\0';
+        } else {
+            memcpy(parent, path, parent_length);
+            parent[parent_length] = '\0';
+        }
+    } else {
+        parent = (char *)malloc(2u);
+        if (!parent)
+            return -1;
+        parent[0] = '.';
+        parent[1] = '\0';
+    }
+
+    directory = opendir(parent);
+    if (!directory) {
+        int saved_errno = errno;
+        free(parent);
+        /* A missing parent means the final entry cannot be a symlink. */
+        return (saved_errno == ENOENT || saved_errno == ENOTDIR) ? 0 : -1;
+    }
+
+    for (;;) {
+        errno = 0;
+        entry = readdir(directory);
+        if (!entry) {
+            if (errno != 0)
+                result = -1;
+            break;
+        }
+        if (strcmp(entry->d_name, basename) == 0) {
+            if (entry->d_type == DT_LNK)
+                result = 1;
+            else if (entry->d_type == DT_UNKNOWN)
+                result = -1;
+            break;
+        }
+    }
+
+    if (closedir(directory) != 0 && result == 0)
+        result = -1;
+    free(parent);
+    return result;
+#endif
+}
 
 int ps3scale_ps2_config_store_probe(const char *path, size_t max_bytes,
                                     size_t *file_size)
@@ -24,11 +114,12 @@ int ps3scale_ps2_config_store_probe(const char *path, size_t max_bytes,
         *file_size = 0;
     if (!path || !path[0] || max_bytes == 0)
         return -1;
-#if defined(PS3SCALE_HOST_TEST)
-    if (lstat(path, &st) != 0)
-#else
+    {
+        int symlink_state = path_is_symlink(path);
+        if (symlink_state != 0)
+            return -1;
+    }
     if (stat(path, &st) != 0)
-#endif
         return errno == ENOENT ? 0 : -1;
     if (!S_ISREG(st.st_mode) || st.st_size <= 0 ||
         (unsigned long long)st.st_size > (unsigned long long)max_bytes)
