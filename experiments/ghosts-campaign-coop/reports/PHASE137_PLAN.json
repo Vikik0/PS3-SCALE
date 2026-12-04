@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "phase": 137,
+  "title": "Physical PS3 runtime capture and native local-client discovery gate",
+  "status": "READY_FOR_OPERATOR_CAPTURE_NOT_RUNTIME_PROVEN",
+  "sequence": [
+    {
+      "step": 1,
+      "name": "Campaign Pad Probe v4",
+      "status": "PENDING",
+      "required_output": "ghosts_campaign_pad_probe.log",
+      "acceptance": "Valid v4 header, all required checkpoints, completion marker, and at least one simultaneous port_mask=0x03 sample."
+    },
+    {
+      "step": 2,
+      "name": "Campaign DualShock Input Probe v1",
+      "status": "BLOCKED_ON_STEP_1",
+      "required_output": "ghosts_campaign_pad_input_probe.log",
+      "acceptance": "Both ports readable and independent button activity observed in the same successful sample."
+    },
+    {
+      "step": 3,
+      "name": "Multiplayer probes",
+      "status": "BLOCKED_ON_CAMPAIGN_PROBES",
+      "required_output": "ghosts_multiplayer_pad_probe.log and ghosts_multiplayer_pad_input_probe.log",
+      "acceptance": "Same checks pass in Multiplayer Offline."
+    },
+    {
+      "step": 4,
+      "name": "Campaign and Multiplayer TU 1.16 memory captures",
+      "status": "BLOCKED_ON_PROBES",
+      "required_output": "SEG0/SEG1 for each mode plus matching SELF files kept locally",
+      "acceptance": "verify_tu116_dump.py passes for both modes."
+    },
+    {
+      "step": 5,
+      "name": "Native PPU inventory and XREF analysis",
+      "status": "BLOCKED_ON_VALIDATED_DUMPS",
+      "required_output": "Campaign/Multiplayer PPU inventories, builtin XREFs, manifest",
+      "acceptance": "Real Ghidra analysis of matching reconstructed TU 1.16 ELFs."
+    },
+    {
+      "step": 6,
+      "name": "Native Campaign Player 2 decision",
+      "status": "BLOCKED_ON_PPU_AND_RUNTIME_EVIDENCE",
+      "required_output": "Independent Local Client, player state, command, camera and HUD evidence",
+      "acceptance": "No inferred or fabricated addresses; exact build and runtime frame provenance."
+    }
+  ],
+  "safety": {
+    "offline_only": true,
+    "read_only_probes_only": true,
+    "never_run_pad_probes_concurrently": true,
+    "do_not_load_main_bootstrap_as_mod": true,
+    "do_not_install_experimental_gsc": true,
+    "do_not_modify_eboot_fastfiles_or_game_memory": true
+  },
+  "runtime_boundary": {
+    "physical_ps3_capture_received": false,
+    "native_campaign_player_two_proven": false,
+    "player_two": "NOT_PROVEN",
+    "shared_interactions_ready": "0/4",
+    "playable_pkg": false
+  }
+}

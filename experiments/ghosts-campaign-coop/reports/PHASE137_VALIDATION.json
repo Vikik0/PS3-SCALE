@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "phase": 137,
+  "title": "Physical PS3 capture execution readiness",
+  "status": "CAPTURE_KIT_VERIFIED_AWAITING_CAMPAIGN_PAD_PROBE",
+  "target": {
+    "platform": "PS3 CEX",
+    "firmware": "4.93",
+    "title_id": "BLUS31270",
+    "title_update": "01.16",
+    "controllers": 2,
+    "mode": "offline"
+  },
+  "operator_confirmation": {
+    "ps3_cex_available": true,
+    "webman_mod_ps3mapi_available": true,
+    "game_blus31270_tu116_available": true,
+    "two_dualshock3_controllers_available": true,
+    "source": "user confirmation in conversation",
+    "remote_device_verification": false
+  },
+  "capture_kit": {
+    "workflow_run_id": 47432053894,
+    "workflow_run_number": 1841,
+    "artifact_id": 15892623864,
+    "source_commit": "0627399a4a9b53fbf743be06c3af59512297cb63",
+    "integrity_status": "PASS",
+    "files_verified": 154,
+    "files_declared": 154
+  },
+  "checks": {
+    "campaign_pad_probe_log_received": false,
+    "multiplayer_pad_probe_log_received": false,
+    "campaign_input_probe_log_received": false,
+    "multiplayer_input_probe_log_received": false,
+    "campaign_seg0_seg1_received": false,
+    "multiplayer_seg0_seg1_received": false,
+    "real_ghidra_ppu_inventory_received": false,
+    "native_campaign_local_client_one_proven": false
+  },
+  "next_operator_action": "Run Campaign Pad Probe v4 alone in Campaign Offline and provide ghosts_campaign_pad_probe.log.",
+  "errors": []
+}
