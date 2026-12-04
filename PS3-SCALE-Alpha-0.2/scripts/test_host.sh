@@ -18,6 +18,7 @@ if [ -d "$PS2_CONFIG_SOURCE_DIR/.git" ]; then
   cc -std=c99 -Wall -Wextra -Werror \
     -I"$ROOT/include" \
     "$ROOT/source/core/ps2_config_db.c" \
+    "$ROOT/source/core/ps2_config.c" \
     "$ROOT/source/core/ps2_config_bundle.c" \
     "$ROOT/tests/test_ps2_config_bundle.c" \
     -o "$OUT/test_ps2_config_bundle"
