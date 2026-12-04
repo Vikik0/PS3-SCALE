@@ -136,13 +136,16 @@ assert "ps3scale_profile_is_auto_apply_eligible(profile)" in auto_start
 assert "refresh_ps2_patch_availability();" in auto_start
 assert "ps2_config_target_exists(game, NULL)" in auto_start
 assert "apply_ps2_local_profile();" in auto_start
-assert "OFFLINE AUTO ENHANCE READY." in auto_start
+assert "EXACT OFFLINE GAME CONFIG VERIFIED." in auto_start
+assert "GENERIC L2H PROFILE INSTALLED." in auto_start
+assert "ps2_config_install_bundled_profile(" in auto_start
 assert "start_ps2_config_download();" not in auto_start
 assert "NO LOCAL CONFIG INSTALLED. STARTING WITH DEFAULT NETEMU SETTINGS." in auto_start
 auto_enhance = section("static void auto_enhance_selected_ps2_game(void)",
                        "static void export_ps2_hardware_test_report(void)")
 assert "start_ps2_config_download();" not in auto_enhance
 assert "ps2_config_target_exists(game, NULL)" in auto_enhance
+assert "ps2_config_install_bundled_profile(game, offline_entry)" in auto_enhance
 auto_service = section("static void service_profile_arm(void)\n{", "static void confirm_profile_install(void)")
 assert "start_selected_game();" in auto_service
 assert "ps3scale_profile_script_remove" in auto_service
@@ -1117,6 +1120,8 @@ details_cache = section("static void refresh_details_cache(void)",
 assert "ps2_config_target_exists(game, ps2_config)" in details_cache
 assert "refresh_ps2_patch_availability();" in details_cache
 assert "ps3scale_ps2_config_validate_external" in src
+assert "ps3scale_ps2_config_bundle_find" in src
+assert "ps3scale_community_verify_git_blob_sha1" in src
 assert 'config_type = "CUSTOM"' in src
 assert 'config_type = "ENC"' in src
 assert "g_ps2_config_serial_valid" in src
@@ -1131,10 +1136,13 @@ assert "CIRCLE / SELECT / LEFT: BACK" in details_ui
 assert "g_ps2_config_download_running" in details_ui
 assert "PS2 CONFIG: %u%%" in details_ui
 assert "CROSS: OPTIMIZE + START" in details_ui
-assert "CROSS: OFFLINE AUTO-ENHANCE + START" in details_ui
-assert "OFFLINE L2H PROFILE READY." in details_ui
-assert "CROSS never downloads a game CONFIG." in details_ui
-assert "CROSS / START: OFFLINE AUTO-ENHANCE + PLAY" in details_ui
+assert "CROSS: OFFLINE GAME CONFIG + START" in details_ui
+assert "CROSS: OFFLINE L2H + START" in details_ui
+assert "OFFLINE GAME CONFIG READY." in details_ui
+assert "OFFLINE L2H FALLBACK READY." in details_ui
+assert "CROSS installs locally; no runtime download." in details_ui
+assert "CROSS / START: INSTALL OFFLINE GAME CONFIG + PLAY" in details_ui
+assert "CROSS / START: APPLY L2H FALLBACK + PLAY" in details_ui
 assert "CROSS / START: DEFAULT CONFIG PLAY" in details_ui
 assert "START PS2 CLASSIC FROM XMB | NO EXACT ENC PROFILE" in details_ui
 assert "TRIANGLE: DOWNLOAD EXACT CONFIG" in details_ui
