@@ -74,12 +74,18 @@
 
 ## ما ترسله لي الآن
 
-أرسل سجل `ghosts_campaign_pad_probe.log` وملف `campaign_pad_probe_validation.json` الناتج، أو سجل الخطأ إذا لم يبدأ الاختبار. لا ترسل ملفات SEG0/SEG1 أو ELF أو SELF أو أي بيانات ترخيص/هوية للجهاز في هذه الخطوة.
+أرسل سجل `ghosts_campaign_pad_probe.log` وملف `campaign_pad_probe_validation.json` الناتج أولاً. بعد اجتياز البوابة، أرسل أيضاً سجل `ghosts_campaign_pad_input_probe.log` وملف `campaign_pad_input_validation.json`. لا ترسل ملفات SEG0/SEG1 أو ELF أو SELF أو أي بيانات ترخيص/هوية للجهاز في هذه الخطوة.
 
 بعد مراجعة السجل:
-- إذا اجتاز الفحص، ننتقل إلى DualShock Input Probe v1 في Campaign.
-- إذا فشل، نحلل السبب أولاً ولا ننتقل إلى اختبار آخر.
-- بعد نجاح Campaign probes، نكرر القياسات في Multiplayer Offline ثم نلتقط مقاطع الذاكرة ونبني تقارير PPU.
+- إذا اجتاز Pad Probe الفحص، ننتقل إلى DualShock Input Probe v1 في Campaign Offline.
+- شغّل Input Probe وحده، ولا تشغّل Pad Probe معه. اتبع دليل `Docs/PAD_INPUT_PROBE_README_AR.md` الموجود في الحزمة.
+- انسخ `ghosts_campaign_pad_input_probe.log` إلى الكمبيوتر وشغّل:
+
+  `python Tools/analyze_pad_input_probe_log.py ghosts_campaign_pad_input_probe.log --mode CAMPAIGN --json --output campaign_pad_input_validation.json`
+
+- لا تنتقل إلى Multiplayer إلا إذا كانت النتيجة `INDEPENDENT_PORT_INPUT_OBSERVED` ورمز الخروج 0.
+- إذا فشل أي محلل، توقف وأرسل السجل وملف JSON الناتج للمراجعة.
+- بعد نجاح بوابتي Campaign، كرر الاختبارين بشكل منفصل في Multiplayer Offline، ثم نلتقط مقاطع الذاكرة ونبني تقارير PPU.
 
 ## شروط إغلاق Phase 137
 

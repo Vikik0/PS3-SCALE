@@ -16,7 +16,8 @@
       "name": "Campaign DualShock Input Probe v1",
       "status": "BLOCKED_ON_STEP_1",
       "required_output": "ghosts_campaign_pad_input_probe.log",
-      "acceptance": "Both ports readable and independent button activity observed in the same successful sample."
+      "acceptance": "Both ports readable and independent button activity observed in the same successful sample; single-mode input analyzer returns INDEPENDENT_PORT_INPUT_OBSERVED.",
+      "analysis_command": "python Tools/analyze_pad_input_probe_log.py ghosts_campaign_pad_input_probe.log --mode CAMPAIGN --json --output campaign_pad_input_validation.json"
     },
     {
       "step": 3,
