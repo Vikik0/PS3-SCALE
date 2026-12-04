@@ -4,7 +4,7 @@ ROOT="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
 OUT="$ROOT/build-host"
 mkdir -p "$OUT"
 
-PS2_CONFIG_SOURCE_DIR=\${PS2_CONFIG_SOURCE_DIR:-"$ROOT/../ps2-config-source"}
+PS2_CONFIG_SOURCE_DIR=${PS2_CONFIG_SOURCE_DIR:-"$ROOT/../ps2-config-source"}
 if [ -d "$PS2_CONFIG_SOURCE_DIR/.git" ]; then
   python3 "$ROOT/scripts/build_ps2_config_bundle.py" \
     --source-root "$PS2_CONFIG_SOURCE_DIR" \
