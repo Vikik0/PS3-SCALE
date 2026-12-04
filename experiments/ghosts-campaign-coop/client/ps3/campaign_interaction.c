@@ -10,6 +10,46 @@ static int valid_spot(uint8_t spot)
     return spot < GHC_CAMPAIGN_INTERACTION_SPOT_COUNT;
 }
 
+uint8_t ghc_campaign_interaction_state_is_valid(const GhcCampaignInteractionState *state)
+{
+    uint32_t spot;
+    uint32_t player;
+    uint32_t active_count = 0u;
+    const uint8_t valid_completion_mask =
+        (uint8_t)((1u << GHC_CAMPAIGN_INTERACTION_SPOT_COUNT) - 1u);
+
+    if (!state) return 0u;
+    if (state->reserved != 0u) return 0u;
+    if ((state->completed_mask & (uint8_t)~valid_completion_mask) != 0u) return 0u;
+
+    for (spot = 0u; spot < GHC_CAMPAIGN_INTERACTION_SPOT_COUNT; ++spot) {
+        uint8_t owner = state->owner_by_spot[spot];
+        uint8_t completed = (uint8_t)((state->completed_mask >> spot) & 1u);
+        if (owner != GHC_CAMPAIGN_INTERACTION_NO_OWNER && !valid_player(owner))
+            return 0u;
+        if (completed && owner != GHC_CAMPAIGN_INTERACTION_NO_OWNER)
+            return 0u;
+        if (owner != GHC_CAMPAIGN_INTERACTION_NO_OWNER &&
+            state->active_spot_by_player[owner] != spot)
+            return 0u;
+    }
+
+    for (player = 0u; player < GHC_CAMPAIGN_INTERACTION_PLAYER_COUNT; ++player) {
+        uint8_t active_spot = state->active_spot_by_player[player];
+        if (active_spot == GHC_CAMPAIGN_INTERACTION_NO_SPOT)
+            continue;
+        if (!valid_spot(active_spot))
+            return 0u;
+        if (state->owner_by_spot[active_spot] != player)
+            return 0u;
+        if ((state->completed_mask & (uint8_t)(1u << active_spot)) != 0u)
+            return 0u;
+        active_count++;
+    }
+
+    return (uint8_t)(active_count <= 1u);
+}
+
 void ghc_campaign_interaction_reset(GhcCampaignInteractionState *state)
 {
     uint32_t i;
@@ -33,6 +73,7 @@ GhcCampaignInteractionStatus ghc_campaign_interaction_begin(
     uint32_t i;
 
     if (!state) return GHC_CAMPAIGN_INTERACTION_INVALID_ARGUMENT;
+    if (!ghc_campaign_interaction_state_is_valid(state)) return GHC_CAMPAIGN_INTERACTION_STATE_CORRUPT;
     if (!session_ready) return GHC_CAMPAIGN_INTERACTION_SESSION_NOT_READY;
     if (!valid_player(player_slot)) return GHC_CAMPAIGN_INTERACTION_INVALID_PLAYER_SLOT;
     if (!valid_spot(spot)) return GHC_CAMPAIGN_INTERACTION_INVALID_SPOT;
@@ -64,6 +105,7 @@ static GhcCampaignInteractionStatus finish_interaction(
 )
 {
     if (!state) return GHC_CAMPAIGN_INTERACTION_INVALID_ARGUMENT;
+    if (!ghc_campaign_interaction_state_is_valid(state)) return GHC_CAMPAIGN_INTERACTION_STATE_CORRUPT;
     if (!valid_player(player_slot)) return GHC_CAMPAIGN_INTERACTION_INVALID_PLAYER_SLOT;
     if (!valid_spot(spot)) return GHC_CAMPAIGN_INTERACTION_INVALID_SPOT;
     if (state->owner_by_spot[spot] == GHC_CAMPAIGN_INTERACTION_NO_OWNER)
@@ -105,6 +147,7 @@ GhcCampaignInteractionStatus ghc_campaign_interaction_abort_player(
 {
     uint8_t spot;
     if (!state) return GHC_CAMPAIGN_INTERACTION_INVALID_ARGUMENT;
+    if (!ghc_campaign_interaction_state_is_valid(state)) return GHC_CAMPAIGN_INTERACTION_STATE_CORRUPT;
     if (!valid_player(player_slot)) return GHC_CAMPAIGN_INTERACTION_INVALID_PLAYER_SLOT;
 
     spot = state->active_spot_by_player[player_slot];
@@ -123,7 +166,7 @@ uint8_t ghc_campaign_interaction_owner_for_spot(
     uint8_t spot
 )
 {
-    if (!state || !valid_spot(spot))
+    if (!ghc_campaign_interaction_state_is_valid(state) || !valid_spot(spot))
         return GHC_CAMPAIGN_INTERACTION_NO_OWNER;
     return state->owner_by_spot[spot];
 }
@@ -133,7 +176,7 @@ uint8_t ghc_campaign_interaction_spot_for_player(
     uint8_t player_slot
 )
 {
-    if (!state || !valid_player(player_slot))
+    if (!ghc_campaign_interaction_state_is_valid(state) || !valid_player(player_slot))
         return GHC_CAMPAIGN_INTERACTION_NO_SPOT;
     return state->active_spot_by_player[player_slot];
 }
@@ -143,6 +186,6 @@ uint8_t ghc_campaign_interaction_is_complete(
     uint8_t spot
 )
 {
-    if (!state || !valid_spot(spot)) return 0u;
+    if (!ghc_campaign_interaction_state_is_valid(state) || !valid_spot(spot)) return 0u;
     return (uint8_t)((state->completed_mask >> spot) & 1u);
 }

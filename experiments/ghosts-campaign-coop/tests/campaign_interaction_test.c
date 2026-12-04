@@ -145,6 +145,68 @@ static void test_player_abort_requires_an_active_owned_interaction(void)
            GHC_CAMPAIGN_INTERACTION_NO_SPOT);
 }
 
+
+static void test_state_validator_rejects_corrupt_masks_and_ownership(void)
+{
+    reset();
+    assert(ghc_campaign_interaction_state_is_valid(&state) == 1u);
+    state.completed_mask = 0x80u;
+    assert(ghc_campaign_interaction_state_is_valid(&state) == 0u);
+
+    reset();
+    state.owner_by_spot[0] = 0u;
+    assert(ghc_campaign_interaction_state_is_valid(&state) == 0u);
+
+    reset();
+    state.completed_mask = 0x01u;
+    state.owner_by_spot[0] = 0u;
+    state.active_spot_by_player[0] = 0u;
+    assert(ghc_campaign_interaction_state_is_valid(&state) == 0u);
+
+    reset();
+    state.reserved = 1u;
+    assert(ghc_campaign_interaction_state_is_valid(&state) == 0u);
+}
+
+static void test_corrupt_state_fails_closed_without_mutation(void)
+{
+    GhcCampaignInteractionState before;
+    reset();
+    state.completed_mask = 0x80u;
+    before = state;
+    assert(ghc_campaign_interaction_begin(&state, 1u, 0u, 0u) == GHC_CAMPAIGN_INTERACTION_STATE_CORRUPT);
+    assert(memcmp(&state, &before, sizeof(state)) == 0);
+    assert(ghc_campaign_interaction_complete(&state, 0u, 0u) == GHC_CAMPAIGN_INTERACTION_STATE_CORRUPT);
+    assert(memcmp(&state, &before, sizeof(state)) == 0);
+    assert(ghc_campaign_interaction_cancel(&state, 0u, 0u) == GHC_CAMPAIGN_INTERACTION_STATE_CORRUPT);
+    assert(memcmp(&state, &before, sizeof(state)) == 0);
+    assert(ghc_campaign_interaction_abort_player(&state, 0u) == GHC_CAMPAIGN_INTERACTION_STATE_CORRUPT);
+    assert(memcmp(&state, &before, sizeof(state)) == 0);
+}
+
+static void test_queries_fail_closed_for_corrupt_state(void)
+{
+    reset();
+    state.owner_by_spot[0] = 0u;
+    assert(ghc_campaign_interaction_owner_for_spot(&state, 0u) == GHC_CAMPAIGN_INTERACTION_NO_OWNER);
+    assert(ghc_campaign_interaction_spot_for_player(&state, 0u) == GHC_CAMPAIGN_INTERACTION_NO_SPOT);
+    assert(ghc_campaign_interaction_is_complete(&state, 0u) == 0u);
+}
+
+static void test_valid_interaction_transitions_preserve_invariants(void)
+{
+    reset();
+    assert(ghc_campaign_interaction_state_is_valid(&state) == 1u);
+    assert(ghc_campaign_interaction_begin(&state, 1u, 0u, 0u) == GHC_CAMPAIGN_INTERACTION_OK);
+    assert(ghc_campaign_interaction_state_is_valid(&state) == 1u);
+    assert(ghc_campaign_interaction_complete(&state, 0u, 0u) == GHC_CAMPAIGN_INTERACTION_OK);
+    assert(ghc_campaign_interaction_state_is_valid(&state) == 1u);
+    assert(ghc_campaign_interaction_begin(&state, 1u, 1u, 1u) == GHC_CAMPAIGN_INTERACTION_OK);
+    assert(ghc_campaign_interaction_state_is_valid(&state) == 1u);
+    assert(ghc_campaign_interaction_abort_player(&state, 1u) == GHC_CAMPAIGN_INTERACTION_OK);
+    assert(ghc_campaign_interaction_state_is_valid(&state) == 1u);
+}
+
 int main(void)
 {
     test_reset_initializes_all_slots();
@@ -159,6 +221,10 @@ int main(void)
     test_abort_on_death_or_disconnect_releases_current_stage();
     test_session_gate_and_invalid_inputs_fail_closed();
     test_player_abort_requires_an_active_owned_interaction();
-    puts("Campaign interaction sequencing tests: PASS");
+    test_state_validator_rejects_corrupt_masks_and_ownership();
+    test_corrupt_state_fails_closed_without_mutation();
+    test_queries_fail_closed_for_corrupt_state();
+    test_valid_interaction_transitions_preserve_invariants();
+    puts("Campaign interaction sequencing and invariant tests: PASS");
     return 0;
 }

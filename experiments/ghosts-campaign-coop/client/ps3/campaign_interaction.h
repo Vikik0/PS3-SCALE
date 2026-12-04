@@ -20,7 +20,8 @@ typedef enum {
     GHC_CAMPAIGN_INTERACTION_PLAYER_BUSY = 8,
     GHC_CAMPAIGN_INTERACTION_NO_ACTIVE_INTERACTION = 9,
     GHC_CAMPAIGN_INTERACTION_BUSY = 10,
-    GHC_CAMPAIGN_INTERACTION_PREREQUISITE_NOT_COMPLETE = 11
+    GHC_CAMPAIGN_INTERACTION_PREREQUISITE_NOT_COMPLETE = 11,
+    GHC_CAMPAIGN_INTERACTION_STATE_CORRUPT = 12
 } GhcCampaignInteractionStatus;
 
 typedef struct {
@@ -37,6 +38,7 @@ typedef struct {
  * (spot 1) can begin. The owner may change between stages.
  */
 void ghc_campaign_interaction_reset(GhcCampaignInteractionState *state);
+uint8_t ghc_campaign_interaction_state_is_valid(const GhcCampaignInteractionState *state);
 
 GhcCampaignInteractionStatus ghc_campaign_interaction_begin(
     GhcCampaignInteractionState *state,
