@@ -4148,7 +4148,6 @@ copy_message:
 static void auto_enhance_selected_ps2_game(void)
 {
     const ps3scale_game_t *game = selected_game();
-    const ps3scale_ps2_config_entry_t *entry = NULL;
     ps3scale_ps2_auto_input_t input;
     ps3scale_ps2_auto_plan_t plan;
     int is_iso;
@@ -4197,21 +4196,9 @@ static void auto_enhance_selected_ps2_game(void)
     input.target_valid =
         g_ps2_config_manager_target_state >= 0 &&
         !g_ps2_cache_mismatch;
-    if (input.identity_valid)
-        entry = ps2_config_for_game(game);
-
-    /* A file's presence alone is not proof of a usable matching CONFIG. */
-    input.existing_config = ps2_config_target_exists(game, entry);
+    /* Detect and preserve any valid existing CONFIG, even without an index row. */
+    input.existing_config = ps2_config_target_exists(game, NULL);
     input.l2h_supported = is_iso && ps2_netemu_supports_l2h();
-
-    input.game_config_available = entry &&
-        ((is_iso && (strcmp(entry->type, "NET") == 0 ||
-                     strcmp(entry->type, "CUSTOM") == 0)) ||
-         (is_classic && strcmp(entry->type, "ENC") == 0));
-    input.game_config_verified =
-        input.game_config_available &&
-        entry->file_size > 0 &&
-        strlen(entry->git_blob_sha1) == 40u;
 
     if (ps3scale_ps2_auto_plan_build(&input, &plan) != 0) {
         snprintf(g_ps2_config_manager_message,
@@ -4245,18 +4232,6 @@ static void auto_enhance_selected_ps2_game(void)
                  sizeof(g_ps2_config_manager_message),
                  "EXISTING CONFIG PRESERVED. AUTO MODE WILL NOT OVERWRITE IT.");
         return;
-    case PS3SCALE_PS2_AUTO_DOWNLOAD_VERIFIED_GAME_CONFIG:
-        g_ps2_auto_enhance_after_config = 0;
-        start_ps2_config_download();
-        if (!g_ps2_config_download_running) {
-            g_ps2_auto_enhance_after_config = 0;
-            return;
-        }
-        g_ps2_auto_enhance_after_config = 1;
-        snprintf(g_ps2_config_manager_message,
-                 sizeof(g_ps2_config_manager_message),
-                 "AUTO ENHANCER: DOWNLOADING PINNED GAME CONFIG / ENC WITH SHA-1 CHECK.");
-        return;
     case PS3SCALE_PS2_AUTO_BUILD_SAFE_L2H_PROFILE:
         if (!is_iso) {
             snprintf(g_ps2_config_manager_message,
@@ -4282,8 +4257,8 @@ static void auto_enhance_selected_ps2_game(void)
         snprintf(g_ps2_config_manager_message,
                  sizeof(g_ps2_config_manager_message),
                  is_classic ?
-                 "NO VERIFIED ENC CONFIG EXISTS FOR THIS PS2 CLASSIC. NO CHANGE MADE." :
-                 "NO SAFE AUTOMATIC PROFILE FOR THIS FIRMWARE.");
+                 "NO OFFLINE ENC PROFILE EXISTS FOR THIS PS2 CLASSIC. NO CHANGE MADE." :
+                 "NO SAFE OFFLINE PROFILE FOR THIS FIRMWARE. NO DOWNLOAD WAS STARTED.");
         return;
     }
 }
@@ -5170,6 +5145,7 @@ static void service_ps2_config_download(void)
 static int ps2_config_target_exists(const ps3scale_game_t *game,
                                     const ps3scale_ps2_config_entry_t *entry)
 {
+    const char *config_type = NULL;
     char target[PS3SCALE_PATH_MAX];
     char backup[PS3SCALE_PATH_MAX];
     char backup_temp[PS3SCALE_PATH_MAX];
@@ -5180,7 +5156,15 @@ static int ps2_config_target_exists(const ps3scale_game_t *game,
     size_t max_bytes = PS3SCALE_PS2_CONFIG_MAX_BYTES;
     size_t config_size = 0;
 
-    if (!game || !entry ||
+    if (!game)
+        return 0;
+    if (entry && entry->type[0])
+        config_type = entry->type;
+    else if (game->kind == PS3SCALE_GAME_PS2_ISO)
+        config_type = "CUSTOM";
+    else if (game->kind == PS3SCALE_GAME_PS2_CLASSIC)
+        config_type = "ENC";
+    if (!config_type ||
         ps2_config_paths_for_game(game, target, sizeof(target),
             backup, sizeof(backup), backup_temp, sizeof(backup_temp),
             rollback, sizeof(rollback), rollback_temp, sizeof(rollback_temp),
@@ -5203,7 +5187,7 @@ static int ps2_config_target_exists(const ps3scale_game_t *game,
     /* A non-empty file is not enough: preserve only a syntactically valid
        CONFIG of the exact hardware-selected database type. */
     return ps3scale_ps2_config_validate_external(
-        config_data, config_size, entry->type) == 0;
+        config_data, config_size, config_type) == 0;
 }
 
 static void refresh_details_cache(void)
