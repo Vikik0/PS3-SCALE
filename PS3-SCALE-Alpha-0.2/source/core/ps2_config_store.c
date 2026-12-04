@@ -28,7 +28,7 @@
  * as the equivalent primitive; a second host test build exercises this
  * PS3-specific directory-entry implementation.
  */
-static int path_is_symlink(const char *path)
+static int path_entry_is_symlink(const char *path)
 {
 #if defined(PS3SCALE_HOST_TEST) && !defined(PS3SCALE_PS3_DIRTYPE_TEST)
     struct stat st;
@@ -105,6 +105,40 @@ static int path_is_symlink(const char *path)
 #endif
 }
 
+/* Reject links in parent components too, not only at the final filename. */
+static int path_has_symlink_component(const char *path)
+{
+    size_t length;
+    size_t i;
+    char *prefix;
+    int state;
+
+    if (!path || !path[0])
+        return -1;
+
+    length = strlen(path);
+    prefix = (char *)malloc(length + 1u);
+    if (!prefix)
+        return -1;
+    memcpy(prefix, path, length + 1u);
+
+    for (i = 1u; i < length; ++i) {
+        if (prefix[i] == '/') {
+            prefix[i] = '\0';
+            state = path_entry_is_symlink(prefix);
+            prefix[i] = '/';
+            if (state != 0) {
+                free(prefix);
+                return -1;
+            }
+        }
+    }
+
+    state = path_entry_is_symlink(path);
+    free(prefix);
+    return state;
+}
+
 int ps3scale_ps2_config_store_probe(const char *path, size_t max_bytes,
                                     size_t *file_size)
 {
@@ -115,7 +149,7 @@ int ps3scale_ps2_config_store_probe(const char *path, size_t max_bytes,
     if (!path || !path[0] || max_bytes == 0)
         return -1;
     {
-        int symlink_state = path_is_symlink(path);
+        int symlink_state = path_has_symlink_component(path);
         if (symlink_state != 0)
             return -1;
     }
