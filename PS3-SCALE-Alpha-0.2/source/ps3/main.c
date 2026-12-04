@@ -29,6 +29,7 @@
 #include "ps3scale/webman.h"
 #include "ps3scale/ps2_config.h"
 #include "ps3scale/ps2_config_db.h"
+#include "ps3scale/ps2_config_bundle.h"
 #include "ps3scale/ps2_config_store.h"
 #include "ps3scale/ps2_config_path.h"
 #include "ps3scale/ps2_auto_enhancer.h"
@@ -131,6 +132,9 @@ static int g_splash_frames = 0;
 static app_screen_t g_transition_screen = SCREEN_SPLASH;
 static unsigned int g_transition_frames = PS3SCALE_TRANSITION_FRAMES;
 static ps3scale_ps2_config_db_t g_ps2_config_db;
+static ps3scale_ps2_config_bundle_t g_ps2_config_bundle;
+static int g_ps2_config_bundle_load_attempted = 0;
+static int g_ps2_config_bundle_loaded = 0;
 static sys_ppu_thread_t g_ps2_config_download_thread;
 static int g_ps2_config_download_thread_started = 0;
 static volatile int g_ps2_config_download_running = 0;
@@ -302,6 +306,7 @@ static int g_ui_font_height = 22;
 #define PS3SCALE_COMMUNITY_INDEX_DOWNLOAD_PATH "/dev_hdd0/game/PS3SCALE1/USRDIR/community_game_files.download"
 #define PS3SCALE_COMMUNITY_INDEX_URL "https://raw.githubusercontent.com/Vikik0/PS3-SCALE/design/splash-transitions-ui-v6/PS3-SCALE-Alpha-0.2/data/community_game_files.tsv"
 #define PS3SCALE_COMMUNITY_INDEX_DOWNLOAD_LIMIT (4u * 1024u * 1024u)
+#define PS3SCALE_PS2_CONFIG_BUNDLE_PATH "/dev_hdd0/game/PS3SCALE1/USRDIR/ps2configs.pack"
 #define PS3SCALE_MAX_ONLINE_RESULTS (PS3SCALE_COMMUNITY_MAX_FILES + PS3SCALE_MAX_GAMES + PS3SCALE_PS2_CONFIG_MAX_ENTRIES)
 #define PS3SCALE_ONLINE_PAGE_SIZE 8u
 
@@ -398,6 +403,9 @@ static const ps3scale_ps2_config_entry_t *ps2_config_for_game(const ps3scale_gam
 static const char *ps2_config_preferred_type(void);
 static int ps2_config_target_exists(const ps3scale_game_t *game,
                                     const ps3scale_ps2_config_entry_t *entry);
+static int ps2_config_install_bundled_profile(
+    const ps3scale_game_t *game,
+    const ps3scale_ps2_config_entry_t *entry);
 
 static void app_sysutil_callback(u64 status, u64 param, void *userdata)
 {
