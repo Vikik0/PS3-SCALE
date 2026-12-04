@@ -1453,7 +1453,8 @@ ghc_campaign_wait_for_owned_trigger( trigger_ent, event_id )
     if ( !isdefined( trigger_ent ) || !isdefined( activator ) )
         return undefined;
 
-    /* Revalidate after the wait: a controller or local-client pair can change while suspended.     if ( !ghc_campaign_native_pair_is_current() )
+    /* Revalidate after the wait: a controller or local-client pair can change while suspended. */
+    if ( !ghc_campaign_native_pair_is_current() )
     {
         ghc_campaign_invalidate_local_session();
         return undefined;
