@@ -7030,7 +7030,7 @@ static void draw_ps2_config_manager(void)
 
     draw_page_header(
         "PS2 ENHANCER",
-        "Automatic PS2 optimization; original game files remain untouched.");
+        "Offline auto profile; no downloads; original ISO stays untouched.");
     draw_soft_card(24.0f, 92.0f, 806.0f, 348.0f, 0);
 
     set_ui_font_size(10, 16);
@@ -7169,7 +7169,8 @@ static void draw_ps2_config_manager(void)
                      ((can_generate && !netemu_supported) ?
                       "NETEMU HARDWARE REQUIRED" :
                       (g_ps2_config_manager_target_state == 1 ?
-                       "CONFIG FILE PRESENT - REVIEW" : "AUTO ENHANCE THIS GAME")) :
+                       "CONFIG FILE PRESENT - REVIEW" :
+                       "AUTO ENHANCE THIS GAME (OFFLINE)")) :
                      "PS2 GAME REQUIRED",
                      g_ps2_config_manager_selection == 4);
     draw_soft_button(430.0f, 246.0f, 350.0f, 22.0f,
