@@ -284,6 +284,8 @@ int main(void)
     assert(ps3scale_ps2_elf_read_exec_word(
         loaded_elf, loaded_elf_size, 0x00100004, &word) == 0);
     assert(word == 0x24030002);
+    free(loaded_elf);
+    loaded_elf = NULL;
 
     /*
      * A disc can list BOOT (PS1) before BOOT2 (PS2). The PS2 identity and
@@ -318,6 +320,11 @@ int main(void)
     /* Restore the original two-extent SYSTEM.CNF fixture for later cases. */
     write_sector(path, 21, cnf_root, sizeof(cnf_root) - 1u);
     write_sector(path, 26, cnf_tail, sizeof(cnf_tail) - 1u);
+    assert(ps3scale_ps2_iso_load_boot_elf(
+        path, &loaded_elf, &loaded_elf_size,
+        serial, sizeof(serial), &elf_hash) == 0);
+    assert(strcmp(serial, "SLUS_203.12") == 0);
+    assert(memcmp(loaded_elf, elf, sizeof(elf)) == 0);
 
     {
         static const ps3scale_ps2_patch_word_t valid_words[] = {
