@@ -1,15 +1,25 @@
-# Build status — PS3 SCALE Alpha 0.39
+# Build status — PS3 SCALE Alpha 0.42
 
 ## Current development head
 
 - Branch: `feature/ps2-enhancement-engine`
 - Pull request: Draft PR #20, targeting `design/splash-transitions-ui-v6`
-- Application version shown in the UI: `ALPHA 0.39`
-- Package metadata: `APP_VER=00.39`, `VERSION=00.39`
+- Application version shown in the UI: `ALPHA 0.42`
+- Package metadata: `APP_VER=00.42`, `VERSION=00.42`
 - Package title ID: `PS3SCALE1`
 - Source branch: `feature/ps2-enhancement-engine`
-- Current source head: `2204c540452416143d35a9f2b76625e21523ddc8`
+- Current source head: `1b283338b7ea1b899ab19178b2ae4e6fe4621894`
 - CI build: pending; do not distribute this revision until Host tests and ELF/SELF/PKG validation pass.
+
+## Alpha 0.42 — offline PS2 automatic enhancement
+
+- Auto Enhance and ordinary CROSS launch no longer download a CONFIG from the network.
+- When no valid sidecar exists, supported Slim / Super Slim netemu hardware with firmware 4.40+ can generate the allow-listed L2H (`0x46`) profile locally.
+- The selected ISO serial is re-read from SYSTEM.CNF; the boot ELF identity is checked before the local profile is eligible.
+- Existing valid CONFIG files are preserved even without an online index entry. Invalid, oversized, or mismatched targets block automatic writes.
+- Exact NET/CUSTOM/ENC downloads remain a separate explicit action and retain pinned size, Git blob SHA-1, validation, backup and atomic install checks.
+- PS2 Classics do not receive a generated plaintext profile; their encrypted ENC route remains exact-match only.
+- Host-side tests and full PS3 package build: **PENDING**. Physical-console testing of L2H, rollback and game stability: **NOT DONE**.
 
 ## Alpha 0.39 — one-button optimizer pipeline (validation pending)
 
