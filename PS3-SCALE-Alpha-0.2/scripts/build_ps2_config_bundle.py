@@ -119,8 +119,6 @@ def build(args) -> None:
         actual_sha = git_blob_sha1(payload)
         if actual_sha != expected_sha:
             raise ValueError(f"{kind}/{title_id}: Git blob SHA-1 mismatch")
-        if len(payload) < 8 or payload[:4] != b"\x3d\x00\x00\x00":
-            raise ValueError(f"{kind}/{title_id}: unsupported CONFIG header")
         type_bytes = kind.encode("ascii").ljust(8, b"\0")
         id_bytes = title_id.encode("ascii").ljust(16, b"\0")
         entries.append(ENTRY.pack(type_bytes, id_bytes, offset, len(payload),
