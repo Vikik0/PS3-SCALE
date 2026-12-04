@@ -32,7 +32,7 @@ See docs/testing-strategy.md for the researched test pyramid and the rule for wh
 
 ## Latest verified state — Phase 145 per-player command watcher lifecycle (2026-12-05)
 
-Phase 144 passed GitHub Actions run [#1869](https://github.com/Vikik0/PS3-SCALE/actions/runs/47444904413): **7/7 jobs**, **809 Python tests**, GSC Tool 1.6.2.364 compile/manifest checks and PS3 CEX PRX build. Its capture kit was independently verified at **160/160 files**.
+Phase 144 passed GitHub Actions run [#1869](https://github.com/Vikik0/PS3-SCALE/actions/runs/47444904413): 7/7 jobs, 809 Python tests, GSC Tool 1.6.2.364 compile/manifest checks and PS3 CEX PRX build. Its capture kit was independently verified at 160/160 files.
 
 Phase 145 adds explicit command-watcher lifecycle primitives to the Campaign GSC bridge:
 - Each player-command watcher registers an `endon` cancellation event before waiting.
@@ -41,9 +41,11 @@ Phase 145 adds explicit command-watcher lifecycle primitives to the Campaign GSC
 - The coordinator must arm its level listener before starting the two candidate watchers, then cancel both after receiving the winner. The shared event lock serializes simultaneous triggers.
 - No original retail mission call site is migrated; the four critical shared interactions remain blocked pending activator and native-player evidence.
 
+GitHub Actions run [#1872](https://github.com/Vikik0/PS3-SCALE/actions/runs/47445891205) passed **7/7 jobs** and **816 Python tests**. GSC Tool 1.6.2.364 compilation/manifest checks, PS3 CEX PRX build and capture-kit packaging passed. Artifact [15899124893](https://github.com/Vikik0/PS3-SCALE/actions/runs/47445891205/artifacts/15899124893) was downloaded and independently verified: **160/160 files** and both GSC manifests.
+
 **Hardware boundary unchanged:** no real PS3 Pad Probe/Input Probe logs or Campaign memory captures have been received. Native Campaign Player 2 remains **NOT_PROVEN**, shared mission interactions remain **0/4 ready**, retail mission handlers remain unchanged, and no playable PKG is claimed.
 
-**Next gate:** compile and round-trip the watcher lifecycle changes, pin the new bytecode, verify the PRX/capture kit, and test cancellation races at the source-contract level. Physical PS3 testing is still required before mission integration.
+**Next gate:** add explicit disconnect/session-invalidation cancellation for suspended watchers, then obtain physical command/activator evidence before any mission integration.
 
 The agreed order remains **local offline Campaign co-op first; online/lobby work stays deferred**. See the [Phase 144 trigger-adapter report](reports/PHASE144_REPORT_AR.md) and the [Phase 145 watcher lifecycle report](reports/PHASE145_REPORT_AR.md).
 

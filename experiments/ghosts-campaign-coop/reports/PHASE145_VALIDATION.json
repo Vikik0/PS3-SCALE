@@ -2,7 +2,7 @@
   "schema_version": 1,
   "phase": 145,
   "title": "Per-player command watcher lifecycle validation",
-  "status": "PASS_COMMAND_WATCHER_LIFECYCLE_NOT_WIRED",
+  "status": "PASS_COMMAND_WATCHER_LIFECYCLE_CI_VERIFIED_NOT_WIRED",
   "checks": {
     "explicit_player_entity_required": true,
     "cancellation_endon_armed_before_wait": true,
@@ -25,5 +25,23 @@
     "critical_interactions_ready": "0/4",
     "retail_mission_handlers_modified": false
   },
-  "errors": []
+  "errors": [],
+  "ci": {
+    "workflow_run_id": 47445891205,
+    "workflow_run_number": 1872,
+    "conclusion": "success",
+    "jobs_total": 7,
+    "jobs_passed": 7,
+    "python_tests_passed": 816,
+    "gsc_tool": "1.6.2.364",
+    "gsc_compile": "PASS",
+    "gsc_source_sha256": "310123f77ddfb2cf4ba9d8728d7ba34c5cf199368880a8c3bd510075ea27621d",
+    "gscbin_sha256": "fff5a7756ea148ffbec36bb7c446404c9da4139ddc0a7be4e9ca1806297d0189",
+    "gscbin_bytes": 8018,
+    "ps3_cex_prx_build": "PASS",
+    "capture_kit_artifact_id": 15899124893,
+    "capture_kit_files_verified": 160,
+    "capture_kit_files_declared": 160,
+    "gsc_manifests_verified": 2
+  }
 }

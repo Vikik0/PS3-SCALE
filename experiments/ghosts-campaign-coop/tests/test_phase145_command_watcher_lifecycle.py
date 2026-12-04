@@ -31,7 +31,13 @@ class Phase145CommandWatcherLifecycleTests(unittest.TestCase):
     def test_checked_in_phase145_plan_and_validation_match_source(self):
         plan, validation = self.audit()
         self.assertEqual(plan, json.loads((PROJECT / "reports" / "PHASE145_COMMAND_WATCHER_PLAN.json").read_text(encoding="utf-8")))
-        self.assertEqual(validation, json.loads((PROJECT / "reports" / "PHASE145_VALIDATION.json").read_text(encoding="utf-8")))
+        checked = json.loads((PROJECT / "reports" / "PHASE145_VALIDATION.json").read_text(encoding="utf-8"))
+        self.assertEqual(validation["phase"], checked["phase"])
+        self.assertEqual(validation["title"], checked["title"])
+        self.assertEqual(validation["checks"], checked["checks"])
+        self.assertEqual(validation["coordinator_contract"], checked["coordinator_contract"])
+        self.assertEqual(validation["mission_migration_boundary"], checked["mission_migration_boundary"])
+        self.assertEqual(validation["errors"], checked["errors"])
 
     def test_cancellation_endon_must_be_armed_before_wait(self):
         body = extract_function(self.source, "ghc_campaign_wait_for_owned_player_command")
