@@ -104,6 +104,7 @@ int ps3scale_ps2_iso_read_serial(const char *iso_path,
     unsigned char cnf_flags = 0;
     uint32_t root_lba;
     uint32_t root_size;
+    char boot_name[128];
     int result = -1;
 
     if (!iso_path || !out || out_size < 12u)
@@ -141,10 +142,14 @@ int ps3scale_ps2_iso_read_serial(const char *iso_path,
     system_cnf = (unsigned char *)malloc(cnf_file.total_size);
     if (!system_cnf)
         goto cleanup;
-    if (read_iso_file(fp, &cnf_file, system_cnf, cnf_file.total_size) != 0)
+    if (read_iso_file(fp, &cnf_file, system_cnf, cnf_file.total_size) != 0 ||
+        boot_filename_from_cnf(system_cnf, cnf_file.total_size,
+                               boot_name, sizeof(boot_name)) != 0)
         goto cleanup;
 
-    result = serial_at(system_cnf, cnf_file.total_size, out, out_size);
+    /* Derive identity from the selected BOOT2/BOOT executable path. */
+    result = serial_at((const unsigned char *)boot_name,
+                       strlen(boot_name), out, out_size);
 
 cleanup:
     free(system_cnf);
@@ -758,9 +763,10 @@ int ps3scale_ps2_iso_load_boot_elf(const char *iso_path,
     if (read_iso_file(fp, &cnf_file, system_cnf, cnf_file.total_size) != 0)
         goto cleanup;
 
-    if (serial_at(system_cnf, cnf_file.total_size, serial, serial_size) != 0 ||
-        boot_filename_from_cnf(system_cnf, cnf_file.total_size,
-                               boot_name, sizeof(boot_name)) != 0)
+    if (boot_filename_from_cnf(system_cnf, cnf_file.total_size,
+                               boot_name, sizeof(boot_name)) != 0 ||
+        serial_at((const unsigned char *)boot_name, strlen(boot_name),
+                  serial, serial_size) != 0)
         goto cleanup;
 
     if (find_iso_path(fp, root_lba, root_size, boot_name,
