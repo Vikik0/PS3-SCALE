@@ -164,10 +164,10 @@ The one-action Auto Enhance path is now deliberately offline. It does not query 
 ### Automatic path
 
 1. For a PS2 ISO, the app re-reads the disc serial from the ISO's actual SYSTEM.CNF and, on supported netemu hardware, confirms the boot ELF identity. It never selects a CONFIG using a filename-derived serial.
-2. Before generating anything, the app checks the sidecar path and validates an existing CONFIG. A valid existing CONFIG is preserved even if that title is absent from the online index. An invalid, oversized or mismatched target blocks automatic writes.
+2. Before generating anything, the app checks the sidecar path and recognizes an existing CONFIG from its bounded file size and format signature. A recognized file is preserved even if that title is absent from the online index; the app does not parse or rewrite unknown community command streams. An invalid, oversized or mismatched target blocks automatic writes.
 3. If no CONFIG exists and the detected console is a supported Slim / Super Slim using `ps2_netemu` with firmware 4.40 or newer, the app builds the small allow-listed L2H profile (`0x46`) in memory and installs it locally as an ISO sidecar. No network request is made.
 4. If the hardware, firmware, boot identity or target cannot be verified, Auto Enhance makes no change. Game launch may continue with the emulator's default settings when no unsafe CONFIG is present.
-5. PS2 Classics remain different: their CONFIG is encrypted `.ENC`, so the app does not invent or generate a plaintext replacement. Auto Enhance preserves a valid existing ENC and otherwise reports that no offline profile is available.
+5. PS2 Classics remain different: their CONFIG is encrypted `.ENC`, so the app does not invent or generate a plaintext replacement. Auto Enhance preserves an existing ENC with the expected signature and size bounds; otherwise it reports that no offline profile is available.
 
 Exact game-specific NET/CUSTOM/ENC downloads remain available only through the separate, explicit `DOWNLOAD EXACT GAME CONFIG` action. Those downloads retain the pinned source, exact file-size and Git blob SHA-1 checks, temporary-file validation, backup and atomic install. They are not part of Auto Enhance or ordinary game launch.
 
