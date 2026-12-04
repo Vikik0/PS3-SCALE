@@ -287,6 +287,8 @@ static unsigned char g_extended_font_bitmap[PS3SCALE_FONT_RAW_SIZE];
 static ps3scale_hardware_info_t g_hardware_info;
 static int g_hardware_info_valid = 0;
 static int ps2_netemu_iso_supported(void);
+static int ps2_netemu_supports_l2h(void);
+static void apply_ps2_local_profile(void);
 static unsigned char g_extended_glyph_min_x[256];
 static unsigned char g_extended_glyph_ink_width[256];
 static int g_ui_font_width = 14;
@@ -4244,9 +4246,7 @@ static void auto_enhance_selected_ps2_game(void)
                 g_ps2_config_manager_max_bytes) == 1) {
             snprintf(g_ps2_config_manager_message,
                      sizeof(g_ps2_config_manager_message),
-                     input.game_config_available ?
-                     "AUTO ENHANCE COMPLETE: SAFE L2H FALLBACK INSTALLED; GAME CONFIG SOURCE UNVERIFIED." :
-                     "AUTO ENHANCE COMPLETE: SAFE L2H FALLBACK INSTALLED; NO VERIFIED GAME CONFIG EXISTS.");
+                     "AUTO ENHANCE COMPLETE: LOCAL OFFLINE L2H PROFILE INSTALLED.");
         }
         return;
     case PS3SCALE_PS2_AUTO_NO_SAFE_PROFILE:
