@@ -28,7 +28,7 @@ EXPECTED_UNIQUE_IDS = 1385
 
 
 def git_blob_sha1(data: bytes) -> str:
-    header = b"blob " + str(len(data)).encode("ascii") + b"\\0"
+    header = b"blob " + str(len(data)).encode("ascii") + b"\0"
     return hashlib.sha1(header + data).hexdigest()
 
 
@@ -56,7 +56,7 @@ def read_index(path: Path):
     for number, raw in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
         if not raw or raw.startswith("#"):
             continue
-        fields = raw.split("\\t")
+        fields = raw.split("\t")
         if len(fields) != 5:
             raise ValueError(f"{path}:{number}: expected five TSV fields")
         kind, title_id, title, size_text, expected_sha = fields
@@ -113,10 +113,10 @@ def build(args) -> None:
         actual_sha = git_blob_sha1(payload)
         if actual_sha != expected_sha:
             raise ValueError(f"{kind}/{title_id}: Git blob SHA-1 mismatch")
-        if len(payload) < 8 or payload[:4] != b"\\x3d\\x00\\x00\\x00":
+        if len(payload) < 8 or payload[:4] != b"\x3d\x00\x00\x00":
             raise ValueError(f"{kind}/{title_id}: unsupported CONFIG header")
-        type_bytes = kind.encode("ascii").ljust(8, b"\\0")
-        id_bytes = title_id.encode("ascii").ljust(16, b"\\0")
+        type_bytes = kind.encode("ascii").ljust(8, b"\0")
+        id_bytes = title_id.encode("ascii").ljust(16, b"\0")
         entries.append(ENTRY.pack(type_bytes, id_bytes, offset, len(payload),
                                   expected_sha.encode("ascii")))
         data_parts.append(payload)
@@ -135,14 +135,14 @@ def build(args) -> None:
     atomic_write(args.license_output, license_source.read_bytes())
 
     note = (
-        "PS3-SCALE offline PS2 CONFIG data pack\\n"
-        "Source project: https://github.com/aldostools/webMAN-MOD\\n"
-        f"Source commit: {SOURCE_COMMIT}\\n"
-        "Included source folders: CONFIG/NET and CONFIG/CUSTOM\\n"
-        f"Included records: {len(records)} ({len({r[1] for r in records})} unique PS2 serials)\\n"
-        "Each CONFIG was checked against its pinned Git blob SHA-1 and byte count.\\n"
-        "This data component is distributed under the GNU GPL version 3; see\\n"
-        "PS2CONFIGS-LICENSE.TXT. The game image is never modified.\\n"
+        "PS3-SCALE offline PS2 CONFIG data pack\n"
+        "Source project: https://github.com/aldostools/webMAN-MOD\n"
+        f"Source commit: {SOURCE_COMMIT}\n"
+        "Included source folders: CONFIG/NET and CONFIG/CUSTOM\n"
+        f"Included records: {len(records)} ({len({r[1] for r in records})} unique PS2 serials)\n"
+        "Each CONFIG was checked against its pinned Git blob SHA-1 and byte count.\n"
+        "This data component is distributed under the GNU GPL version 3; see\n"
+        "PS2CONFIGS-LICENSE.TXT. The game image is never modified.\n"
     )
     atomic_write(args.source_note_output, note.encode("utf-8"))
 
