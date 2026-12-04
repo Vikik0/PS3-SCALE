@@ -1134,6 +1134,9 @@ assert "CROSS: OPTIMIZE + START" in details_ui
 assert "CROSS: OFFLINE AUTO-ENHANCE + START" in details_ui
 assert "OFFLINE L2H PROFILE READY." in details_ui
 assert "CROSS never downloads a game CONFIG." in details_ui
+assert "CROSS / START: OFFLINE AUTO-ENHANCE + PLAY" in details_ui
+assert "CROSS / START: DEFAULT CONFIG PLAY" in details_ui
+assert "START PS2 CLASSIC FROM XMB | NO EXACT ENC PROFILE" in details_ui
 assert "TRIANGLE: DOWNLOAD EXACT CONFIG" in details_ui
 assert "NO EXACT DOWNLOAD MATCH. CROSS USES LOCAL L2H IF SUPPORTED." in src
 assert "Guarded patch delay" in details_ui
