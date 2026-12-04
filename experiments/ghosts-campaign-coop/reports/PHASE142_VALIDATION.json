@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "phase": 142,
+  "title": "Campaign event-lock transient-state recovery validation",
+  "status": "PASS_TRANSIENT_EVENT_LOCK_RECOVERY_NOT_PROVEN",
+  "checks": {
+    "completion_table_validated": true,
+    "recovery_validates_before_mutation": true,
+    "recovery_never_mutates_completion": true,
+    "init_recovers_transient_state": true,
+    "clear_active_recovers_transient_state": true,
+    "clear_active_aborts_both_slots": true
+  },
+  "errors": []
+}

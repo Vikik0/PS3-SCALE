@@ -46,8 +46,8 @@ class Phase136RebindProgressPersistenceTests(unittest.TestCase):
 
     def test_event_lock_reinit_must_preserve_existing_completion(self):
         source = self.source.replace(
-            "return ghc_campaign_event_lock_state_is_valid();",
-            "level.ghc_campaign_event_lock_owner = [];\n        return ghc_campaign_event_lock_state_is_valid();",
+            "level.ghc_campaign_event_lock_owner = [];",
+            "level.ghc_campaign_event_lock_complete = [];\n    level.ghc_campaign_event_lock_owner = [];",
             1,
         )
         _, validation = self.audit(source=source)

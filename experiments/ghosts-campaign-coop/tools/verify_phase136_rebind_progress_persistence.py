@@ -13,6 +13,8 @@ from typing import Any
 
 FUNCTIONS = (
     "ghc_campaign_event_lock_init",
+    "ghc_campaign_event_lock_complete_table_is_valid",
+    "ghc_campaign_event_lock_recover_transient_state",
     "ghc_campaign_event_lock_abort_slot",
     "ghc_campaign_event_lock_clear_active",
     "ghc_campaign_event_lock_reset",
@@ -72,8 +74,24 @@ def audit_progress_persistence(
     invalidate = bodies.get("ghc_campaign_invalidate_local_session", "")
     bind = bodies.get("ghc_campaign_bind_native_local_pair", "")
 
-    if not _contains_before(event_init, "return ghc_campaign_event_lock_state_is_valid();", "level.ghc_campaign_event_lock_owner = [];"):
-        errors.append("event-lock reinitialization must preserve existing valid completion state")
+    event_complete_valid = bodies.get("ghc_campaign_event_lock_complete_table_is_valid", "")
+    event_recover = bodies.get("ghc_campaign_event_lock_recover_transient_state", "")
+    if "return ghc_campaign_event_lock_state_is_valid();" not in event_init:
+        errors.append("event-lock initialization must preserve an already-valid state")
+    if "return ghc_campaign_event_lock_recover_transient_state();" not in event_init:
+        errors.append("event-lock initialization must recover transient corruption")
+    if "ghc_campaign_event_lock_complete_table_is_valid()" not in event_recover:
+        errors.append("transient recovery must validate completion history before reinitializing locks")
+    if "level.ghc_campaign_event_lock_complete" in event_recover:
+        errors.append("transient recovery must never mutate completed mission progress")
+    if not _contains_before(
+        event_recover,
+        "ghc_campaign_event_lock_complete_table_is_valid()",
+        "level.ghc_campaign_event_lock_owner = [];",
+    ):
+        errors.append("transient recovery must validate completion history before clearing owners")
+    if "level.ghc_campaign_event_lock_complete[var_0] != 0" not in event_complete_valid or "level.ghc_campaign_event_lock_complete[var_0] != 1" not in event_complete_valid:
+        errors.append("completion table must contain exact numeric booleans before recovery")
     if "level.ghc_campaign_event_lock_complete[var_0] = 0" in event_abort or "level.ghc_campaign_event_lock_complete[var_0] = 1" in event_abort:
         errors.append("event abort must clear transient ownership without changing completion state")
     if "ghc_campaign_event_lock_abort_slot( 0 )" not in event_clear or "ghc_campaign_event_lock_abort_slot( 1 )" not in event_clear:

@@ -5,7 +5,7 @@
   "status": "REBIND_PROGRESS_PERSISTENCE_VALIDATED_NOT_PROVEN",
   "source": {
     "path": "client/ps3/gsc/ghc_campaign_local_session.gsc",
-    "sha256": "a9105e4ee1d02f10596b56f46e1a92c60c0629c864754777b5491b09fecec726",
+    "sha256": "f486482141438033435894455a6c53dc3d8219421606c05db419d574f2ffeea2",
     "original_mission_handlers_modified": false
   },
   "persistence_contract": {
@@ -18,7 +18,8 @@
     "drill_abort_clears_active_owner_only": true,
     "session_invalidation_clears_transient_event_and_drill_ownership": true,
     "session_invalidation_preserves_event_and_drill_completion": true,
-    "rebind_initializes_both_apis_before_ready": true
+    "rebind_initializes_both_apis_before_ready": true,
+    "transient_lock_corruption_recovery_preserves_completion": true
   },
   "helper_checks": {
     "event_lock_reinit_preserves_completion": true,
@@ -27,7 +28,8 @@
     "explicit_reset_is_the_only_completion_clear_path": true,
     "drill_reinit_and_abort_preserve_completion": true,
     "session_invalidation_clears_only_transient_state": true,
-    "rebind_initializes_apis_before_ready": true
+    "rebind_initializes_apis_before_ready": true,
+    "transient_lock_corruption_recovery_preserves_completion": true
   },
   "runtime_boundary": {
     "physical_ps3_tested": false,

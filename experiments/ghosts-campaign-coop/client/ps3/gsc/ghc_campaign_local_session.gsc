@@ -1037,11 +1037,73 @@ ghc_campaign_event_lock_state_is_valid()
     return 1;
 }
 
+ghc_campaign_event_lock_complete_table_is_valid()
+{
+    if ( !isdefined( level.ghc_campaign_event_lock_complete )
+        || level.ghc_campaign_event_lock_complete.size != 16 )
+        return 0;
+
+    for ( var_0 = 0; var_0 < 16; var_0++ )
+    {
+        if ( !isdefined( level.ghc_campaign_event_lock_complete[var_0] )
+            || ( level.ghc_campaign_event_lock_complete[var_0] != 0
+                && level.ghc_campaign_event_lock_complete[var_0] != 1 ) )
+            return 0;
+    }
+
+    return 1;
+}
+
+/* Recover only transient lock ownership; preserve the durable completion table. */
+ghc_campaign_event_lock_recover_transient_state()
+{
+    if ( !ghc_campaign_event_lock_complete_table_is_valid() )
+        return 0;
+
+    level.ghc_campaign_event_lock_owner = [];
+    level.ghc_campaign_event_lock_active = [];
+    level.ghc_campaign_event_lock_resource_owner = [];
+    level.ghc_campaign_event_lock_resource_event = [];
+
+    for ( var_0 = 0; var_0 < 16; var_0++ )
+        level.ghc_campaign_event_lock_owner[var_0] = -1;
+
+    for ( var_1 = 0; var_1 < 2; var_1++ )
+        level.ghc_campaign_event_lock_active[var_1] = -1;
+
+    for ( var_2 = 0; var_2 < 6; var_2++ )
+    {
+        level.ghc_campaign_event_lock_resource_owner[var_2] = -1;
+        level.ghc_campaign_event_lock_resource_event[var_2] = -1;
+    }
+
+    level.ghc_campaign_event_lock_initialized = 1;
+    return ghc_campaign_event_lock_state_is_valid();
+}
+
 ghc_campaign_event_lock_init()
 {
     if ( isdefined( level.ghc_campaign_event_lock_initialized )
         && level.ghc_campaign_event_lock_initialized )
-        return ghc_campaign_event_lock_state_is_valid();
+    {
+        if ( ghc_campaign_event_lock_state_is_valid() )
+            return ghc_campaign_event_lock_state_is_valid();
+
+        return ghc_campaign_event_lock_recover_transient_state();
+    }
+
+    /* Create a fresh completion table only when no prior table exists. */
+    if ( !isdefined( level.ghc_campaign_event_lock_complete ) )
+    {
+        level.ghc_campaign_event_lock_complete = [];
+        for ( var_0 = 0; var_0 < 16; var_0++ )
+            level.ghc_campaign_event_lock_complete[var_0] = 0;
+    }
+
+    if ( !ghc_campaign_event_lock_complete_table_is_valid() )
+        return 0;
+
+    return ghc_campaign_event_lock_recover_transient_state();
 
     level.ghc_campaign_event_lock_owner = [];
     level.ghc_campaign_event_lock_active = [];
@@ -1493,8 +1555,13 @@ ghc_campaign_abort_owned_trigger( player )
 
 ghc_campaign_event_lock_clear_active()
 {
-    if ( !ghc_campaign_event_lock_state_is_valid() )
+    if ( !isdefined( level.ghc_campaign_event_lock_initialized )
+        || !level.ghc_campaign_event_lock_initialized
+        || !ghc_campaign_event_lock_complete_table_is_valid() )
         return 0;
+
+    if ( !ghc_campaign_event_lock_state_is_valid() )
+        return ghc_campaign_event_lock_recover_transient_state();
 
     ghc_campaign_event_lock_abort_slot( 0 );
     ghc_campaign_event_lock_abort_slot( 1 );

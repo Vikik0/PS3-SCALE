@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "phase": 142,
+  "title": "Campaign event-lock transient-state recovery",
+  "status": "TRANSIENT_EVENT_LOCK_RECOVERY_VALIDATED_NOT_PROVEN",
+  "source": {
+    "path": "client/ps3/gsc/ghc_campaign_local_session.gsc",
+    "sha256": "f486482141438033435894455a6c53dc3d8219421606c05db419d574f2ffeea2",
+    "original_mission_handlers_modified": false
+  },
+  "recovery_contract": {
+    "completion_table_requires_exactly_16_boolean_entries": true,
+    "transient_owner_active_and_resource_arrays_rebuilt": true,
+    "completed_event_flags_never_mutated_by_recovery": true,
+    "corrupt_completion_table_fails_closed": true,
+    "valid_initialized_state_is_preserved": true,
+    "clear_active_recovers_transient_corruption": true,
+    "fresh_initialization_creates_completion_table_only_if_absent": true
+  },
+  "helper_checks": {
+    "completion_table_validated": true,
+    "recovery_validates_before_mutation": true,
+    "recovery_never_mutates_completion": true,
+    "init_recovers_transient_state": true,
+    "clear_active_recovers_transient_state": true,
+    "clear_active_aborts_both_slots": true
+  },
+  "runtime_boundary": {
+    "physical_ps3_tested": false,
+    "native_campaign_player_two_proven": false,
+    "player_two": "NOT_PROVEN",
+    "shared_interactions_ready": "0/4",
+    "mission_handler_patch_authorized": false
+  },
+  "limitations": [
+    "This is a source-level GSC state-recovery audit; it does not prove live Campaign persistence on PS3.",
+    "The recovery path preserves completion flags only when the existing completion table is structurally valid.",
+    "Original mission handlers remain unchanged and unwired.",
+    "Native Campaign Player 2 remains NOT_PROVEN."
+  ]
+}
