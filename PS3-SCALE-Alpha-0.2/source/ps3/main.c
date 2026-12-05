@@ -4642,7 +4642,7 @@ static void auto_enhance_selected_ps2_game(void)
                 g_ps2_config_manager_max_bytes) == 1) {
             snprintf(g_ps2_config_manager_message,
                      sizeof(g_ps2_config_manager_message),
-                     "AUTO ENHANCE COMPLETE: SELECTED LOCAL PROFILE INSTALLED AND VERIFIED.");
+                     "AUTO ENHANCE COMPLETE: CONFIG INSTALLED AND FILE READ-BACK VERIFIED.");
         }
         return;
     case PS3SCALE_PS2_AUTO_NO_SAFE_PROFILE:
