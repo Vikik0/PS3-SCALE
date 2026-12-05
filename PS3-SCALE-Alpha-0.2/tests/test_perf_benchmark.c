@@ -5,22 +5,84 @@
 #include <string.h>
 #include <unistd.h>
 
+static void write_freeze_fixture(const char *path)
+{
+    FILE *file = fopen(path, "wb");
+    unsigned int i;
+
+    assert(file != NULL);
+    assert(fprintf(file,
+        "# BLUS30464 - Skate 3 - 2026/12/05 15:00:00\n"
+        "elapsed_s,fps,fps_avg,fps_1low,fps_01low,fps_min,fps_max,"
+        "ft_ms,ft_min_ms,ft_max_ms,ft_stdev_ms,pacing_pct,dropped_pct,"
+        "hitch_count,cpu_temp,gpu_temp,fan_pct,cpu_mhz,gpu_mhz,"
+        "gddr3_mhz,ram_used_mb,ram_total_mb\n") > 0);
+
+    for (i = 0; i < 20u; i++) {
+        float fps = 55.0f;
+        float average = 55.0f;
+        float low = 48.0f;
+        float low_01 = 42.0f;
+        float minimum = 25.0f;
+        float maximum = 60.0f;
+        float frame_time = 18.2f;
+        float frame_stdev = 2.1f;
+        float pacing = 86.0f;
+        float dropped = 1.4f;
+        unsigned int hitches = 4u;
+        float cpu_temp = 67.0f;
+        float gpu_temp = 72.0f;
+
+        if (i < 3u) {
+            fps = average = low = low_01 = minimum = maximum = 0.0f;
+            frame_time = frame_stdev = pacing = dropped = 0.0f;
+            hitches = 0u;
+            cpu_temp = 65.0f;
+            gpu_temp = 70.0f;
+        } else if (i == 8u) {
+            /* A real post-warm-up stall must remain in the aggregate. */
+            fps = average = low = low_01 = minimum = 0.0f;
+            maximum = 60.0f;
+            frame_time = 1000.0f;
+            frame_stdev = 1000.0f;
+            pacing = 0.0f;
+            dropped = 100.0f;
+            hitches = 500u;
+            cpu_temp = 68.0f;
+            gpu_temp = 73.0f;
+        }
+
+        assert(fprintf(file,
+            "%.1f,%.1f,%.1f,%.1f,%.1f,%.1f,%.1f,"
+            "%.1f,16.7,%.1f,%.1f,%.1f,%.1f,%u,%.1f,%.1f,"
+            "30,3200,500,650,120,512\n",
+            (double)i, fps, average, low, low_01, minimum, maximum,
+            frame_time, frame_time, frame_stdev, pacing, dropped,
+            hitches, cpu_temp, gpu_temp) > 0);
+    }
+
+    assert(fclose(file) == 0);
+}
+
 int main(int argc, char **argv)
 {
     ps3scale_perf_benchmark_t baseline;
     ps3scale_perf_benchmark_t optimized;
     ps3scale_perf_benchmark_t rejected;
+    ps3scale_perf_benchmark_t freeze;
     ps3scale_perf_benchmark_pair_t pair;
     ps3scale_perf_benchmark_pair_t loaded;
     ps3scale_perf_benchmark_pair_t rejected_pair;
     ps3scale_perf_benchmark_comparison_t comparison;
     char report[4096];
     const char *store_path = "/tmp/ps3scale_perf_benchmark_pair.tsv";
+    const char *freeze_path = "/tmp/ps3scale_perf_benchmark_freeze.csv";
 
     assert(argc == 3);
     memset(&baseline, 0, sizeof(baseline));
     memset(&optimized, 0, sizeof(optimized));
     memset(&rejected, 0, sizeof(rejected));
+    memset(&freeze, 0, sizeof(freeze));
     memset(&pair, 0, sizeof(pair));
     memset(&loaded, 0, sizeof(loaded));
     memset(&rejected_pair, 0, sizeof(rejected_pair));
@@ -44,6 +106,17 @@ int main(int argc, char **argv)
     assert(ps3scale_perf_benchmark_parse_vshfps_csv(
         argv[1], "BLES00000", "01.05", &rejected) != 0);
 
+    unlink(freeze_path);
+    write_freeze_fixture(freeze_path);
+    assert(ps3scale_perf_benchmark_parse_vshfps_csv(
+        freeze_path, "BLUS30464", "01.05", &freeze) == 0);
+    assert(freeze.sample_count == 20);
+    assert(freeze.min_fps == 0.0f);
+    assert(freeze.max_fps == 60.0f);
+    /* 16 x 55 FPS plus one zero-FPS stall across 17 usable samples. */
+    assert(freeze.avg_fps > 51.7f && freeze.avg_fps < 51.9f);
+    unlink(freeze_path);
+
     assert(ps3scale_perf_benchmark_compare(
         &baseline, &optimized, &comparison) == 0);
     assert(comparison.result == PS3SCALE_PERF_RESULT_IMPROVEMENT);
@@ -56,6 +129,20 @@ int main(int argc, char **argv)
     pair.has_optimized = 1;
     unlink(store_path);
     assert(ps3scale_perf_benchmark_pair_save(store_path, &pair) == 0);
+
+    rejected_pair = pair;
+    strcpy(rejected_pair.baseline.session_path, "/tmp/valid\nforged");
+    assert(ps3scale_perf_benchmark_pair_save(
+        store_path, &rejected_pair) != 0);
+    rejected_pair = pair;
+    strcpy(rejected_pair.baseline.app_ver, "..");
+    assert(ps3scale_perf_benchmark_pair_save(
+        store_path, &rejected_pair) != 0);
+    rejected_pair = pair;
+    rejected_pair.optimized.avg_fps = -1.0f;
+    assert(ps3scale_perf_benchmark_pair_save(
+        store_path, &rejected_pair) != 0);
+
     assert(ps3scale_perf_benchmark_pair_load(
         store_path, "BLUS30464", "01.05", &loaded) == 0);
     assert(loaded.has_baseline && loaded.has_optimized);
@@ -68,6 +155,8 @@ int main(int argc, char **argv)
     assert(strstr(report, "INTERPRETATION LIMITS") != NULL);
     assert(ps3scale_perf_benchmark_pair_load(
         store_path, "BLUS30464", "01.06", &rejected_pair) != 0);
+    assert(ps3scale_perf_benchmark_pair_load(
+        store_path, "BLUS30464", "../01.05", &rejected_pair) != 0);
     unlink(store_path);
 
     puts("PS3 SCALE performance benchmark parser/tests: PASS");
