@@ -305,6 +305,7 @@ static ps3scale_hardware_info_t g_hardware_info;
 static int g_hardware_info_valid = 0;
 static int ps2_netemu_iso_supported(void);
 static int ps2_netemu_supports_l2h(void);
+static int ps2_netemu_supports_icache_optimization(void);
 static void apply_ps2_local_profile(void);
 static unsigned char g_extended_glyph_min_x[256];
 static unsigned char g_extended_glyph_ink_width[256];
@@ -3462,6 +3463,12 @@ static int ps2_netemu_supports_l2h(void)
         ps3scale_hardware_firmware_at_least(&g_hardware_info, 4u, 40u);
 }
 
+static int ps2_netemu_supports_icache_optimization(void)
+{
+    return ps2_netemu_iso_supported() &&
+        ps3scale_hardware_firmware_at_least(&g_hardware_info, 3u, 70u);
+}
+
 static int ps2_netemu_supports_frame_pacing(void)
 {
     return ps2_netemu_iso_supported() &&
@@ -3947,6 +3954,13 @@ static void apply_ps2_local_profile(void)
         snprintf(g_ps2_config_manager_message,
                  sizeof(g_ps2_config_manager_message),
                  "LOCAL PROFILES REQUIRE CONFIRMED PS2 NETEMU HARDWARE (SLIM / SUPER SLIM).");
+        return;
+    }
+    if ((g_ps2_enhancement_flags & PS3SCALE_PS2_CFG_SKIP_ICACHE) &&
+        !ps2_netemu_supports_icache_optimization()) {
+        snprintf(g_ps2_config_manager_message,
+                 sizeof(g_ps2_config_manager_message),
+                 "EE CACHE OPTIMIZATION REQUIRES NETEMU FIRMWARE 3.70 OR NEWER.");
         return;
     }
     if ((g_ps2_enhancement_flags & PS3SCALE_PS2_CFG_ENABLE_L2H) &&
@@ -4812,7 +4826,7 @@ static void perform_ps2_config_manager_action(void)
              PS3SCALE_PS2_CFG_DISABLE_SMOOTHING :
              (g_ps2_config_manager_selection == 2 ?
               PS3SCALE_PS2_CFG_FRAME_PACING :
-              PS3SCALE_PS2_CFG_ENABLE_PRESSURE));
+              PS3SCALE_PS2_CFG_SKIP_ICACHE));
 
         if (!game || game->kind != PS3SCALE_GAME_PS2_ISO) {
             snprintf(g_ps2_config_manager_message,
@@ -4840,11 +4854,11 @@ static void perform_ps2_config_manager_action(void)
                      "FRAME PACING REQUIRES FIRMWARE 4.45 OR NEWER.");
             return;
         }
-        if (flag == PS3SCALE_PS2_CFG_ENABLE_PRESSURE &&
-            !ps2_netemu_supports_pressure_sensitivity()) {
+        if (flag == PS3SCALE_PS2_CFG_SKIP_ICACHE &&
+            !ps2_netemu_supports_icache_optimization()) {
             snprintf(g_ps2_config_manager_message,
                      sizeof(g_ps2_config_manager_message),
-                     "PRESSURE SENSITIVITY REQUIRES FIRMWARE 4.78 OR NEWER.");
+                     "EE CACHE OPTIMIZATION REQUIRES NETEMU FIRMWARE 3.70 OR NEWER.");
             return;
         }
 
@@ -4869,8 +4883,8 @@ static void perform_ps2_config_manager_action(void)
             snprintf(g_ps2_config_manager_message,
                      sizeof(g_ps2_config_manager_message),
                      (g_ps2_enhancement_flags & flag) ?
-                     "PRESSURE SENSITIVITY ENABLED." :
-                     "PRESSURE SENSITIVITY DISABLED.");
+                     "EE CACHE OPTIMIZATION ENABLED. TEST THIS GAME CAREFULLY." :
+                     "EE CACHE OPTIMIZATION DISABLED.");
         return;
     }
 
@@ -7408,8 +7422,8 @@ static void draw_ps2_config_manager(void)
     const int local_profile_supported = can_generate && netemu_supported;
     const int frame_pacing_supported =
         local_profile_supported && ps2_netemu_supports_frame_pacing();
-    const int pressure_supported =
-        local_profile_supported && ps2_netemu_supports_pressure_sensitivity();
+    const int icache_optimization_supported =
+        local_profile_supported && ps2_netemu_supports_icache_optimization();
     const char *fps_patch_label =
         g_ps2_patch_confirm_pending &&
         g_ps2_patch_confirm_kind == PS3SCALE_PS2_PATCH_FPS ?
@@ -7575,17 +7589,17 @@ static void draw_ps2_config_manager(void)
 
     draw_soft_card(48.0f, 361.0f, 352.0f, 38.0f,
                    g_ps2_config_manager_selection == 3);
-    draw_text(62.0f, 367.0f, pressure_supported ? 0x29243fff : 0x77718fff, "PRESSURE SENSITIVITY (0x50)");
+    draw_text(62.0f, 367.0f, icache_optimization_supported ? 0x29243fff : 0x77718fff, "EE CACHE OPTIMIZATION (0x21)");
     draw_text(62.0f, 382.0f, 0x77718fff,
-              pressure_supported ?
-              "Enables analog pressure-sensitive button input." :
-              "Requires firmware 4.78+.");
+              icache_optimization_supported ?
+              "May reduce overhead; can break timing or compatibility." :
+              "Requires confirmed netemu and firmware 3.70+.");
     draw_text(350.0f, 373.0f,
-              pressure_supported &&
-              (g_ps2_enhancement_flags & PS3SCALE_PS2_CFG_ENABLE_PRESSURE) ?
-              0x26794bff : 0x77718fff,
-              pressure_supported ?
-              ((g_ps2_enhancement_flags & PS3SCALE_PS2_CFG_ENABLE_PRESSURE) ?
+              icache_optimization_supported &&
+              (g_ps2_enhancement_flags & PS3SCALE_PS2_CFG_SKIP_ICACHE) ?
+              0xb27b35ff : 0x77718fff,
+              icache_optimization_supported ?
+              ((g_ps2_enhancement_flags & PS3SCALE_PS2_CFG_SKIP_ICACHE) ?
                "ON" : "OFF") : "LOCKED");
 
     draw_soft_button(430.0f, 218.0f, 350.0f, 22.0f,
