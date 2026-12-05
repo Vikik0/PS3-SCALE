@@ -5,7 +5,8 @@
 typedef enum {
  PS3SCALE_PS2_PATCH_FPS=1,
  PS3SCALE_PS2_PATCH_WIDESCREEN=2,
- PS3SCALE_PS2_PATCH_480P=3
+ PS3SCALE_PS2_PATCH_480P=3,
+ PS3SCALE_PS2_PATCH_NO_INTERLACING=4
 } ps3scale_ps2_patch_kind_t;
 typedef struct { uint32_t ee_address; uint32_t replacement_word; } ps3scale_ps2_patch_word_t;
 typedef struct {
