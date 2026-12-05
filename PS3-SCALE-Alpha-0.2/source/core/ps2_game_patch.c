@@ -187,7 +187,7 @@ const ps3scale_ps2_game_patch_t *ps3scale_ps2_game_patch_find(
  const char *serial,uint32_t hash,ps3scale_ps2_patch_kind_t kind)
 {
  size_t i;
- if(!serial||!serial[0]||(kind!=PS3SCALE_PS2_PATCH_FPS&&kind!=PS3SCALE_PS2_PATCH_WIDESCREEN&&kind!=PS3SCALE_PS2_PATCH_480P))return NULL;
+ if(!serial||!serial[0]||(kind!=PS3SCALE_PS2_PATCH_FPS&&kind!=PS3SCALE_PS2_PATCH_WIDESCREEN&&kind!=PS3SCALE_PS2_PATCH_480P&&kind!=PS3SCALE_PS2_PATCH_NO_INTERLACING))return NULL;
  for(i=0;i<sizeof(g_patches)/sizeof(g_patches[0]);++i)
   if(g_patches[i].kind==kind&&strcmp(serial,g_patches[i].serial)==0&&hash==g_patches[i].pcsx2_elf_hash)return &g_patches[i];
 #ifdef PS3SCALE_ENABLE_GENERATED_PATCH_CATALOGUE
@@ -208,7 +208,8 @@ int ps3scale_ps2_game_patch_elf_addresses_valid(
     patch->word_count>PS3SCALE_PS2_CONFIG_MAX_CODE_PATCHES||
     (patch->kind!=PS3SCALE_PS2_PATCH_FPS&&
      patch->kind!=PS3SCALE_PS2_PATCH_WIDESCREEN&&
-     patch->kind!=PS3SCALE_PS2_PATCH_480P))return 0;
+     patch->kind!=PS3SCALE_PS2_PATCH_480P&&
+     patch->kind!=PS3SCALE_PS2_PATCH_NO_INTERLACING))return 0;
  for(i=0;i<patch->word_count;++i){
   uint32_t original_word=0;
   size_t j;
