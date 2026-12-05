@@ -33,6 +33,7 @@ assert "001C5B10" not in generated
 assert "001FD47C" not in generated
 assert "003BE7A4" in generated
 assert "00123460" in generated
+assert "00123470" not in generated  # Unknown patch=2 invalidates the full section.
 
 # Extended/conditional patches and unrelated overlay patches are not exported.
 assert "SLUS_218.13" not in generated
