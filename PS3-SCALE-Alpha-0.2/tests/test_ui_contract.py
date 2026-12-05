@@ -150,8 +150,8 @@ auto_service = section("static void service_profile_arm(void)\n{", "static void 
 assert "start_selected_game();" in auto_service
 assert "ps3scale_profile_script_remove" in auto_service
 assert "ps3scale_webman_start_game_with_emulator(" in src
-assert '"ps2_netemu.self"' in src
-assert '"ps2_emu.self"' in src
+assert "ps3scale_hardware_ps2_iso_emulator_selector(&g_hardware_info)" in src
+assert "ps3scale_hardware_ps2_config_type(&g_hardware_info)" in src
 assert "ps2_netemu_iso_supported()" in src
 assert "game_launch_worker" in src
 assert "service_game_launch();" in main
