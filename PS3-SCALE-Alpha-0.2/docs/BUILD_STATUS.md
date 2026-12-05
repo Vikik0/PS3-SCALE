@@ -8,11 +8,11 @@
 - Package metadata: `APP_VER=00.42`, `VERSION=00.42`
 - Package title ID: `PS3SCALE1`
 - Source branch: `feature/ps2-enhancement-engine`
-- Validated implementation snapshot: `64c9d33851c122a8d5d14ed282c1724fdd0bbd7f`
-- CI: **PASS** — [run 47436874829](https://github.com/Vikik0/PS3-SCALE/actions/runs/47436874829). Host tests, Support Edge Function checks, ELF/SELF generation, standard PKG + GNPDRM PKG validation, and artifact uploads all passed.
-- Build artifact: [PS3-SCALE-Alpha-0.42-build-with-embedded-theme](https://github.com/Vikik0/PS3-SCALE/actions/runs/47436874829/artifacts/15896166692) (25,828,852 bytes).
-- SHA-256: `ps3scale.elf` = `48bec2abb16598162bb0fffdd19191248490c557aeb8baa5155394983f7776fd`; `ps3scale.self` = `be207048361c1270e1849b43b44af78b9a6a923a76eb1964f8d1503142e6bc38`.
-- SHA-256: `ps3scale.pkg` = `aad232da6057684fb8466484f6c349e29a18ecab573ae2736fa7d925c21d0d87`; `ps3scale.gnpdrm.pkg` = `43e3958be94a09f4c8c0c4fbb33a76f89613fde04f5bb229620cc9e999d1832e`.
+- Validated implementation snapshot: `4e1f027d22fcbf67dcaf0017cfd56ddf5a1dd098`
+- CI: **PASS** — [run #1422](https://github.com/Vikik0/PS3-SCALE/actions/runs/47478010144). Host-side tests, Support Edge Function checks, PS3 ELF/SELF generation, standard PKG + GNPDRM PKG validation, and artifact uploads all passed.
+- Build artifact: [PS3-SCALE-Alpha-0.42-build-with-embedded-theme](https://github.com/Vikik0/PS3-SCALE/actions/runs/47478010144/artifacts/15915480800) (26,272,885 bytes).
+- SHA-256: `ps3scale.elf` = `45e20553ab8c0707e70d994752d845a32fca5ec569eb54b3cef22336d8792ffb`; `ps3scale.self` = `b14812fa6c370ce6f1a996b37ca71cc4fe4d01615bc6ba1a7ffd2f1097394b23`.
+- SHA-256: `ps3scale.pkg` = `fcffb7f9f6b5d6604ee64a9107df8b19e3a0523cf5ec7a3d0098f160d9514fae`; `ps3scale.gnpdrm.pkg` = `dcf9b6f00bc6dde6cc1b3ba22fcf442ea0de04de47488e663d13c8f877520b41`.
 
 ## Alpha 0.42 — offline PS2 automatic enhancement
 
@@ -20,7 +20,9 @@
 - When no recognized CONFIG sidecar exists, supported Slim / Super Slim netemu hardware with firmware 4.40+ can generate the allow-listed L2H (`0x46`) profile locally.
 - The selected ISO serial is re-read from SYSTEM.CNF; the boot ELF identity is checked before the local profile is eligible.
 - Existing CONFIG files with a recognized signature and bounded size are preserved even without an online index entry. Unknown command streams are not rewritten; invalid, oversized, or mismatched targets block automatic writes.
-- Exact NET/CUSTOM/ENC downloads remain a separate explicit action and retain pinned size, Git blob SHA-1, validation, backup and atomic install checks.
+- Exact backend-matched CONFIG downloads remain a separate explicit action. NET/GX/SOFT/CUSTOM/ENC downloads all require pinned size and Git blob SHA-1; unpinned rows are discovery-only.
+- After atomic installation, the target is re-read/re-hashed. A failed verification restores the previous CONFIG or removes a newly created target; if rollback also fails, the UI explicitly warns not to start the game.
+- PS2 ISO launch is hardware-aware: Slim/Super Slim selects netemu, known FAT selects webMAN's ps2_emu route, and unknown hardware leaves the choice to webMAN. CONFIG lookup never falls back between NET/GX/SOFT; CUSTOM is the only cross-backend fallback.
 - PS2 Classics do not receive a generated plaintext profile; their encrypted ENC route remains exact-match only.
 - Host-side tests and full PS3 package build: **PASS**. Physical-console testing of L2H, rollback and game stability: **NOT DONE**.
 
