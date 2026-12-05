@@ -33,6 +33,29 @@ int main(void)
     assert(strcmp(ps3scale_hardware_ps2_config_type(&info), "GX") == 0);
     assert(strcmp(ps3scale_hardware_ps2_iso_emulator_selector(&info),
                   "ps2_emu.self") == 0);
+
+    /* Full-BC CECHA/B and later software-only FAT models use SOFT metadata,
+       while webMAN's non-netemu selector chooses each model's default SELF. */
+    memset(raw, 0, sizeof(raw));
+    raw[0] = 0x04; raw[1] = 0x09; raw[2] = 0x20;
+    set_platform(raw, "Cok14", 0x10);
+    assert(ps3scale_hardware_info_parse(raw, sizeof(raw), &info) == 0);
+    assert(strcmp(ps3scale_hardware_ps2_config_type(&info), "SOFT") == 0);
+    assert(strcmp(ps3scale_hardware_ps2_iso_emulator_selector(&info),
+                  "ps2_emu.self") == 0);
+
+    memset(raw, 0, sizeof(raw));
+    raw[0] = 0x04; raw[1] = 0x09; raw[2] = 0x20;
+    set_platform(raw, "CokC12", 0x50);
+    assert(ps3scale_hardware_info_parse(raw, sizeof(raw), &info) == 0);
+    assert(strcmp(ps3scale_hardware_ps2_config_type(&info), "SOFT") == 0);
+    assert(strcmp(ps3scale_hardware_ps2_iso_emulator_selector(&info),
+                  "ps2_emu.self") == 0);
+
+    memset(raw, 0, sizeof(raw));
+    raw[0] = 0x04; raw[1] = 0x09; raw[2] = 0x20;
+    set_platform(raw, "CokJ13", 0x80);
+    assert(ps3scale_hardware_info_parse(raw, sizeof(raw), &info) == 0);
     assert(!ps3scale_hardware_firmware_at_least(&info, 4u, 45u));
 
     memset(raw, 0, sizeof(raw));
