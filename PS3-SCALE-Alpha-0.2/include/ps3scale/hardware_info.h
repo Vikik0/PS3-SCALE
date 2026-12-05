@@ -47,6 +47,23 @@ const char *ps3scale_console_type_name(ps3scale_console_type_t type);
 int ps3scale_hardware_supports_netemu_ps2_iso(
     const ps3scale_hardware_info_t *info);
 
+/*
+ * Return the CONFIG database backend for this console:
+ * NET for Slim/Super Slim, GX for CECH-C/E, SOFT for other FAT models.
+ * NULL means the hardware family is unknown and no backend-specific entry
+ * may be selected.
+ */
+const char *ps3scale_hardware_ps2_config_type(
+    const ps3scale_hardware_info_t *info);
+
+/*
+ * Return the webMAN mount selector, not necessarily the exact SELF filename.
+ * ps2_emu.self means "use the model's default FAT emulator"; webMAN/Cobra
+ * chooses GX or SOFT from the console model. Slim/Super Slim use netemu.
+ */
+const char *ps3scale_hardware_ps2_iso_emulator_selector(
+    const ps3scale_hardware_info_t *info);
+
 /* Returns false for missing or malformed firmware version strings. */
 int ps3scale_hardware_firmware_at_least(
     const ps3scale_hardware_info_t *info, unsigned required_major,

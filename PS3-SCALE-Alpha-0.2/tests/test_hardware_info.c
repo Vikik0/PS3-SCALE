@@ -30,6 +30,9 @@ int main(void)
     assert(info.family == PS3SCALE_HARDWARE_FAT);
     assert(strstr(info.model_series, "CECHC") != NULL);
     assert(!ps3scale_hardware_supports_netemu_ps2_iso(&info));
+    assert(strcmp(ps3scale_hardware_ps2_config_type(&info), "GX") == 0);
+    assert(strcmp(ps3scale_hardware_ps2_iso_emulator_selector(&info),
+                  "ps2_emu.self") == 0);
     assert(!ps3scale_hardware_firmware_at_least(&info, 4u, 45u));
 
     memset(raw, 0, sizeof(raw));
@@ -42,6 +45,9 @@ int main(void)
     assert(info.family == PS3SCALE_HARDWARE_SLIM);
     assert(strstr(info.model_series, "CECH-25xx") != NULL);
     assert(ps3scale_hardware_supports_netemu_ps2_iso(&info));
+    assert(strcmp(ps3scale_hardware_ps2_config_type(&info), "NET") == 0);
+    assert(strcmp(ps3scale_hardware_ps2_iso_emulator_selector(&info),
+                  "ps2_netemu.self") == 0);
     assert(ps3scale_hardware_firmware_at_least(&info, 4u, 45u));
     assert(ps3scale_hardware_firmware_at_least(&info, 4u, 78u));
     assert(!ps3scale_hardware_firmware_at_least(&info, 4u, 93u));
@@ -60,6 +66,9 @@ int main(void)
     assert(info.family == PS3SCALE_HARDWARE_SUPER_SLIM);
     assert(strstr(info.model_series, "CECH-40xx") != NULL);
     assert(ps3scale_hardware_supports_netemu_ps2_iso(&info));
+    assert(strcmp(ps3scale_hardware_ps2_config_type(&info), "NET") == 0);
+    assert(strcmp(ps3scale_hardware_ps2_iso_emulator_selector(&info),
+                  "ps2_netemu.self") == 0);
 
     memset(raw, 0, sizeof(raw));
     raw[0] = 0x04;
@@ -70,6 +79,8 @@ int main(void)
     assert(info.family == PS3SCALE_HARDWARE_UNKNOWN);
     assert(strcmp(info.model_series, "Unknown PS3 hardware revision") == 0);
     assert(!ps3scale_hardware_supports_netemu_ps2_iso(&info));
+    assert(ps3scale_hardware_ps2_config_type(&info) == NULL);
+    assert(ps3scale_hardware_ps2_iso_emulator_selector(&info) == NULL);
     assert(!ps3scale_hardware_supports_netemu_ps2_iso(NULL));
     strcpy(info.firmware_version, "4.x");
     assert(!ps3scale_hardware_firmware_at_least(&info, 4u, 45u));

@@ -3056,13 +3056,9 @@ static void game_launch_worker(void *arg)
         }
     }
     if (g_game_launch_target.kind == PS3SCALE_GAME_PS2_ISO) {
-        if (ps2_netemu_iso_supported()) {
-            ps2_emulator = "ps2_netemu.self";
-        } else if (g_hardware_info_valid &&
-                   g_hardware_info.family == PS3SCALE_HARDWARE_FAT) {
-            /* webMAN routes this selector through the model's GX/SOFT path. */
-            ps2_emulator = "ps2_emu.self";
-        }
+        if (g_hardware_info_valid)
+            ps2_emulator =
+                ps3scale_hardware_ps2_iso_emulator_selector(&g_hardware_info);
         /* Unknown hardware: do not force a potentially wrong emulator. */
     }
     g_game_launch_result = ps3scale_webman_start_game_with_emulator(
@@ -3467,18 +3463,8 @@ static int ps2_netemu_supports_pressure_sensitivity(void)
 
 static const char *ps2_config_preferred_type(void)
 {
-    if (!g_hardware_info_valid)
-        return NULL;
-    if (g_hardware_info.family == PS3SCALE_HARDWARE_FAT) {
-        if (strstr(g_hardware_info.model_series, "CECHC") ||
-            strstr(g_hardware_info.model_series, "CECHE"))
-            return "GX";
-        return "SOFT";
-    }
-    if (g_hardware_info.family == PS3SCALE_HARDWARE_SLIM ||
-        g_hardware_info.family == PS3SCALE_HARDWARE_SUPER_SLIM)
-        return "NET";
-    return NULL;
+    return g_hardware_info_valid ?
+        ps3scale_hardware_ps2_config_type(&g_hardware_info) : NULL;
 }
 
 static const ps3scale_ps2_config_entry_t *ps2_config_for_game(

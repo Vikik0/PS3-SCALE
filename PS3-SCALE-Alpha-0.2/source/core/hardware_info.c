@@ -70,6 +70,41 @@ int ps3scale_hardware_supports_netemu_ps2_iso(
            info->family == PS3SCALE_HARDWARE_SUPER_SLIM;
 }
 
+const char *ps3scale_hardware_ps2_config_type(
+    const ps3scale_hardware_info_t *info)
+{
+    if (!info)
+        return NULL;
+
+    if (info->family == PS3SCALE_HARDWARE_SLIM ||
+        info->family == PS3SCALE_HARDWARE_SUPER_SLIM)
+        return "NET";
+
+    if (info->family != PS3SCALE_HARDWARE_FAT)
+        return NULL;
+
+    if (strstr(info->model_series, "CECHC") ||
+        strstr(info->model_series, "CECHE"))
+        return "GX";
+
+    return "SOFT";
+}
+
+const char *ps3scale_hardware_ps2_iso_emulator_selector(
+    const ps3scale_hardware_info_t *info)
+{
+    if (!info)
+        return NULL;
+
+    if (ps3scale_hardware_supports_netemu_ps2_iso(info))
+        return "ps2_netemu.self";
+
+    if (info->family == PS3SCALE_HARDWARE_FAT)
+        return "ps2_emu.self";
+
+    return NULL;
+}
+
 int ps3scale_hardware_firmware_at_least(
     const ps3scale_hardware_info_t *info, unsigned required_major,
     unsigned required_minor)
