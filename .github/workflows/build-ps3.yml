@@ -208,7 +208,7 @@ jobs:
           make clean
           python3 scripts/generate_ps2_patch_catalog.py \
             --patches-dir "$GITHUB_WORKSPACE/pcsx2-patches/patches" \
-            --output build/ps2_game_patch_generated.inc
+            --output build-generated/ps2_game_patch_generated.inc
           make pkg
           test -s ps3scale.elf
           test -s ps3scale.self
