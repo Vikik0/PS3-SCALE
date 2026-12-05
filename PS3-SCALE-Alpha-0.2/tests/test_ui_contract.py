@@ -1313,7 +1313,7 @@ ps2_input = section("} else if (g_screen == SCREEN_PS2_CONFIG) {",
 assert "triangle && !old_triangle" in ps2_input
 assert "(g_ps2_config_manager_selection + 12) % 13" in ps2_input
 assert "(g_ps2_config_manager_selection + 1) % 13" in ps2_input
-assert "(g_ps2_config_manager_selection + 1) % 12" in ps2_input
+assert "(g_ps2_config_manager_selection + 1) % 13" in ps2_input
 assert "perform_ps2_config_manager_action();" in ps2_input
 assert "PATCH CONFIRMATION CANCELLED. NO FILE WAS CHANGED." in ps2_input
 assert "g_ps2_patch_confirm_pending = 0;" in ps2_input
