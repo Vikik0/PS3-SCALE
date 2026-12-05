@@ -29,6 +29,8 @@ assert module.PINNED_COMMIT in generated
 assert "00123450" in generated
 assert "0018B6B8" in generated
 assert "0018B2D8" not in generated
+assert "001C5B10" not in generated
+assert "001FD47C" not in generated
 assert "003BE7A4" in generated
 
 # Extended/conditional patches and unrelated overlay patches are not exported.
