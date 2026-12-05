@@ -31,7 +31,7 @@ The pinned PCSX2 patch source contains thousands of .pnach files. These are not 
 - Recognized sections: [60 FPS], [Widescreen 16:9], and explicitly described 480p / video-mode sections.
 - Accepted records: unconditional patch=1,EE,<aligned-address>,word,<32-bit-value> only.
 - Rejected: extended, byte/short/double writes, conditional writes, non-EE patches, unknown syntax, unaligned or out-of-range addresses, duplicate addresses, sections with more than 32 writes, ambiguous duplicate serial/CRC/type entries, and FPS sections whose notes mention EE overclock/cycle-rate requirements or soft-lock workarounds.
-- The generated catalogue is compiled into the PS3 application. It is not downloaded and interpreted as executable data at runtime. FPS entries that explicitly require EE overclocking are excluded because PS3 SCALE does not currently implement a verified netemu EE-overclock control.
+- The generated catalogue is compiled into the PS3 application. It is not downloaded and interpreted as executable data at runtime. The latest successful host run produced 3,231 records from 4,719 files: 61 FPS, 3,076 widescreen and 94 480p candidates. FPS entries that explicitly require EE overclocking are excluded because PS3 SCALE does not currently implement a verified netemu EE-overclock control.
 - The runtime still requires exact disc serial + PCSX2 ELF CRC, a file-backed executable ELF PT_LOAD segment, a readable original opcode, and positively detected netemu hardware before it offers the patch.
 - The CONFIG 0x0A patch stores the original opcode and replacement word as a guard. The selected ISO, EBOOT and installed game files are never modified.
 
