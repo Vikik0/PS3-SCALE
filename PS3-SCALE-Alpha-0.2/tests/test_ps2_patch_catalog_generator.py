@@ -17,17 +17,18 @@ with tempfile.TemporaryDirectory(prefix="ps3scale-pnach-test-") as temp:
     summary = module.generate(FIXTURES, output, module.PINNED_COMMIT)
     generated = output.read_text(encoding="utf-8")
 
-assert summary["files_seen"] == 4
-assert summary["generated_entries"] == 4
-assert summary["counts"] == {"FPS": 2, "WIDESCREEN": 1, "480P": 1}
+assert summary["files_seen"] == 5
+assert summary["generated_entries"] == 3
+assert summary["counts"] == {"FPS": 1, "WIDESCREEN": 1, "480P": 1}
 
 # Canonical serials, exact CRCs, source pinning, and direct-word data survive.
 assert '"SLUS_213.76"' in generated
 assert '"SLUS_203.60"' in generated
 assert "0x5C891FF1u" in generated
 assert module.PINNED_COMMIT in generated
-assert "001C5B10" in generated
+assert "00123450" in generated
 assert "0018B6B8" in generated
+assert "0018B2D8" not in generated
 assert "003BE7A4" in generated
 
 # Extended/conditional patches and unrelated overlay patches are not exported.
