@@ -205,7 +205,7 @@ jobs:
           python3 scripts/generate_ps2_patch_catalog.py \
             --patches-dir "$GITHUB_WORKSPACE/pcsx2-patches/patches" \
             --output build-generated/ps2_game_patch_generated.inc
-          make pkg
+          PS3SCALE_ENABLE_GENERATED_PATCH_CATALOGUE=1 make pkg
           test -s ps3scale.elf
           test -s ps3scale.self
           test -s ps3scale.pkg
