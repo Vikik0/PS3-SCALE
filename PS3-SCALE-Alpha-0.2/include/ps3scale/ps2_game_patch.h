@@ -19,6 +19,8 @@ const ps3scale_ps2_game_patch_t *ps3scale_ps2_game_patch_find(
 /* Host-test-only catalogue access; not exported in the PS3 application build. */
 size_t ps3scale_ps2_game_patch_catalogue_count(void);
 const ps3scale_ps2_game_patch_t *ps3scale_ps2_game_patch_catalogue_at(size_t index);
+size_t ps3scale_ps2_game_patch_generated_catalogue_count(void);
+const ps3scale_ps2_game_patch_t *ps3scale_ps2_game_patch_generated_catalogue_at(size_t index);
 #endif
 int ps3scale_ps2_game_patch_elf_addresses_valid(
  const ps3scale_ps2_game_patch_t *patch,
