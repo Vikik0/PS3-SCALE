@@ -17,7 +17,7 @@ static int write_catalog(const char *path, const char *contents)
     return fclose(file) == 0 ? 0 : -1;
 }
 
-int main(void)
+int main(int argc, char **argv)
 {
     static const char valid[] =
         "# PS3 SCALE catalogue test\n"
@@ -185,6 +185,17 @@ int main(void)
         return 33;
 
     unlink(path);
+
+    if (argc > 1) {
+        ps3scale_catalog_t signed_catalog;
+        int signed_count;
+        memset(&signed_catalog, 0, sizeof(signed_catalog));
+        signed_count = ps3scale_catalog_load_signed(argv[1], &signed_catalog);
+        if (signed_count <= 0 || signed_catalog.count != (size_t)signed_count ||
+            !ps3scale_catalog_match(&signed_catalog, "BCUS98174", "01.11"))
+            return 36;
+    }
+
     puts("PS3 SCALE online catalog tests: PASS");
     return 0;
 }

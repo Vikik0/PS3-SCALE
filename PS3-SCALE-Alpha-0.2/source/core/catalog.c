@@ -1,4 +1,5 @@
 #include "ps3scale/catalog.h"
+#include "ps3scale/catalog_signature.h"
 
 #include <ctype.h>
 #include <stdio.h>
@@ -264,24 +265,17 @@ static int parse_profile_line(char *line, ps3scale_profile_t *profile)
     return 0;
 }
 
-int ps3scale_catalog_load(const char *path, ps3scale_catalog_t *catalog)
+static int catalog_load_stream(FILE *file, ps3scale_catalog_t *catalog)
 {
-    FILE *file;
     char line[CATALOG_LINE_MAX];
     ps3scale_catalog_t *parsed;
 
-    if (!path || !catalog)
-        return -1;
-
-    file = fopen(path, "rb");
-    if (!file)
+    if (!file || !catalog)
         return -1;
 
     parsed = (ps3scale_catalog_t *)malloc(sizeof(*parsed));
-    if (!parsed) {
-        fclose(file);
+    if (!parsed)
         return -1;
-    }
     memset(parsed, 0, sizeof(*parsed));
     while (fgets(line, sizeof(line), file)) {
         size_t length = strlen(line);
@@ -289,9 +283,8 @@ int ps3scale_catalog_load(const char *path, ps3scale_catalog_t *catalog)
         size_t i;
 
         if (length && line[length - 1] != '\n' && !feof(file)) {
-            fclose(file);
             free(parsed);
-            return -1; /* Reject overlong or truncated records. */
+            return -1;
         }
         while (length && (line[length - 1] == '\n' ||
                           line[length - 1] == '\r')) {
@@ -302,7 +295,6 @@ int ps3scale_catalog_load(const char *path, ps3scale_catalog_t *catalog)
 
         if (parsed->count >= PS3SCALE_CATALOG_MAX_PROFILES ||
             parse_profile_line(line, &profile) != 0) {
-            fclose(file);
             free(parsed);
             return -1;
         }
@@ -310,22 +302,14 @@ int ps3scale_catalog_load(const char *path, ps3scale_catalog_t *catalog)
         for (i = 0; i < parsed->count; i++) {
             if (strcmp(parsed->items[i].title_id, profile.title_id) == 0 &&
                 strcmp(parsed->items[i].app_ver, profile.app_ver) == 0) {
-                fclose(file);
                 free(parsed);
-                return -1; /* Duplicate exact identity is ambiguous. */
+                return -1;
             }
         }
         parsed->items[parsed->count++] = profile;
     }
 
-    if (ferror(file)) {
-        fclose(file);
-        free(parsed);
-        return -1;
-    }
-    fclose(file);
-
-    if (!parsed->count) {
+    if (ferror(file) || !parsed->count) {
         free(parsed);
         return -1;
     }
@@ -336,6 +320,37 @@ int ps3scale_catalog_load(const char *path, ps3scale_catalog_t *catalog)
         free(parsed);
         return count;
     }
+}
+
+int ps3scale_catalog_load(const char *path, ps3scale_catalog_t *catalog)
+{
+    FILE *file;
+    int result;
+
+    if (!path || !catalog)
+        return -1;
+    file = fopen(path, "rb");
+    if (!file)
+        return -1;
+    result = catalog_load_stream(file, catalog);
+    if (fclose(file) != 0 && result > 0)
+        return -1;
+    return result;
+}
+
+int ps3scale_catalog_load_signed(const char *path,
+                                ps3scale_catalog_t *catalog)
+{
+    FILE *file = NULL;
+    int result;
+
+    if (!path || !catalog ||
+        ps3scale_catalog_signature_open(path, &file) != 0)
+        return -1;
+    result = catalog_load_stream(file, catalog);
+    if (fclose(file) != 0 && result > 0)
+        return -1;
+    return result;
 }
 
 const ps3scale_profile_t *ps3scale_catalog_match(
