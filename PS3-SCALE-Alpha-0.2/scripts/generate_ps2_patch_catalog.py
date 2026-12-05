@@ -37,8 +37,11 @@ def canonical_serial(prefix: str, digits: str) -> str:
 
 def c_string(value: str) -> str:
     """Return a safe UTF-8 C string literal."""
+    value = "".join(
+        " " if ord(character) < 32 or ord(character) == 127 else character
+        for character in value
+    )
     value = value.replace("\\", "\\\\").replace('"', '\\"')
-    value = value.replace("\r", " ").replace("\n", " ")
     return '"' + value + '"'
 
 
@@ -168,7 +171,7 @@ def parse_pnach(path: Path) -> list[dict]:
 def generate(patches_dir: Path, output: Path, commit: str) -> dict:
     candidates: list[dict] = []
     files_seen = 0
-    for path in sorted(patches_dir.glob("*.pnach")):
+    for path in sorted(patches_dir.rglob("*.pnach")):
         files_seen += 1
         candidates.extend(parse_pnach(path))
 
@@ -255,6 +258,8 @@ def generate(patches_dir: Path, output: Path, commit: str) -> dict:
         "source_commit": commit,
         "files_seen": files_seen,
         "generated_entries": len(ordered),
+        "total_patch_words": sum(len(item["words"]) for item in ordered),
+        "output_bytes": output.stat().st_size,
         "counts": counts,
         "ambiguous_entries_skipped": len(ambiguous),
         "output": str(output),
