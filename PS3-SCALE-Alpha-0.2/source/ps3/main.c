@@ -7823,7 +7823,7 @@ static void draw_fps_control(void)
               "COMMUNITY PATCH: TRIANGLE CONFIRMS; CIRCLE CANCELS." :
               g_details_message);
     draw_text(24.0f, PS3SCALE_UI_FOOTER_SECONDARY_Y, 0x875be8ff,
-              "UP/DOWN: SELECT MODE   |   R1: PERFORMANCE BENCHMARK   |   EXIT GAME TO CLEAR MEMORY PATCH.");
+              "UP/DOWN: SELECT MODE   |   R1: BENCHMARK   |   EXIT GAME TO CLEAR MEMORY PATCH.");
     set_ui_font_size(14, 22);
 }
 
@@ -7889,10 +7889,9 @@ static int find_latest_vshfps_session(
             stat(candidate, &info) != 0 || !S_ISREG(info.st_mode) ||
             info.st_size < 100 || info.st_size > 8 * 1024 * 1024)
             continue;
-        if (!found || info.st_mtime > newest_time ||
-            (info.st_mtime == newest_time &&
-             strcmp(entry->d_name, path) > 0)) {
-            if (copy_bounded(path, capacity, candidate) != 0)
+        if (!found || info.st_mtime > newest_time) {
+            int copied = snprintf(path, capacity, "%s", candidate);
+            if (copied <= 0 || (size_t)copied >= capacity)
                 continue;
             newest_time = info.st_mtime;
             found = 1;
