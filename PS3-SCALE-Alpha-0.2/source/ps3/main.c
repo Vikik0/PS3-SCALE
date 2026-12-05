@@ -2266,7 +2266,8 @@ static int catalog_cache_is_stale(void)
     struct stat info;
     time_t now = time(NULL);
 
-    if (stat(PS3SCALE_CATALOG_CACHE_PATH, &info) != 0)
+    if (!g_catalog_ready ||
+        stat(PS3SCALE_CATALOG_CACHE_PATH, &info) != 0)
         return 1;
     /* An unset console clock must not suppress the first online check. */
     if (now < (time_t)1600000000)
@@ -2281,7 +2282,8 @@ static int community_index_cache_is_stale(void)
     struct stat info;
     time_t now = time(NULL);
 
-    if (stat(PS3SCALE_COMMUNITY_INDEX_CACHE_PATH, &info) != 0)
+    if (!g_community_ready ||
+        stat(PS3SCALE_COMMUNITY_INDEX_CACHE_PATH, &info) != 0)
         return 1;
     if (now < (time_t)1600000000)
         return 1;

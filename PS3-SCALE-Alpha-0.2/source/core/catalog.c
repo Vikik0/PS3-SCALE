@@ -333,8 +333,7 @@ int ps3scale_catalog_load(const char *path, ps3scale_catalog_t *catalog)
     if (!file)
         return -1;
     result = catalog_load_stream(file, catalog);
-    if (fclose(file) != 0 && result > 0)
-        return -1;
+    (void)fclose(file);
     return result;
 }
 
@@ -348,8 +347,7 @@ int ps3scale_catalog_load_signed(const char *path,
         ps3scale_catalog_signature_open(path, &file) != 0)
         return -1;
     result = catalog_load_stream(file, catalog);
-    if (fclose(file) != 0 && result > 0)
-        return -1;
+    (void)fclose(file);
     return result;
 }
 

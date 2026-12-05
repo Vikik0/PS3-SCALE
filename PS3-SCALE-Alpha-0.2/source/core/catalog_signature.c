@@ -7,6 +7,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/stat.h>
+#include <unistd.h>
 
 #define PS3SCALE_SIGNED_CATALOG_MAX_BYTES (4ul * 1024ul * 1024ul)
 #define PS3SCALE_RSA_SIGNATURE_BYTES 256u
@@ -266,20 +267,18 @@ int ps3scale_catalog_signature_open(const char *path, FILE **payload_file)
     unsigned long payload_size = 0;
     long payload_offset;
     int manifest_length;
-    size_t i;
     int result = -1;
 
     if (payload_file)
         *payload_file = NULL;
     if (!path || !path[0] || !payload_file)
         return -1;
-    if (stat(path, &info) != 0 || !S_ISREG(info.st_mode) ||
-        info.st_size <= 0)
-        return -1;
-
     file = fopen(path, "rb");
     if (!file)
         return -1;
+    if (fstat(fileno(file), &info) != 0 ||
+        !S_ISREG(info.st_mode) || info.st_size <= 0)
+        goto cleanup;
 
     if (!fgets(line, sizeof(line), file) ||
         strcmp(line, "PS3SCALE-SIGNED-CATALOG-V1\n") != 0)
@@ -335,9 +334,6 @@ int ps3scale_catalog_signature_open(const char *path, FILE **payload_file)
 
     if (fseek(file, payload_offset, SEEK_SET) != 0)
         goto cleanup;
-    for (i = 0; i < 1u; i++) {
-        /* Keep the verified stream positioned at the signed payload. */
-    }
     *payload_file = file;
     file = NULL;
     result = 0;
