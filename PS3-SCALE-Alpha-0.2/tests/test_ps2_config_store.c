@@ -180,6 +180,16 @@ int main(void)
         download2, target2, backup2, rollback2, TEST_LIMIT) == 0);
     expect_file(target2, "new-title-config");
 
+    /* A missing target with a leftover rollback is also a conflict. */
+    assert(unlink(target2) == 0);
+    write_file(rollback2, "stale-rollback");
+    write_file(download2, "retry-title-config");
+    assert(ps3scale_ps2_config_store_install(
+        download2, target2, backup2, rollback2, TEST_LIMIT) == -3);
+    assert(ps3scale_ps2_config_store_probe(target2, TEST_LIMIT, NULL) == 0);
+    expect_file(download2, "retry-title-config");
+    expect_file(rollback2, "stale-rollback");
+
     memset(large, 'X', sizeof(large));
     {
         FILE *fp = fopen(oversized, "wb");
@@ -240,7 +250,8 @@ int main(void)
     assert(unlink(target) == 0);
     assert(unlink(backup) == 0);
     assert(unlink(rollback) == 0);
-    assert(unlink(target2) == 0);
+    assert(unlink(rollback2) == 0);
+    assert(unlink(download2) == 0);
     assert(unlink(staged) == 0);
     assert(unlink(oversized) == 0);
     assert(rmdir(root) == 0);
