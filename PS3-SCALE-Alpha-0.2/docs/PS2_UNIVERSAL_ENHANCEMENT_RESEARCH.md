@@ -28,7 +28,7 @@ A 720p/1080p HDMI output does not mean the PS2 game is internally rendered at 72
 The pinned PCSX2 patch source contains thousands of .pnach files. These are not PS3 CONFIG files and cannot be copied directly into netemu. PS2 SCALE now generates an additional build-time catalogue from the pinned PCSX2/pcsx2_patches snapshot:
 
 - Source commit: 835dc05900b9d2360eaccda5f7d75e94ed1241a3.
-- Recognized sections: [60 FPS], [Widescreen 16:9], and explicitly described 480p / video-mode sections.
+- Recognized sections: [60 FPS], [Widescreen 16:9], [No-Interlacing], and explicitly described 480p / video-mode sections.
 - Accepted records: unconditional patch=1,EE,<aligned-address>,word,<32-bit-value> only.
 - Rejected: extended, byte/short/double writes, conditional writes, non-EE patches, unknown syntax, unaligned or out-of-range addresses, duplicate addresses, sections with more than 32 writes, ambiguous duplicate serial/CRC/type entries, and FPS sections whose notes mention EE overclock/cycle-rate requirements or soft-lock workarounds.
 - The generated catalogue is compiled into the PS3 application. It is not downloaded and interpreted as executable data at runtime. The latest successful host run produced 3,231 records from 4,719 files: 61 FPS, 3,076 widescreen and 94 480p candidates (14,803 replacement words; 1,620,725-byte generated include). FPS entries that explicitly require EE overclocking are excluded because PS3 SCALE does not currently implement a verified netemu EE-overclock control.
@@ -43,7 +43,7 @@ This deliberately omits many PCSX2 patches. Some use emulator-specific extended 
 2. Prefer an exact, validated CONFIG from the bundled backend-matched database.
 3. If no CONFIG exists, offer the documented L2H profile on supported netemu hardware.
 4. Let the user opt into the advanced 0x21 cache experiment. It is not part of the default Auto Enhance action because it can change instruction-cache behavior and may break a game.
-5. Offer exact-CRC 60 FPS, 16:9 and 480p patches only when the generated catalogue has a safe candidate.
+5. Offer exact-CRC 60 FPS, 16:9, 480p and no-interlacing patches only when the generated catalogue has a safe candidate.
 6. Preserve existing community/user CONFIG files. Back up before a write, validate the staged CONFIG, read it back byte-for-byte, and keep rollback data.
 7. Compare before/after performance using the benchmark workflow. A patch is not labelled verified just because it built or passed a host test.
 
