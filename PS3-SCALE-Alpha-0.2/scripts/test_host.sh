@@ -167,15 +167,16 @@ cc -std=c99 -D_XOPEN_SOURCE=700 -DPS3SCALE_HOST_TEST=1 \
   -o "$OUT/test_webman_http"
 "$OUT/test_webman_http"
 
-cc -std=c99 -Wall -Wextra -Werror \
+cc -std=c99 -DPS3SCALE_HOST_TEST=1 -Wall -Wextra -Werror \
   -DPS3SCALE_WEBMAN_TMP_DIR='"/tmp/ps3scale-profile-apply-test"' \
   -DPS3SCALE_WEBMAN_SCRIPT_DIR='"/tmp/ps3scale-profile-apply-test/wm_ingame"' \
   -I"$ROOT/include" \
   "$ROOT/source/core/game.c" \
   "$ROOT/source/core/catalog.c" \
+  "$ROOT/source/core/catalog_signature.c" \
   "$ROOT/source/ps3/profile_apply.c" \
   "$ROOT/tests/test_profile_apply.c" \
-  -o "$OUT/test_profile_apply"
+  -lcrypto -o "$OUT/test_profile_apply"
 "$OUT/test_profile_apply"
 
 python3 "$ROOT/tests/test_ui_contract.py" "$ROOT/source/ps3/main.c"
