@@ -4852,6 +4852,18 @@ static void perform_ps2_config_manager_action(void)
                      "NETEMU OPTIONS ARE DISABLED: CONFIRM A PS3 SLIM / SUPER SLIM FIRST.");
             return;
         }
+        if (entry) {
+            snprintf(g_ps2_config_manager_message,
+                     sizeof(g_ps2_config_manager_message),
+                     "EXACT OFFLINE GAME CONFIG AVAILABLE. AUTO ENHANCE WILL USE IT.");
+            return;
+        }
+        if (g_ps2_config_manager_target_state == 1) {
+            snprintf(g_ps2_config_manager_message,
+                     sizeof(g_ps2_config_manager_message),
+                     "EXISTING CONFIG PRESERVED. RESTORE OR REMOVE IT BEFORE BUILDING A NEW LOCAL PROFILE.");
+            return;
+        }
         if (flag == PS3SCALE_PS2_CFG_ENABLE_L2H &&
             !ps2_netemu_supports_l2h()) {
             snprintf(g_ps2_config_manager_message,
@@ -7431,7 +7443,9 @@ static void draw_ps2_config_manager(void)
         game && (game->kind == PS3SCALE_GAME_PS2_ISO ||
                  game->kind == PS3SCALE_GAME_PS2_CLASSIC);
     const int netemu_supported = ps2_netemu_iso_supported();
-    const int local_profile_supported = can_generate && netemu_supported;
+    const int local_profile_supported =
+        can_generate && netemu_supported && !entry &&
+        g_ps2_config_manager_target_state != 1;
     const int frame_pacing_supported =
         local_profile_supported && ps2_netemu_supports_frame_pacing();
     const int icache_optimization_supported =
@@ -7543,9 +7557,13 @@ static void draw_ps2_config_manager(void)
     draw_text(430.0f, 204.0f, 0xb27b35ff, line);
     draw_text(48.0f, 220.0f, local_profile_supported ? 0x26794bff : 0xb27b35ff,
               can_generate ?
-              (netemu_supported ?
-               "NETEMU OPTIONS ENABLED FOR THIS DEVICE." :
-               "NETEMU OPTIONS DISABLED: SLIM / SUPER SLIM REQUIRED.") :
+              (entry ?
+               "EXACT OFFLINE CONFIG AVAILABLE; AUTO ENHANCE USES IT." :
+               (g_ps2_config_manager_target_state == 1 ?
+                "EXISTING CONFIG PRESERVED; LOCAL OPTIONS LOCKED." :
+                (netemu_supported ?
+                 "NETEMU OPTIONS ENABLED FOR THIS DEVICE." :
+                 "NETEMU OPTIONS DISABLED: SLIM / SUPER SLIM REQUIRED."))) :
               "LOCAL PROFILES AND PATCHES REQUIRE A PS2 ISO.");
     if (can_generate && g_ps2_patch_probe_valid == 1) {
         snprintf(line, sizeof(line), "EXACT MATCH: %.15s | ELF HASH: %08lX",
