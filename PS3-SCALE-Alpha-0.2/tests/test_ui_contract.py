@@ -437,7 +437,7 @@ assert "ps3scale_perf_benchmark_format_report" in src
 benchmark_ui = section("static void draw_perf_benchmark(void)", "static void draw_settings(void)")
 for token in ("BASELINE / ORIGINAL", "OPTIMIZED / PROFILE",
               "IMPORT LATEST CSV", "RESULT IS MEASUREMENT ONLY",
-              "SAME GAME SCENE"):
+              "MATCH GAME VERSION"):
     assert token in benchmark_ui, f"Missing benchmark UI token: {token}"
 
 # Stage 5: Settings, Help, About and profile toast share the pearl UI language.
