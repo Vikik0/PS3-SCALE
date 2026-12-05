@@ -7450,7 +7450,7 @@ static void draw_ps2_patch_review(void)
                   "GAME PATCH ONLY; NETEMU OUTPUT MODE IS NOT VERIFIED.");
     draw_text(48.0f, 390.0f, 0xb27b35ff,
               "EXPERIMENTAL: NOT YET VERIFIED ON A PHYSICAL PS3.");
-    draw_text(48.0f, 410.0f, 0x875be8ff,
+    draw_text(48.0f, 434.0f, 0x875be8ff,
               "CROSS: APPLY THIS EXACT LIST | CIRCLE: CANCEL WITHOUT WRITING");
     set_ui_font_size(14, 22);
 }
@@ -7500,6 +7500,15 @@ static void draw_ps2_config_manager(void)
           (g_ps2_patch_probe_valid < 0 ? "BOOT ELF NOT READABLE" :
            (g_ps2_patch_480p_available ? "APPLY 480P GAME PATCH" :
                                          "NO EXACT 480P PATCH"))));
+    const char *no_interlacing_patch_label =
+        g_ps2_patch_confirm_pending &&
+        g_ps2_patch_confirm_kind == PS3SCALE_PS2_PATCH_NO_INTERLACING ?
+        "CONFIRM NO-INTERLACING PATCH" :
+        (!can_generate ? "ISO PATCH ONLY" :
+         (!netemu_supported ? "NETEMU HARDWARE REQUIRED" :
+          (g_ps2_patch_probe_valid < 0 ? "BOOT ELF NOT READABLE" :
+           (g_ps2_patch_no_interlacing_available ?
+            "APPLY NO-INTERLACING PATCH" : "NO EXACT NO-INTERLACING PATCH"))));
     const char *config_state =
         g_ps2_config_manager_target_state == 1 ? "PRESENT" :
         (g_ps2_config_manager_target_state == 0 ? "MISSING" :
@@ -7518,7 +7527,7 @@ static void draw_ps2_config_manager(void)
     draw_page_header(
         "PS2 ENHANCER",
         "Offline auto profile; no downloads; original ISO stays untouched.");
-    draw_soft_card(24.0f, 92.0f, 806.0f, 348.0f, 0);
+    draw_soft_card(24.0f, 92.0f, 806.0f, 358.0f, 0);
 
     set_ui_font_size(10, 16);
     snprintf(line, sizeof(line), "Game: %.48s",
@@ -7568,10 +7577,12 @@ static void draw_ps2_config_manager(void)
     } else if (g_ps2_cache_mismatch) {
         snprintf(line, sizeof(line), "HDD CACHE MISMATCH: APPLY DISABLED");
     } else if (can_generate && g_ps2_patch_probe_valid == 1) {
-        snprintf(line, sizeof(line), "PATCH MATCH: FPS %s | 16:9 %s | 480P %s",
+        snprintf(line, sizeof(line),
+                 "PATCH MATCH: FPS %s | 16:9 %s | 480P %s | NI %s",
                  g_ps2_patch_fps_available ? "YES" : "NO",
                  g_ps2_patch_widescreen_available ? "YES" : "NO",
-                 g_ps2_patch_480p_available ? "YES" : "NO");
+                 g_ps2_patch_480p_available ? "YES" : "NO",
+                 g_ps2_patch_no_interlacing_available ? "YES" : "NO");
     } else {
         snprintf(line, sizeof(line), can_generate ?
                  "PATCH MATCH: BOOT ELF CHECK FAILED" :
@@ -7655,7 +7666,7 @@ static void draw_ps2_config_manager(void)
               ((g_ps2_enhancement_flags & PS3SCALE_PS2_CFG_SKIP_ICACHE) ?
                "ON" : "OFF") : "LOCKED");
 
-    draw_soft_button(430.0f, 218.0f, 350.0f, 22.0f,
+    draw_soft_button(430.0f, 218.0f, 350.0f, 20.0f,
                      auto_supported ?
                      ((can_generate && !netemu_supported) ?
                       "NETEMU HARDWARE REQUIRED" :
@@ -7664,30 +7675,33 @@ static void draw_ps2_config_manager(void)
                        "AUTO ENHANCE THIS GAME (OFFLINE)")) :
                      "PS2 GAME REQUIRED",
                      g_ps2_config_manager_selection == 4);
-    draw_soft_button(430.0f, 246.0f, 350.0f, 22.0f,
+    draw_soft_button(430.0f, 242.0f, 350.0f, 20.0f,
                      fps_patch_label,
                      g_ps2_config_manager_selection == 5);
-    draw_soft_button(430.0f, 274.0f, 350.0f, 22.0f,
+    draw_soft_button(430.0f, 266.0f, 350.0f, 20.0f,
                      widescreen_patch_label,
                      g_ps2_config_manager_selection == 6);
-    draw_soft_button(430.0f, 302.0f, 350.0f, 22.0f,
+    draw_soft_button(430.0f, 290.0f, 350.0f, 20.0f,
                      p480_patch_label,
                      g_ps2_config_manager_selection == 7);
-    draw_soft_button(430.0f, 330.0f, 350.0f, 22.0f,
+    draw_soft_button(430.0f, 314.0f, 350.0f, 20.0f,
+                     no_interlacing_patch_label,
+                     g_ps2_config_manager_selection == 8);
+    draw_soft_button(430.0f, 338.0f, 350.0f, 20.0f,
                      entry ? "DOWNLOAD EXACT GAME CONFIG" :
                      (game && game->kind == PS3SCALE_GAME_PS2_ISO &&
                       !ps2_config_preferred_type() ? "HARDWARE NOT IDENTIFIED" :
                                                      "NO EXACT GAME CONFIG"),
-                     g_ps2_config_manager_selection == 8);
-    draw_soft_button(430.0f, 358.0f, 350.0f, 22.0f,
-                     "BACK UP CURRENT CONFIG",
                      g_ps2_config_manager_selection == 9);
-    draw_soft_button(430.0f, 386.0f, 350.0f, 22.0f,
-                     "RESTORE SAVED BACKUP",
+    draw_soft_button(430.0f, 362.0f, 350.0f, 20.0f,
+                     "BACK UP CURRENT CONFIG",
                      g_ps2_config_manager_selection == 10);
-    draw_soft_button(430.0f, 414.0f, 350.0f, 22.0f,
-                     "EXPORT HARDWARE TEST REPORT",
+    draw_soft_button(430.0f, 386.0f, 350.0f, 20.0f,
+                     "RESTORE SAVED BACKUP",
                      g_ps2_config_manager_selection == 11);
+    draw_soft_button(430.0f, 410.0f, 350.0f, 20.0f,
+                     "EXPORT HARDWARE TEST REPORT",
+                     g_ps2_config_manager_selection == 12);
 
     set_ui_font_size(7, 11);
     if (g_ps2_config_download_running) {
@@ -7714,11 +7728,11 @@ static void draw_ps2_config_manager(void)
             snprintf(line, sizeof(line), "DOWNLOAD: %lu KB RECEIVED",
                      downloaded_kb);
         }
-        draw_text(48.0f, 410.0f, 0x875be8ff, line);
-        draw_rounded_rect(48.0f, 422.0f, 730.0f, 4.0f, 2.0f,
+        draw_text(48.0f, 434.0f, 0x875be8ff, line);
+        draw_rounded_rect(48.0f, 446.0f, 730.0f, 4.0f, 2.0f,
                           0xe4deefff);
         if (progress > 0.0f)
-            draw_rounded_rect(48.0f, 422.0f, 730.0f * progress, 4.0f,
+            draw_rounded_rect(48.0f, 446.0f, 730.0f * progress, 4.0f,
                               2.0f, 0x9568edff);
     } else {
         draw_text(48.0f, 410.0f, 0x875be8ff,
