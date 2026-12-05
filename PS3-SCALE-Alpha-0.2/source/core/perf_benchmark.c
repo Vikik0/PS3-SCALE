@@ -64,11 +64,17 @@ static int split_fields(char *line, char delimiter, char **fields,
 static int find_column(char **columns, int count, const char *name)
 {
     int i;
+    int found = -1;
+
     for (i = 0; i < count; i++) {
-        if (strcmp(columns[i], name) == 0)
-            return i;
+        if (strcmp(columns[i], name) == 0) {
+            /* Ambiguous required fields must never be resolved by position. */
+            if (found >= 0)
+                return -1;
+            found = i;
+        }
     }
-    return -1;
+    return found;
 }
 
 static int parse_float_value(const char *text, float *value)
