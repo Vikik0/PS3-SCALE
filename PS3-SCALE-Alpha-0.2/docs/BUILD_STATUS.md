@@ -8,11 +8,11 @@
 - Package metadata: `APP_VER=00.42`, `VERSION=00.42`
 - Package title ID: `PS3SCALE1`
 - Source branch: `feature/ps2-enhancement-engine`
-- Validated implementation snapshot: `4e1f027d22fcbf67dcaf0017cfd56ddf5a1dd098`
-- CI: **PASS** — [run #1422](https://github.com/Vikik0/PS3-SCALE/actions/runs/47478010144). Host-side tests, Support Edge Function checks, PS3 ELF/SELF generation, standard PKG + GNPDRM PKG validation, and artifact uploads all passed.
-- Build artifact: [PS3-SCALE-Alpha-0.42-build-with-embedded-theme](https://github.com/Vikik0/PS3-SCALE/actions/runs/47478010144/artifacts/15915480800) (26,272,885 bytes).
-- SHA-256: `ps3scale.elf` = `45e20553ab8c0707e70d994752d845a32fca5ec569eb54b3cef22336d8792ffb`; `ps3scale.self` = `b14812fa6c370ce6f1a996b37ca71cc4fe4d01615bc6ba1a7ffd2f1097394b23`.
-- SHA-256: `ps3scale.pkg` = `fcffb7f9f6b5d6604ee64a9107df8b19e3a0523cf5ec7a3d0098f160d9514fae`; `ps3scale.gnpdrm.pkg` = `dcf9b6f00bc6dde6cc1b3ba22fcf442ea0de04de47488e663d13c8f877520b41`.
+- Validated implementation snapshot: `209cc8f253fbe3eb7b8fbbf2f0a737c5af915ac9`
+- CI: **PASS** — [run #1430](https://github.com/Vikik0/PS3-SCALE/actions/runs/47505649122). Host-side tests, Support Edge Function checks, PS3 ELF/SELF generation, standard PKG + GNPDRM PKG validation, and artifact uploads all passed.
+- Build artifact: [PS3-SCALE-Alpha-0.42-build-with-embedded-theme](https://github.com/Vikik0/PS3-SCALE/actions/runs/47505649122/artifacts/15926596334) (26,272,951 bytes).
+- SHA-256: `ps3scale.elf` = `2f77970945ca8e260d0fd88dc4de38031fd192748367d237afe859de40c6da11`; `ps3scale.self` = `e97b999632599e460cae6e83fd940d879f64e9d2914ae07bebfe5ed2303da066`.
+- SHA-256: `ps3scale.pkg` = `a5e2bc55b96c68b3974f4e486cae28ff2b400ce61d6b455dd48cd767a663d455`; `ps3scale.gnpdrm.pkg` = `757f91f108bd555c6a8ceff56bc86e90a6abf669a40a4d72f9a47847c73a5daf`.
 
 ## Alpha 0.42 — offline PS2 automatic enhancement
 
@@ -37,7 +37,7 @@
 - Added the PSUF real-PS3-tested Need for Speed Rivals 01.03 two-write profile as manual-only; Wheelman 01.01 is promoted to the one-write trusted tier.
 - Added ten exact-version community-tested profiles and documented source conflicts/manual-only decisions.
 - Research notes: `docs/PS3_OPTIMIZER_RESEARCH.md`.
-- Host tests and full PS3 build: **PENDING**. Physical-console testing: **NOT DONE**.
+- Host tests and full PS3 build: **PASS** — run #1430. Physical-console testing: **NOT DONE**.
 
 ## Alpha 0.37 — PS2 hardware-test report export
 

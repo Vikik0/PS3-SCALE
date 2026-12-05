@@ -63,7 +63,7 @@ The log records a request, not proof of a successful memory write. webMAN's patc
 ### Profile database
 
 - 34 single-write profiles are marked `A_HARDWARE_TESTED`: community-reported real-PS3 test, exact ID/version and usable expected bytes.
-- 33 entries are marked `B_COMMUNITY_MANUAL`: version/source conflicts, reported side effects, missing expected-original bytes, or multi-write requirements.
+- 33 entries are marked `B_COMMUNITY_MANUAL`: version/source conflicts, reported side effects, missing expected-original bytes, or multi-write requirements (7 of the 33 catalogue rows contain multiple writes).
 - Reference-only entries with no published original-byte signature are retained for visibility but cannot be automatically applied.
 - Six PSUF `native60.csv` Title IDs are shown as `NATIVE_60_ADVISORY`: Call of Duty: Black Ops (BLUS30591/BLES01031), Call of Duty: Black Ops II (BLES01717), Shift 2 Unleashed (BLUS30580), and Need for Speed: ProStreet (BLES00176/BLUS30066). The source does not pin APP_VER, so these are title-level advisories only; exact-version profiles take precedence and no memory patch is applied.
 - The runtime profile sync URL points to the same `feature/ps2-enhancement-engine` branch that contains this curated catalogue. Keep that branch available while Alpha 0.39 builds are in use, or update the URL when the catalogue is moved to a stable branch.

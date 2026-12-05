@@ -7,7 +7,7 @@
 - **Tier C — Emulator converted / unverified:** imported from RPCS3 or another source without real-hardware confirmation.
 - **Blocked:** known to freeze, corrupt, mismatch the game version, or have an unresolved safety issue.
 
-The current starter memory-profile catalogue contains 33 one-launch-eligible B_COMMUNITY records, 6 multi-write B_COMMUNITY records disabled for automation, and 1 B_COMMUNITY_MANUAL record. None should be described as verified on the user's console.
+The current starter catalogue contains 34 single-write `A_HARDWARE_TESTED` profiles eligible for guarded one-launch automation, 33 `B_COMMUNITY_MANUAL` profiles excluded from automation (7 contain multiple writes), and 6 `NATIVE_60_ADVISORY` entries that never write memory. `A_HARDWARE_TESTED` reflects community real-PS3 testing, not PS3 SCALE lab certification or proof that the user's own console has passed.
 
 ## Before a memory profile can be armed
 
