@@ -49,6 +49,8 @@ def section_kind(section: str, description: str) -> Optional[str]:
     section_l = section.strip().lower()
     desc_l = description.lower()
 
+    if "no-interlacing" in section_l or "no interlacing" in section_l:
+        return "PS3SCALE_PS2_PATCH_NO_INTERLACING"
     if "60 fps" in section_l or section_l in {"60fps", "fps 60"}:
         return "PS3SCALE_PS2_PATCH_FPS"
     if "widescreen" in section_l and ("16:9" in section_l or "16: 9" in section_l):
@@ -253,6 +255,9 @@ def generate(patches_dir: Path, output: Path, commit: str) -> dict:
         "FPS": sum(x["kind"] == "PS3SCALE_PS2_PATCH_FPS" for x in ordered),
         "WIDESCREEN": sum(x["kind"] == "PS3SCALE_PS2_PATCH_WIDESCREEN" for x in ordered),
         "480P": sum(x["kind"] == "PS3SCALE_PS2_PATCH_480P" for x in ordered),
+        "NO_INTERLACING": sum(
+            x["kind"] == "PS3SCALE_PS2_PATCH_NO_INTERLACING" for x in ordered
+        ),
     }
     return {
         "source_commit": commit,
