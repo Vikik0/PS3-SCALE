@@ -1250,7 +1250,9 @@ assert "draw_ps2_patch_review();" in ps2_enhancer_ui
 assert "ps2_netemu_iso_supported" in src
 assert "ps3scale_hardware_supports_netemu_ps2_iso(&g_hardware_info)" in src
 assert "if (!ps2_netemu_iso_supported())" in src
-assert "const int local_profile_supported = can_generate && netemu_supported;" in src
+assert "const int local_profile_supported =" in src
+assert "can_generate && netemu_supported && !entry" in src
+assert "g_ps2_config_manager_target_state != 1" in src
 
 # Keep the pinned PS2 patch catalogue exact, aligned, bounded and source-backed.
 patch_catalog_path = source_path.parent.parent / "core" / "ps2_game_patch.c"
