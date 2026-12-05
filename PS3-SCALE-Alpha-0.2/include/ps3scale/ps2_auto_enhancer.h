@@ -8,7 +8,7 @@ typedef enum ps3scale_ps2_auto_action {
     PS3SCALE_PS2_AUTO_IDENTITY_UNAVAILABLE,
     PS3SCALE_PS2_AUTO_INVALID_TARGET,
     PS3SCALE_PS2_AUTO_KEEP_EXISTING_CONFIG,
-    PS3SCALE_PS2_AUTO_BUILD_SAFE_L2H_PROFILE,
+    PS3SCALE_PS2_AUTO_BUILD_LOCAL_PROFILE,
     PS3SCALE_PS2_AUTO_NO_SAFE_PROFILE
 } ps3scale_ps2_auto_action_t;
 
@@ -17,7 +17,8 @@ typedef struct ps3scale_ps2_auto_input {
     int identity_valid;
     int target_valid;
     int existing_config;
-    int l2h_supported;
+    unsigned requested_flags;
+    unsigned supported_flags;
 } ps3scale_ps2_auto_input_t;
 
 typedef struct ps3scale_ps2_auto_plan {
@@ -28,7 +29,9 @@ typedef struct ps3scale_ps2_auto_plan {
 /*
  * Offline-only automatic plan:
  * - Existing valid CONFIG files are preserved.
- * - A generic L2H profile is generated locally for supported netemu ISO titles.
+ * - The exact user-selected allow-listed options are generated locally only
+ *   when every requested command is supported by the detected netemu firmware.
+ * - Advanced instruction-cache optimization is never selected by default.
  * - The automatic planner never downloads NET, CUSTOM, or ENC files.
  * Exact game-specific CONFIG downloads remain a separate, explicit menu action.
  */
