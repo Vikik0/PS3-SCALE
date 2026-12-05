@@ -4299,8 +4299,10 @@ static void apply_ps2_game_patch(ps3scale_ps2_patch_kind_t patch_kind)
                  is_fps ?
                  "EXPERIMENTAL FPS PATCH INSTALLED AND VERIFIED. ORIGINAL ISO WAS NOT CHANGED." :
                  (is_widescreen ?
-                  "EXPERIMENTAL 16:9 PATCH INSTALLED AND VERIFIED. ORIGINAL ISO WAS NOT CHANGED." :
-                  "EXPERIMENTAL 480P PATCH INSTALLED AND VERIFIED. OUTPUT MODE IS NOT VERIFIED."));
+                  "EXPERIMENTAL 16:9 PATCH INSTALLED AND FILE-VERIFIED. ORIGINAL ISO WAS NOT CHANGED." :
+                  (is_no_interlacing ?
+                   "NO-INTERLACING PATCH INSTALLED AND FILE-VERIFIED. TEST FMVS AND TIMING." :
+                   "EXPERIMENTAL 480P PATCH INSTALLED AND FILE-VERIFIED. OUTPUT MODE IS NOT VERIFIED.")));
         g_details_cache_valid = 0;
     } else {
         int rollback_result = result == -4 ?
