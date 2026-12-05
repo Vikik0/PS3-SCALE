@@ -5,11 +5,13 @@ on:
     branches: [main, master, "design/**", "feature/**"]
     paths:
       - "PS3-SCALE-Alpha-0.2/**"
+      - "!PS3-SCALE-Alpha-0.2/docs/**"
       - "supabase/**"
       - ".github/workflows/build-ps3.yml"
   pull_request:
     paths:
       - "PS3-SCALE-Alpha-0.2/**"
+      - "!PS3-SCALE-Alpha-0.2/docs/**"
       - "supabase/**"
       - ".github/workflows/build-ps3.yml"
   workflow_dispatch:
@@ -17,7 +19,7 @@ on:
 # A branch with an open PR receives both push and pull_request events.
 # Share one concurrency group so the newer run replaces the duplicate/stale run.
 concurrency:
-  group: ps3scale-${{ github.workflow }}-${{ github.event.pull_request.head.sha || github.sha }}
+  group: ps3scale-${{ github.workflow }}-${{ github.event.pull_request.head.ref || github.ref_name }}
   cancel-in-progress: true
 
 permissions:
