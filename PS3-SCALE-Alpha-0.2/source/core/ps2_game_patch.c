@@ -144,6 +144,13 @@ static const ps3scale_ps2_game_patch_t g_patches[]={
  PATCH("SLES_531.58",0xE38A0AB6u,"Cold Fear (PAL-M)","SLES-53158_E38A0AB6.pnach",PS3SCALE_PS2_PATCH_480P,p480_cold_fear)
 
 };
+
+#ifdef PS3SCALE_ENABLE_GENERATED_PATCH_CATALOGUE
+#include "ps2_game_patch_generated.inc"
+#else
+#define PS3SCALE_PS2_GENERATED_PATCH_COUNT 0u
+#endif
+
 #ifdef PS3SCALE_HOST_TEST
 size_t ps3scale_ps2_game_patch_catalogue_count(void)
 {
@@ -156,6 +163,24 @@ const ps3scale_ps2_game_patch_t *ps3scale_ps2_game_patch_catalogue_at(size_t ind
   return NULL;
  return &g_patches[index];
 }
+
+size_t ps3scale_ps2_game_patch_generated_catalogue_count(void)
+{
+ return PS3SCALE_PS2_GENERATED_PATCH_COUNT;
+}
+
+const ps3scale_ps2_game_patch_t *ps3scale_ps2_game_patch_generated_catalogue_at(
+ size_t index)
+{
+ if (index >= PS3SCALE_PS2_GENERATED_PATCH_COUNT)
+  return NULL;
+#ifdef PS3SCALE_ENABLE_GENERATED_PATCH_CATALOGUE
+ return &g_generated_patches[index];
+#else
+ (void)index;
+ return NULL;
+#endif
+}
 #endif
 
 const ps3scale_ps2_game_patch_t *ps3scale_ps2_game_patch_find(
@@ -165,6 +190,12 @@ const ps3scale_ps2_game_patch_t *ps3scale_ps2_game_patch_find(
  if(!serial||!serial[0]||(kind!=PS3SCALE_PS2_PATCH_FPS&&kind!=PS3SCALE_PS2_PATCH_WIDESCREEN&&kind!=PS3SCALE_PS2_PATCH_480P))return NULL;
  for(i=0;i<sizeof(g_patches)/sizeof(g_patches[0]);++i)
   if(g_patches[i].kind==kind&&strcmp(serial,g_patches[i].serial)==0&&hash==g_patches[i].pcsx2_elf_hash)return &g_patches[i];
+#ifdef PS3SCALE_ENABLE_GENERATED_PATCH_CATALOGUE
+ for(i=0;i<PS3SCALE_PS2_GENERATED_PATCH_COUNT;++i)
+  if(g_generated_patches[i].kind==kind&&
+     strcmp(serial,g_generated_patches[i].serial)==0&&
+     hash==g_generated_patches[i].pcsx2_elf_hash)return &g_generated_patches[i];
+#endif
  return NULL;
 }
 
