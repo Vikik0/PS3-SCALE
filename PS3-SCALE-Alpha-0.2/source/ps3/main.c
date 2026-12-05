@@ -146,6 +146,8 @@ static char g_ps2_config_download_url[512];
 static char g_ps2_config_download_path[PS3SCALE_PATH_MAX];
 static char g_ps2_config_download_temp_path[PS3SCALE_PATH_MAX];
 static char g_ps2_config_download_backup_path[PS3SCALE_PATH_MAX],g_ps2_config_download_rollback_path[PS3SCALE_PATH_MAX];
+static char g_ps2_config_download_restore_temp_path[PS3SCALE_PATH_MAX];
+static volatile int g_ps2_config_download_target_existed = 0;
 static char g_ps2_config_download_type[PS3SCALE_PS2_CONFIG_TYPE_MAX];
 static unsigned long g_ps2_config_download_expected_size = 0;
 static char g_ps2_config_download_expected_sha1[PS3SCALE_PS2_CONFIG_SHA1_MAX] = "";
@@ -3696,6 +3698,25 @@ static int ps2_config_ensure_backup(const char *target, const char *backup,
         target, backup, max_bytes) == 1 ? 0 : -5;
 }
 
+static int ps2_config_revert_install(
+    const char *target, const char *backup, const char *rollback,
+    const char *restore_temp, size_t max_bytes, int target_existed)
+{
+    if (!target || !target[0])
+        return -1;
+
+    if (target_existed) {
+        int result;
+        if (!backup || !rollback || !restore_temp)
+            return -1;
+        result = ps3scale_ps2_config_store_restore(
+            target, backup, rollback, restore_temp, max_bytes);
+        return (result == 0 || result == 1) ? 0 : -1;
+    }
+
+    return (unlink(target) == 0 || errno == ENOENT) ? 0 : -1;
+}
+
 static int ps2_config_bundle_load_once(void)
 {
     if (g_ps2_config_bundle_loaded)
@@ -3738,7 +3759,8 @@ static int ps2_config_is_default_l2h(const char *path, size_t max_bytes)
  * this app; it is backed up before replacement.
  *
  * Return values: 1 installed, 2 existing config preserved, 0 no bundled
- * profile available, -1 unsafe target or failed verification/install.
+ * profile available, -1 failed with the previous state preserved,
+ * -2 post-install verification failed and rollback also failed.
  */
 static int ps2_config_install_bundled_profile(
     const ps3scale_game_t *game,
@@ -3852,12 +3874,24 @@ static int ps2_config_install_bundled_profile(
         max_bytes);
     if (result != 0) {
         (void)unlink(g_ps2_config_manager_download_temp);
+        if (result == -4) {
+            result = ps2_config_revert_install(
+                g_ps2_config_manager_target, g_ps2_config_manager_backup,
+                g_ps2_config_manager_rollback, g_ps2_config_manager_restore_temp,
+                max_bytes, target_state == 1);
+            return result == 0 ? -1 : -2;
+        }
         return -1;
     }
 
     verify_data = (unsigned char *)malloc(payload_size);
-    if (!verify_data)
-        return -1;
+    if (!verify_data) {
+        result = ps2_config_revert_install(
+            g_ps2_config_manager_target, g_ps2_config_manager_backup,
+            g_ps2_config_manager_rollback, g_ps2_config_manager_restore_temp,
+            max_bytes, target_state == 1);
+        return result == 0 ? -1 : -2;
+    }
     verify_size = 0;
     result = ps3scale_ps2_config_store_read(
         g_ps2_config_manager_target, verify_data,
@@ -3868,7 +3902,11 @@ static int ps2_config_install_bundled_profile(
             verify_data, verify_size, entry->type) != 0 ||
         !ps2_config_target_exists(game, entry)) {
         free(verify_data);
-        return -1;
+        result = ps2_config_revert_install(
+            g_ps2_config_manager_target, g_ps2_config_manager_backup,
+            g_ps2_config_manager_rollback, g_ps2_config_manager_restore_temp,
+            max_bytes, target_state == 1);
+        return result == 0 ? -1 : -2;
     }
     free(verify_data);
 
@@ -4071,6 +4109,7 @@ static void apply_ps2_game_patch(ps3scale_ps2_patch_kind_t patch_kind)
     uint8_t existing_config[PS3SCALE_PS2_CONFIG_MAX_BYTES];
     uint8_t output_config[PS3SCALE_PS2_CONFIG_MAX_BYTES];
     int result;
+    int target_existed = 0;
     const int is_fps = patch_kind == PS3SCALE_PS2_PATCH_FPS;
     const int is_widescreen = patch_kind == PS3SCALE_PS2_PATCH_WIDESCREEN;
 
@@ -4146,6 +4185,7 @@ static void apply_ps2_game_patch(ps3scale_ps2_patch_kind_t patch_kind)
                  "CONFIG PATH IS INVALID OR THE FILE EXCEEDS THE SAFE SIZE LIMIT.");
         goto cleanup;
     }
+    target_existed = g_ps2_config_manager_target_state == 1;
     if (ps2_config_prepare_target_directory(game) != 0) {
         snprintf(g_ps2_config_manager_message, sizeof(g_ps2_config_manager_message),
                  "COULD NOT PREPARE WEBMAN HDD CACHE FOLDER.");
@@ -4213,17 +4253,46 @@ static void apply_ps2_game_patch(ps3scale_ps2_patch_kind_t patch_kind)
         g_ps2_config_manager_target, g_ps2_config_manager_backup,
         g_ps2_config_manager_rollback, g_ps2_config_manager_max_bytes);
     if (result == 0) {
+        existing_size = 0;
+        if (ps3scale_ps2_config_store_read(
+                g_ps2_config_manager_target, existing_config,
+                sizeof(existing_config), g_ps2_config_manager_max_bytes,
+                &existing_size) != 0 ||
+            existing_size != output_size ||
+            memcmp(existing_config, output_config, output_size) != 0) {
+            int rollback_result = ps2_config_revert_install(
+                g_ps2_config_manager_target, g_ps2_config_manager_backup,
+                g_ps2_config_manager_rollback,
+                g_ps2_config_manager_restore_temp,
+                g_ps2_config_manager_max_bytes, target_existed);
+            snprintf(g_ps2_config_manager_message,
+                     sizeof(g_ps2_config_manager_message),
+                     rollback_result == 0 ?
+                     "PATCH READBACK FAILED. ORIGINAL CONFIG RESTORED; PATCH NOT APPLIED." :
+                     "PATCH READBACK FAILED AND ROLLBACK FAILED. DO NOT START GAME.");
+            goto cleanup;
+        }
         snprintf(g_ps2_config_manager_message, sizeof(g_ps2_config_manager_message),
                  is_fps ?
-                 "EXPERIMENTAL FPS PATCH INSTALLED. ORIGINAL ISO WAS NOT CHANGED." :
+                 "EXPERIMENTAL FPS PATCH INSTALLED AND VERIFIED. ORIGINAL ISO WAS NOT CHANGED." :
                  (is_widescreen ?
-                  "EXPERIMENTAL 16:9 PATCH INSTALLED. ORIGINAL ISO WAS NOT CHANGED." :
-                  "EXPERIMENTAL 480P GAME PATCH INSTALLED. OUTPUT MODE IS NOT VERIFIED."));
+                  "EXPERIMENTAL 16:9 PATCH INSTALLED AND VERIFIED. ORIGINAL ISO WAS NOT CHANGED." :
+                  "EXPERIMENTAL 480P PATCH INSTALLED AND VERIFIED. OUTPUT MODE IS NOT VERIFIED."));
         g_details_cache_valid = 0;
     } else {
+        int rollback_result = result == -4 ?
+            ps2_config_revert_install(
+                g_ps2_config_manager_target, g_ps2_config_manager_backup,
+                g_ps2_config_manager_rollback,
+                g_ps2_config_manager_restore_temp,
+                g_ps2_config_manager_max_bytes, target_existed) : 0;
         (void)unlink(g_ps2_config_manager_download_temp);
         snprintf(g_ps2_config_manager_message, sizeof(g_ps2_config_manager_message),
-                 "GAME PATCH INSTALL FAILED. ORIGINAL CONFIG WAS PRESERVED.");
+                 result == -4 ?
+                 (rollback_result == 0 ?
+                  "PATCH INSTALL FAILED. ORIGINAL CONFIG RESTORED." :
+                  "PATCH INSTALL FAILED AND ROLLBACK FAILED. DO NOT START GAME.") :
+                 "GAME PATCH INSTALL FAILED. NO REPLACEMENT WAS MADE.");
     }
 cleanup:
     free(elf_data);
@@ -4312,15 +4381,14 @@ static void ps2_config_download_worker(void *arg)
                     fread(data, 1, (size_t)file_size, fp) != (size_t)file_size ||
                     ferror(fp)) {
                     result = -3;
-                } else if ((strcmp(g_ps2_config_download_type, "NET") == 0 ||
-                    strcmp(g_ps2_config_download_type, "CUSTOM") == 0 ||
-                    strcmp(g_ps2_config_download_type, "ENC") == 0) &&
-                   (g_ps2_config_download_expected_size == 0 ||
+                } else if ((unsigned long)file_size !=
+                        g_ps2_config_download_expected_size ||
+                    g_ps2_config_download_expected_size == 0 ||
                     strlen(g_ps2_config_download_expected_sha1) != 40u ||
                     ps3scale_community_verify_git_blob_sha1(
                         g_ps2_config_download_temp_path,
                         g_ps2_config_download_expected_size,
-                        g_ps2_config_download_expected_sha1) != 1)) {
+                        g_ps2_config_download_expected_sha1) != 1) {
                     result = -7;
                 } else if (ps3scale_ps2_config_validate_external(
                                data, (size_t)file_size,
@@ -4332,10 +4400,36 @@ static void ps2_config_download_worker(void *arg)
                     install_result = ps3scale_ps2_config_store_install(
                         g_ps2_config_download_temp_path,g_ps2_config_download_path,
                         g_ps2_config_download_backup_path,g_ps2_config_download_rollback_path,max_bytes);
-                    if (install_result == 0) result = 0;
-                    else if (install_result == -2) result = -2;
+                    if (install_result == 0) {
+                        if (ps3scale_ps2_config_store_probe(
+                                g_ps2_config_download_path, max_bytes, NULL) != 1 ||
+                            ps3scale_community_verify_git_blob_sha1(
+                                g_ps2_config_download_path,
+                                g_ps2_config_download_expected_size,
+                                g_ps2_config_download_expected_sha1) != 1) {
+                            int rollback_result = ps2_config_revert_install(
+                                g_ps2_config_download_path,
+                                g_ps2_config_download_backup_path,
+                                g_ps2_config_download_rollback_path,
+                                g_ps2_config_download_restore_temp_path,
+                                max_bytes,
+                                g_ps2_config_download_target_existed);
+                            result = rollback_result == 0 ? -8 : -9;
+                        } else {
+                            result = 0;
+                        }
+                    } else if (install_result == -2) result = -2;
                     else if (install_result == -3) result = -6;
-                    else result = -5;
+                    else if (install_result == -4) {
+                        int rollback_result = ps2_config_revert_install(
+                            g_ps2_config_download_path,
+                            g_ps2_config_download_backup_path,
+                            g_ps2_config_download_rollback_path,
+                            g_ps2_config_download_restore_temp_path,
+                            max_bytes,
+                            g_ps2_config_download_target_existed);
+                        result = rollback_result == 0 ? -5 : -10;
+                    } else result = -5;
                 }
             }
             free(data);
@@ -4379,6 +4473,8 @@ static void start_ps2_config_download(void){
  snprintf(g_ps2_config_download_temp_path,sizeof(g_ps2_config_download_temp_path),"%s",temporary);
  snprintf(g_ps2_config_download_backup_path,sizeof(g_ps2_config_download_backup_path),"%s",backup);
  snprintf(g_ps2_config_download_rollback_path,sizeof(g_ps2_config_download_rollback_path),"%s",rollback);
+ snprintf(g_ps2_config_download_restore_temp_path,sizeof(g_ps2_config_download_restore_temp_path),"%s",restore_temp);
+ g_ps2_config_download_target_existed = state == 1;
  snprintf(g_ps2_config_download_type,sizeof(g_ps2_config_download_type),"%s",entry->type);
  g_ps2_config_download_expected_size=entry->file_size;
  snprintf(g_ps2_config_download_expected_sha1,
@@ -4447,6 +4543,8 @@ static void auto_enhance_selected_ps2_game(void)
             refresh_ps2_config_manager_cache();
             snprintf(g_ps2_config_manager_message,
                      sizeof(g_ps2_config_manager_message),
+                     bundled_result == -2 ?
+                     "OFFLINE CONFIG VERIFY FAILED AND ROLLBACK FAILED. DO NOT START GAME." :
                      "OFFLINE GAME CONFIG FAILED VALIDATION. ORIGINAL PRESERVED.");
             return;
         }
@@ -5365,6 +5463,12 @@ static void service_ps2_config_download(void)
         set_details_message("COULD NOT INSTALL CONFIG. ORIGINAL FILE WAS PRESERVED.");
     else if (result == -6)
         set_details_message("ROLLBACK FILE ALREADY EXISTS. NO CONFIG WAS OVERWRITTEN.");
+    else if (result == -8)
+        set_details_message("CONFIG READBACK FAILED. PREVIOUS CONFIG WAS RESTORED.");
+    else if (result == -9)
+        set_details_message("CONFIG READBACK FAILED AND ROLLBACK FAILED. DO NOT START GAME.");
+    else if (result == -10)
+        set_details_message("CONFIG INSTALL FAILED AND ROLLBACK FAILED. DO NOT START GAME.");
     else
         set_details_message("PS2 CONFIG DOWNLOAD FAILED. GAME FILES WERE NOT CHANGED.");
 
@@ -5375,6 +5479,8 @@ static void service_ps2_config_download(void)
     g_ps2_config_download_total = 0;
     g_ps2_config_download_expected_size = 0;
     g_ps2_config_download_expected_sha1[0] = '\0';
+    g_ps2_config_download_target_existed = 0;
+    g_ps2_config_download_restore_temp_path[0] = '\0';
     g_details_cache_valid = 0;
 
     if (g_screen == SCREEN_PS2_CONFIG)
