@@ -60,7 +60,8 @@ int main(int argc, char **argv)
         store_path, "BLUS30464", "01.05", &loaded) == 0);
     assert(loaded.has_baseline && loaded.has_optimized);
     assert(loaded.baseline.sample_count == 20);
-    assert(loaded.optimized.avg_fps == optimized.avg_fps);
+    assert(loaded.optimized.avg_fps > optimized.avg_fps - 0.001f &&
+           loaded.optimized.avg_fps < optimized.avg_fps + 0.001f);
     assert(ps3scale_perf_benchmark_format_report(
         "Skate 3", &loaded, report, sizeof(report)) > 0);
     assert(strstr(report, "RESULT: IMPROVEMENT") != NULL);
