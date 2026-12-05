@@ -22,7 +22,7 @@ int main(void)
         assert(strstr(patch->source_url,
             "835dc05900b9d2360eaccda5f7d75e94ed1241a3") != NULL);
         assert(patch->kind >= PS3SCALE_PS2_PATCH_FPS &&
-               patch->kind <= PS3SCALE_PS2_PATCH_480P);
+               patch->kind <= PS3SCALE_PS2_PATCH_NO_INTERLACING);
         assert(patch->words != NULL);
         assert(patch->word_count > 0u && patch->word_count <= 32u);
         assert(ps3scale_ps2_game_patch_find(
