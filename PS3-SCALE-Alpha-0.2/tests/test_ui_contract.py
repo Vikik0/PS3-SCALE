@@ -1192,13 +1192,15 @@ for token in ("PS2 ENHANCER", "NETEMU HARDWARE REQUIRED", "L2H PERFORMANCE (0x46
               "APPLY EXPERIMENTAL 60 FPS PATCH",
               "APPLY 16:9 WIDESCREEN PATCH",
               "APPLY 480P GAME PATCH",
+              "APPLY NO-INTERLACING PATCH",
+              "CONFIRM NO-INTERLACING PATCH",
               "CONFIRM 60 FPS PATCH", "CONFIRM 16:9 PATCH",
               "CONFIRM 480P PATCH",
               "EXACT MATCH: %.15s | ELF HASH: %08lX",
               "DOWNLOAD EXACT GAME CONFIG", "BACK UP CURRENT CONFIG",
               "RESTORE SAVED BACKUP",
               "EXPORT HARDWARE TEST REPORT",
-              "PATCH MATCH: FPS %s | 16:9 %s | 480P %s",
+              "PATCH MATCH: FPS %s | 16:9 %s | 480P %s | NI %s",
               "TRIANGLE: DISPLAY GUIDE"):
     assert token in ps2_enhancer_ui, f"Missing PS2 enhancer UI token: {token}"
 assert "ps2_config_ensure_backup" in src
