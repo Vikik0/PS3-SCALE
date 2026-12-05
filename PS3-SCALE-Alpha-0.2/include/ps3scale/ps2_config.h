@@ -11,6 +11,7 @@
 #define PS3SCALE_PS2_CFG_ENABLE_L2H        0x02u
 #define PS3SCALE_PS2_CFG_FRAME_PACING      0x04u
 #define PS3SCALE_PS2_CFG_ENABLE_PRESSURE   0x08u
+#define PS3SCALE_PS2_CFG_SKIP_ICACHE       0x20u
 
 #define PS3SCALE_PS2_CFG_VSYNC_MODE_NO_IPU 1u
 #define PS3SCALE_PS2_CFG_VSYNC_DELAY_20MS  20000u
@@ -34,6 +35,10 @@ typedef struct {
  *
  * ENABLE_PRESSURE: netemu command 0x50; enables pressure-sensitive controls.
  * It is optional and off by default.
+ *
+ * SKIP_ICACHE: netemu command 0x21 with value 0. This reduces EE instruction-
+ * cache emulation overhead, but changes emulation behavior and can break
+ * title timing or compatibility. It is opt-in and must be tested per game.
  *
  * FRAME_PACING: netemu command 0x48 with the conservative, documented
  * No-IPU / 20,000 delay preset. It is optional and title-dependent; it is
