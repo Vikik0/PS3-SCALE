@@ -148,6 +148,7 @@ cc -std=c99 -DPS3SCALE_HOST_TEST=1 -Wall -Wextra -Werror \
 "$OUT/test_community" "$ROOT/data/community_game_files.tsv"
 
 python3 "$ROOT/tests/test_community_index_builder.py"
+python3 "$ROOT/tests/test_catalog_signing.py"
 
 cc -std=c99 -Wall -Wextra -Werror \
   -I"$ROOT/include" \
