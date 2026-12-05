@@ -17,7 +17,7 @@ static int copy_and_corrupt_last_byte(const char *source_path,
 
     if (!source)
         return -1;
-    destination = fopen(destination_path, "wb");
+    destination = fopen(destination_path, "w+b");
     if (!destination)
         goto cleanup;
     while ((count = fread(buffer, 1, sizeof(buffer), source)) > 0) {

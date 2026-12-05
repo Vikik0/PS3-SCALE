@@ -129,20 +129,22 @@ cc -std=c99 -Wall -Wextra -Werror \
   -o "$OUT/test_hardware_info"
 "$OUT/test_hardware_info"
 
-cc -std=c99 -Wall -Wextra -Werror \
+cc -std=c99 -DPS3SCALE_HOST_TEST=1 -Wall -Wextra -Werror \
   -I"$ROOT/include" \
   "$ROOT/source/core/game.c" \
   "$ROOT/source/core/catalog.c" \
+  "$ROOT/source/core/catalog_signature.c" \
   "$ROOT/tests/test_catalog.c" \
-  -o "$OUT/test_catalog"
-"$OUT/test_catalog"
+  -lcrypto -o "$OUT/test_catalog"
+"$OUT/test_catalog" "$ROOT/data/online_profiles.tsv"
 
-cc -std=c99 -Wall -Wextra -Werror \
+cc -std=c99 -DPS3SCALE_HOST_TEST=1 -Wall -Wextra -Werror \
   -I"$ROOT/include" \
   "$ROOT/source/core/community.c" \
   "$ROOT/source/core/game.c" \
+  "$ROOT/source/core/catalog_signature.c" \
   "$ROOT/tests/test_community.c" \
-  -o "$OUT/test_community"
+  -lcrypto -o "$OUT/test_community"
 "$OUT/test_community" "$ROOT/data/community_game_files.tsv"
 
 python3 "$ROOT/tests/test_community_index_builder.py"

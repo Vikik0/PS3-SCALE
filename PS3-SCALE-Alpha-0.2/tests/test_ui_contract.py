@@ -500,9 +500,10 @@ assert "strchr(body, '}')" in ps3mapi_check
 assert "ONLINE GAME DATABASE" in src
 assert "SCREEN_ONLINE_DB" in src
 assert "PS3SCALE_CATALOG_URL" in src
-assert "feature/ps2-enhancement-engine/PS3-SCALE-Alpha-0.2/data/online_profiles.tsv" in src
+assert "design/splash-transitions-ui-v6/PS3-SCALE-Alpha-0.2/data/online_profiles.tsv" in src
 assert "PS3SCALE_COMMUNITY_INDEX_URL" in src
-assert "ps3scale_community_index_load" in src
+assert "ps3scale_community_index_load_signed" in src
+assert "ps3scale_catalog_load_signed" in src
 assert "ps3scale_community_file_matches_game" in src
 assert "ONLINE GAME DATABASE" in src
 assert "APPLY: REFERENCE ONLY - NOT INSTALLED" not in src
@@ -675,7 +676,7 @@ assert "parse_delay_seconds" in catalog_src
 assert "profile->delay_seconds <= 600u" in catalog_src
 assert "Duplicate exact identity is ambiguous" in catalog_src
 
-profile_db_path = source_path.parent.parent.parent / "data" / "online_profiles.tsv"
+profile_db_path = source_path.parent.parent.parent / "data" / "online_profiles.tsv.payload"
 profile_rows = [line.split("\t") for line in
                 profile_db_path.read_text(encoding="utf-8").splitlines()
                 if line and not line.startswith("#")]
