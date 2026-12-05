@@ -2,6 +2,7 @@
 
 #include <stdio.h>
 #include <string.h>
+#include <limits.h>
 
 typedef struct platform_model_entry {
     const char *platform_id;
@@ -58,6 +59,88 @@ const char *ps3scale_console_type_name(ps3scale_console_type_t type)
         case PS3SCALE_CONSOLE_DEH: return "DEH";
         default: return "UNKNOWN";
     }
+}
+
+int ps3scale_hardware_supports_netemu_ps2_iso(
+    const ps3scale_hardware_info_t *info)
+{
+    if (!info)
+        return 0;
+    return info->family == PS3SCALE_HARDWARE_SLIM ||
+           info->family == PS3SCALE_HARDWARE_SUPER_SLIM;
+}
+
+const char *ps3scale_hardware_ps2_config_type(
+    const ps3scale_hardware_info_t *info)
+{
+    if (!info)
+        return NULL;
+
+    if (info->family == PS3SCALE_HARDWARE_SLIM ||
+        info->family == PS3SCALE_HARDWARE_SUPER_SLIM)
+        return "NET";
+
+    if (info->family != PS3SCALE_HARDWARE_FAT)
+        return NULL;
+
+    if (strstr(info->model_series, "CECHC") ||
+        strstr(info->model_series, "CECHE"))
+        return "GX";
+
+    return "SOFT";
+}
+
+const char *ps3scale_hardware_ps2_iso_emulator_selector(
+    const ps3scale_hardware_info_t *info)
+{
+    if (!info)
+        return NULL;
+
+    if (ps3scale_hardware_supports_netemu_ps2_iso(info))
+        return "ps2_netemu.self";
+
+    if (info->family == PS3SCALE_HARDWARE_FAT)
+        return "ps2_emu.self";
+
+    return NULL;
+}
+
+int ps3scale_hardware_firmware_at_least(
+    const ps3scale_hardware_info_t *info, unsigned required_major,
+    unsigned required_minor)
+{
+    const char *p;
+    unsigned major = 0;
+    unsigned minor = 0;
+
+    if (!info)
+        return 0;
+    p = info->firmware_version;
+    if (!p || *p < '0' || *p > '9')
+        return 0;
+
+    while (*p >= '0' && *p <= '9') {
+        unsigned digit = (unsigned)(*p - '0');
+        if (major > (UINT_MAX - digit) / 10u)
+            return 0;
+        major = major * 10u + digit;
+        ++p;
+    }
+    if (*p++ != '.' || *p < '0' || *p > '9')
+        return 0;
+
+    while (*p >= '0' && *p <= '9') {
+        unsigned digit = (unsigned)(*p - '0');
+        if (minor > (UINT_MAX - digit) / 10u)
+            return 0;
+        minor = minor * 10u + digit;
+        ++p;
+    }
+    if (*p != '\0')
+        return 0;
+
+    return major > required_major ||
+        (major == required_major && minor >= required_minor);
 }
 
 int ps3scale_hardware_info_parse(const uint8_t *raw, size_t raw_size,

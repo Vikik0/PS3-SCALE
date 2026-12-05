@@ -2,7 +2,7 @@ name: PS3 SCALE build
 
 on:
   push:
-    branches: [main, master, "design/**"]
+    branches: [main, master, "design/**", "feature/**"]
     paths:
       - "PS3-SCALE-Alpha-0.2/**"
       - "supabase/**"
@@ -31,13 +31,27 @@ jobs:
       - name: Check out source
         uses: actions/checkout@v7
 
+      - name: Check out pinned offline PS2 CONFIG source
+        uses: actions/checkout@v7
+        with:
+          repository: aldostools/webMAN-MOD
+          ref: 9e2952e131d6fc7ccc717d9d224a74644328a591
+          path: ps2-config-source
+          sparse-checkout: |
+            LICENSE.TXT
+            _Projects_/updater/PS2CONFIG/USRDIR/CONFIG/CUSTOM
+            _Projects_/updater/PS2CONFIG/USRDIR/CONFIG/NET
+          sparse-checkout-cone-mode: false
+
       - name: Install host compiler
         run: |
           sudo apt-get update
-          sudo apt-get install -y build-essential
+          sudo apt-get install -y build-essential libssl-dev
 
       - name: Run all host-side tests including GitHub index matching
         working-directory: PS3-SCALE-Alpha-0.2
+        env:
+          PS2_CONFIG_SOURCE_DIR: ${{ github.workspace }}/ps2-config-source
         run: |
           chmod +x scripts/test_host.sh
           ./scripts/test_host.sh
@@ -60,7 +74,7 @@ jobs:
       - name: Upload Arabic bitmap preview
         uses: actions/upload-artifact@v7
         with:
-          name: PS3-SCALE-Alpha-0.33-arabic-font-preview
+          name: PS3-SCALE-Alpha-0.42-arabic-font-preview
           if-no-files-found: error
           path: PS3-SCALE-Alpha-0.2/build-host/arabic-font-preview.png
 
@@ -98,6 +112,18 @@ jobs:
     steps:
       - name: Check out source
         uses: actions/checkout@v7
+
+      - name: Check out pinned offline PS2 CONFIG source
+        uses: actions/checkout@v7
+        with:
+          repository: aldostools/webMAN-MOD
+          ref: 9e2952e131d6fc7ccc717d9d224a74644328a591
+          path: ps2-config-source
+          sparse-checkout: |
+            LICENSE.TXT
+            _Projects_/updater/PS2CONFIG/USRDIR/CONFIG/CUSTOM
+            _Projects_/updater/PS2CONFIG/USRDIR/CONFIG/NET
+          sparse-checkout-cone-mode: false
 
       - name: Show toolchain
         run: |
@@ -156,6 +182,8 @@ jobs:
 
       - name: Build and validate PS3 packages
         working-directory: PS3-SCALE-Alpha-0.2
+        env:
+          PS2_CONFIG_SOURCE_DIR: ${{ github.workspace }}/ps2-config-source
         run: |
           set -eu
           make clean
@@ -190,7 +218,7 @@ jobs:
       - name: Upload PS3 build artifacts
         uses: actions/upload-artifact@v7
         with:
-          name: PS3-SCALE-Alpha-0.33-build-with-embedded-theme
+          name: PS3-SCALE-Alpha-0.42-build-with-embedded-theme
           if-no-files-found: error
           path: |
             PS3-SCALE-Alpha-0.2/ps3scale.elf

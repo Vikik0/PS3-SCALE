@@ -4,6 +4,30 @@ ROOT="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
 OUT="$ROOT/build-host"
 mkdir -p "$OUT"
 
+PS2_CONFIG_SOURCE_DIR=${PS2_CONFIG_SOURCE_DIR:-"$ROOT/../ps2-config-source"}
+if [ -d "$PS2_CONFIG_SOURCE_DIR/.git" ]; then
+  python3 "$ROOT/scripts/build_ps2_config_bundle.py" \
+    --source-root "$PS2_CONFIG_SOURCE_DIR" \
+    --index "$ROOT/data/ps2_config_index.tsv" \
+    --output "$OUT/ps2configs.pack" \
+    --license-output "$OUT/PS2CONFIGS-LICENSE.TXT" \
+    --source-note-output "$OUT/PS2CONFIGS-SOURCE.txt"
+  python3 "$ROOT/tests/test_ps2_config_bundle.py" \
+    "$OUT/ps2configs.pack" "$ROOT/data/ps2_config_index.tsv"
+
+  cc -std=c99 -D_XOPEN_SOURCE=700 -DPS3SCALE_HOST_TEST=1 -Wall -Wextra -Werror \
+    -I"$ROOT/include" \
+    "$ROOT/source/core/ps2_config_db.c" \
+    "$ROOT/source/core/ps2_config.c" \
+    "$ROOT/source/core/ps2_config_store.c" \
+    "$ROOT/source/core/ps2_config_bundle.c" \
+    "$ROOT/tests/test_ps2_config_bundle.c" \
+    -o "$OUT/test_ps2_config_bundle"
+  "$OUT/test_ps2_config_bundle" "$OUT/ps2configs.pack"
+else
+  echo "SKIP: pinned webMAN-MOD checkout not found; offline CONFIG pack tests require PS2_CONFIG_SOURCE_DIR."
+fi
+
 cc -std=c99 -Wall -Wextra -Werror \
   -I"$ROOT/include" \
   "$ROOT/source/core/sfo.c" \
@@ -21,9 +45,10 @@ cc -std=c99 -D_XOPEN_SOURCE=700 -Wall -Wextra -Werror \
   -o "$OUT/test_scanner"
 "$OUT/test_scanner"
 
-cc -std=c99 -Wall -Wextra -Werror \
+cc -std=c99 -DPS3SCALE_HOST_TEST=1 -Wall -Wextra -Werror \
   -I"$ROOT/include" \
   "$ROOT/source/core/iso9660.c" \
+  "$ROOT/source/core/ps2_game_patch.c" \
   "$ROOT/tests/test_iso9660.c" \
   -o "$OUT/test_iso9660"
 "$OUT/test_iso9660"
@@ -37,17 +62,44 @@ cc -std=c99 -Wall -Wextra -Werror \
 
 cc -std=c99 -Wall -Wextra -Werror \
   -I"$ROOT/include" \
+  "$ROOT/source/core/ps2_config_path.c" \
+  "$ROOT/tests/test_ps2_config_path.c" \
+  -o "$OUT/test_ps2_config_path"
+"$OUT/test_ps2_config_path"
+
+cc -std=c99 -Wall -Wextra -Werror \
+  -I"$ROOT/include" \
   "$ROOT/source/core/ps2_config_db.c" \
   "$ROOT/tests/test_ps2_config_db.c" \
   -o "$OUT/test_ps2_config_db"
+
+python3 "$ROOT/tests/test_ps2_config_index.py" "$ROOT/data/ps2_config_index.tsv"
 "$OUT/test_ps2_config_db"
+
+cc -std=c99 -Wall -Wextra -Werror \
+  -I"$ROOT/include" \
+  "$ROOT/source/core/ps2_auto_enhancer.c" \
+  "$ROOT/tests/test_ps2_auto_enhancer.c" \
+  -o "$OUT/test_ps2_auto_enhancer"
+"$OUT/test_ps2_auto_enhancer"
 
 cc -std=c99 -D_XOPEN_SOURCE=700 -DPS3SCALE_HOST_TEST=1 -Wall -Wextra -Werror \
   -I"$ROOT/include" \
+  "$ROOT/source/core/ps2_config.c" \
   "$ROOT/source/core/ps2_config_store.c" \
   "$ROOT/tests/test_ps2_config_store.c" \
   -o "$OUT/test_ps2_config_store"
 "$OUT/test_ps2_config_store"
+
+# Exercise the same directory-entry symlink check used by the PS3 PPU build.
+cc -std=c99 -D_XOPEN_SOURCE=700 -DPS3SCALE_HOST_TEST=1 \
+  -DPS3SCALE_PS3_DIRTYPE_TEST=1 -Wall -Wextra -Werror \
+  -I"$ROOT/include" \
+  "$ROOT/source/core/ps2_config.c" \
+  "$ROOT/source/core/ps2_config_store.c" \
+  "$ROOT/tests/test_ps2_config_store.c" \
+  -o "$OUT/test_ps2_config_store_ps3_dirtype"
+"$OUT/test_ps2_config_store_ps3_dirtype"
 
 cc -std=c99 -D_XOPEN_SOURCE=700 -Wall -Wextra -Werror \
   -I"$ROOT/include" \
@@ -77,23 +129,26 @@ cc -std=c99 -Wall -Wextra -Werror \
   -o "$OUT/test_hardware_info"
 "$OUT/test_hardware_info"
 
-cc -std=c99 -Wall -Wextra -Werror \
+cc -std=c99 -DPS3SCALE_HOST_TEST=1 -Wall -Wextra -Werror \
   -I"$ROOT/include" \
   "$ROOT/source/core/game.c" \
   "$ROOT/source/core/catalog.c" \
+  "$ROOT/source/core/catalog_signature.c" \
   "$ROOT/tests/test_catalog.c" \
-  -o "$OUT/test_catalog"
-"$OUT/test_catalog"
+  -lcrypto -o "$OUT/test_catalog"
+"$OUT/test_catalog" "$ROOT/data/online_profiles.tsv"
 
-cc -std=c99 -Wall -Wextra -Werror \
+cc -std=c99 -DPS3SCALE_HOST_TEST=1 -Wall -Wextra -Werror \
   -I"$ROOT/include" \
   "$ROOT/source/core/community.c" \
   "$ROOT/source/core/game.c" \
+  "$ROOT/source/core/catalog_signature.c" \
   "$ROOT/tests/test_community.c" \
-  -o "$OUT/test_community"
+  -lcrypto -o "$OUT/test_community"
 "$OUT/test_community" "$ROOT/data/community_game_files.tsv"
 
 python3 "$ROOT/tests/test_community_index_builder.py"
+python3 "$ROOT/tests/test_catalog_signing.py"
 
 cc -std=c99 -Wall -Wextra -Werror \
   -I"$ROOT/include" \
@@ -112,13 +167,16 @@ cc -std=c99 -D_XOPEN_SOURCE=700 -DPS3SCALE_HOST_TEST=1 \
   -o "$OUT/test_webman_http"
 "$OUT/test_webman_http"
 
-cc -std=c99 -Wall -Wextra -Werror \
+cc -std=c99 -DPS3SCALE_HOST_TEST=1 -Wall -Wextra -Werror \
   -DPS3SCALE_WEBMAN_TMP_DIR='"/tmp/ps3scale-profile-apply-test"' \
   -DPS3SCALE_WEBMAN_SCRIPT_DIR='"/tmp/ps3scale-profile-apply-test/wm_ingame"' \
   -I"$ROOT/include" \
+  "$ROOT/source/core/game.c" \
+  "$ROOT/source/core/catalog.c" \
+  "$ROOT/source/core/catalog_signature.c" \
   "$ROOT/source/ps3/profile_apply.c" \
   "$ROOT/tests/test_profile_apply.c" \
-  -o "$OUT/test_profile_apply"
+  -lcrypto -o "$OUT/test_profile_apply"
 "$OUT/test_profile_apply"
 
 python3 "$ROOT/tests/test_ui_contract.py" "$ROOT/source/ps3/main.c"

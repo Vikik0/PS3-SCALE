@@ -137,8 +137,9 @@ static int valid_ps2_iso_path(const char *path)
            path_ends_with_ci(path, ".MDF");
 }
 
-int ps3scale_webman_build_start_path(const ps3scale_game_t *game,
-                                     char *output, size_t output_size)
+int ps3scale_webman_build_start_path_for_emulator(
+    const ps3scale_game_t *game, const char *ps2_emulator,
+    char *output, size_t output_size)
 {
     char encoded_path[PS3SCALE_PATH_MAX * 3 + 1];
     int written;
@@ -150,12 +151,31 @@ int ps3scale_webman_build_start_path(const ps3scale_game_t *game,
     }
     output[0] = '\0';
 
+    if (ps2_emulator && game->kind != PS3SCALE_GAME_PS2_ISO)
+        return -1;
+
     if (game->kind == PS3SCALE_GAME_PS2_ISO) {
-        if (!valid_ps2_iso_path(game->path) ||
+        if ((ps2_emulator &&
+             strcmp(ps2_emulator, "ps2_netemu.self") != 0 &&
+             strcmp(ps2_emulator, "ps2_emu.self") != 0) ||
+            !valid_ps2_iso_path(game->path) ||
             encode_game_path(game->path, encoded_path,
                              sizeof(encoded_path)) != 0)
             return -1;
-        written = snprintf(output, output_size, "/play.ps3%s", encoded_path);
+
+        /*
+         * Select netemu only on positively identified Slim/Super Slim
+         * hardware. Known FAT systems use webMAN's ps2_emu selector, which
+         * routes to their hardware-appropriate GX/SOFT implementation.
+         * NULL deliberately leaves emulator selection to webMAN.
+         */
+        if (ps2_emulator) {
+            written = snprintf(output, output_size,
+                "/mount_ps3%s?emu=%s", encoded_path, ps2_emulator);
+        } else {
+            written = snprintf(output, output_size,
+                               "/mount_ps3%s", encoded_path);
+        }
     } else if (!valid_title_id(game->title_id)) {
         return -1;
     } else if (game->kind == PS3SCALE_GAME_PS3_HDD) {
@@ -183,6 +203,12 @@ int ps3scale_webman_build_start_path(const ps3scale_game_t *game,
     return 0;
 }
 
+int ps3scale_webman_build_start_path(const ps3scale_game_t *game,
+                                     char *output, size_t output_size)
+{
+    return ps3scale_webman_build_start_path_for_emulator(
+        game, NULL, output, output_size);
+}
 
 int ps3scale_webman_build_app_start_path(const char *title_id,
                                          char *output, size_t output_size)

@@ -18,6 +18,7 @@ BUILD := build
 SOURCES := source/core source/ps3
 DATA := data
 INCLUDES := include source/ps3
+PS2_CONFIG_SOURCE_DIR ?= $(CURDIR)/../ps2-config-source
 
 LIBDIRS := $(PORTLIBS)
 
@@ -81,6 +82,13 @@ $(BUILD):
 # This recipe ensures packaging cannot race object compilation/linking under -j.
 pkg: $(BUILD)
 	@python3 scripts/prepare_theme.py
+	@python3 scripts/build_ps2_config_bundle.py \
+		--source-root "$(PS2_CONFIG_SOURCE_DIR)" \
+		--index data/ps2_config_index.tsv \
+		--output pkgfiles/USRDIR/ps2configs.pack \
+		--license-output pkgfiles/USRDIR/PS2CONFIGS-LICENSE.TXT \
+		--source-note-output pkgfiles/USRDIR/PS2CONFIGS-SOURCE.txt
+	@python3 tests/test_ps2_config_bundle.py pkgfiles/USRDIR/ps2configs.pack data/ps2_config_index.tsv
 	@python3 scripts/generate_xmb_assets.py
 	@test -s pkgfiles/ICON0.PNG
 	@test -s pkgfiles/PIC1.PNG
