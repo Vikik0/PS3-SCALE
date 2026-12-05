@@ -1,12 +1,12 @@
 # PS2 Enhancer — Physical Hardware Test Report
 
-**Current status:** Not yet tested on a physical PS3. Every FPS, widescreen and 480p entry below remains experimental.
+**Current status:** Not yet tested on a physical PS3. Every FPS, widescreen, 480p and no-interlacing entry remains experimental.
 
 This report is the acceptance record for the PS2 Enhancer. A successful host test, ELF/SELF/PKG build, CONFIG write or exact game match is not proof of a working enhancement.
 
 ## Exporting the report from PS3 SCALE
 
-Alpha 0.37 adds `EXPORT HARDWARE TEST REPORT` to the PS2 Enhancer menu. It writes a text report to `/dev_hdd0/game/PS3SCALE1/USRDIR/PS2_HARDWARE_TEST_REPORT.txt`. The file includes the detected console family/platform/firmware, selected ISO serial and ELF hash, candidate-match states, CONFIG/backup/rollback state, and blank fields for manual baseline-versus-patched measurements and regression checks. Copy the file from the PS3 HDD and fill in the measured results after testing. The application does not measure in-game FPS automatically; all candidates remain NOT TESTED until the physical acceptance procedure below is completed.
+Alpha 0.37 adds `EXPORT HARDWARE TEST REPORT` to the PS2 Enhancer menu. It writes a text report to `/dev_hdd0/game/PS3SCALE1/USRDIR/PS2_HARDWARE_TEST_REPORT.txt`. The file includes the detected console family/platform/firmware, selected ISO serial and ELF hash, FPS/16:9/480p/no-interlacing candidate-match states, CONFIG/backup/rollback state, and blank fields for manual baseline-versus-patched measurements and regression checks. Copy the file from the PS3 HDD and fill in the measured results after testing. The application does not measure in-game FPS automatically; all candidates remain NOT TESTED until the physical acceptance procedure below is completed.
 
 ## Planned target device (reported project setup; not yet physically tested)
 
@@ -94,6 +94,18 @@ All source files are pinned to PCSX2 patch commit `1fd98102b8e2fffe3e0c29aab5533
 | kill.switch (PAL-M) | `SCES_521.24` | `91A65EAE` | NOT TESTED |
 | Space Chimps (PAL-M) | `SLES_553.40` | `C423A2DC` | NOT TESTED |
 | Cold Fear (PAL-M) | `SLES_531.58` | `E38A0AB6` | NOT TESTED |
+
+## No-interlacing candidate register
+
+The pinned generated catalogue currently contains **85 exact serial + ELF-hash no-interlacing candidates**. PS3 SCALE exposes a candidate only after matching the selected ISO's serial and PCSX2 ELF hash and re-reading every original EE opcode. The report export records whether an exact candidate exists for the selected game.
+
+All candidates remain **NOT TESTED** until a physical PS3 test is recorded. For each candidate, compare the same scene before and after and inspect:
+- Edge shimmer, combing, flicker and motion clarity during camera pans
+- FMV / cutscene playback and any change in blur or field cadence
+- Gameplay speed, frame pacing, audio synchronization and controller response
+- Long-session stability, save/load and restoration of the original CONFIG
+
+A no-interlacing label describes the source patch category; it does not guarantee a sharper image on every display or game. If the image becomes noisier, FMVs regress, or timing changes, restore the backup and mark the candidate BLOCKED.
 
 ## Per-title result sheet
 
