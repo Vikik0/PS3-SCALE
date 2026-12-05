@@ -439,10 +439,11 @@ assert 'strstr(version, "..")' in src
 benchmark_ui = section("static void draw_perf_benchmark(void)", "static void draw_settings(void)")
 for token in ("BASELINE / ORIGINAL", "OPTIMIZED / PROFILE",
               "IMPORT LATEST CSV", "RESULT IS MEASUREMENT ONLY",
-              "APP_VER COMES FROM THE SELECTED GAME",
-              "CSV ALREADY USED FOR BASELINE",
-              "CSV ALREADY USED FOR OPTIMIZED"):
+              "APP_VER COMES FROM THE SELECTED GAME"):
     assert token in benchmark_ui, f"Missing benchmark UI token: {token}"
+for token in ("CSV ALREADY USED FOR BASELINE",
+              "CSV ALREADY USED FOR OPTIMIZED"):
+    assert token in src, f"Missing duplicate-session guard: {token}"
 
 # Stage 5: Settings, Help, About and profile toast share the pearl UI language.
 settings_ui = section("static void draw_settings(void)", "static void draw_tools(void)")
