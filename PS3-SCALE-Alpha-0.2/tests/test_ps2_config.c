@@ -11,6 +11,8 @@ int main(void)
         0x3D, 0x00, 0x00, 0x00, 0x57, 0x44, 0x00, 0x00,
         0x44, 0x00, 0x00, 0x00,
         0x46, 0x00, 0x00, 0x00,
+        0x21, 0x00, 0x00, 0x00,
+        0x00, 0x00, 0x00, 0x00,
         0x48, 0x00, 0x00, 0x00,
         0x01, 0x00, 0x00, 0x00,
         0x20, 0x4E, 0x00, 0x00,
@@ -22,6 +24,12 @@ int main(void)
         0x48, 0x00, 0x00, 0x00,
         0x01, 0x00, 0x00, 0x00,
         0x20, 0x4E, 0x00, 0x00,
+        0x00, 0x00, 0x00, 0x00
+    };
+    static const uint8_t expected_icache[] = {
+        0x3D, 0x00, 0x00, 0x00, 0x57, 0x44, 0x00, 0x00,
+        0x21, 0x00, 0x00, 0x00,
+        0x00, 0x00, 0x00, 0x00,
         0x00, 0x00, 0x00, 0x00
     };
     static const uint8_t expected_pressure[] = {
@@ -48,12 +56,22 @@ int main(void)
         data, sizeof(data),
         PS3SCALE_PS2_CFG_DISABLE_SMOOTHING |
         PS3SCALE_PS2_CFG_ENABLE_L2H |
+        PS3SCALE_PS2_CFG_SKIP_ICACHE |
         PS3SCALE_PS2_CFG_FRAME_PACING |
         PS3SCALE_PS2_CFG_ENABLE_PRESSURE,
         &size) == 0);
     assert(size == sizeof(expected_all));
     assert(memcmp(data, expected_all, sizeof(expected_all)) == 0);
     assert(ps3scale_ps2_config_validate_generated(data, size) == 0);
+
+    assert(ps3scale_ps2_config_build(
+        data, sizeof(data), PS3SCALE_PS2_CFG_SKIP_ICACHE, &size) == 0);
+    assert(size == sizeof(expected_icache));
+    assert(memcmp(data, expected_icache, sizeof(expected_icache)) == 0);
+    assert(ps3scale_ps2_config_validate_generated(data, size) == 0);
+    data[12] = 1u;
+    assert(ps3scale_ps2_config_validate_generated(data, size) != 0);
+    data[12] = 0u;
 
     assert(ps3scale_ps2_config_build(
         data, sizeof(data), PS3SCALE_PS2_CFG_ENABLE_PRESSURE, &size) == 0);
@@ -89,7 +107,8 @@ int main(void)
         };
 
         assert(ps3scale_ps2_config_build(
-            base, sizeof(base), PS3SCALE_PS2_CFG_ENABLE_L2H,
+            base, sizeof(base),
+            PS3SCALE_PS2_CFG_ENABLE_L2H | PS3SCALE_PS2_CFG_SKIP_ICACHE,
             &base_size) == 0);
         assert(ps3scale_ps2_config_append_patches(
             base, base_size, &patch, 1, merged, sizeof(merged),
