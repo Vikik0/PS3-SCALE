@@ -1,6 +1,6 @@
 gametitle=Synthetic test title with a direct 60 FPS patch
 
 [60 FPS]
-description=Direct word-only frame-rate unlock; no EE overclock requirement.
+description=Direct word-only frame-rate unlock.
 patch=1,EE,00123450,word,24040001
 patch=1,EE,00123454,word,2410003C
