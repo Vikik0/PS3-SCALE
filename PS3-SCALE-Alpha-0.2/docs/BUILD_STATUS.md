@@ -8,11 +8,11 @@
 - Package metadata: `APP_VER=00.42`, `VERSION=00.42`
 - Package title ID: `PS3SCALE1`
 - Source branch: `feature/ps2-enhancement-engine`
-- Validated implementation snapshot: `4c2f5b44f4dbfd0023f6a72da93482c82eded6b3`
-- CI: **PASS** — [run #1605](https://github.com/Vikik0/PS3-SCALE/actions/runs/47530227565). Host tests, generated patch catalogue, Support Edge Function checks, PPU compilation with the generated catalogue explicitly enabled, ELF/SELF generation, standard PKG + GNPDRM PKG validation and artifact uploads all passed.
-- Build artifact: [PS3-SCALE-Alpha-0.42-build-with-embedded-theme](https://github.com/Vikik0/PS3-SCALE/actions/runs/47530227565/artifacts/15936599165) (27,272,651 bytes).
-- SHA-256: `ps3scale.elf` = `8d750bd14785e13c20d627dc21686586f83f6a1f2a329e4c005f9f3bf60edafb`; `ps3scale.self` = `0f20b7136ebbec29128c482ba3a6d1ab5a63880933f7d804326439a9df771e0d`.
-- SHA-256: `ps3scale.pkg` = `d41f8c86f2a5d4feda057cc996b76af5b6dbe9c53106f9c3ef7f12d36474f777`; `ps3scale.gnpdrm.pkg` = `0a444fee93a443878d0475464a622e59a0176dbb80ced9c626f53b36d3f7830e`.
+- Validated implementation snapshot: `18ca2010a077cee7447f7307b3c45187e4846b37`
+- CI: **PASS** — [run #1609](https://github.com/Vikik0/PS3-SCALE/actions/runs/47543212270). Host tests, generated patch catalogue and category-count assertions, Support Edge Function checks, PPU compilation with the generated catalogue explicitly enabled, ELF/SELF generation, standard PKG + GNPDRM PKG validation and artifact uploads all passed.
+- Build artifact: [PS3-SCALE-Alpha-0.42-build-with-embedded-theme](https://github.com/Vikik0/PS3-SCALE/actions/runs/47543212270/artifacts/15942895172) (27,273,724 bytes).
+- SHA-256: `ps3scale.elf` = `e4f9c5b94b4c2623fb989291b3d5e348465d51eecf07d1ad7507e4c743ce5936`; `ps3scale.self` = `64e89e6288bd0770ea68d586412661c6e20c5842a78711ac3fce76bba129db68`.
+- SHA-256: `ps3scale.pkg` = `772ade3ad9bee895cd24f31efb36d069fdb4cb43ddabc5e98613a4f8098ae032`; `ps3scale.gnpdrm.pkg` = `3f7d7f890df0e0606688c92f338cf93c6c1e009f409db873caac62e30639cbc0`.
 - Generated PS2 catalogue: 3,316 exact-match candidates from 4,719 pinned files (61 FPS, 3,076 widescreen, 94 480p, 85 no-interlacing; 14,966 EE words).
 
 ## Performance benchmark — external sensor import and comparison
