@@ -9,6 +9,20 @@
 
 The current starter catalogue contains 34 single-write `A_HARDWARE_TESTED` profiles eligible for guarded one-launch automation, 33 `B_COMMUNITY_MANUAL` profiles excluded from automation (7 contain multiple writes), and 6 `NATIVE_60_ADVISORY` entries that never write memory. `A_HARDWARE_TESTED` reflects community real-PS3 testing, not PS3 SCALE lab certification or proof that the user's own console has passed.
 
+## Signed online catalogs
+
+Both the online PS3 profile database and the community NCL index are distributed as a single-file signed envelope. The envelope carries a canonical manifest containing the exact payload byte count and SHA-256 digest, plus an RSA-2048 PKCS#1 v1.5 signature over that manifest. The TSV payload begins after the blank line following the signature header.
+
+- The PS3 verifies the manifest signature with the compiled-in public key, checks the payload's exact size and SHA-256, and only then parses records.
+- Unsigned legacy files, malformed headers, unknown algorithms, wrong-size payloads, digest mismatches and invalid signatures are rejected. The previous valid cache remains in use when a refresh fails.
+- The signature authenticates the catalog publisher and protects the catalog from replacement or modification. It does not prove that an upstream NCL or memory patch is safe, correct, or independently tested; the trust tiers and exact game-version checks still apply.
+- HTTPS certificate validation remains enabled. TLS protects transport; the detached cryptographic trust in the signed envelope also protects a catalog after it has been cached or mirrored.
+- The public key is tracked in `include/ps3scale/catalog_public_key.h` and `keys/catalog_public.pem`. The matching private key must never be committed.
+- Scheduled community-index publishing requires the GitHub Actions secret `PS3SCALE_CATALOG_SIGNING_KEY_PEM`. If it is absent, the workflow discards the unsigned temporary payload and keeps the previous signed index.
+- To sign a manually prepared payload, run `scripts/sign_catalog.py --input <payload> --output <signed-output>` with `PS3SCALE_CATALOG_SIGNING_KEY_PEM` set. The signer refuses a private key that does not match the pinned public key and replaces the output atomically.
+
+Key rotation requires shipping an application build with the replacement public key before publishing catalogs signed only by the replacement key. Never publish the private key in the repository, a release artifact, a workflow log, or a public issue.
+
 ## Before a memory profile can be armed
 
 1. Match the exact PS3 Title ID.

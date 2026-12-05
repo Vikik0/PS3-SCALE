@@ -1,5 +1,16 @@
 # PS3 SCALE roadmap
 
+## Signed online catalogs — implementation in progress
+
+- [x] Add a versioned single-file envelope with a signed size + SHA-256 manifest.
+- [x] Add RSA-2048/SHA-256 verification using Mbed TLS on PS3 and OpenSSL in host tests.
+- [x] Require signature verification for both the online PS3 profile database and community NCL index, including packaged caches and downloaded refreshes.
+- [x] Reject unsigned, malformed, altered and wrong-key catalogs before parsing.
+- [x] Add an atomic catalog signer and a fail-closed GitHub refresh workflow.
+- [ ] Pass Host CI and full PS3 ELF/SELF/PKG build on this branch.
+- [ ] Add the matching private key to repository Actions secrets as `PS3SCALE_CATALOG_SIGNING_KEY_PEM` before enabling scheduled catalog refreshes.
+- [ ] Validate signed-cache startup and online refresh on a physical PS3.
+
 ## Alpha 0.42 — offline PS2 automatic enhancement
 
 - [x] Make PS2 Auto Enhance and ordinary PS2 ISO launch independent of the online CONFIG index.
