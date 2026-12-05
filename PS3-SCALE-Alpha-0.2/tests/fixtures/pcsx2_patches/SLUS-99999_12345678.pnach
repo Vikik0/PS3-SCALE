@@ -8,3 +8,8 @@ patch=1,EE,00123454,word,2410003C
 [No-Interlacing]
 description=Direct word-only no-interlacing fix.
 patch=1,EE,00123460,word,24020000
+
+[Widescreen 16:9]
+description=Unknown active patch mode must invalidate this section.
+patch=1,EE,00123470,word,24020000
+patch=2,EE,00123474,word,24020001
