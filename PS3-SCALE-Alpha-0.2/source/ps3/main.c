@@ -4297,7 +4297,7 @@ static void apply_ps2_game_patch(ps3scale_ps2_patch_kind_t patch_kind)
         }
         snprintf(g_ps2_config_manager_message, sizeof(g_ps2_config_manager_message),
                  is_fps ?
-                 "EXPERIMENTAL FPS PATCH INSTALLED AND VERIFIED. ORIGINAL ISO WAS NOT CHANGED." :
+                 "EXPERIMENTAL FPS PATCH INSTALLED AND FILE READ-BACK VERIFIED. ORIGINAL ISO WAS NOT CHANGED." :
                  (is_widescreen ?
                   "EXPERIMENTAL 16:9 PATCH INSTALLED AND FILE-VERIFIED. ORIGINAL ISO WAS NOT CHANGED." :
                   (is_no_interlacing ?
