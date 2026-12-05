@@ -28,6 +28,8 @@
 ## Alpha 0.42 — offline PS2 automatic enhancement
 
 - Auto Enhance and ordinary CROSS launch no longer download a CONFIG from the network.
+- Added a pinned build-time PCSX2 patch catalogue with 3,316 exact-match candidates: 61 FPS, 3,076 widescreen, 94 480p and 85 no-interlacing. Only unconditional EE word writes are generated; exact serial + ELF hash and original-opcode checks still gate every game patch.
+- Added the No-Interlacing action to the PS2 Enhancer, its exact-match preview and the exported hardware report. It remains experimental and requires visual/FMV/timing checks on a real console.
 - When no recognized CONFIG sidecar exists, supported Slim / Super Slim netemu hardware with firmware 4.40+ can generate the allow-listed L2H (`0x46`) profile locally.
 - The selected ISO serial is re-read from SYSTEM.CNF; the boot ELF identity is checked before the local profile is eligible.
 - Existing CONFIG files with a recognized signature and bounded size are preserved even without an online index entry. Unknown command streams are not rewritten; invalid, oversized, or mismatched targets block automatic writes.
@@ -41,7 +43,7 @@
 - PS2 hardware-to-emulator and CONFIG-backend selection is centralized and host-tested for CECHA/B, CECHC/E, later FAT, Slim, Super Slim and unknown revisions.
 - PS2 ISO launch is hardware-aware: Slim/Super Slim selects netemu, known FAT selects webMAN's ps2_emu route, and unknown hardware leaves the choice to webMAN. CONFIG lookup never falls back between NET/GX/SOFT; CUSTOM is the only cross-backend fallback.
 - PS2 Classics do not receive a generated plaintext profile; their encrypted ENC route remains exact-match only.
-- Host-side tests and full PS3 package build: **PASS** — run #1605. Physical-console testing of L2H, FPS, widescreen, 480p, no-interlacing, rollback and game stability: **NOT DONE**.
+- Host-side tests and full PS3 package build: **PASS** — run #1610. The build explicitly compiles the generated catalogue into ELF/SELF/PKG. Physical-console testing of L2H, FPS, widescreen, 480p, no-interlacing, rollback and game stability: **NOT DONE**.
 
 ## Alpha 0.39 — one-button optimizer pipeline (validation pending)
 
