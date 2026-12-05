@@ -43,6 +43,8 @@
 #include "ps3scale/community.h"
 #include "ps3scale/online.h"
 #include "ps3scale/profile_apply.h"
+#include "ps3scale/perf_benchmark.h"
+#include "ps3scale/atomic_file.h"
 #include "font8x12.h"
 #include "font_bitmap_z.h"
 
@@ -59,6 +61,7 @@ typedef enum app_screen {
     SCREEN_SCAN,
     SCREEN_DETAILS,
     SCREEN_FPS_CONTROL,
+    SCREEN_BENCHMARK,
     SCREEN_PS2_CONFIG,
     SCREEN_ONLINE_DB,
     SCREEN_SETTINGS,
@@ -195,6 +198,8 @@ static char g_cover_path[PS3SCALE_PATH_MAX] = "";
 #define PS3SCALE_APP_VERSION "ALPHA 0.42"
 #define PS3SCALE_PS2_CONFIG_INDEX_PATH "/dev_hdd0/game/PS3SCALE1/USRDIR/ps2_config_index.tsv"
 #define PS3SCALE_PS2_TEST_REPORT_PATH "/dev_hdd0/game/PS3SCALE1/USRDIR/PS2_HARDWARE_TEST_REPORT.txt"
+#define PS3SCALE_PERF_BENCHMARK_DIR "/dev_hdd0/game/PS3SCALE1/USRDIR/benchmarks"
+#define PS3SCALE_VSHFPS_SESSIONS_DIR "/dev_hdd0/tmp/wm_res/VshFpsCounter/sessions"
 #define PS3SCALE_PS2_CLASSICS_CONFIG_DIR "/dev_hdd0/game/PS2CONFIG/USRDIR/CONFIG/ENC"
 #define PS3SCALE_PS2_CONFIG_DOWNLOAD_LIMIT PS3SCALE_PS2_CLASSICS_CONFIG_MAX_BYTES
 #define PS3SCALE_GAME_LAUNCH_ERROR_IDENTITY (-20)
@@ -232,6 +237,11 @@ static int g_animation_enabled = 1;
 static unsigned long g_frame_counter = 0;
 static char g_settings_message[128] = "SETTINGS ARE STORED ON THE PS3 HDD.";
 static char g_details_message[128] = "NO VERIFIED GRAPHICS PROFILE FOR THIS VERSION.";
+static ps3scale_perf_benchmark_pair_t g_perf_benchmark_pair;
+static int g_perf_benchmark_role = 0;
+static char g_perf_benchmark_message[160] =
+    "OPTIONAL EXTERNAL FPS SENSOR CSV; NO SENSOR IS BUNDLED.";
+static char g_perf_benchmark_last_path[PS3SCALE_PATH_MAX] = "";
 static int g_details_cache_valid = 0;
 static int g_details_ps2_config_exists = 0;
 static int g_ps2_config_manager_selection=0,g_ps2_config_manager_target_state=0,g_ps2_config_manager_backup_state=0,g_ps2_config_manager_rollback_state=0;
@@ -7813,7 +7823,350 @@ static void draw_fps_control(void)
               "COMMUNITY PATCH: TRIANGLE CONFIRMS; CIRCLE CANCELS." :
               g_details_message);
     draw_text(24.0f, PS3SCALE_UI_FOOTER_SECONDARY_Y, 0x875be8ff,
-              "UP/DOWN: SELECT MODE   |   EXIT GAME TO CLEAR MEMORY PATCH.");
+              "UP/DOWN: SELECT MODE   |   R1: PERFORMANCE BENCHMARK   |   EXIT GAME TO CLEAR MEMORY PATCH.");
+    set_ui_font_size(14, 22);
+}
+
+static const char *perf_benchmark_app_version(
+    const ps3scale_game_t *game)
+{
+    return game && game->app_ver[0] ? game->app_ver : "UNKNOWN";
+}
+
+static int perf_benchmark_store_path(
+    const ps3scale_game_t *game, char *path, size_t capacity)
+{
+    int written;
+    if (!game || !path || !capacity)
+        return -1;
+    written = snprintf(path, capacity, "%s/%s_%s.tsv",
+                       PS3SCALE_PERF_BENCHMARK_DIR,
+                       game->title_id,
+                       perf_benchmark_app_version(game));
+    return written > 0 && (size_t)written < capacity ? 0 : -1;
+}
+
+static int ensure_perf_benchmark_directory(void)
+{
+    struct stat info;
+    if (mkdir(PS3SCALE_PERF_BENCHMARK_DIR, 0777) != 0 &&
+        errno != EEXIST)
+        return -1;
+    if (stat(PS3SCALE_PERF_BENCHMARK_DIR, &info) != 0 ||
+        !S_ISDIR(info.st_mode))
+        return -1;
+    return 0;
+}
+
+static int find_latest_vshfps_session(
+    const ps3scale_game_t *game, char *path, size_t capacity)
+{
+    DIR *directory;
+    struct dirent *entry;
+    time_t newest_time = 0;
+    int found = 0;
+
+    if (!game || !path || !capacity)
+        return -1;
+    directory = opendir(PS3SCALE_VSHFPS_SESSIONS_DIR);
+    if (!directory)
+        return -1;
+
+    while ((entry = readdir(directory)) != NULL) {
+        char candidate[PS3SCALE_PATH_MAX];
+        struct stat info;
+        size_t name_length = strlen(entry->d_name);
+        int written;
+
+        if (name_length < 14u ||
+            strncmp(entry->d_name, game->title_id, 9u) != 0 ||
+            entry->d_name[9] != '_' ||
+            strcmp(entry->d_name + name_length - 4u, ".csv") != 0)
+            continue;
+        written = snprintf(candidate, sizeof(candidate), "%s/%s",
+                           PS3SCALE_VSHFPS_SESSIONS_DIR, entry->d_name);
+        if (written <= 0 || (size_t)written >= sizeof(candidate) ||
+            stat(candidate, &info) != 0 || !S_ISREG(info.st_mode) ||
+            info.st_size < 100 || info.st_size > 8 * 1024 * 1024)
+            continue;
+        if (!found || info.st_mtime > newest_time ||
+            (info.st_mtime == newest_time &&
+             strcmp(entry->d_name, path) > 0)) {
+            if (copy_bounded(path, capacity, candidate) != 0)
+                continue;
+            newest_time = info.st_mtime;
+            found = 1;
+        }
+    }
+    closedir(directory);
+    return found ? 0 : -1;
+}
+
+static void open_perf_benchmark_screen(void)
+{
+    const ps3scale_game_t *game = selected_game();
+    char store_path[PS3SCALE_PATH_MAX];
+
+    memset(&g_perf_benchmark_pair, 0, sizeof(g_perf_benchmark_pair));
+    g_perf_benchmark_last_path[0] = '\0';
+    g_perf_benchmark_role = 0;
+    if (!game || !game_is_ps3(game)) {
+        snprintf(g_perf_benchmark_message,
+                 sizeof(g_perf_benchmark_message),
+                 "SELECT A PS3 GAME BEFORE OPENING BENCHMARKS.");
+        return;
+    }
+    if (perf_benchmark_store_path(game, store_path,
+                                  sizeof(store_path)) != 0 ||
+        ps3scale_perf_benchmark_pair_load(
+            store_path, game->title_id,
+            perf_benchmark_app_version(game),
+            &g_perf_benchmark_pair) != 0) {
+        snprintf(g_perf_benchmark_message,
+                 sizeof(g_perf_benchmark_message),
+                 "SAVED BENCHMARK DATA IS INVALID. NO COMPARISON LOADED.");
+        memset(&g_perf_benchmark_pair, 0, sizeof(g_perf_benchmark_pair));
+    } else {
+        snprintf(g_perf_benchmark_message,
+                 sizeof(g_perf_benchmark_message),
+                 "IMPORT ORIGINAL AND PROFILE SESSIONS FROM THE SAME GAME SCENE.");
+    }
+    g_screen = SCREEN_BENCHMARK;
+}
+
+static void import_perf_benchmark_session(void)
+{
+    const ps3scale_game_t *game = selected_game();
+    ps3scale_perf_benchmark_t imported;
+    char store_path[PS3SCALE_PATH_MAX];
+
+    if (!game || !game_is_ps3(game)) {
+        snprintf(g_perf_benchmark_message,
+                 sizeof(g_perf_benchmark_message), "NO PS3 GAME IS SELECTED.");
+        return;
+    }
+    if (find_latest_vshfps_session(
+            game, g_perf_benchmark_last_path,
+            sizeof(g_perf_benchmark_last_path)) != 0) {
+        snprintf(g_perf_benchmark_message,
+                 sizeof(g_perf_benchmark_message),
+                 "NO VSH FPS CSV FOUND. INSTALL/ENABLE THE OPTIONAL SENSOR.");
+        return;
+    }
+    memset(&imported, 0, sizeof(imported));
+    if (ps3scale_perf_benchmark_parse_vshfps_csv(
+            g_perf_benchmark_last_path, game->title_id,
+            perf_benchmark_app_version(game), &imported) != 0) {
+        snprintf(g_perf_benchmark_message,
+                 sizeof(g_perf_benchmark_message),
+                 "CSV REJECTED: WRONG TITLE, INVALID DATA OR SESSION UNDER 15 SEC.");
+        return;
+    }
+    if (g_perf_benchmark_role == 0) {
+        g_perf_benchmark_pair.baseline = imported;
+        g_perf_benchmark_pair.has_baseline = 1;
+    } else {
+        g_perf_benchmark_pair.optimized = imported;
+        g_perf_benchmark_pair.has_optimized = 1;
+    }
+    if (ensure_perf_benchmark_directory() != 0 ||
+        perf_benchmark_store_path(game, store_path,
+                                 sizeof(store_path)) != 0 ||
+        ps3scale_perf_benchmark_pair_save(
+            store_path, &g_perf_benchmark_pair) != 0) {
+        snprintf(g_perf_benchmark_message,
+                 sizeof(g_perf_benchmark_message),
+                 "SESSION PARSED BUT COULD NOT SAVE THE BENCHMARK RECORD.");
+        return;
+    }
+    snprintf(g_perf_benchmark_message,
+             sizeof(g_perf_benchmark_message),
+             "%s IMPORTED: %u SAMPLES, %u SEC, %.2f AVG FPS.",
+             g_perf_benchmark_role == 0 ? "BASELINE" : "OPTIMIZED",
+             imported.sample_count, imported.duration_seconds,
+             imported.avg_fps);
+}
+
+static void clear_perf_benchmark_role(void)
+{
+    const ps3scale_game_t *game = selected_game();
+    char store_path[PS3SCALE_PATH_MAX];
+
+    if (g_perf_benchmark_role == 0) {
+        if (!g_perf_benchmark_pair.has_baseline) {
+            snprintf(g_perf_benchmark_message,
+                     sizeof(g_perf_benchmark_message),
+                     "NO BASELINE RECORD TO CLEAR.");
+            return;
+        }
+        memset(&g_perf_benchmark_pair.baseline, 0,
+               sizeof(g_perf_benchmark_pair.baseline));
+        g_perf_benchmark_pair.has_baseline = 0;
+    } else {
+        if (!g_perf_benchmark_pair.has_optimized) {
+            snprintf(g_perf_benchmark_message,
+                     sizeof(g_perf_benchmark_message),
+                     "NO OPTIMIZED RECORD TO CLEAR.");
+            return;
+        }
+        memset(&g_perf_benchmark_pair.optimized, 0,
+               sizeof(g_perf_benchmark_pair.optimized));
+        g_perf_benchmark_pair.has_optimized = 0;
+    }
+    if (!game || ensure_perf_benchmark_directory() != 0 ||
+        perf_benchmark_store_path(game, store_path,
+                                 sizeof(store_path)) != 0 ||
+        ps3scale_perf_benchmark_pair_save(
+            store_path, &g_perf_benchmark_pair) != 0) {
+        snprintf(g_perf_benchmark_message,
+                 sizeof(g_perf_benchmark_message),
+                 "RECORD CLEARED IN MEMORY BUT STORAGE UPDATE FAILED.");
+        return;
+    }
+    snprintf(g_perf_benchmark_message,
+             sizeof(g_perf_benchmark_message),
+             "%s RECORD CLEARED.",
+             g_perf_benchmark_role == 0 ? "BASELINE" : "OPTIMIZED");
+}
+
+static void export_perf_benchmark_report(void)
+{
+    const ps3scale_game_t *game = selected_game();
+    char report[4096];
+    char report_path[PS3SCALE_PATH_MAX];
+    int length;
+    int written;
+
+    if (!game || !g_perf_benchmark_pair.has_baseline ||
+        !g_perf_benchmark_pair.has_optimized) {
+        snprintf(g_perf_benchmark_message,
+                 sizeof(g_perf_benchmark_message),
+                 "IMPORT BOTH BASELINE AND OPTIMIZED SESSIONS FIRST.");
+        return;
+    }
+    length = ps3scale_perf_benchmark_format_report(
+        game->title, &g_perf_benchmark_pair, report, sizeof(report));
+    if (length <= 0 || ensure_perf_benchmark_directory() != 0) {
+        snprintf(g_perf_benchmark_message,
+                 sizeof(g_perf_benchmark_message),
+                 "REPORT COULD NOT BE GENERATED.");
+        return;
+    }
+    written = snprintf(report_path, sizeof(report_path),
+                       "%s/%s_%s_report.txt",
+                       PS3SCALE_PERF_BENCHMARK_DIR, game->title_id,
+                       perf_benchmark_app_version(game));
+    if (written <= 0 || (size_t)written >= sizeof(report_path) ||
+        ps3scale_atomic_file_write(report_path, report,
+                                   (size_t)length) != 0) {
+        snprintf(g_perf_benchmark_message,
+                 sizeof(g_perf_benchmark_message),
+                 "REPORT EXPORT FAILED.");
+        return;
+    }
+    snprintf(g_perf_benchmark_message,
+             sizeof(g_perf_benchmark_message),
+             "REPORT EXPORTED TO USRDIR/BENCHMARKS.");
+}
+
+static void draw_perf_benchmark(void)
+{
+    const ps3scale_game_t *game = selected_game();
+    ps3scale_perf_benchmark_comparison_t comparison;
+    char line[160];
+    int comparison_valid = 0;
+
+    draw_page_header("Performance Benchmark",
+        "Compare original and PS3 SCALE sessions using external RSX FPS logs");
+    draw_soft_card(24.0f, 88.0f, 792.0f, 354.0f, 0);
+    set_ui_font_size(8, 12);
+    if (game) {
+        snprintf(line, sizeof(line), "GAME: %.70s  |  %s  |  APP: %s",
+                 game->title, game->title_id,
+                 perf_benchmark_app_version(game));
+        draw_text(42.0f, 104.0f, 0x29243fff, line);
+    }
+    set_ui_font_size(6, 9);
+    draw_text(42.0f, 126.0f, 0x77718fff,
+              "SOURCE: OPTIONAL VSHFPSCOUNTER SESSION CSV - NOT BUNDLED OR INJECTED BY PS3 SCALE.");
+    draw_text(42.0f, 144.0f, 0x77718fff,
+              "SESSION FOLDER: /dev_hdd0/tmp/wm_res/VshFpsCounter/sessions/");
+    draw_soft_chip(42.0f, 164.0f, 180.0f,
+                   "BASELINE / ORIGINAL", g_perf_benchmark_role == 0);
+    draw_soft_chip(230.0f, 164.0f, 210.0f,
+                   "OPTIMIZED / PROFILE", g_perf_benchmark_role == 1);
+
+    if (g_perf_benchmark_pair.has_baseline) {
+        const ps3scale_perf_benchmark_t *b = &g_perf_benchmark_pair.baseline;
+        snprintf(line, sizeof(line),
+                 "BASELINE: AVG %.2f FPS | 1%% LOW %.2f | 0.1%% LOW %.2f",
+                 b->avg_fps, b->fps_1_low, b->fps_01_low);
+        draw_text(42.0f, 204.0f, 0x26794bff, line);
+        snprintf(line, sizeof(line),
+                 "FRAME %.2f MS | PACING %.1f%% | DROPPED %.2f%% | TEMP CPU/GPU %.1f/%.1f C",
+                 b->avg_frame_time_ms, b->pacing_pct, b->dropped_pct,
+                 b->avg_cpu_temp_c, b->avg_gpu_temp_c);
+        draw_text(42.0f, 222.0f, 0x514b69ff, line);
+    } else {
+        draw_text(42.0f, 204.0f, 0x77718fff,
+                  "BASELINE: NOT IMPORTED - RUN THE GAME WITH ORIGINAL MODE.");
+    }
+
+    if (g_perf_benchmark_pair.has_optimized) {
+        const ps3scale_perf_benchmark_t *o = &g_perf_benchmark_pair.optimized;
+        snprintf(line, sizeof(line),
+                 "OPTIMIZED: AVG %.2f FPS | 1%% LOW %.2f | 0.1%% LOW %.2f",
+                 o->avg_fps, o->fps_1_low, o->fps_01_low);
+        draw_text(42.0f, 252.0f, 0x26794bff, line);
+        snprintf(line, sizeof(line),
+                 "FRAME %.2f MS | PACING %.1f%% | DROPPED %.2f%% | TEMP CPU/GPU %.1f/%.1f C",
+                 o->avg_frame_time_ms, o->pacing_pct, o->dropped_pct,
+                 o->avg_cpu_temp_c, o->avg_gpu_temp_c);
+        draw_text(42.0f, 270.0f, 0x514b69ff, line);
+    } else {
+        draw_text(42.0f, 252.0f, 0x77718fff,
+                  "OPTIMIZED: NOT IMPORTED - RUN WITH THE PROFILE ACTIVE.");
+    }
+
+    if (g_perf_benchmark_pair.has_baseline &&
+        g_perf_benchmark_pair.has_optimized &&
+        ps3scale_perf_benchmark_compare(
+            &g_perf_benchmark_pair.baseline,
+            &g_perf_benchmark_pair.optimized, &comparison) == 0) {
+        comparison_valid = 1;
+        snprintf(line, sizeof(line),
+                 "RESULT: %s  |  AVG FPS %+.2f%%  |  1%% LOW %+.2f%%  |  DROPPED %+.2f PTS",
+                 ps3scale_perf_benchmark_result_name(comparison.result),
+                 comparison.avg_fps_change_pct,
+                 comparison.fps_1_low_change_pct,
+                 comparison.dropped_pct_delta);
+        draw_text(42.0f, 306.0f,
+                  comparison.result == PS3SCALE_PERF_RESULT_IMPROVEMENT ?
+                      0x26794bff :
+                  comparison.result == PS3SCALE_PERF_RESULT_REGRESSION ?
+                      0xc24b4bff : 0xc58a4dff,
+                  line);
+    }
+    if (!comparison_valid) {
+        draw_text(42.0f, 306.0f, 0x77718fff,
+                  "COMPARISON APPEARS AFTER BOTH ROLES ARE IMPORTED.");
+    }
+    draw_text(42.0f, 334.0f, 0xc58a4dff,
+              "MATCH GAME VERSION, SCENE, DISPLAY SETTINGS AND CONSOLE TEMPERATURE.");
+    draw_text(42.0f, 352.0f, 0x77718fff,
+              "RESULT IS MEASUREMENT ONLY; IT DOES NOT PROVE THE PROFILE CAUSED THE CHANGE.");
+    draw_text(42.0f, 382.0f, 0x514b69ff, g_perf_benchmark_message);
+    if (g_perf_benchmark_last_path[0]) {
+        snprintf(line, sizeof(line), "LAST IMPORT: %.110s",
+                 g_perf_benchmark_last_path);
+        draw_text(42.0f, 400.0f, 0x77718fff, line);
+    }
+
+    set_ui_font_size(7, 11);
+    draw_text(24.0f, PS3SCALE_UI_FOOTER_PRIMARY_Y, 0x875be8ff,
+              "UP/DOWN: ROLE  |  CROSS: IMPORT LATEST CSV  |  SQUARE: CLEAR ROLE  |  TRIANGLE: EXPORT REPORT");
+    draw_text(24.0f, PS3SCALE_UI_FOOTER_SECONDARY_Y, 0x77718fff,
+              "CIRCLE: BACK TO FPS CONTROL. BASELINE = ORIGINAL; OPTIMIZED = PROFILE ACTIVE.");
     set_ui_font_size(14, 22);
 }
 
@@ -8631,6 +8984,7 @@ static void draw_ui(void)
         case SCREEN_SCAN: draw_scan(); break;
         case SCREEN_DETAILS: draw_details(); break;
         case SCREEN_FPS_CONTROL: draw_fps_control(); break;
+        case SCREEN_BENCHMARK: draw_perf_benchmark(); break;
         case SCREEN_PS2_CONFIG: draw_ps2_config_manager(); break;
         case SCREEN_ONLINE_DB: draw_online_database(); break;
         case SCREEN_SETTINGS: draw_settings(); break;
@@ -9342,6 +9696,15 @@ int main(int argc, char *argv[])
             const ps3scale_profile_t *profile = profile_for_game(game);
             int state;
 
+            if (r1 && !old_r1) {
+                if (g_profile_confirm_pending || g_profile_arm_running ||
+                    g_profile_arm_done) {
+                    set_details_message("FINISH OR CANCEL PROFILE ARMING BEFORE BENCHMARK IMPORT.");
+                } else {
+                    open_perf_benchmark_screen();
+                }
+            }
+
             if ((cross && !old_cross) || (square && !old_square))
                 g_details_cache_valid = 0;
 
@@ -9427,6 +9790,22 @@ int main(int argc, char *argv[])
                 } else {
                     g_screen = SCREEN_DETAILS;
                 }
+            }
+        } else if (g_screen == SCREEN_BENCHMARK) {
+            if (up && !old_up)
+                g_perf_benchmark_role = 0;
+            if (down && !old_down)
+                g_perf_benchmark_role = 1;
+            if (cross && !old_cross)
+                import_perf_benchmark_session();
+            if (square && !old_square)
+                clear_perf_benchmark_role();
+            if (triangle && !old_triangle)
+                export_perf_benchmark_report();
+            if ((circle && !old_circle) || (select && !old_select) ||
+                (left && !old_left)) {
+                g_screen = SCREEN_FPS_CONTROL;
+                g_details_cache_valid = 0;
             }
         } else if (g_screen == SCREEN_ONLINE_DB) {
             size_t matches = g_online_result_count;
