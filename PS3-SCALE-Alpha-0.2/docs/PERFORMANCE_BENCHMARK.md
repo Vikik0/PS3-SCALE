@@ -22,7 +22,7 @@ The upstream project describes its measurements as RSX flip-time based and write
 8. Press **Triangle: Export report**. The report is saved under:
    `/dev_hdd0/game/PS3SCALE1/USRDIR/benchmarks/<TITLEID>_<APPVER>_report.txt`
 
-The app selects the newest CSV whose filename begins with the selected Title ID. It also validates the metadata Title ID inside the CSV, rejects malformed or out-of-range samples, and requires at least 15 seconds of usable samples. Each record is stored separately by Title ID and APP_VER; records from different game versions cannot be compared.
+The app selects the newest CSV whose filename begins with the selected Title ID. It also validates the metadata Title ID inside the CSV, rejects malformed or out-of-range samples, and requires at least 15 seconds of usable samples. Post-warm-up zero-FPS samples are retained in the average and minimum-FPS calculation so short stalls are not silently discarded. Benchmark file paths reject unsafe Title ID / APP_VER components (including traversal-like dot sequences) before any read or write. Each record is stored separately by Title ID and APP_VER; records from different game versions cannot be compared.
 
 ## Metrics and interpretation
 
@@ -42,4 +42,4 @@ A result is measurement evidence only. It does not prove that a profile caused t
 
 ## Validation boundary
 
-Host tests cover CSV parsing, Title ID validation, sample bounds, warm-up handling, aggregation, version-safe persistence, comparison thresholds, report formatting, malformed input rejection and sample fixtures. Actual RSX sensor behavior, PS3 file access and repeatability still require testing on a physical console.
+Host tests cover CSV parsing, Title ID validation, sample bounds, warm-up handling, zero-FPS stall aggregation, persisted-record range checks, safe session paths, version-safe persistence, comparison thresholds, report formatting, malformed input rejection and sample fixtures. Actual RSX sensor behavior, PS3 file access and repeatability still require testing on a physical console.

@@ -434,6 +434,8 @@ assert "VshFpsCounter/sessions" in src
 assert "R1: BENCHMARK" in src
 assert "ps3scale_perf_benchmark_parse_vshfps_csv" in src
 assert "ps3scale_perf_benchmark_format_report" in src
+assert "perf_benchmark_game_identity_is_safe" in src
+assert 'strstr(version, "..")' in src
 benchmark_ui = section("static void draw_perf_benchmark(void)", "static void draw_settings(void)")
 for token in ("BASELINE / ORIGINAL", "OPTIMIZED / PROFILE",
               "IMPORT LATEST CSV", "RESULT IS MEASUREMENT ONLY",

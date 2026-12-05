@@ -137,7 +137,10 @@ static int valid_app_version(const char *app_ver)
     if (!app_ver || !app_ver[0])
         return 0;
     length = strlen(app_ver);
-    if (length >= 16u)
+    if (length >= 16u || strstr(app_ver, "..") != NULL ||
+        !((app_ver[0] >= '0' && app_ver[0] <= '9') ||
+          (app_ver[0] >= 'A' && app_ver[0] <= 'Z') ||
+          (app_ver[0] >= 'a' && app_ver[0] <= 'z')))
         return 0;
     for (i = 0; i < length; i++) {
         unsigned char ch = (unsigned char)app_ver[i];
@@ -146,6 +149,70 @@ static int valid_app_version(const char *app_ver)
               ch == '-' || ch == '_'))
             return 0;
     }
+    return 1;
+}
+
+static int valid_benchmark_record(
+    const ps3scale_perf_benchmark_t *record)
+{
+    size_t path_length;
+    size_t i;
+
+    if (!record || !valid_title_id(record->title_id) ||
+        !valid_app_version(record->app_ver) ||
+        !memchr(record->session_path, '\0', sizeof(record->session_path)))
+        return 0;
+
+    path_length = strlen(record->session_path);
+    if (!path_length)
+        return 0;
+    for (i = 0; i < path_length; i++) {
+        unsigned char ch = (unsigned char)record->session_path[i];
+        if (ch < 0x20u || ch == 0x7fu)
+            return 0;
+    }
+
+    if (record->sample_count < PERF_MIN_ROWS ||
+        record->sample_count > PERF_MAX_ROWS ||
+        record->duration_seconds < PERF_MIN_ROWS ||
+        record->duration_seconds > PERF_MAX_DURATION_SECONDS ||
+        !isfinite(record->avg_fps) || record->avg_fps <= 0.0f ||
+        record->avg_fps > 240.0f ||
+        !isfinite(record->fps_1_low) || record->fps_1_low <= 0.0f ||
+        record->fps_1_low > 240.0f ||
+        !isfinite(record->fps_01_low) || record->fps_01_low <= 0.0f ||
+        record->fps_01_low > record->fps_1_low ||
+        !isfinite(record->min_fps) || record->min_fps < 0.0f ||
+        record->min_fps > 240.0f ||
+        !isfinite(record->max_fps) || record->max_fps <= 0.0f ||
+        record->max_fps > 240.0f ||
+        record->min_fps > record->avg_fps ||
+        record->avg_fps > record->max_fps ||
+        record->fps_1_low > record->max_fps ||
+        record->fps_01_low > record->max_fps ||
+        !isfinite(record->avg_frame_time_ms) ||
+        record->avg_frame_time_ms <= 0.0f ||
+        record->avg_frame_time_ms > 1000.0f ||
+        !isfinite(record->frame_time_stdev_ms) ||
+        record->frame_time_stdev_ms < 0.0f ||
+        record->frame_time_stdev_ms > 1000.0f ||
+        !isfinite(record->pacing_pct) || record->pacing_pct < 0.0f ||
+        record->pacing_pct > 100.0f ||
+        !isfinite(record->dropped_pct) || record->dropped_pct < 0.0f ||
+        record->dropped_pct > 100.0f ||
+        !isfinite(record->avg_cpu_temp_c) ||
+        record->avg_cpu_temp_c < 0.0f || record->avg_cpu_temp_c > 120.0f ||
+        !isfinite(record->max_cpu_temp_c) ||
+        record->max_cpu_temp_c < record->avg_cpu_temp_c ||
+        record->max_cpu_temp_c > 120.0f ||
+        !isfinite(record->avg_gpu_temp_c) ||
+        record->avg_gpu_temp_c < 0.0f || record->avg_gpu_temp_c > 120.0f ||
+        !isfinite(record->max_gpu_temp_c) ||
+        record->max_gpu_temp_c < record->avg_gpu_temp_c ||
+        record->max_gpu_temp_c > 120.0f ||
+        record->peak_window_hitches > 1000000u)
+        return 0;
+
     return 1;
 }
 
@@ -273,24 +340,32 @@ int ps3scale_perf_benchmark_parse_vshfps_csv(
             values[COL_GPU_TEMP] < 0.0f || values[COL_GPU_TEMP] > 120.0f)
             goto cleanup;
 
+        if (values[COL_FPS_MIN] > values[COL_FPS_MAX] ||
+            values[COL_FPS_AVG] < values[COL_FPS_MIN] ||
+            values[COL_FPS_AVG] > values[COL_FPS_MAX] ||
+            values[COL_FPS_1_LOW] > values[COL_FPS_MAX] ||
+            values[COL_FPS_01_LOW] > values[COL_FPS_1_LOW])
+            goto cleanup;
+
         previous_elapsed = values[COL_ELAPSED];
         last_elapsed = values[COL_ELAPSED];
         last_1_low = values[COL_FPS_1_LOW];
         last_01_low = values[COL_FPS_01_LOW];
-        if (values[COL_FPS_MIN] > 0.0f &&
-            values[COL_FPS_MIN] < min_fps)
-            min_fps = values[COL_FPS_MIN];
-        if (values[COL_FPS_MAX] > max_fps)
-            max_fps = values[COL_FPS_MAX];
-        if (values[COL_CPU_TEMP] > max_cpu_temp)
-            max_cpu_temp = values[COL_CPU_TEMP];
-        if (values[COL_GPU_TEMP] > max_gpu_temp)
-            max_gpu_temp = values[COL_GPU_TEMP];
-        if (hitches > peak_hitches)
-            peak_hitches = hitches;
 
-        /* Skip the first three seconds of sensor warm-up. */
-        if (rows >= 3u && values[COL_FPS_AVG] > 0.0f) {
+        /* Skip the first three seconds of sensor warm-up, but retain real
+           zero-FPS samples after warm-up so stalls are not averaged away. */
+        if (rows >= 3u) {
+            if (values[COL_FPS_MIN] < min_fps)
+                min_fps = values[COL_FPS_MIN];
+            if (values[COL_FPS_MAX] > max_fps)
+                max_fps = values[COL_FPS_MAX];
+            if (values[COL_CPU_TEMP] > max_cpu_temp)
+                max_cpu_temp = values[COL_CPU_TEMP];
+            if (values[COL_GPU_TEMP] > max_gpu_temp)
+                max_gpu_temp = values[COL_GPU_TEMP];
+            if (hitches > peak_hitches)
+                peak_hitches = hitches;
+
             average_fps_sum += values[COL_FPS_AVG];
             frame_stdev_sum += values[COL_FRAME_TIME_STDEV];
             pacing_sum += values[COL_PACING];
@@ -355,13 +430,10 @@ int ps3scale_perf_benchmark_compare(
 {
     ps3scale_perf_benchmark_comparison_t result;
 
-    if (!baseline || !optimized || !comparison ||
+    if (!valid_benchmark_record(baseline) ||
+        !valid_benchmark_record(optimized) || !comparison ||
         strcmp(baseline->title_id, optimized->title_id) != 0 ||
-        strcmp(baseline->app_ver, optimized->app_ver) != 0 ||
-        baseline->avg_fps <= 0.0f || optimized->avg_fps <= 0.0f ||
-        baseline->fps_1_low <= 0.0f || optimized->fps_1_low <= 0.0f ||
-        baseline->fps_01_low <= 0.0f || optimized->fps_01_low <= 0.0f ||
-        baseline->avg_frame_time_ms <= 0.0f)
+        strcmp(baseline->app_ver, optimized->app_ver) != 0)
         return -1;
 
     memset(&result, 0, sizeof(result));
@@ -572,9 +644,7 @@ static int parse_record_line(char *line, const char *expected_role,
     parsed.avg_gpu_temp_c = values[11];
     parsed.max_gpu_temp_c = values[12];
     parsed.peak_window_hitches = hitches;
-    if (!parsed.sample_count || !parsed.duration_seconds ||
-        parsed.avg_fps <= 0.0f || parsed.fps_1_low <= 0.0f ||
-        parsed.fps_01_low <= 0.0f || parsed.avg_frame_time_ms <= 0.0f)
+    if (!valid_benchmark_record(&parsed))
         return -1;
     *benchmark = parsed;
     return 0;
@@ -654,7 +724,9 @@ int ps3scale_perf_benchmark_pair_save(
     int present[2];
     int i;
 
-    if (!path || !pair)
+    if (!path || !pair ||
+        (pair->has_baseline != 0 && pair->has_baseline != 1) ||
+        (pair->has_optimized != 0 && pair->has_optimized != 1))
         return -1;
     records[0] = &pair->baseline;
     records[1] = &pair->optimized;
@@ -669,12 +741,7 @@ int ps3scale_perf_benchmark_pair_save(
         const ps3scale_perf_benchmark_t *record = records[i];
         if (!present[i])
             continue;
-        if (!valid_title_id(record->title_id) ||
-            !valid_app_version(record->app_ver) ||
-            !record->session_path[0] || strchr(record->session_path, '\t') ||
-            record->sample_count == 0 || record->duration_seconds == 0 ||
-            record->avg_fps <= 0.0f || record->fps_1_low <= 0.0f ||
-            record->fps_01_low <= 0.0f)
+        if (!valid_benchmark_record(record))
             return -1;
         if (i == 0 && pair->has_optimized &&
             (strcmp(record->title_id, pair->optimized.title_id) != 0 ||

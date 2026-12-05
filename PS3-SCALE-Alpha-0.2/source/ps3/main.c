@@ -7833,11 +7833,45 @@ static const char *perf_benchmark_app_version(
     return game && game->app_ver[0] ? game->app_ver : "UNKNOWN";
 }
 
+static int perf_benchmark_game_identity_is_safe(
+    const ps3scale_game_t *game)
+{
+    const char *version;
+    size_t i;
+    size_t version_length;
+
+    if (!game || strlen(game->title_id) != 9u)
+        return 0;
+    for (i = 0; i < 9u; i++) {
+        unsigned char ch = (unsigned char)game->title_id[i];
+        if (!((ch >= 'A' && ch <= 'Z') || (ch >= '0' && ch <= '9')))
+            return 0;
+    }
+
+    version = perf_benchmark_app_version(game);
+    version_length = strlen(version);
+    if (!version_length || version_length >= PS3SCALE_GAME_APP_VER_MAX ||
+        strstr(version, "..") != NULL ||
+        !((version[0] >= '0' && version[0] <= '9') ||
+          (version[0] >= 'A' && version[0] <= 'Z') ||
+          (version[0] >= 'a' && version[0] <= 'z')))
+        return 0;
+    for (i = 0; i < version_length; i++) {
+        unsigned char ch = (unsigned char)version[i];
+        if (!((ch >= '0' && ch <= '9') || ch == '.' ||
+              (ch >= 'A' && ch <= 'Z') || (ch >= 'a' && ch <= 'z') ||
+              ch == '-' || ch == '_'))
+            return 0;
+    }
+    return 1;
+}
+
 static int perf_benchmark_store_path(
     const ps3scale_game_t *game, char *path, size_t capacity)
 {
     int written;
-    if (!game || !path || !capacity)
+    if (!game || !path || !capacity ||
+        !perf_benchmark_game_identity_is_safe(game))
         return -1;
     written = snprintf(path, capacity, "%s/%s_%s.tsv",
                        PS3SCALE_PERF_BENCHMARK_DIR,
@@ -7866,7 +7900,8 @@ static int find_latest_vshfps_session(
     time_t newest_time = 0;
     int found = 0;
 
-    if (!game || !path || !capacity)
+    if (!game || !path || !capacity ||
+        !perf_benchmark_game_identity_is_safe(game))
         return -1;
     directory = opendir(PS3SCALE_VSHFPS_SESSIONS_DIR);
     if (!directory)
@@ -8033,10 +8068,18 @@ static void export_perf_benchmark_report(void)
     const ps3scale_game_t *game = selected_game();
     char report[4096];
     char report_path[PS3SCALE_PATH_MAX];
+    char store_path[PS3SCALE_PATH_MAX];
     int length;
     int written;
 
-    if (!game || !g_perf_benchmark_pair.has_baseline ||
+    if (!game || perf_benchmark_store_path(
+            game, store_path, sizeof(store_path)) != 0) {
+        snprintf(g_perf_benchmark_message,
+                 sizeof(g_perf_benchmark_message),
+                 "INVALID TITLE ID OR APP VERSION. REPORT PATH WAS BLOCKED.");
+        return;
+    }
+    if (!g_perf_benchmark_pair.has_baseline ||
         !g_perf_benchmark_pair.has_optimized) {
         snprintf(g_perf_benchmark_message,
                  sizeof(g_perf_benchmark_message),
