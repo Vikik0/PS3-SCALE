@@ -1311,7 +1311,8 @@ assert "g_ps2_enhancer_guide_open = 1" in src
 ps2_input = section("} else if (g_screen == SCREEN_PS2_CONFIG) {",
                     "} else if (g_screen == SCREEN_FPS_CONTROL) {")
 assert "triangle && !old_triangle" in ps2_input
-assert "(g_ps2_config_manager_selection + 11) % 12" in ps2_input
+assert "(g_ps2_config_manager_selection + 12) % 13" in ps2_input
+assert "(g_ps2_config_manager_selection + 1) % 13" in ps2_input
 assert "(g_ps2_config_manager_selection + 1) % 12" in ps2_input
 assert "perform_ps2_config_manager_action();" in ps2_input
 assert "PATCH CONFIRMATION CANCELLED. NO FILE WAS CHANGED." in ps2_input
