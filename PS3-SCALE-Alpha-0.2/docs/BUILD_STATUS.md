@@ -8,11 +8,11 @@
 - Package metadata: `APP_VER=00.42`, `VERSION=00.42`
 - Package title ID: `PS3SCALE1`
 - Source branch: `feature/ps2-enhancement-engine`
-- Validated implementation snapshot: `caa04b24922bb11841fa04a0660cab254410be47`
-- CI: **PASS** — [run #1440](https://github.com/Vikik0/PS3-SCALE/actions/runs/47506812108). Host-side tests, Support Edge Function checks, PS3 ELF/SELF generation, standard PKG + GNPDRM PKG validation, and artifact uploads all passed.
-- Build artifact: [PS3-SCALE-Alpha-0.42-build-with-embedded-theme](https://github.com/Vikik0/PS3-SCALE/actions/runs/47506812108/artifacts/15926967166) (26,273,432 bytes).
-- SHA-256: `ps3scale.elf` = `81c4b789336bc2625028270878e7959db49e41769954eef93b34c600cfc18543`; `ps3scale.self` = `1b6682042c2429cb504b56983a93ed0d74e5504f6ca203d57699078e51bf7145`.
-- SHA-256: `ps3scale.pkg` = `76c119789bfc430ec5cea010a0c286e1e01ac3b937dd0ea813885102d08d5695`; `ps3scale.gnpdrm.pkg` = `2fab6714418af5d1ddbf4ebaffb4e52bca0ea2428d22f3ea35f6baa73291a987`.
+- Validated implementation snapshot: `fc9b5c323deec0600ab338b9ea5a9a1de9418be7`
+- CI: **PASS** — [run #1466](https://github.com/Vikik0/PS3-SCALE/actions/runs/47515970973). Host-side tests (including signed-catalog verification/tamper rejection), Support Edge Function checks, PS3 ELF/SELF generation, standard PKG + GNPDRM PKG validation, and artifact uploads all passed.
+- Build artifact: [PS3-SCALE-Alpha-0.42-build-with-embedded-theme](https://github.com/Vikik0/PS3-SCALE/actions/runs/47515970973/artifacts/15930856888) (26,283,722 bytes).
+- SHA-256: `ps3scale.elf` = `6f1e222fc91214a2fea72ea0ec179cffc14d58cb1d743e4e7d08c20c9b7e095f`; `ps3scale.self` = `47945574e2e616d18cc10c4f6949d62d93f5b1fe9bc4621d7e64f9a8ebd8bd7c`.
+- SHA-256: `ps3scale.pkg` = `a3b567c000e8c7d2fff8d591465ea323b0de78c1f6205f02d7d6c3683e6821d8`; `ps3scale.gnpdrm.pkg` = `4e815f8d69dddc988515e1581b57729242b17de5d89994873e0a9184e6f6545c`.
 
 ## Alpha 0.42 — offline PS2 automatic enhancement
 
@@ -23,6 +23,10 @@
 - Exact backend-matched CONFIG downloads remain a separate explicit action. NET/GX/SOFT/CUSTOM/ENC downloads all require pinned size and Git blob SHA-1; unpinned rows are discovery-only.
 - After atomic installation, the target is re-read/re-hashed. A failed verification restores the previous CONFIG or removes a newly created target; if rollback also fails, the UI explicitly warns not to start the game.
 - A stale rollback snapshot now blocks a new CONFIG replacement (including when the target is missing), preserving the current file, staged download and previous recovery point.
+- Both shipped online databases now use a single-file RSA-2048/SHA-256 signed envelope. The app verifies publisher signature, exact payload length and SHA-256 before parsing; unsigned or modified cache/download files are rejected.
+- Host CI verifies the signed profile catalog, verifies the signed community index, and confirms a one-byte payload modification is rejected.
+- The community refresh workflow signs atomically and refuses to publish unsigned data. Its scheduled refresh remains disabled until the owner adds the matching `PS3SCALE_CATALOG_SIGNING_KEY_PEM` repository secret.
+- The public verification key is embedded in the app and tracked separately. The matching private key is intentionally not in Git; the owner must store it only in GitHub Actions Secrets.
 - PS2 hardware-to-emulator and CONFIG-backend selection is centralized and host-tested for CECHA/B, CECHC/E, later FAT, Slim, Super Slim and unknown revisions.
 - PS2 ISO launch is hardware-aware: Slim/Super Slim selects netemu, known FAT selects webMAN's ps2_emu route, and unknown hardware leaves the choice to webMAN. CONFIG lookup never falls back between NET/GX/SOFT; CUSTOM is the only cross-backend fallback.
 - PS2 Classics do not receive a generated plaintext profile; their encrypted ENC route remains exact-match only.
@@ -39,7 +43,7 @@
 - Added the PSUF real-PS3-tested Need for Speed Rivals 01.03 two-write profile as manual-only; Wheelman 01.01 is promoted to the one-write trusted tier.
 - Added ten exact-version community-tested profiles and documented source conflicts/manual-only decisions.
 - Research notes: `docs/PS3_OPTIMIZER_RESEARCH.md`.
-- Host tests and full PS3 build: **PASS** — run #1440. Physical-console testing: **NOT DONE**.
+- Host tests and full PS3 build: **PASS** — run #1466. Signed catalog startup/refresh and PS2/PS3 optimizer behavior on physical hardware: **NOT DONE**.
 
 ## Alpha 0.37 — PS2 hardware-test report export
 

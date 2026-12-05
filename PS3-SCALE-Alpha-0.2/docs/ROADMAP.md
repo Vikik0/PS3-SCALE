@@ -7,7 +7,7 @@
 - [x] Require signature verification for both the online PS3 profile database and community NCL index, including packaged caches and downloaded refreshes.
 - [x] Reject unsigned, malformed, altered and wrong-key catalogs before parsing.
 - [x] Add an atomic catalog signer and a fail-closed GitHub refresh workflow.
-- [ ] Pass Host CI and full PS3 ELF/SELF/PKG build on this branch.
+- [x] Pass Host CI and full PS3 ELF/SELF/PKG build on this branch (run #1466).
 - [ ] Add the matching private key to repository Actions secrets as `PS3SCALE_CATALOG_SIGNING_KEY_PEM` before enabling scheduled catalog refreshes.
 - [ ] Validate signed-cache startup and online refresh on a physical PS3.
 
