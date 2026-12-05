@@ -303,7 +303,7 @@ static int catalog_load_stream(FILE *file, ps3scale_catalog_t *catalog)
             if (strcmp(parsed->items[i].title_id, profile.title_id) == 0 &&
                 strcmp(parsed->items[i].app_ver, profile.app_ver) == 0) {
                 free(parsed);
-                return -1;
+                return -1; /* Duplicate exact identity is ambiguous. */
             }
         }
         parsed->items[parsed->count++] = profile;
