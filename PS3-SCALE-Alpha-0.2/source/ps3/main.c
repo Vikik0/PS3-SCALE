@@ -4830,7 +4830,7 @@ static void perform_ps2_config_manager_action(void)
         return;
     }
 
-    if (g_ps2_config_manager_selection == 11) {
+    if (g_ps2_config_manager_selection == 12) {
         export_ps2_hardware_test_report();
         return;
     }
@@ -4951,6 +4951,11 @@ static void perform_ps2_config_manager_action(void)
     }
 
     if (g_ps2_config_manager_selection == 8) {
+        request_ps2_game_patch(PS3SCALE_PS2_PATCH_NO_INTERLACING);
+        return;
+    }
+
+    if (g_ps2_config_manager_selection == 9) {
         if (!entry) {
             snprintf(g_ps2_config_manager_message,
                      sizeof(g_ps2_config_manager_message),
@@ -4962,7 +4967,7 @@ static void perform_ps2_config_manager_action(void)
         return;
     }
 
-    if (g_ps2_config_manager_selection == 9) {
+    if (g_ps2_config_manager_selection == 10) {
         result = ps3scale_ps2_config_store_backup(
             g_ps2_config_manager_target,
             g_ps2_config_manager_backup,
@@ -4984,7 +4989,7 @@ static void perform_ps2_config_manager_action(void)
             snprintf(g_ps2_config_manager_message,
                      sizeof(g_ps2_config_manager_message),
                      "BACKUP FAILED. NO ORIGINAL FILE WAS CHANGED.");
-    } else if (g_ps2_config_manager_selection == 10) {
+    } else if (g_ps2_config_manager_selection == 11) {
         result = ps3scale_ps2_config_store_restore(
             g_ps2_config_manager_target,
             g_ps2_config_manager_backup,
@@ -9799,7 +9804,7 @@ int main(int argc, char *argv[])
                                  "PATCH CONFIRMATION CANCELLED. NO FILE WAS CHANGED.");
                     }
                     g_ps2_config_manager_selection =
-                        (g_ps2_config_manager_selection + 11) % 12;
+                        (g_ps2_config_manager_selection + 12) % 13;
                 }
                 if (down && !old_down) {
                     if (g_ps2_patch_confirm_pending) {
@@ -9809,7 +9814,7 @@ int main(int argc, char *argv[])
                                  "PATCH CONFIRMATION CANCELLED. NO FILE WAS CHANGED.");
                     }
                     g_ps2_config_manager_selection =
-                        (g_ps2_config_manager_selection + 1) % 12;
+                        (g_ps2_config_manager_selection + 1) % 13;
                 }
                 if (cross && !old_cross) perform_ps2_config_manager_action();
             }
