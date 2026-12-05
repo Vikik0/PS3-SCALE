@@ -7,6 +7,7 @@
 int main(void)
 {
     size_t count = ps3scale_ps2_game_patch_generated_catalogue_count();
+    size_t counts[5] = {0u, 0u, 0u, 0u, 0u};
     size_t i;
 
     assert(count > 0u);
@@ -23,6 +24,7 @@ int main(void)
             "835dc05900b9d2360eaccda5f7d75e94ed1241a3") != NULL);
         assert(patch->kind >= PS3SCALE_PS2_PATCH_FPS &&
                patch->kind <= PS3SCALE_PS2_PATCH_NO_INTERLACING);
+        counts[(size_t)patch->kind]++;
         assert(patch->words != NULL);
         assert(patch->word_count > 0u && patch->word_count <= 32u);
         assert(ps3scale_ps2_game_patch_find(
