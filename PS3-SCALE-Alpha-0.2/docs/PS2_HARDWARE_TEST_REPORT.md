@@ -101,6 +101,7 @@ The pinned generated catalogue currently contains **85 exact serial + ELF-hash n
 
 All candidates remain **NOT TESTED** until a physical PS3 test is recorded. For each candidate, compare the same scene before and after and inspect:
 - Edge shimmer, combing, flicker and motion clarity during camera pans
+- Edge shimmer, combing, flicker and motion clarity during camera pans
 - FMV / cutscene playback and any change in blur or field cadence
 - Gameplay speed, frame pacing, audio synchronization and controller response
 - Long-session stability, save/load and restoration of the original CONFIG
@@ -118,6 +119,10 @@ Copy this section for each candidate tested.
 | XMB PS / PS2 Upscaler setting | NOT RECORDED | NOT RECORDED | NOT TESTED |
 | Gameplay speed / timing | NOT RECORDED | NOT RECORDED | NOT TESTED |
 | Audio sync | NOT RECORDED | NOT RECORDED | NOT TESTED |
+| Interlacing artifacts / combing / flicker | NOT RECORDED | NOT RECORDED | NOT TESTED |
+| Edge shimmer / aliasing | NOT RECORDED | NOT RECORDED | NOT TESTED |
+| Motion clarity during camera pans | NOT RECORDED | NOT RECORDED | NOT TESTED |
+| FMV field cadence / blur | NOT RECORDED | NOT RECORDED | NOT TESTED |
 | FMV / cutscene playback | NOT RECORDED | NOT RECORDED | NOT TESTED |
 | Controller / pressure inputs | NOT RECORDED | NOT RECORDED | NOT TESTED |
 | Collision / physics / animation | NOT RECORDED | NOT RECORDED | NOT TESTED |
