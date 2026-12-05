@@ -1,10 +1,12 @@
-# PS2 game enhancement on PS3 Slim
+# PS2 game enhancement on PS3
 
 ## Hardware and emulator path
 
-A CECH-25xx PS3 Slim does not contain the PS2 Emotion Engine / Graphics Synthesizer hardware found in early backward-compatible FAT models. PS2 titles run through Sony's software-emulation path, `ps2_netemu`. CFW enables homebrew access; it does not turn a Slim into a hardware-backward-compatible PS3.
+A CECH-25xx PS3 Slim does not contain the PS2 Emotion Engine / Graphics Synthesizer hardware found in early backward-compatible FAT models. PS2 titles on Slim/Super Slim systems run through Sony's software-emulation path, `ps2_netemu`. CFW enables homebrew access; it does not turn a Slim into a hardware-backward-compatible PS3.
 
-PS3 SCALE targets the per-title `ps2_netemu` CONFIG sidecar for PS2 ISO files and the matching encrypted `.ENC` CONFIG route for PS2 Classics. The app enables netemu-only local profiles and code patches only when syscall hardware detection positively identifies a PS3 Slim or Super Slim. FAT hardware (which may use `ps2_emu` / `ps2_gxemu`) and unknown hardware fail closed for these netemu-only commands; the app does not assume that command `0x0A` is portable across emulators. The original ISO, EBOOT and installed game package remain untouched.
+PS3 SCALE now selects the PS2 ISO emulator from positively detected hardware: Slim/Super Slim uses `ps2_netemu.self`; known FAT hardware uses webMAN's `ps2_emu.self` selector so the console follows its GX/SOFT backend; unknown hardware leaves emulator selection to webMAN instead of forcing netemu. CONFIG lookup is backend-aware: exact NET/GX/SOFT entries win, and CUSTOM is the only cross-backend fallback. A NET CONFIG is never substituted for GX or SOFT, or vice versa.
+
+Netemu-only local profiles and EE code patches are enabled only when syscall hardware detection positively identifies a PS3 Slim or Super Slim. In particular, command `0x0A` is not treated as portable across emulators. Exact downloads require a pinned file size and Git blob SHA-1 for every backend; unpinned discovery rows remain visible but cannot be installed. The original ISO, EBOOT and installed game package remain untouched.
 
 ## What the PS2 enhancement controls actually do
 

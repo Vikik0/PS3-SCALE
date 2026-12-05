@@ -20,6 +20,10 @@ int main(int argc, char **argv)
     fputs("CUSTOM\tSLES_525.68\tCrash Twinsanity\t100\t9909562e5d07d4c775ff880c30bf0dd02f604efb\n", fp);
     fputs("ENC\tNPUD21770\tExample PS2 Classic\t49152\t37d0052c367710fa2fe930fb7308e24947f75287\n", fp);
     fputs("NET\tSLES_555.55\tBad hash entry\t38\tnot-a-sha1\n", fp);
+    fputs("NET\tSLUS_210.10\tNET-only backend fixture\t38\t1234567890abcdef1234567890abcdef12345678\n", fp);
+    fputs("GX\tSLUS_211.11\tGX backend fixture\t44\t0123456789abcdef0123456789abcdef01234567\n", fp);
+    fputs("SOFT\tSLUS_212.12\tSOFT backend fixture\t48\t89abcdef0123456789abcdef0123456789abcdef\n", fp);
+    fputs("SOFT\tSLUS_213.13\tUnpinned SOFT discovery row\n", fp);
     fclose(fp);
 
     assert(ps3scale_ps2_config_normalize_id(
@@ -29,7 +33,7 @@ int main(int argc, char **argv)
         "NPUD21770", normalized, sizeof(normalized)) == 0);
     assert(strcmp(normalized, "NPUD21770") == 0);
 
-    assert(ps3scale_ps2_config_db_load(path, &db) == 4);
+    assert(ps3scale_ps2_config_db_load(path, &db) == 8);
     found = ps3scale_ps2_config_db_find(&db, "SLUS-20909", "NET");
     assert(found != NULL);
     assert(strcmp(found->type, "NET") == 0);
@@ -60,6 +64,32 @@ int main(int argc, char **argv)
     assert(ps3scale_ps2_config_build_url(found, url, sizeof(url)) == 0);
     assert(strstr(url, "/CUSTOM/SLES_525.68.CONFIG") != NULL);
     assert(strstr(url, PS3SCALE_PS2_CONFIG_SOURCE_COMMIT) != NULL);
+
+    /* A detected GX/SOFT console may use CUSTOM, but never a NET fallback. */
+    found = ps3scale_ps2_config_db_find(&db, "SLUS_209.09", "GX");
+    assert(found != NULL && strcmp(found->type, "CUSTOM") == 0);
+    found = ps3scale_ps2_config_db_find(&db, "SLUS_209.09", "SOFT");
+    assert(found != NULL && strcmp(found->type, "CUSTOM") == 0);
+    assert(ps3scale_ps2_config_db_find(&db, "SLUS_210.10", "GX") == NULL);
+    assert(ps3scale_ps2_config_db_find(&db, "SLUS_210.10", "SOFT") == NULL);
+
+    found = ps3scale_ps2_config_db_find(&db, "SLUS_211.11", "GX");
+    assert(found != NULL && strcmp(found->type, "GX") == 0);
+    assert(found->file_size == 44u && strlen(found->git_blob_sha1) == 40u);
+    assert(ps3scale_ps2_config_build_url(found, url, sizeof(url)) == 0);
+    assert(strstr(url, "/GX/SLUS_211.11.CONFIG") != NULL);
+
+    found = ps3scale_ps2_config_db_find(&db, "SLUS_212.12", "SOFT");
+    assert(found != NULL && strcmp(found->type, "SOFT") == 0);
+    assert(found->file_size == 48u && strlen(found->git_blob_sha1) == 40u);
+    assert(ps3scale_ps2_config_build_url(found, url, sizeof(url)) == 0);
+    assert(strstr(url, "/SOFT/SLUS_212.12.CONFIG") != NULL);
+
+    /* Legacy discovery-only rows remain visible but cannot pass download's
+       required size/SHA-1 integrity gate. */
+    found = ps3scale_ps2_config_db_find(&db, "SLUS_213.13", "SOFT");
+    assert(found != NULL && found->file_size == 0u);
+    assert(found->git_blob_sha1[0] == '\0');
 
     ps3scale_ps2_config_db_free(&db);
     remove(path);

@@ -24,7 +24,7 @@ This is a series-level identification, not a guaranteed exact retail SKU. Some b
 
 Some CFW/HEN builds restrict one or both syscalls. If syscall 387 is unavailable, the About page reports hardware information as unavailable and the application continues normally. If syscall 985 is unavailable, the console type remains UNKNOWN; firmware and Platform ID information can still be shown.
 
-The detection result is informational and is not used to apply game patches. A graphics profile must still match the exact game Title ID, game update, and verified patch data before it can be applied.
+The detection result is used only to choose a conservative PS2 emulator/config backend and to gate emulator-specific PS2 CONFIG commands. It is not used to apply native PS3 memory patches. A PS3 graphics profile must still match the exact game Title ID, game update, and verified patch data before it can be applied.
 
 ## Verification
 

@@ -343,13 +343,14 @@ int ps3scale_webman_ensure_ps3mapi(void)
     return -2;
 }
 
-int ps3scale_webman_start_game(const ps3scale_game_t *game)
+int ps3scale_webman_start_game_with_emulator(
+    const ps3scale_game_t *game, const char *ps2_emulator)
 {
     char request_path[WEBMAN_HTTP_PATH_MAX + 1];
     char response[1024];
 
-    if (ps3scale_webman_build_start_path(game, request_path,
-                                         sizeof(request_path)) != 0)
+    if (ps3scale_webman_build_start_path_for_emulator(
+            game, ps2_emulator, request_path, sizeof(request_path)) != 0)
         return PS3SCALE_WEBMAN_ERROR_INVALID_REQUEST;
 
     if (game->kind == PS3SCALE_GAME_PS2_ISO) {
@@ -359,12 +360,17 @@ int ps3scale_webman_start_game(const ps3scale_game_t *game)
         if (mount_result != 0)
             return mount_result;
 
-        /* /mount_ps3 selects netemu and mounts the ISO without autoplay.
-           Start the now-mounted PS2 disc only after the mount request returns. */
+        /* Mount first with the selected emulator, then launch the mounted
+           disc. When no selector was supplied, webMAN keeps its own default. */
         return webman_http_get("/play.ps3", response, sizeof(response), 0);
     }
 
     return webman_http_get(request_path, response, sizeof(response), 0);
+}
+
+int ps3scale_webman_start_game(const ps3scale_game_t *game)
+{
+    return ps3scale_webman_start_game_with_emulator(game, NULL);
 }
 
 

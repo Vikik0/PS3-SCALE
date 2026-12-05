@@ -397,6 +397,7 @@ static void refresh_ps2_config_manager_cache(void);
 static void refresh_ps2_patch_availability(void);
 static void perform_ps2_config_manager_action(void);
 static void auto_enhance_selected_ps2_game(void);
+static int ps2_netemu_iso_supported(void);
 static void service_community_download(void);
 static void start_community_file_download(const ps3scale_community_file_t *entry,
                                           const ps3scale_game_t *game);
@@ -3016,6 +3017,7 @@ static int find_installed_game(const ps3scale_game_t *selected)
 static void game_launch_worker(void *arg)
 {
     ps3scale_game_t mounted;
+    const char *ps2_emulator = NULL;
     int identity_valid = 1;
     int cleanup_result;
     (void)arg;
@@ -3051,8 +3053,18 @@ static void game_launch_worker(void *arg)
             g_game_launch_profile_skipped = 1;
         }
     }
-    g_game_launch_result =
-        ps3scale_webman_start_game(&g_game_launch_target);
+    if (g_game_launch_target.kind == PS3SCALE_GAME_PS2_ISO) {
+        if (ps2_netemu_iso_supported()) {
+            ps2_emulator = "ps2_netemu.self";
+        } else if (g_hardware_info_valid &&
+                   g_hardware_info.family == PS3SCALE_HARDWARE_FAT) {
+            /* webMAN routes this selector through the model's GX/SOFT path. */
+            ps2_emulator = "ps2_emu.self";
+        }
+        /* Unknown hardware: do not force a potentially wrong emulator. */
+    }
+    g_game_launch_result = ps3scale_webman_start_game_with_emulator(
+        &g_game_launch_target, ps2_emulator);
 
 launch_finished:
     g_game_launch_done = 1;
@@ -4349,9 +4361,7 @@ static void start_ps2_config_download(void){
  entry=ps2_config_for_game(game);
  if(g_network_task_running||g_ps2_config_download_running||g_ps2_config_download_done||g_ps2_config_download_thread_started){set_details_message("WAIT FOR THE CURRENT PS2 CONFIG TASK TO FINISH.");goto copy_message;}
  if(!game||!entry){set_details_message("NO VERIFIED PS2 CONFIG MATCHES THIS GAME ID.");goto copy_message;}
- if((strcmp(entry->type,"NET")==0 || strcmp(entry->type,"CUSTOM")==0 ||
-     strcmp(entry->type,"ENC")==0) &&
-    (entry->file_size==0 || strlen(entry->git_blob_sha1)!=40u)){
+ if(entry->file_size==0 || strlen(entry->git_blob_sha1)!=40u){
   set_details_message("CONFIG SOURCE HAS NO PINNED SIZE / SHA-1. DOWNLOAD BLOCKED.");goto copy_message;
  }
  if(ps3scale_ps2_config_build_url(entry,url,sizeof(url))!=0){set_details_message("PS2 CONFIG SOURCE URL IS INVALID.");goto copy_message;}

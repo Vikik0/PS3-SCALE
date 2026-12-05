@@ -9,6 +9,9 @@
 - [x] Re-read the ISO's SYSTEM.CNF serial and verify the boot ELF identity before the automatic local profile is eligible.
 - [x] Keep exact title-specific CONFIG downloads available only as a separate explicit menu action with pinned size / SHA-1 validation.
 - [x] Keep PS2 Classics on encrypted ENC files; do not synthesize plaintext CONFIG data for Classics.
+- [x] Select the PS2 emulator from detected hardware: netemu on Slim/Super Slim, ps2_emu on known FAT systems, and webMAN default on unknown hardware.
+- [x] Prevent cross-emulator CONFIG fallback; CUSTOM is the only generic fallback for NET/GX/SOFT.
+- [x] Require pinned file size and Git blob SHA-1 before downloading any CONFIG type, including future GX/SOFT entries.
 - [x] Complete Host tests and full PS3 ELF/SELF/PKG build for Alpha 0.42 (run 47436874829).
 - [ ] Physically validate the local L2H profile, rollback and game stability on the target PS3 Slim.
 

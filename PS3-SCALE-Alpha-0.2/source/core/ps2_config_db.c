@@ -142,7 +142,7 @@ static int parse_line(char *line, ps3scale_ps2_config_entry_t *entry)
         char *end = NULL;
         unsigned long size;
         sha1 = strchr(metadata, '\t');
-        if (!sha1 || (strcmp(type, "NET") != 0 && strcmp(type, "CUSTOM") != 0 && strcmp(type, "ENC") != 0))
+        if (!sha1)
             return -1;
         *sha1++ = '\0';
         errno = 0;
@@ -243,13 +243,16 @@ static int type_score(const char *type, const char *preferred_type)
         return 0;
     if (preferred_type && strcmp(preferred_type, "ENC") == 0)
         return strcmp(type, "ENC") == 0 ? 120 : 0;
-    /* A hardware-specific config always outranks a generic CUSTOM fallback. */
+    /*
+     * A backend-specific CONFIG wins when it matches the detected emulator.
+     * CUSTOM is the only cross-backend fallback. NET/GX/SOFT files are never
+     * substituted for one another: their command formats target different
+     * emulator implementations.
+     */
     if (preferred_type && strcmp(type, preferred_type) == 0)
         return 120;
-    if (strcmp(type, "CUSTOM") == 0) return 100;
-    if (strcmp(type, "NET") == 0) return 90;
-    if (strcmp(type, "GX") == 0) return 80;
-    if (strcmp(type, "SOFT") == 0) return 70;
+    if (strcmp(type, "CUSTOM") == 0)
+        return 100;
     return 0;
 }
 
