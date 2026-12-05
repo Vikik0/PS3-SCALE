@@ -423,8 +423,22 @@ assert "circle && !old_circle" in fps_input
 assert "select && !old_select" in fps_input
 assert "left && !old_left" in fps_input
 for token in ("g_fps_control_selection", "confirm_profile_install()",
-              "ps3scale_profile_script_remove", "FPS PROFILE APPLY CANCELLED"):
+              "ps3scale_profile_script_remove", "FPS PROFILE APPLY CANCELLED",
+              "open_perf_benchmark_screen()"):
     assert token in fps_input, f"Missing FPS control input behavior: {token}"
+
+# The benchmark screen imports real sensor CSV sessions, persists separate
+# Original/Optimized roles and exports a comparison without claiming causality.
+assert "SCREEN_BENCHMARK" in src
+assert "VshFpsCounter/sessions" in src
+assert "R1: BENCHMARK" in src
+assert "ps3scale_perf_benchmark_parse_vshfps_csv" in src
+assert "ps3scale_perf_benchmark_format_report" in src
+benchmark_ui = section("static void draw_perf_benchmark(void)", "static void draw_settings(void)")
+for token in ("BASELINE / ORIGINAL", "OPTIMIZED / PROFILE",
+              "IMPORT LATEST CSV", "RESULT IS MEASUREMENT ONLY",
+              "SAME GAME SCENE"):
+    assert token in benchmark_ui, f"Missing benchmark UI token: {token}"
 
 # Stage 5: Settings, Help, About and profile toast share the pearl UI language.
 settings_ui = section("static void draw_settings(void)", "static void draw_tools(void)")
