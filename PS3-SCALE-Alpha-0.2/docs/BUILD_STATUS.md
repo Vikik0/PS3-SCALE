@@ -8,11 +8,12 @@
 - Package metadata: `APP_VER=00.42`, `VERSION=00.42`
 - Package title ID: `PS3SCALE1`
 - Source branch: `feature/ps2-enhancement-engine`
-- Validated implementation snapshot: `7eee576a0841a5d554960640b1ca0b756e2df012`
-- CI: **PASS** — [run #1494](https://github.com/Vikik0/PS3-SCALE/actions/runs/47520719866). Host-side tests (including signed catalog tamper rejection, benchmark CSV/stall handling, persistence validation and duplicate-session rejection), Support Edge Function checks, PS3 ELF/SELF generation, standard PKG + GNPDRM PKG validation, and artifact uploads all passed.
-- Build artifact: [PS3-SCALE-Alpha-0.42-build-with-embedded-theme](https://github.com/Vikik0/PS3-SCALE/actions/runs/47520719866/artifacts/15933191205) (26,324,070 bytes).
-- SHA-256: `ps3scale.elf` = `379551a6626c6572bf3d60fcfeadcadb22cfe8060f28c9c90bb662d52e16abd9`; `ps3scale.self` = `d393fabeb3e175fd1ef674469c9f6cfc0beb4a603ecd90e80f782a4c3e49d4ee`.
-- SHA-256: `ps3scale.pkg` = `db147b0ef172687297991e18fadde03b4da9fc3afb6d36429891b86a69859e95`; `ps3scale.gnpdrm.pkg` = `c104c683e2bceea6554ce2e1710b333ee88238572248879c66b9b68938e23955`.
+- Validated implementation snapshot: `4c2f5b44f4dbfd0023f6a72da93482c82eded6b3`
+- CI: **PASS** — [run #1605](https://github.com/Vikik0/PS3-SCALE/actions/runs/47530227565). Host tests, generated patch catalogue, Support Edge Function checks, PPU compilation with the generated catalogue explicitly enabled, ELF/SELF generation, standard PKG + GNPDRM PKG validation and artifact uploads all passed.
+- Build artifact: [PS3-SCALE-Alpha-0.42-build-with-embedded-theme](https://github.com/Vikik0/PS3-SCALE/actions/runs/47530227565/artifacts/15936599165) (27,272,651 bytes).
+- SHA-256: `ps3scale.elf` = `8d750bd14785e13c20d627dc21686586f83f6a1f2a329e4c005f9f3bf60edafb`; `ps3scale.self` = `0f20b7136ebbec29128c482ba3a6d1ab5a63880933f7d804326439a9df771e0d`.
+- SHA-256: `ps3scale.pkg` = `d41f8c86f2a5d4feda057cc996b76af5b6dbe9c53106f9c3ef7f12d36474f777`; `ps3scale.gnpdrm.pkg` = `0a444fee93a443878d0475464a622e59a0176dbb80ced9c626f53b36d3f7830e`.
+- Generated PS2 catalogue: 3,316 exact-match candidates from 4,719 pinned files (61 FPS, 3,076 widescreen, 94 480p, 85 no-interlacing; 14,966 EE words).
 
 ## Performance benchmark — external sensor import and comparison
 
@@ -40,7 +41,7 @@
 - PS2 hardware-to-emulator and CONFIG-backend selection is centralized and host-tested for CECHA/B, CECHC/E, later FAT, Slim, Super Slim and unknown revisions.
 - PS2 ISO launch is hardware-aware: Slim/Super Slim selects netemu, known FAT selects webMAN's ps2_emu route, and unknown hardware leaves the choice to webMAN. CONFIG lookup never falls back between NET/GX/SOFT; CUSTOM is the only cross-backend fallback.
 - PS2 Classics do not receive a generated plaintext profile; their encrypted ENC route remains exact-match only.
-- Host-side tests and full PS3 package build: **PASS** — run #1494. Physical-console testing of L2H, rollback and game stability: **NOT DONE**.
+- Host-side tests and full PS3 package build: **PASS** — run #1605. Physical-console testing of L2H, FPS, widescreen, 480p, no-interlacing, rollback and game stability: **NOT DONE**.
 
 ## Alpha 0.39 — one-button optimizer pipeline (validation pending)
 
