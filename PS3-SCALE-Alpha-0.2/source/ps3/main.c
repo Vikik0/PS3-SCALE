@@ -4580,7 +4580,19 @@ static void auto_enhance_selected_ps2_game(void)
         !g_ps2_cache_mismatch;
     /* Detect and preserve any valid existing CONFIG, even without an index row. */
     input.existing_config = ps2_config_target_exists(game, NULL);
-    input.l2h_supported = is_iso && ps2_netemu_supports_l2h();
+    input.requested_flags = is_iso ? g_ps2_enhancement_flags : 0u;
+    input.supported_flags = 0u;
+    if (is_iso && ps2_netemu_iso_supported()) {
+        input.supported_flags |= PS3SCALE_PS2_CFG_DISABLE_SMOOTHING;
+        if (ps2_netemu_supports_l2h())
+            input.supported_flags |= PS3SCALE_PS2_CFG_ENABLE_L2H;
+        if (ps2_netemu_supports_icache_optimization())
+            input.supported_flags |= PS3SCALE_PS2_CFG_SKIP_ICACHE;
+        if (ps2_netemu_supports_frame_pacing())
+            input.supported_flags |= PS3SCALE_PS2_CFG_FRAME_PACING;
+        if (ps2_netemu_supports_pressure_sensitivity())
+            input.supported_flags |= PS3SCALE_PS2_CFG_ENABLE_PRESSURE;
+    }
 
     if (ps3scale_ps2_auto_plan_build(&input, &plan) != 0) {
         snprintf(g_ps2_config_manager_message,
@@ -4614,7 +4626,7 @@ static void auto_enhance_selected_ps2_game(void)
                  sizeof(g_ps2_config_manager_message),
                  "EXISTING CONFIG PRESERVED. AUTO MODE WILL NOT OVERWRITE IT.");
         return;
-    case PS3SCALE_PS2_AUTO_BUILD_SAFE_L2H_PROFILE:
+    case PS3SCALE_PS2_AUTO_BUILD_LOCAL_PROFILE:
         if (!is_iso) {
             snprintf(g_ps2_config_manager_message,
                      sizeof(g_ps2_config_manager_message),
@@ -4630,7 +4642,7 @@ static void auto_enhance_selected_ps2_game(void)
                 g_ps2_config_manager_max_bytes) == 1) {
             snprintf(g_ps2_config_manager_message,
                      sizeof(g_ps2_config_manager_message),
-                     "AUTO ENHANCE COMPLETE: LOCAL OFFLINE L2H PROFILE INSTALLED AND VERIFIED.");
+                     "AUTO ENHANCE COMPLETE: SELECTED LOCAL PROFILE INSTALLED AND VERIFIED.");
         }
         return;
     case PS3SCALE_PS2_AUTO_NO_SAFE_PROFILE:
