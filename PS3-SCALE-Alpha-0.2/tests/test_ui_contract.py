@@ -1212,6 +1212,10 @@ for token in ("PHYSICAL TEST RESULTS - FILL AFTER TESTING",
               "Baseline FPS (same repeatable scene): NOT RECORDED",
               "Patched FPS (same repeatable scene): NOT RECORDED",
               "No-interlacing candidate: %s",
+              "Interlacing artifacts / combing / flicker: NOT TESTED",
+              "Edge shimmer / aliasing: NOT TESTED",
+              "Motion clarity during camera pans: NOT TESTED",
+              "FMV field cadence / blur: NOT TESTED",
               "Audio synchronization: NOT TESTED",
               "FMV / cutscene playback: NOT TESTED",
               "Backup restore: NOT TESTED",
@@ -1260,7 +1264,7 @@ patch_catalog_path = source_path.parent.parent / "core" / "ps2_game_patch.c"
 patch_catalog = patch_catalog_path.read_text(encoding="utf-8")
 entry_pattern = re.compile(
     r'PATCH\("([^"]+)",0x([0-9A-Fa-f]{8})u,"([^"]+)","([^"]+)",'
-    r'PS3SCALE_PS2_PATCH_(FPS|WIDESCREEN|480P),([A-Za-z0-9_]+)\)')
+    r'PS3SCALE_PS2_PATCH_(FPS|WIDESCREEN|480P|NO_INTERLACING),([A-Za-z0-9_]+)\)')
 array_pattern = re.compile(
     r'static const ps3scale_ps2_patch_word_t\s+([A-Za-z0-9_]+)\[\]=\{([\s\S]*?)\};')
 word_pattern = re.compile(r'\{0x([0-9A-Fa-f]+)u,0x([0-9A-Fa-f]+)u\}')
@@ -1269,7 +1273,7 @@ for match in array_pattern.finditer(patch_catalog):
     patch_arrays[match.group(1)] = [
         (int(word.group(1), 16), int(word.group(2), 16))
         for word in word_pattern.finditer(match.group(2))]
-patch_counts = {"FPS": 0, "WIDESCREEN": 0, "480P": 0}
+patch_counts = {"FPS": 0, "WIDESCREEN": 0, "480P": 0, "NO_INTERLACING": 0}
 patch_keys = set()
 for match in entry_pattern.finditer(patch_catalog):
     serial, elf_hash, title, filename, kind, array_name = match.groups()
@@ -1286,7 +1290,7 @@ for match in entry_pattern.finditer(patch_catalog):
     assert len(addresses) == len(set(addresses))
     for address, replacement in patch_arrays[array_name]:
         assert address < 0x02000000 and address % 4 == 0
-assert patch_counts == {"FPS": 11, "WIDESCREEN": 12, "480P": 13}
+assert patch_counts == {"FPS": 11, "WIDESCREEN": 12, "480P": 13, "NO_INTERLACING": 0}
 assert "1fd98102b8e2fffe3e0c29aab55339d48af0ffe5" in patch_catalog
 assert "refresh_ps2_patch_availability();" in src
 assert "g_ps2_patch_fps_available" in src
