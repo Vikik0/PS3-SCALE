@@ -1,3 +1,9 @@
+PS3SCALE-SIGNED-CATALOG-V1
+algorithm=RSA-PKCS1-SHA256
+size=17302
+sha256=f32319f1f9dfacc1eacf8bbc19e97ff3d7eef7242fe30cd3112247ec70d7baa8
+signature=8bbda45299aa9ccb7bd0ba2c5fe5596c7eb2b6bb3ba127b72584c71bdf60abc08c0c747d46344f9379546391455201a12988f63462024562754dd5977dea688b3ea4aa7d3609b94364f424179132578651781d319e8e3fdda697d8bd22607412a8bfc783c779352eecd224741d71b643c5aa0fa103a6fcd5cea94457ed0df47b6f9f1314b5485cf2926667ed63823c375680ec45a4726a41263a8281cae2b23511c72fcf93e7cdbcee8646b721fa7f459b2fcc6c9eb710d46378f8a1a171bb9d095275ef4803442e3430ceb5adccccec05ff492968ff314dc2d4d735420e80cf2c30be63f1ff023115a1ee1dda07884e92e69fb2146b809e766a9ddf8ad5ed7e
+
 BCUS98174	01.11	The Last of Us	60 FPS	A_HARDWARE_TESTED	1571A6F,02,01	Community real-PS3 test; exact ID/version; not tested on this console.	https://github.com/DoSpamu/RPCS3toArtemisPatches/blob/master/MAPI_PATCHES.md	120
 BLUS30127	01.00	Grand Theft Auto IV	Uncapped FPS	A_HARDWARE_TESTED	F18830,3D,00	Community real-PS3 test; exact ID/version; not tested on this console.	https://github.com/DoSpamu/RPCS3toArtemisPatches/blob/master/MAPI_PATCHES.md	120
 BLUS30127	01.08	Grand Theft Auto IV	Uncapped FPS	A_HARDWARE_TESTED	F18830,3D,00	Community real-PS3 test; exact ID/version; not tested on this console.	https://github.com/DoSpamu/RPCS3toArtemisPatches/blob/master/MAPI_PATCHES.md	120
