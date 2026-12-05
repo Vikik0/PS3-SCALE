@@ -1,5 +1,14 @@
 # PS3 SCALE roadmap
 
+## Performance benchmark — implementation in progress
+
+- [x] Add a VshFpsCounter CSV parser with Title ID validation, sample bounds and warm-up handling.
+- [x] Persist separate Original and Optimized sessions per Title ID + APP_VER.
+- [x] Compare average FPS, 1%/0.1% lows, frame-time, pacing and dropped-frame metrics with conservative thresholds.
+- [x] Add an on-console import/compare/export screen and a text report.
+- [ ] Validate optional sensor installation, log import and repeatability on a physical PS3.
+- [ ] Collect repeat runs across several games and hardware revisions before making any optimizer efficacy claims.
+
 ## Signed online catalogs — implementation in progress
 
 - [x] Add a versioned single-file envelope with a signed size + SHA-256 manifest.
