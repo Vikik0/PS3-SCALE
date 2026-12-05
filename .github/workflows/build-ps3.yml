@@ -6,6 +6,7 @@ on:
     paths:
       - "PS3-SCALE-Alpha-0.2/**"
       - "!PS3-SCALE-Alpha-0.2/docs/**"
+      - "!PS3-SCALE-Alpha-0.2/README*.md"
       - "supabase/**"
       - ".github/workflows/build-ps3.yml"
   workflow_dispatch:
