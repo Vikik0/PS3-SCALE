@@ -24,7 +24,7 @@ The local profile builder emits only a small, allow-listed CONFIG:
 | Conservative frame pacing | `0x48` + mode `1` + delay `20000` | Uses the documented No-IPU / conservative VSYNC-delay preset | Timing experiment; not an FPS unlock and not enabled by default |
 | Pressure-sensitive controls | `0x50` | Enables analog pressure-sensitive buttons | Optional; off by default; requires CONFIG revision 4.78+ |
 
-The `0x48` values are serialized little-endian as two 32-bit parameters. The command is documented for newer netemu builds (4.45-era and later); PS3 SCALE checks the detected firmware and locks this option below 4.45 or when the version is unknown. Pressure-sensitive command `0x50` requires firmware 4.78 or later and is likewise locked below that version or when firmware detection fails. The builder exposes only the conservative frame-pacing preset documented in official CONFIG examples. The `0x21` instruction-cache option is now available as a separate advanced toggle on confirmed netemu hardware with firmware 3.70 or newer; it is never enabled by Auto Enhance and must be tested per title. The command can change emulation behavior, so a boot or FPS improvement is not assumed. Generated profiles end with the empty `0x00` terminator. A Title ID / multidisc footer must remain the final data in the CONFIG; append-only patching inserts its new command immediately before that footer and preserves the footer byte-for-byte.
+The `0x48` values are serialized little-endian as two 32-bit parameters. The command is documented for newer netemu builds (4.45-era and later); PS3 SCALE checks the detected firmware and locks this option below 4.45 or when the version is unknown. Pressure-sensitive command `0x50` requires firmware 4.78 or later and is likewise locked below that version or when firmware detection fails. The builder exposes only the conservative frame-pacing preset documented in official CONFIG examples. The `0x21` instruction-cache option is now available as a separate advanced toggle on confirmed netemu hardware with firmware 3.70 or newer; it is never enabled by default. Auto Enhance includes it only if the user explicitly turns it on, and it must be tested per title. The command can change emulation behavior, so a boot or FPS improvement is not assumed. Generated profiles end with the empty `0x00` terminator. A Title ID / multidisc footer must remain the final data in the CONFIG; append-only patching inserts its new command immediately before that footer and preserves the footer byte-for-byte.
 
 ### Display scaling is a separate layer
 
@@ -124,7 +124,7 @@ Only `word` writes are converted; files using `extended`, byte writes or conditi
 
 PCSX2's patch filename hash is not standard CRC32: its game ELF hash is the XOR of little-endian 32-bit words across the boot ELF, matching PCSX2's `ElfObject::ReadAndGetCRC` implementation in [Elfheader.cpp](https://github.com/PCSX2/pcsx2/blob/51e3036bdb7cad7ae7e25ad8caa438b06f538c4e/pcsx2/Elfheader.cpp#L259-L289). PS3 SCALE resolves the BOOT/BOOT2 path from SYSTEM.CNF through nested ISO9660 directories, computes this same hash, and reads the original word only from a file-backed executable MIPS ELF segment. The converter can then create a netemu `0x0A` replacement entry with the exact original word as a guard.
 
-The current experimental catalogue contains eleven exact serial + ELF-hash candidates from the same pinned PCSX2 patch commit:
+The hand-curated experimental baseline contains eleven exact serial + ELF-hash FPS candidates from its original pinned PCSX2 patch commit. The current build additionally compiles the generated word-only catalogue from the newer pinned PCSX2 snapshot; generated counts and supported categories are reported by CI. The original hand-curated list is retained below for historical auditability:
 
 | PS2 title | Serial | PCSX2 ELF hash |
 |---|---|---|
@@ -172,7 +172,7 @@ The one-action Auto Enhance path is now deliberately offline. It does not query 
 
 1. For a PS2 ISO, the app re-reads the disc serial from the ISO's actual SYSTEM.CNF and, on supported netemu hardware, confirms the boot ELF identity. It never selects a CONFIG using a filename-derived serial.
 2. Before generating anything, the app checks the sidecar path and recognizes an existing CONFIG from its bounded file size and format signature. A recognized file is preserved even if that title is absent from the online index; the app does not parse or rewrite unknown community command streams. An invalid, oversized or mismatched target blocks automatic writes.
-3. If no CONFIG exists and the detected console is a supported Slim / Super Slim using `ps2_netemu` with firmware 4.40 or newer, the app builds the small allow-listed L2H profile (`0x46`) in memory and installs it locally as an ISO sidecar. No network request is made.
+3. If no CONFIG exists and the detected console is a supported Slim / Super Slim using `ps2_netemu`, the app builds exactly the allow-listed options the user selected (and the detected firmware supports) in memory, then installs them locally as an ISO sidecar. L2H (`0x46`) requires firmware 4.40+; the advanced EE cache option (`0x21`) requires 3.70+ and is included only after the user explicitly enables it. No network request is made.
 4. If the hardware, firmware, boot identity or target cannot be verified, Auto Enhance makes no change. Game launch may continue with the emulator's default settings when no unsafe CONFIG is present.
 5. PS2 Classics remain different: their CONFIG is encrypted `.ENC`, so the app does not invent or generate a plaintext replacement. Auto Enhance preserves an existing ENC with the expected signature and size bounds; otherwise it reports that no offline profile is available.
 
@@ -181,7 +181,7 @@ Exact game-specific NET/CUSTOM/ENC downloads remain available only through the s
 ### What the offline profile does — and does not do
 
 - L2H (`0x46`) is a documented performance hint for titles that use the relevant GS download path. It is not a guaranteed FPS boost and is not expected to improve every title.
-- The automatic profile deliberately leaves smoothing, experimental frame pacing, pressure sensitivity and game-code patches unchanged. The sharper-pixel toggle (`0x44`) remains optional because disabling smoothing can make aliasing more visible.
+- The default profile starts with L2H when supported. Smoothing (`0x44`), frame pacing (`0x48`) and the advanced instruction-cache experiment (`0x21`) are included only when selected by the user and supported by the detected firmware. Game-code patches remain a separate exact-match action.
 - There is no universal PS2 HD upscaler, frame generation switch or safe 60 FPS unlock. XMB PS / PS2 upscaling and smoothing remain separate global display settings.
 - The experimental FPS, widescreen and 480p code patches still require exact serial + ELF-hash matches and explicit review. They are not silently applied.
 - Existing CONFIG files are preserved; automatic mode does not overwrite a user's custom or community settings.
