@@ -555,10 +555,14 @@ int ps3scale_ps2_config_store_install(const char *temporary,
         }
 
         /*
-         * A rollback snapshot already exists. The immutable backup is a
-         * byte-identical copy of the current target, so retain both snapshots
-         * and use one atomic rename to replace the target.
+         * A previous transaction may have left a rollback snapshot. Reuse it
+         * only when it is byte-identical to the immutable backup (and thus to
+         * the current target, already checked by can_replace). A different
+         * snapshot must never be silently retained: doing so would allow a new
+         * install that cannot later be restored through store_restore().
          */
+        if (files_equal(rollback_path, backup, max_bytes) != 1)
+            return -3;
         return rename(temporary, target) == 0 ? 0 : -4;
     }
 

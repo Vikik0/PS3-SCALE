@@ -10,7 +10,7 @@ Netemu-only local profiles and EE code patches are enabled only when syscall har
 
 ## CONFIG installation and rollback
 
-Every downloaded CONFIG is validated in a temporary file against its pinned size, Git blob SHA-1 and format before installation. Installation uses bounded staging and atomic rename, then re-checks the installed target's size/hash. Offline bundle profiles and experimental game-patch CONFIGs are read back and compared with the exact expected bytes. If post-install verification fails, PS3 SCALE restores the previous CONFIG from its immutable backup, or removes the new sidecar if no file existed before. If rollback itself fails, the UI displays a hard warning not to start the game until the CONFIG is inspected or restored.
+Every downloaded CONFIG is validated in a temporary file against its pinned size, Git blob SHA-1 and format before installation. Installation uses bounded staging and atomic rename, then re-checks the installed target's size/hash. Offline bundle profiles and experimental game-patch CONFIGs are read back and compared with the exact expected bytes. If post-install verification fails, PS3 SCALE restores the previous CONFIG from its immutable backup, or removes the new sidecar if no file existed before. If rollback itself fails, the UI displays a hard warning not to start the game until the CONFIG is inspected or restored. A pre-existing rollback file that differs from the immutable backup blocks a new replacement; the staged file, current CONFIG and old rollback are all preserved until the conflict is resolved.
 
 ## What the PS2 enhancement controls actually do
 

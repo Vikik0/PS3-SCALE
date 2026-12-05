@@ -161,13 +161,19 @@ int main(void)
     assert(ps3scale_ps2_config_store_restore(
         target, backup, rollback, restore_temp, TEST_LIMIT) == 1);
 
+    /*
+     * A stale rollback from an earlier transaction must block replacement.
+     * Otherwise install could succeed while leaving restore permanently
+     * blocked by a rollback file that differs from the saved backup.
+     */
     write_file(download_temp, "second-download");
     assert(ps3scale_ps2_config_store_install(
-        download_temp, target, backup, rollback, TEST_LIMIT) == 0);
-    expect_file(target, "second-download");
+        download_temp, target, backup, rollback, TEST_LIMIT) == -3);
+    expect_file(target, "original-config");
+    expect_file(download_temp, "second-download");
     expect_file(rollback, "downloaded-config");
     assert(ps3scale_ps2_config_store_restore(
-        target, backup, rollback, restore_temp, TEST_LIMIT) == -3);
+        target, backup, rollback, restore_temp, TEST_LIMIT) == 1);
 
     write_file(download2, "new-title-config");
     assert(ps3scale_ps2_config_store_install(
@@ -225,8 +231,9 @@ int main(void)
     expect_file(target2, "new-title-config");
     assert(unlink(symlink_temp) == 0);
 
-    /* An existing rollback is preserved while replacement stays atomic. */
-    expect_file(target, "second-download");
+    /* The conflicting rollback and staged replacement remain untouched. */
+    expect_file(target, "original-config");
+    expect_file(download_temp, "second-download");
     expect_file(rollback, "downloaded-config");
     expect_file(backup, "original-config");
 
