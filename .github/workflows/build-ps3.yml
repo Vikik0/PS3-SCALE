@@ -43,6 +43,15 @@ jobs:
             _Projects_/updater/PS2CONFIG/USRDIR/CONFIG/NET
           sparse-checkout-cone-mode: false
 
+      - name: Check out pinned PCSX2 patch database
+        uses: actions/checkout@v7
+        with:
+          repository: PCSX2/pcsx2_patches
+          ref: 835dc05900b9d2360eaccda5f7d75e94ed1241a3
+          path: pcsx2-patches
+          sparse-checkout: patches
+          sparse-checkout-cone-mode: false
+
       - name: Install host compiler
         run: |
           sudo apt-get update
@@ -52,6 +61,7 @@ jobs:
         working-directory: PS3-SCALE-Alpha-0.2
         env:
           PS2_CONFIG_SOURCE_DIR: ${{ github.workspace }}/ps2-config-source
+          PCSX2_PATCHES_DIR: ${{ github.workspace }}/pcsx2-patches/patches
         run: |
           chmod +x scripts/test_host.sh
           ./scripts/test_host.sh
@@ -187,6 +197,9 @@ jobs:
         run: |
           set -eu
           make clean
+          python3 scripts/generate_ps2_patch_catalog.py \
+            --patches-dir "$GITHUB_WORKSPACE/pcsx2-patches/patches" \
+            --output build/ps2_game_patch_generated.inc
           make pkg
           test -s ps3scale.elf
           test -s ps3scale.self
