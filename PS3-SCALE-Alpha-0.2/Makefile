@@ -1,5 +1,7 @@
 .SUFFIXES:
 
+PS3SCALE_ROOT := $(abspath $(dir $(lastword $(MAKEFILE_LIST))))
+
 ifeq ($(strip $(PSL1GHT)),)
 $(error "Please set PSL1GHT in your environment (normally $$PS3DEV).")
 endif
@@ -28,14 +30,18 @@ LIBS := -lya2d -lfont3d -ltiny3d -lsimdmath -lgcm_sys -lrsx -lio -lsysutil \
         -lnetctl -lnet -lz -lm -lrt -lsysfs -lsysmodule -llv2
 
 ifndef PS3SCALE_ENABLE_GENERATED_PATCH_CATALOGUE
-PS3SCALE_ENABLE_GENERATED_PATCH_CATALOGUE := $(if $(wildcard $(CURDIR)/build-generated/ps2_game_patch_generated.inc),1,)
+PS3SCALE_ENABLE_GENERATED_PATCH_CATALOGUE := $(if $(wildcard $(PS3SCALE_ROOT)/build-generated/ps2_game_patch_generated.inc),1,0)
 endif
 export PS3SCALE_ENABLE_GENERATED_PATCH_CATALOGUE
 
 CFLAGS = -O2 -Wall -Wextra -std=gnu99 -mcpu=cell $(MACHDEP) $(INCLUDE) \
          -I$(PORTLIBS)/include/soundlib
-ifneq ($(PS3SCALE_ENABLE_GENERATED_PATCH_CATALOGUE),)
+ifeq ($(PS3SCALE_ENABLE_GENERATED_PATCH_CATALOGUE),1)
+ifeq ($(wildcard $(PS3SCALE_ROOT)/build-generated/ps2_game_patch_generated.inc),)
+$(error Generated PS2 patch catalogue was enabled but its include file is missing)
+endif
 CFLAGS += -DPS3SCALE_ENABLE_GENERATED_PATCH_CATALOGUE=1
+$(info PS3 SCALE: compiling generated exact-match PS2 patch catalogue)
 endif
 CXXFLAGS = $(CFLAGS)
 LDFLAGS = $(MACHDEP) -Wl,-Map,$(notdir $@).map
