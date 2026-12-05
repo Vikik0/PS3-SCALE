@@ -4,6 +4,7 @@
 #include <errno.h>
 #include <math.h>
 #include <stdio.h>
+#include <stdarg.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -593,8 +594,13 @@ int ps3scale_perf_benchmark_pair_load(
         return -1;
     memset(&parsed, 0, sizeof(parsed));
     file = fopen(path, "rb");
-    if (!file)
-        return errno == ENOENT ? 0 : -1;
+    if (!file) {
+        if (errno == ENOENT) {
+            *pair = parsed;
+            return 0;
+        }
+        return -1;
+    }
     if (!fgets(line, sizeof(line), file) ||
         strcmp(line, PERF_STORE_HEADER) != 0)
         goto cleanup;
@@ -682,7 +688,7 @@ int ps3scale_perf_benchmark_pair_save(
             buffer + used, sizeof(buffer) - used,
             "%s\t%s\t%s\t%s\t%u\t%u\t%.3f\t%.3f\t%.3f\t"
             "%.3f\t%.3f\t%.3f\t%.3f\t%.3f\t%.3f\t%.3f\t"
-            "%.3f\t%.3f\t%.3f\t%u\n",
+            "%.3f\t%.3f\t%.3f\t%.3f\t%u\n",
             roles[i], record->title_id, record->app_ver,
             record->session_path, record->sample_count,
             record->duration_seconds, record->avg_fps,

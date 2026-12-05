@@ -149,6 +149,15 @@ cc -std=c99 -DPS3SCALE_HOST_TEST=1 -Wall -Wextra -Werror \
 
 python3 "$ROOT/tests/test_community_index_builder.py"
 python3 "$ROOT/tests/test_catalog_signing.py"
+cc -std=c99 -Wall -Wextra -Werror \
+  -I"$ROOT/include" \
+  "$ROOT/source/core/perf_benchmark.c" \
+  "$ROOT/source/core/atomic_file.c" \
+  "$ROOT/tests/test_perf_benchmark.c" \
+  -lm -o "$OUT/test_perf_benchmark"
+"$OUT/test_perf_benchmark" \
+  "$ROOT/tests/fixtures/vshfpscounter_baseline.csv" \
+  "$ROOT/tests/fixtures/vshfpscounter_optimized.csv"
 
 cc -std=c99 -Wall -Wextra -Werror \
   -I"$ROOT/include" \
