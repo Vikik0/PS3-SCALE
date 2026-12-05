@@ -120,7 +120,8 @@ int ps3scale_ps2_config_build_with_patches(
         PS3SCALE_PS2_CFG_DISABLE_SMOOTHING |
         PS3SCALE_PS2_CFG_ENABLE_L2H |
         PS3SCALE_PS2_CFG_FRAME_PACING |
-        PS3SCALE_PS2_CFG_ENABLE_PRESSURE;
+        PS3SCALE_PS2_CFG_ENABLE_PRESSURE |
+        PS3SCALE_PS2_CFG_SKIP_ICACHE;
 
     if (out_size)
         *out_size = 0;
@@ -133,6 +134,8 @@ int ps3scale_ps2_config_build_with_patches(
         needed += 4u;
     if (has_flag(flags, PS3SCALE_PS2_CFG_ENABLE_L2H))
         needed += 4u;
+    if (has_flag(flags, PS3SCALE_PS2_CFG_SKIP_ICACHE))
+        needed += 8u;
     if (has_flag(flags, PS3SCALE_PS2_CFG_FRAME_PACING))
         needed += 12u;
     if (has_flag(flags, PS3SCALE_PS2_CFG_ENABLE_PRESSURE))
@@ -159,6 +162,16 @@ int ps3scale_ps2_config_build_with_patches(
         out[pos++] = 0x00;
         out[pos++] = 0x00;
         out[pos++] = 0x00;
+    }
+
+    if (has_flag(flags, PS3SCALE_PS2_CFG_SKIP_ICACHE)) {
+        out[pos++] = 0x21;
+        out[pos++] = 0x00;
+        out[pos++] = 0x00;
+        out[pos++] = 0x00;
+        /* Value 0 skips costly EE instruction-cache analysis/emulation. */
+        write_u32_le(out + pos, 0u);
+        pos += 4u;
     }
 
     if (has_flag(flags, PS3SCALE_PS2_CFG_FRAME_PACING)) {
@@ -289,6 +302,8 @@ int ps3scale_ps2_config_append_patches(
             uint32_t command = read_u32_le(base + pos);
             if (command == 0x44u || command == 0x46u || command == 0x50u)
                 pos += 4u;
+            else if (command == 0x21u)
+                pos += 8u;
             else if (command == 0x48u)
                 pos += 12u;
             else
@@ -409,7 +424,13 @@ int ps3scale_ps2_config_validate_generated(const uint8_t *data, size_t size)
             return -4;
 
         command = data[pos];
-        if (command == 0x44) {
+        if (command == 0x21) {
+            if (command_end - pos < 8u ||
+                read_u32_le(data + pos + 4u) != 0u)
+                return -8;
+            flag = PS3SCALE_PS2_CFG_SKIP_ICACHE;
+            pos += 8u;
+        } else if (command == 0x44) {
             flag = PS3SCALE_PS2_CFG_DISABLE_SMOOTHING;
             pos += 4u;
         } else if (command == 0x46) {
