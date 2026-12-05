@@ -89,8 +89,8 @@ def parse_pnach(path: Path) -> list[dict]:
             return
         kind = section_kind(section_name, description)
         risk_note = re.search(
-            r"\\b(overclock|ee\\s*cycle|cycle\\s*rate|soft[\\s-]?lock)\\b",
-            "\\n".join(section_text), re.IGNORECASE,
+            r"\b(overclock|ee\s*cycle|cycle\s*rate|soft[\s-]?lock)\b",
+            "\n".join(section_text), re.IGNORECASE,
         )
         if kind == "PS3SCALE_PS2_PATCH_FPS" and risk_note:
             unsupported = True
