@@ -251,6 +251,7 @@ static int g_ps2_patch_probe_valid=0;
 static int g_ps2_patch_fps_available=0;
 static int g_ps2_patch_widescreen_available=0;
 static int g_ps2_patch_480p_available=0;
+static int g_ps2_patch_no_interlacing_available=0;
 static char g_ps2_patch_serial[16] = "";
 static char g_ps2_patch_probe_path[PS3SCALE_PATH_MAX] = "";
 /* Exact ISO serial cache: SYSTEM.CNF for all hardware, boot probe on netemu. */
@@ -258,8 +259,8 @@ static int g_ps2_config_serial_valid = 0;
 static char g_ps2_config_serial[16] = "";
 static char g_ps2_config_serial_path[PS3SCALE_PATH_MAX] = "";
 static uint32_t g_ps2_patch_elf_hash = 0;
-static uint32_t g_ps2_patch_preview_original[3][PS3SCALE_PS2_CONFIG_MAX_CODE_PATCHES];
-static size_t g_ps2_patch_preview_count[3] = {0, 0, 0};
+static uint32_t g_ps2_patch_preview_original[4][PS3SCALE_PS2_CONFIG_MAX_CODE_PATCHES];
+static size_t g_ps2_patch_preview_count[4] = {0, 0, 0, 0};
 static int g_ps2_patch_confirm_pending = 0;
 static ps3scale_ps2_patch_kind_t g_ps2_patch_confirm_kind = PS3SCALE_PS2_PATCH_FPS;
 static unsigned int g_ps2_enhancement_flags = PS3SCALE_PS2_CFG_ENABLE_L2H;
@@ -1563,7 +1564,7 @@ static int cache_ps2_patch_preview(ps3scale_ps2_patch_kind_t patch_kind,
     size_t i;
 
     if (patch_kind < PS3SCALE_PS2_PATCH_FPS ||
-        patch_kind > PS3SCALE_PS2_PATCH_480P || !serial || !elf_data)
+        patch_kind > PS3SCALE_PS2_PATCH_NO_INTERLACING || !serial || !elf_data)
         return 0;
 
     index = (size_t)patch_kind - 1u;
@@ -1598,12 +1599,14 @@ static void refresh_ps2_patch_availability(void)
     g_ps2_patch_fps_available = 0;
     g_ps2_patch_widescreen_available = 0;
     g_ps2_patch_480p_available = 0;
+    g_ps2_patch_no_interlacing_available = 0;
     g_ps2_patch_serial[0] = '\0';
     g_ps2_patch_probe_path[0] = '\0';
     g_ps2_patch_elf_hash = 0;
     g_ps2_patch_preview_count[0] = 0;
     g_ps2_patch_preview_count[1] = 0;
     g_ps2_patch_preview_count[2] = 0;
+    g_ps2_patch_preview_count[3] = 0;
     g_ps2_patch_confirm_pending = 0;
     g_ps2_config_serial_valid = 0;
     g_ps2_config_serial[0] = '\0';
@@ -1644,6 +1647,9 @@ static void refresh_ps2_patch_availability(void)
             PS3SCALE_PS2_PATCH_WIDESCREEN, serial, elf_hash, elf_data, elf_size);
         g_ps2_patch_480p_available = cache_ps2_patch_preview(
             PS3SCALE_PS2_PATCH_480P, serial, elf_hash, elf_data, elf_size);
+        g_ps2_patch_no_interlacing_available = cache_ps2_patch_preview(
+            PS3SCALE_PS2_PATCH_NO_INTERLACING, serial, elf_hash,
+            elf_data, elf_size);
     }
     free(elf_data);
 }
@@ -4125,6 +4131,8 @@ static void apply_ps2_game_patch(ps3scale_ps2_patch_kind_t patch_kind)
     int target_existed = 0;
     const int is_fps = patch_kind == PS3SCALE_PS2_PATCH_FPS;
     const int is_widescreen = patch_kind == PS3SCALE_PS2_PATCH_WIDESCREEN;
+    const int is_no_interlacing =
+        patch_kind == PS3SCALE_PS2_PATCH_NO_INTERLACING;
 
     if (g_network_task_running || g_ps2_config_download_running ||
         g_ps2_config_download_done || g_ps2_config_download_thread_started) {
@@ -4156,7 +4164,9 @@ static void apply_ps2_game_patch(ps3scale_ps2_patch_kind_t patch_kind)
                  "NO EXACT 60 FPS PATCH MATCH FOR THIS GAME SERIAL / ELF HASH." :
                  (is_widescreen ?
                   "NO EXACT 16:9 PATCH MATCH FOR THIS GAME SERIAL / ELF HASH." :
-                  "NO EXACT 480P PATCH MATCH FOR THIS GAME SERIAL / ELF HASH."));
+                  (is_no_interlacing ?
+                   "NO EXACT NO-INTERLACING PATCH MATCH FOR THIS GAME SERIAL / ELF HASH." :
+                   "NO EXACT 480P PATCH MATCH FOR THIS GAME SERIAL / ELF HASH.")));
         goto cleanup;
     }
     if (!ps3scale_ps2_game_patch_elf_addresses_valid(
@@ -4320,6 +4330,8 @@ static int ps2_game_patch_is_available(ps3scale_ps2_patch_kind_t patch_kind)
         return g_ps2_patch_widescreen_available;
     if (patch_kind == PS3SCALE_PS2_PATCH_480P)
         return g_ps2_patch_480p_available;
+    if (patch_kind == PS3SCALE_PS2_PATCH_NO_INTERLACING)
+        return g_ps2_patch_no_interlacing_available;
     return 0;
 }
 
@@ -4332,7 +4344,8 @@ static void request_ps2_game_patch(ps3scale_ps2_patch_kind_t patch_kind)
 {
     const char *label =
         patch_kind == PS3SCALE_PS2_PATCH_FPS ? "60 FPS" :
-        (patch_kind == PS3SCALE_PS2_PATCH_WIDESCREEN ? "16:9" : "480P");
+        (patch_kind == PS3SCALE_PS2_PATCH_WIDESCREEN ? "16:9" :
+         (patch_kind == PS3SCALE_PS2_PATCH_480P ? "480P" : "NO-INTERLACING"));
 
     if (g_ps2_patch_confirm_pending) {
         if (g_ps2_patch_confirm_kind != patch_kind) {
@@ -4669,6 +4682,7 @@ static void export_ps2_hardware_test_report(void)
     const char *fps_state;
     const char *widescreen_state;
     const char *p480_state;
+    const char *no_interlacing_state;
     int report_size;
 
     if (!game || game->kind != PS3SCALE_GAME_PS2_ISO) {
@@ -4707,6 +4721,9 @@ static void export_ps2_hardware_test_report(void)
     p480_state = g_ps2_patch_probe_valid == 1 ?
         (g_ps2_patch_480p_available ? "EXACT MATCH" : "NO EXACT MATCH") :
         "UNAVAILABLE";
+    no_interlacing_state = g_ps2_patch_probe_valid == 1 ?
+        (g_ps2_patch_no_interlacing_available ? "EXACT MATCH" : "NO EXACT MATCH") :
+        "UNAVAILABLE";
 
     report_size = snprintf(report, sizeof(report),
         "PS3 SCALE - PS2 HARDWARE TEST REPORT\n"
@@ -4726,6 +4743,7 @@ static void export_ps2_hardware_test_report(void)
         "FPS candidate: %s\n"
         "16:9 candidate: %s\n"
         "480p candidate: %s\n"
+        "No-interlacing candidate: %s\n"
         "\n"
         "CONFIG SAFETY\n"
         "CONFIG state: %s\n"
@@ -4773,7 +4791,7 @@ static void export_ps2_hardware_test_report(void)
         ps2_netemu_iso_supported() ? "ENABLED" : "DISABLED",
         serial,
         elf_hash_text,
-        fps_state, widescreen_state, p480_state,
+        fps_state, widescreen_state, p480_state, no_interlacing_state,
         config_state,
         (unsigned long)g_ps2_config_manager_target_size,
         backup_state, rollback_state, cache_state);
