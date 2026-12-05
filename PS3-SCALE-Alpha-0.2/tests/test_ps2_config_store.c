@@ -212,7 +212,7 @@ int main(void)
     assert(ps3scale_ps2_config_store_stage(
         symlink_path, "must-not-follow-link",
         strlen("must-not-follow-link"), TEST_LIMIT) == -2);
-    expect_file(target, "second-download");
+    expect_file(target, "original-config");
     assert(ps3scale_ps2_config_store_probe(
         symlink_path, TEST_LIMIT, NULL) == -1);
     assert(ps3scale_ps2_config_store_probe(
@@ -235,10 +235,10 @@ int main(void)
     assert(unlink(nested_target) == 0);
     assert(rmdir(real_dir) == 0);
 
-    assert(symlink(target2, symlink_temp) == 0);
+    assert(symlink(target, symlink_temp) == 0);
     assert(ps3scale_ps2_config_store_backup(
-        target2, backup2, symlink_temp, TEST_LIMIT) == -3);
-    expect_file(target2, "new-title-config");
+        target, backup2, symlink_temp, TEST_LIMIT) == -3);
+    expect_file(target, "original-config");
     assert(unlink(symlink_temp) == 0);
 
     /* The conflicting rollback and staged replacement remain untouched. */
@@ -248,6 +248,7 @@ int main(void)
     expect_file(backup, "original-config");
 
     assert(unlink(target) == 0);
+    assert(unlink(download_temp) == 0);
     assert(unlink(backup) == 0);
     assert(unlink(rollback) == 0);
     assert(unlink(rollback2) == 0);
