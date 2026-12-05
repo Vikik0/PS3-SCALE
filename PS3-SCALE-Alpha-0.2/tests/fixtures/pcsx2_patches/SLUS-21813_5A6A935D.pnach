@@ -1,0 +1,10 @@
+gametitle=007 - Quantum Of Solace (NTSC-U) SLUS-21813 5A6A935D
+
+[60 FPS]
+description=60 FPS; requires conditional memory writes.
+patch=1,EE,203CA748,extended,0000003C
+patch=1,EE,E0010001,extended,003DDB84
+
+[Onscreen FPS Display]
+description=Diagnostic overlay only.
+patch=1,EE,003CD06E,word,00000001
