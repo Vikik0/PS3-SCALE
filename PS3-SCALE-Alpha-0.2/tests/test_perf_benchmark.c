@@ -119,6 +119,8 @@ int main(int argc, char **argv)
 
     assert(ps3scale_perf_benchmark_compare(
         &baseline, &optimized, &comparison) == 0);
+    assert(ps3scale_perf_benchmark_compare(
+        &baseline, &baseline, &comparison) != 0);
     assert(comparison.result == PS3SCALE_PERF_RESULT_IMPROVEMENT);
     assert(comparison.avg_fps_change_pct > 7.0f);
     assert(comparison.dropped_pct_delta < 0.0f);
@@ -130,6 +132,11 @@ int main(int argc, char **argv)
     unlink(store_path);
     assert(ps3scale_perf_benchmark_pair_save(store_path, &pair) == 0);
 
+    rejected_pair = pair;
+    strcpy(rejected_pair.optimized.session_path,
+           rejected_pair.baseline.session_path);
+    assert(ps3scale_perf_benchmark_pair_save(
+        store_path, &rejected_pair) != 0);
     rejected_pair = pair;
     strcpy(rejected_pair.baseline.session_path, "/tmp/valid\nforged");
     assert(ps3scale_perf_benchmark_pair_save(

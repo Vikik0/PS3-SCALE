@@ -433,7 +433,8 @@ int ps3scale_perf_benchmark_compare(
     if (!valid_benchmark_record(baseline) ||
         !valid_benchmark_record(optimized) || !comparison ||
         strcmp(baseline->title_id, optimized->title_id) != 0 ||
-        strcmp(baseline->app_ver, optimized->app_ver) != 0)
+        strcmp(baseline->app_ver, optimized->app_ver) != 0 ||
+        strcmp(baseline->session_path, optimized->session_path) == 0)
         return -1;
 
     memset(&result, 0, sizeof(result));
@@ -579,8 +580,11 @@ int ps3scale_perf_benchmark_format_report(
         "INTERPRETATION LIMITS\n"
         "This comparison is meaningful only when both sessions use the same "
         "game build, route, scene, display mode, patch settings and similar "
-        "console temperatures. The CSV does not prove that a profile caused "
-        "the difference. The FPS sensor is a separate user-installed "
+        "console temperatures. VshFpsCounter CSV metadata identifies Title ID "
+        "but does not record APP_VER; PS3 SCALE associates each CSV with the "
+        "currently selected game's APP_VER, so confirm both captures used "
+        "that exact build. The CSV does not prove that a profile caused the "
+        "difference. The FPS sensor is a separate user-installed "
         "measurement tool; PS3 SCALE does not inject or modify its code. "
         "Average FPS is the mean of logged rolling-window averages after "
         "the first three warm-up samples. 1%% and 0.1%% lows are taken from "
@@ -703,7 +707,10 @@ int ps3scale_perf_benchmark_pair_load(
             goto cleanup;
         }
     }
-    if (ferror(file))
+    if (ferror(file) ||
+        (parsed.has_baseline && parsed.has_optimized &&
+         strcmp(parsed.baseline.session_path,
+                parsed.optimized.session_path) == 0))
         goto cleanup;
     *pair = parsed;
     result = 0;
@@ -732,6 +739,10 @@ int ps3scale_perf_benchmark_pair_save(
     records[1] = &pair->optimized;
     present[0] = pair->has_baseline;
     present[1] = pair->has_optimized;
+    if (present[0] && present[1] &&
+        strcmp(pair->baseline.session_path,
+               pair->optimized.session_path) == 0)
+        return -1;
     written = snprintf(buffer, sizeof(buffer), "%s", PERF_STORE_HEADER);
     if (written < 0 || (size_t)written >= sizeof(buffer))
         return -1;

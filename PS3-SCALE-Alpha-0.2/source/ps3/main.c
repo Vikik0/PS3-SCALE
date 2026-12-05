@@ -7997,9 +7997,25 @@ static void import_perf_benchmark_session(void)
         return;
     }
     if (g_perf_benchmark_role == 0) {
+        if (g_perf_benchmark_pair.has_optimized &&
+            strcmp(imported.session_path,
+                   g_perf_benchmark_pair.optimized.session_path) == 0) {
+            snprintf(g_perf_benchmark_message,
+                     sizeof(g_perf_benchmark_message),
+                     "CSV ALREADY USED FOR OPTIMIZED. CAPTURE A NEW SESSION.");
+            return;
+        }
         g_perf_benchmark_pair.baseline = imported;
         g_perf_benchmark_pair.has_baseline = 1;
     } else {
+        if (g_perf_benchmark_pair.has_baseline &&
+            strcmp(imported.session_path,
+                   g_perf_benchmark_pair.baseline.session_path) == 0) {
+            snprintf(g_perf_benchmark_message,
+                     sizeof(g_perf_benchmark_message),
+                     "CSV ALREADY USED FOR BASELINE. CAPTURE A NEW SESSION.");
+            return;
+        }
         g_perf_benchmark_pair.optimized = imported;
         g_perf_benchmark_pair.has_optimized = 1;
     }
@@ -8194,14 +8210,16 @@ static void draw_perf_benchmark(void)
                   "COMPARISON APPEARS AFTER BOTH ROLES ARE IMPORTED.");
     }
     draw_text(42.0f, 334.0f, 0xc58a4dff,
-              "MATCH GAME VERSION, SCENE, DISPLAY SETTINGS AND CONSOLE TEMPERATURE.");
+              "USE THE SAME GAME BUILD, SCENE, DISPLAY SETTINGS AND TEMPERATURE.");
     draw_text(42.0f, 352.0f, 0x77718fff,
+              "CSV CHECKS TITLE ID ONLY; APP_VER COMES FROM THE SELECTED GAME.");
+    draw_text(42.0f, 370.0f, 0x77718fff,
               "RESULT IS MEASUREMENT ONLY; IT DOES NOT PROVE THE PROFILE CAUSED THE CHANGE.");
-    draw_text(42.0f, 382.0f, 0x514b69ff, g_perf_benchmark_message);
+    draw_text(42.0f, 390.0f, 0x514b69ff, g_perf_benchmark_message);
     if (g_perf_benchmark_last_path[0]) {
         snprintf(line, sizeof(line), "LAST IMPORT: %.110s",
                  g_perf_benchmark_last_path);
-        draw_text(42.0f, 400.0f, 0x77718fff, line);
+        draw_text(42.0f, 408.0f, 0x77718fff, line);
     }
 
     set_ui_font_size(7, 11);
