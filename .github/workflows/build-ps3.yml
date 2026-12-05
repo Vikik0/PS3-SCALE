@@ -135,6 +135,15 @@ jobs:
             _Projects_/updater/PS2CONFIG/USRDIR/CONFIG/NET
           sparse-checkout-cone-mode: false
 
+      - name: Check out pinned PCSX2 patch database
+        uses: actions/checkout@v7
+        with:
+          repository: PCSX2/pcsx2_patches
+          ref: 835dc05900b9d2360eaccda5f7d75e94ed1241a3
+          path: pcsx2-patches
+          sparse-checkout: patches
+          sparse-checkout-cone-mode: false
+
       - name: Show toolchain
         run: |
           echo "PS3DEV=$PS3DEV"
