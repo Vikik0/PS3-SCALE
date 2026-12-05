@@ -12,6 +12,7 @@ int main(int argc, char **argv)
     ps3scale_perf_benchmark_t rejected;
     ps3scale_perf_benchmark_pair_t pair;
     ps3scale_perf_benchmark_pair_t loaded;
+    ps3scale_perf_benchmark_pair_t rejected_pair;
     ps3scale_perf_benchmark_comparison_t comparison;
     char report[4096];
     const char *store_path = "/tmp/ps3scale_perf_benchmark_pair.tsv";
@@ -22,6 +23,7 @@ int main(int argc, char **argv)
     memset(&rejected, 0, sizeof(rejected));
     memset(&pair, 0, sizeof(pair));
     memset(&loaded, 0, sizeof(loaded));
+    memset(&rejected_pair, 0, sizeof(rejected_pair));
 
     assert(ps3scale_perf_benchmark_parse_vshfps_csv(
         argv[1], "BLUS30464", "01.05", &baseline) == 0);
@@ -64,7 +66,7 @@ int main(int argc, char **argv)
     assert(strstr(report, "RESULT: IMPROVEMENT") != NULL);
     assert(strstr(report, "INTERPRETATION LIMITS") != NULL);
     assert(ps3scale_perf_benchmark_pair_load(
-        store_path, "BLUS30464", "01.06", &rejected) != 0);
+        store_path, "BLUS30464", "01.06", &rejected_pair) != 0);
     unlink(store_path);
 
     puts("PS3 SCALE performance benchmark parser/tests: PASS");

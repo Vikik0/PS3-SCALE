@@ -686,9 +686,10 @@ int ps3scale_perf_benchmark_pair_save(
             return -1;
         written = snprintf(
             buffer + used, sizeof(buffer) - used,
-            "%s\t%s\t%s\t%s\t%u\t%u\t%.3f\t%.3f\t%.3f\t"
-            "%.3f\t%.3f\t%.3f\t%.3f\t%.3f\t%.3f\t%.3f\t"
-            "%.3f\t%.3f\t%.3f\t%.3f\t%u\n",
+            "%s\t%s\t%s\t%s\t%u\t%u\t"
+            "%.3f\t%.3f\t%.3f\t%.3f\t%.3f\t"
+            "%.3f\t%.3f\t%.3f\t%.3f\t%.3f\t"
+            "%.3f\t%.3f\t%.3f\t%u\n",
             roles[i], record->title_id, record->app_ver,
             record->session_path, record->sample_count,
             record->duration_seconds, record->avg_fps,
