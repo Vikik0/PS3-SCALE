@@ -149,7 +149,10 @@ assert "ps2_config_install_bundled_profile(game, offline_entry)" in auto_enhance
 auto_service = section("static void service_profile_arm(void)\n{", "static void confirm_profile_install(void)")
 assert "start_selected_game();" in auto_service
 assert "ps3scale_profile_script_remove" in auto_service
-assert "ps3scale_webman_start_game(&g_game_launch_target)" in src
+assert "ps3scale_webman_start_game_with_emulator(" in src
+assert '"ps2_netemu.self"' in src
+assert '"ps2_emu.self"' in src
+assert "ps2_netemu_iso_supported()" in src
 assert "game_launch_worker" in src
 assert "service_game_launch();" in main
 assert "sysThreadCreate(&g_game_launch_thread" in src
