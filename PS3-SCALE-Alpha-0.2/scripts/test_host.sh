@@ -4,6 +4,16 @@ ROOT="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
 OUT="$ROOT/build-host"
 mkdir -p "$OUT"
 
+python3 "$ROOT/tests/test_ps2_patch_catalog_generator.py"
+PS2_PATCH_CFLAGS=""
+PCSX2_PATCHES_DIR=${PCSX2_PATCHES_DIR:-"$ROOT/../pcsx2-patches/patches"}
+if [ -d "$PCSX2_PATCHES_DIR" ]; then
+  python3 "$ROOT/scripts/generate_ps2_patch_catalog.py" \
+    --patches-dir "$PCSX2_PATCHES_DIR" \
+    --output "$OUT/ps2_game_patch_generated.inc"
+  PS2_PATCH_CFLAGS="-DPS3SCALE_ENABLE_GENERATED_PATCH_CATALOGUE=1"
+fi
+
 PS2_CONFIG_SOURCE_DIR=${PS2_CONFIG_SOURCE_DIR:-"$ROOT/../ps2-config-source"}
 if [ -d "$PS2_CONFIG_SOURCE_DIR/.git" ]; then
   python3 "$ROOT/scripts/build_ps2_config_bundle.py" \
@@ -45,13 +55,23 @@ cc -std=c99 -D_XOPEN_SOURCE=700 -Wall -Wextra -Werror \
   -o "$OUT/test_scanner"
 "$OUT/test_scanner"
 
-cc -std=c99 -DPS3SCALE_HOST_TEST=1 -Wall -Wextra -Werror \
-  -I"$ROOT/include" \
+cc -std=c99 -DPS3SCALE_HOST_TEST=1 $PS2_PATCH_CFLAGS -Wall -Wextra -Werror \
+  -I"$ROOT/include" -I"$OUT" \
   "$ROOT/source/core/iso9660.c" \
   "$ROOT/source/core/ps2_game_patch.c" \
   "$ROOT/tests/test_iso9660.c" \
   -o "$OUT/test_iso9660"
 "$OUT/test_iso9660"
+
+if [ -n "$PS2_PATCH_CFLAGS" ]; then
+  cc -std=c99 -DPS3SCALE_HOST_TEST=1 -DPS3SCALE_ENABLE_GENERATED_PATCH_CATALOGUE=1 \
+    -Wall -Wextra -Werror -I"$ROOT/include" -I"$OUT" \
+    "$ROOT/source/core/iso9660.c" \
+    "$ROOT/source/core/ps2_game_patch.c" \
+    "$ROOT/tests/test_ps2_game_patch_generated.c" \
+    -o "$OUT/test_ps2_game_patch_generated"
+  "$OUT/test_ps2_game_patch_generated"
+fi
 
 cc -std=c99 -Wall -Wextra -Werror \
   -I"$ROOT/include" \
