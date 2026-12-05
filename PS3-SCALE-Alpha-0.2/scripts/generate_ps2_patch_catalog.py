@@ -141,9 +141,10 @@ def parse_pnach(path: Path) -> list[dict]:
             continue
         parsed = PATCH_LINE_RE.match(line)
         if not parsed:
-            # Any active patch syntax we cannot prove safe invalidates the
-            # whole section; silently dropping one line could change meaning.
-            if re.match(r"^\s*patch\s*=\s*1\b", line, re.IGNORECASE):
+            # Any patch command we cannot parse and prove safe invalidates
+            # the whole section, including unknown enabled/mode values.
+            # Silently dropping one line could change the patch's meaning.
+            if re.match(r"^\s*patch\s*=", line, re.IGNORECASE):
                 unsupported = True
             continue
 
