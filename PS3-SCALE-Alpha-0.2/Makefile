@@ -27,8 +27,16 @@ LIBS := -lya2d -lfont3d -ltiny3d -lsimdmath -lgcm_sys -lrsx -lio -lsysutil \
         -lmpg123 -laudio -lcurl -lmbedtls -lmbedx509 -lmbedcrypto \
         -lnetctl -lnet -lz -lm -lrt -lsysfs -lsysmodule -llv2
 
+ifndef PS3SCALE_ENABLE_GENERATED_PATCH_CATALOGUE
+PS3SCALE_ENABLE_GENERATED_PATCH_CATALOGUE := $(if $(wildcard $(CURDIR)/$(BUILD)/ps2_game_patch_generated.inc),1,)
+endif
+export PS3SCALE_ENABLE_GENERATED_PATCH_CATALOGUE
+
 CFLAGS = -O2 -Wall -Wextra -std=gnu99 -mcpu=cell $(MACHDEP) $(INCLUDE) \
          -I$(PORTLIBS)/include/soundlib
+ifneq ($(PS3SCALE_ENABLE_GENERATED_PATCH_CATALOGUE),)
+CFLAGS += -DPS3SCALE_ENABLE_GENERATED_PATCH_CATALOGUE=1
+endif
 CXXFLAGS = $(CFLAGS)
 LDFLAGS = $(MACHDEP) -Wl,-Map,$(notdir $@).map
 
