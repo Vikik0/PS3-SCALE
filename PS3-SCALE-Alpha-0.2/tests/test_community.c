@@ -4,6 +4,46 @@
 #include <string.h>
 #include <unistd.h>
 
+static int copy_and_corrupt_last_byte(const char *source_path,
+                                         const char *destination_path)
+{
+    FILE *source = fopen(source_path, "rb");
+    FILE *destination = NULL;
+    unsigned char buffer[4096];
+    size_t count;
+    long end;
+    int value;
+    int result = -1;
+
+    if (!source)
+        return -1;
+    destination = fopen(destination_path, "wb");
+    if (!destination)
+        goto cleanup;
+    while ((count = fread(buffer, 1, sizeof(buffer), source)) > 0) {
+        if (fwrite(buffer, 1, count, destination) != count)
+            goto cleanup;
+    }
+    if (ferror(source) || fflush(destination) != 0 ||
+        fseek(destination, 0, SEEK_END) != 0)
+        goto cleanup;
+    end = ftell(destination);
+    if (end <= 0 || fseek(destination, -1, SEEK_END) != 0)
+        goto cleanup;
+    value = fgetc(destination);
+    if (value == EOF || fseek(destination, -1, SEEK_END) != 0 ||
+        fputc(value ^ 1, destination) == EOF || fflush(destination) != 0)
+        goto cleanup;
+    result = 0;
+
+cleanup:
+    if (destination && fclose(destination) != 0)
+        result = -1;
+    if (fclose(source) != 0)
+        result = -1;
+    return result;
+}
+
 static int write_index(const char *path, const char *contents)
 {
     FILE *file = fopen(path, "wb");
@@ -197,11 +237,15 @@ int main(int argc, char **argv)
 
     if (argc > 1) {
         ps3scale_community_index_t refreshed;
+        ps3scale_community_index_t rejected;
         size_t i;
         int loaded;
+        const char *tampered_path =
+            "/tmp/ps3scale_community_signed_tampered.tsv";
         memset(&refreshed, 0, sizeof(refreshed));
-        loaded = ps3scale_community_index_load(argv[1], &refreshed);
-        if (loaded <= 0)
+        memset(&rejected, 0, sizeof(rejected));
+        loaded = ps3scale_community_index_load_signed(argv[1], &refreshed);
+        if (loaded <= 0 || refreshed.count != (size_t)loaded)
             return 36;
         for (i = 0; i < refreshed.count; i++) {
             if (strlen(refreshed.items[i].git_blob_sha1) != 40) {
@@ -209,7 +253,17 @@ int main(int argc, char **argv)
                 return 37;
             }
         }
+        if (copy_and_corrupt_last_byte(argv[1], tampered_path) != 0 ||
+            ps3scale_community_index_load_signed(
+                tampered_path, &rejected) >= 0) {
+            ps3scale_community_index_free(&refreshed);
+            ps3scale_community_index_free(&rejected);
+            unlink(tampered_path);
+            return 39;
+        }
         ps3scale_community_index_free(&refreshed);
+        ps3scale_community_index_free(&rejected);
+        unlink(tampered_path);
     }
     puts("PS3 SCALE community index tests: PASS");
     return 0;

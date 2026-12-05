@@ -1,4 +1,5 @@
 #include "ps3scale/community.h"
+#include "ps3scale/catalog_signature.h"
 
 #include <ctype.h>
 #include <stdint.h>
@@ -450,33 +451,26 @@ static int parse_community_line(char *line,
     return 0;
 }
 
-int ps3scale_community_index_load(
-    const char *path,
+static int community_index_load_stream(
+    FILE *file,
     ps3scale_community_index_t *index)
 {
-    FILE *file;
     char line[COMMUNITY_LINE_MAX];
     ps3scale_community_file_t *parsed;
     size_t count = 0;
 
-    if (!path || !index)
-        return -1;
-    file = fopen(path, "rb");
-    if (!file)
+    if (!file || !index)
         return -1;
 
     parsed = (ps3scale_community_file_t *)calloc(
         PS3SCALE_COMMUNITY_MAX_FILES, sizeof(*parsed));
-    if (!parsed) {
-        fclose(file);
+    if (!parsed)
         return -1;
-    }
 
     while (fgets(line, sizeof(line), file)) {
         size_t length = strlen(line);
         ps3scale_community_file_t record;
         if (length && line[length - 1] != '\n' && !feof(file)) {
-            fclose(file);
             free(parsed);
             return -1;
         }
@@ -487,20 +481,13 @@ int ps3scale_community_index_load(
             continue;
         if (count >= PS3SCALE_COMMUNITY_MAX_FILES ||
             parse_community_line(line, &record) != 0) {
-            fclose(file);
             free(parsed);
             return -1;
         }
         parsed[count++] = record;
     }
 
-    if (ferror(file)) {
-        fclose(file);
-        free(parsed);
-        return -1;
-    }
-    fclose(file);
-    if (!count) {
+    if (ferror(file) || !count) {
         free(parsed);
         return -1;
     }
@@ -516,6 +503,38 @@ int ps3scale_community_index_load(
     index->items = parsed;
     index->count = count;
     return (int)count;
+}
+
+int ps3scale_community_index_load(
+    const char *path,
+    ps3scale_community_index_t *index)
+{
+    FILE *file;
+    int result;
+
+    if (!path || !index)
+        return -1;
+    file = fopen(path, "rb");
+    if (!file)
+        return -1;
+    result = community_index_load_stream(file, index);
+    (void)fclose(file);
+    return result;
+}
+
+int ps3scale_community_index_load_signed(
+    const char *path,
+    ps3scale_community_index_t *index)
+{
+    FILE *file = NULL;
+    int result;
+
+    if (!path || !index ||
+        ps3scale_catalog_signature_open(path, &file) != 0)
+        return -1;
+    result = community_index_load_stream(file, index);
+    (void)fclose(file);
+    return result;
 }
 
 void ps3scale_community_index_free(ps3scale_community_index_t *index)
