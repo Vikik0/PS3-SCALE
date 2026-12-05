@@ -64,6 +64,19 @@ static void write_freeze_fixture(const char *path)
     assert(fclose(file) == 0);
 }
 
+static void write_duplicate_header_fixture(const char *path)
+{
+    FILE *file = fopen(path, "wb");
+
+    assert(file != NULL);
+    assert(fprintf(file,
+        "# BLUS30464 - Skate 3 - 2026/12/05 15:00:00\n"
+        "elapsed_s,fps_avg,fps_avg,fps_1low,fps_01low,fps_min,fps_max,"
+        "ft_ms,ft_stdev_ms,pacing_pct,dropped_pct,hitch_count,"
+        "cpu_temp,gpu_temp\n") > 0);
+    assert(fclose(file) == 0);
+}
+
 int main(int argc, char **argv)
 {
     ps3scale_perf_benchmark_t baseline;
@@ -77,6 +90,8 @@ int main(int argc, char **argv)
     char report[4096];
     const char *store_path = "/tmp/ps3scale_perf_benchmark_pair.tsv";
     const char *freeze_path = "/tmp/ps3scale_perf_benchmark_freeze.csv";
+    const char *duplicate_header_path =
+        "/tmp/ps3scale_perf_benchmark_duplicate_header.csv";
 
     assert(argc == 3);
     memset(&baseline, 0, sizeof(baseline));
@@ -105,6 +120,15 @@ int main(int argc, char **argv)
     assert(optimized.fps_01_low == 50.0f);
     assert(ps3scale_perf_benchmark_parse_vshfps_csv(
         argv[1], "BLES00000", "01.05", &rejected) != 0);
+
+    assert(ps3scale_perf_benchmark_parse_vshfps_csv(
+        argv[1], "BLES00000", "01.05", &rejected) != 0);
+
+    unlink(duplicate_header_path);
+    write_duplicate_header_fixture(duplicate_header_path);
+    assert(ps3scale_perf_benchmark_parse_vshfps_csv(
+        duplicate_header_path, "BLUS30464", "01.05", &rejected) != 0);
+    unlink(duplicate_header_path);
 
     unlink(freeze_path);
     write_freeze_fixture(freeze_path);
