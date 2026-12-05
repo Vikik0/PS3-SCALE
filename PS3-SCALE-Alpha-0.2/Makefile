@@ -28,7 +28,7 @@ LIBS := -lya2d -lfont3d -ltiny3d -lsimdmath -lgcm_sys -lrsx -lio -lsysutil \
         -lnetctl -lnet -lz -lm -lrt -lsysfs -lsysmodule -llv2
 
 ifndef PS3SCALE_ENABLE_GENERATED_PATCH_CATALOGUE
-PS3SCALE_ENABLE_GENERATED_PATCH_CATALOGUE := $(if $(wildcard $(CURDIR)/$(BUILD)/ps2_game_patch_generated.inc),1,)
+PS3SCALE_ENABLE_GENERATED_PATCH_CATALOGUE := $(if $(wildcard $(CURDIR)/build-generated/ps2_game_patch_generated.inc),1,)
 endif
 export PS3SCALE_ENABLE_GENERATED_PATCH_CATALOGUE
 
@@ -73,7 +73,7 @@ export OFILES := $(addsuffix .o,$(BINFILES)) \
 export INCLUDE := $(foreach dir,$(INCLUDES),-I$(CURDIR)/$(dir)) \
                   $(foreach dir,$(LIBDIRS),-I$(dir)/include) \
                   $(LIBPSL1GHT_INC) -I$(PORTLIBS)/include \
-                  -I$(CURDIR)/$(BUILD)
+                  -I$(CURDIR)/$(BUILD) -I$(CURDIR)/build-generated
 
 export LIBPATHS := $(foreach dir,$(LIBDIRS),-L$(dir)/lib) \
                    $(LIBPSL1GHT_LIB) -L$(PORTLIBS)/lib
@@ -140,5 +140,5 @@ info:
 	@echo "Hardware: auto-detect Platform ID / CEX-DEX-Tool type at runtime; Slim priority, FAT and Super Slim supported"
 
 clean:
-	@rm -rf $(BUILD) $(OUTPUT).elf $(OUTPUT).self $(OUTPUT).pkg \
+	@rm -rf $(BUILD) build-generated $(OUTPUT).elf $(OUTPUT).self $(OUTPUT).pkg \
 	        $(OUTPUT).gnpdrm.pkg $(OUTPUT).fake.self
