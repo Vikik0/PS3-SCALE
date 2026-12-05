@@ -80,13 +80,20 @@ def parse_pnach(path: Path) -> list[dict]:
     section_name: Optional[str] = None
     description = ""
     words: list[tuple[int, int]] = []
+    section_text: list[str] = []
     unsupported = False
 
     def finish_section() -> None:
-        nonlocal section_name, description, words, unsupported
+        nonlocal section_name, description, words, section_text, unsupported
         if section_name is None:
             return
         kind = section_kind(section_name, description)
+        risk_note = re.search(
+            r"\\b(overclock|ee\\s*cycle|cycle\\s*rate|soft[\\s-]?lock)\\b",
+            "\\n".join(section_text), re.IGNORECASE,
+        )
+        if kind == "PS3SCALE_PS2_PATCH_FPS" and risk_note:
+            unsupported = True
         if kind and words and not unsupported and len(words) <= MAX_PATCH_WORDS:
             addresses = [address for address, _ in words]
             if len(set(addresses)) == len(addresses):
@@ -101,6 +108,7 @@ def parse_pnach(path: Path) -> list[dict]:
         section_name = None
         description = ""
         words = []
+        section_text = []
         unsupported = False
 
     for raw_line in lines:
@@ -108,9 +116,11 @@ def parse_pnach(path: Path) -> list[dict]:
         if stripped.startswith("[") and stripped.endswith("]"):
             finish_section()
             section_name = stripped[1:-1].strip()
+            section_text = [stripped]
             continue
         if section_name is None:
             continue
+        section_text.append(raw_line)
 
         line = raw_line.split("//", 1)[0].split("#", 1)[0].strip()
         if not line:
