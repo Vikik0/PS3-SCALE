@@ -8,11 +8,21 @@
 - Package metadata: `APP_VER=00.42`, `VERSION=00.42`
 - Package title ID: `PS3SCALE1`
 - Source branch: `feature/ps2-enhancement-engine`
-- Validated implementation snapshot: `fc9b5c323deec0600ab338b9ea5a9a1de9418be7`
-- CI: **PASS** — [run #1466](https://github.com/Vikik0/PS3-SCALE/actions/runs/47515970973). Host-side tests (including signed-catalog verification/tamper rejection), Support Edge Function checks, PS3 ELF/SELF generation, standard PKG + GNPDRM PKG validation, and artifact uploads all passed.
-- Build artifact: [PS3-SCALE-Alpha-0.42-build-with-embedded-theme](https://github.com/Vikik0/PS3-SCALE/actions/runs/47515970973/artifacts/15930856888) (26,283,722 bytes).
-- SHA-256: `ps3scale.elf` = `6f1e222fc91214a2fea72ea0ec179cffc14d58cb1d743e4e7d08c20c9b7e095f`; `ps3scale.self` = `47945574e2e616d18cc10c4f6949d62d93f5b1fe9bc4621d7e64f9a8ebd8bd7c`.
-- SHA-256: `ps3scale.pkg` = `a3b567c000e8c7d2fff8d591465ea323b0de78c1f6205f02d7d6c3683e6821d8`; `ps3scale.gnpdrm.pkg` = `4e815f8d69dddc988515e1581b57729242b17de5d89994873e0a9184e6f6545c`.
+- Validated implementation snapshot: `7eee576a0841a5d554960640b1ca0b756e2df012`
+- CI: **PASS** — [run #1494](https://github.com/Vikik0/PS3-SCALE/actions/runs/47520719866). Host-side tests (including signed catalog tamper rejection, benchmark CSV/stall handling, persistence validation and duplicate-session rejection), Support Edge Function checks, PS3 ELF/SELF generation, standard PKG + GNPDRM PKG validation, and artifact uploads all passed.
+- Build artifact: [PS3-SCALE-Alpha-0.42-build-with-embedded-theme](https://github.com/Vikik0/PS3-SCALE/actions/runs/47520719866/artifacts/15933191205) (26,324,070 bytes).
+- SHA-256: `ps3scale.elf` = `379551a6626c6572bf3d60fcfeadcadb22cfe8060f28c9c90bb662d52e16abd9`; `ps3scale.self` = `d393fabeb3e175fd1ef674469c9f6cfc0beb4a603ecd90e80f782a4c3e49d4ee`.
+- SHA-256: `ps3scale.pkg` = `db147b0ef172687297991e18fadde03b4da9fc3afb6d36429891b86a69859e95`; `ps3scale.gnpdrm.pkg` = `c104c683e2bceea6554ce2e1710b333ee88238572248879c66b9b68938e23955`.
+
+## Performance benchmark — external sensor import and comparison
+
+- Added an on-console Original vs Optimized benchmark screen using optional VshFpsCounter CSV sessions; PS3 SCALE does not bundle or inject the sensor.
+- CSV metadata identifies Title ID only. APP_VER is associated from the currently selected game, so the user must confirm both captures used that exact build.
+- Post-warm-up zero-FPS samples now remain in average/minimum calculations instead of being silently excluded.
+- Unsafe Title ID / APP_VER path components, malformed persisted metrics and control characters in session paths are rejected.
+- The same CSV cannot be imported into both Original and Optimized roles.
+- Reports include conservative comparison thresholds and explicitly state that measurements do not prove causality.
+- Host tests and full PS3 package build: **PASS** — run #1494. Physical sensor behavior and repeatability: **NOT DONE**.
 
 ## Alpha 0.42 — offline PS2 automatic enhancement
 
@@ -30,7 +40,7 @@
 - PS2 hardware-to-emulator and CONFIG-backend selection is centralized and host-tested for CECHA/B, CECHC/E, later FAT, Slim, Super Slim and unknown revisions.
 - PS2 ISO launch is hardware-aware: Slim/Super Slim selects netemu, known FAT selects webMAN's ps2_emu route, and unknown hardware leaves the choice to webMAN. CONFIG lookup never falls back between NET/GX/SOFT; CUSTOM is the only cross-backend fallback.
 - PS2 Classics do not receive a generated plaintext profile; their encrypted ENC route remains exact-match only.
-- Host-side tests and full PS3 package build: **PASS**. Physical-console testing of L2H, rollback and game stability: **NOT DONE**.
+- Host-side tests and full PS3 package build: **PASS** — run #1494. Physical-console testing of L2H, rollback and game stability: **NOT DONE**.
 
 ## Alpha 0.39 — one-button optimizer pipeline (validation pending)
 

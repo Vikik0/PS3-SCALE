@@ -1,11 +1,14 @@
 # PS3 SCALE roadmap
 
-## Performance benchmark — implementation in progress
+## Performance benchmark — implementation complete; hardware validation pending
 
 - [x] Add a VshFpsCounter CSV parser with Title ID validation, sample bounds and warm-up handling.
+- [x] Retain post-warm-up zero-FPS stalls in average and minimum-FPS calculations.
 - [x] Persist separate Original and Optimized sessions per Title ID + APP_VER.
+- [x] Reject unsafe path components, malformed persisted metrics and reuse of one CSV for both roles.
 - [x] Compare average FPS, 1%/0.1% lows, frame-time, pacing and dropped-frame metrics with conservative thresholds.
-- [x] Add an on-console import/compare/export screen and a text report.
+- [x] Add an on-console import/compare/export screen and a text report with APP_VER metadata limitations.
+- [x] Pass Host CI and full PS3 ELF/SELF/PKG build on this branch (run #1494).
 - [ ] Validate optional sensor installation, log import and repeatability on a physical PS3.
 - [ ] Collect repeat runs across several games and hardware revisions before making any optimizer efficacy claims.
 
@@ -16,7 +19,7 @@
 - [x] Require signature verification for both the online PS3 profile database and community NCL index, including packaged caches and downloaded refreshes.
 - [x] Reject unsigned, malformed, altered and wrong-key catalogs before parsing.
 - [x] Add an atomic catalog signer and a fail-closed GitHub refresh workflow.
-- [x] Pass Host CI and full PS3 ELF/SELF/PKG build on this branch (run #1466).
+- [x] Pass Host CI and full PS3 ELF/SELF/PKG build on this branch (run #1494).
 - [ ] Add the matching private key to repository Actions secrets as `PS3SCALE_CATALOG_SIGNING_KEY_PEM` before enabling scheduled catalog refreshes.
 - [ ] Validate signed-cache startup and online refresh on a physical PS3.
 
@@ -34,7 +37,7 @@
 - [x] Require pinned file size and Git blob SHA-1 before downloading any CONFIG type, including future GX/SOFT entries.
 - [x] Verify the installed CONFIG after atomic rename; restore the prior backup or remove a newly created target if readback fails, and warn if rollback fails.
 - [x] Reject a replacement when an existing rollback snapshot differs from the immutable backup, including when the target is missing, preserving the current CONFIG and staged replacement rather than creating an unrestorable state.
-- [x] Complete Host tests, Support Edge Function checks, and full PS3 ELF/SELF/standard PKG/GNPDRM PKG build for Alpha 0.42 (run 47506812108).
+- [x] Complete Host tests, Support Edge Function checks, and full PS3 ELF/SELF/standard PKG/GNPDRM PKG build for Alpha 0.42 (run 47520719866).
 - [ ] Physically validate the local L2H profile, rollback and game stability on the target PS3 Slim.
 
 ## Alpha 0.39 — one-button optimizer pipeline
