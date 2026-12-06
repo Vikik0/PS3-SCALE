@@ -47,6 +47,8 @@ typedef struct ps3scale_perf_benchmark_comparison {
     float frame_time_change_pct;
     float dropped_pct_delta;
     float pacing_pct_delta;
+    int fps_1_low_comparable;
+    int fps_01_low_comparable;
     ps3scale_perf_benchmark_result_t result;
 } ps3scale_perf_benchmark_comparison_t;
 
