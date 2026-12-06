@@ -67,8 +67,10 @@ with tempfile.TemporaryDirectory(prefix="ps3scale-pnach-ambiguous-") as temp:
     ambiguous_keys = entry_pattern.findall(ambiguous_generated)
 
 assert ambiguous_summary["files_seen"] == 6
-assert ambiguous_summary["ambiguous_entries_skipped"] == 1
-assert ambiguous_summary["generated_entries"] == 3
+assert ambiguous_summary["ambiguous_entries_skipped"] == (
+    summary["ambiguous_entries_skipped"] + 1
+)
+assert ambiguous_summary["generated_entries"] == summary["generated_entries"] - 1
 assert not any(
     serial == "SLUS_213.76" and kind == "PS3SCALE_PS2_PATCH_WIDESCREEN"
     for serial, elf_hash, kind in ambiguous_keys
