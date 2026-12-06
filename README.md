@@ -4,13 +4,13 @@ PS3 SCALE is a PS3 homebrew application for managing PS3/PS2 game libraries and 
 
 ## Current development snapshot
 
-- Application: **Alpha 0.33**
-- Package metadata: `APP_VER=00.33`, `VERSION=00.33`
+- Application: **Alpha 0.42**
+- Package metadata: `APP_VER=00.42`, `VERSION=00.42`
 - Package ID: `PS3SCALE1`
-- Development branch: `design/splash-transitions-ui-v6`
-- Review: [Draft PR #16](https://github.com/Vikik0/PS3-SCALE/pull/16)
+- Development branch: `feature/ps2-enhancement-engine`
+- Review: [Draft PR #20](https://github.com/Vikik0/PS3-SCALE/pull/20), targeting `design/splash-transitions-ui-v6`
 
-The Alpha 0.33 code build recorded in GitHub Actions run #903 passed host tests, the support Edge Function type-check, and PS3 ELF/SELF/standard PKG/GNPDRM PKG validation. A successful CI build is not a substitute for a physical-console smoke test; hardware behavior remains explicitly unverified until tested on a real PS3.
+Alpha 0.42 keeps the guarded PS3 one-launch optimizer and makes PS2 automatic enhancement offline. PS3 profiles require exact Title ID + APP_VER and an `A_HARDWARE_TESTED` single-write trust tier; PS3MAPI is started automatically when possible, then the one-launch webMAN script waits 120 seconds in two-second chunks and aborts if the console returns to XMB or the active Title ID changes. The expected original bytes are checked by webMAN's guarded `/patch.ps3` request, and a local log records that the request was sent (not that the write was verified). 34 profiles are eligible for this guarded path; 33 reported/conflicting/reference-only/multi-write profiles remain manual-only. Six additional Title ID-level native-60 advisories are shown as “no patch required” and never trigger a memory write. For PS2 ISOs, ordinary launch and Auto Enhance preserve an existing recognized CONFIG or create a local L2H sidecar on supported netemu hardware; neither path downloads files. Exact game-specific NET/CUSTOM/ENC downloads remain a separate explicit action. Original ISO/EBOOT files remain read-only. See [PS2 enhancement engine](PS3-SCALE-Alpha-0.2/docs/PS2_ENGINE.md) and [optimizer research and safety model](PS3-SCALE-Alpha-0.2/docs/PS3_OPTIMIZER_RESEARCH.md). Physical-console validation is still required.
 
 ## Current features
 
@@ -29,17 +29,24 @@ The Alpha 0.33 code build recorded in GitHub Actions run #903 passed host tests,
 - NCL files are not executed or automatically applied by PS3 SCALE; users review and select them in Artemis.
 
 ### FPS profiles and game launch
-- One-launch webMAN profile scripts are restricted to eligible single-write community profiles.
-- The app revalidates game identity/version and checks the expected original bytes before attempting a write.
-- Multi-write/manual-only profiles are not automatically applied.
+- One-launch webMAN profile scripts are restricted to `A_HARDWARE_TESTED` single-write community profiles with exact Title ID + APP_VER matches.
+- PS3MAPI is started automatically when possible; the script waits the profile delay (120 seconds for current automatic entries) in two-second chunks and aborts on XMB or Title ID change.
+- The expected original bytes are checked by webMAN's guarded patch search. The app logs that the request was sent but does not claim a post-write memory readback.
+- Multi-write, version-conflicting and otherwise manual-only profiles are never automatically applied.
+- Six PSUF Title ID-level native-60 advisories are displayed without a patch; because the source does not pin APP_VER, they are advisory-only. Exact-version profiles take precedence.
+- Alpha 0.39 downloads this curated profile catalogue from the `feature/ps2-enhancement-engine` branch; keep the branch available while this build is deployed.
 - If safe profile arming is unavailable, the app can fall back to an unmodified webMAN launch when the selected game identity is still valid.
 - Foreign webMAN scripts are not overwritten or removed.
 
-### PS2 CONFIG Manager
-- Builds a restricted in-memory CONFIG preview.
-- Supports verified backup, restore, guarded replacement and rollback for supported PS2 ISO sidecars and PS2 Classics CONFIG files.
-- Backup/restore operations are bounded and byte-verified.
-- Existing backups and rollback files are not silently overwritten.
+### PS2 CONFIG Manager and Enhancer
+- Builds restricted netemu CONFIG profiles for supported PS2 ISO sidecars; PS2 Classics use exact encrypted ENC files only through the separate manual-download action.
+- Supports verified backup, restore, guarded replacement and rollback; existing backups and rollback files are not silently overwritten.
+- Auto Enhance and CROSS on a PS2 ISO are offline: preserve an existing recognized CONFIG or create a local L2H sidecar on supported netemu hardware. No CONFIG download is started automatically. Exact serial/hardware downloads remain a separate explicit action. Invalid or mismatched CONFIG targets block automatic writes.
+- Shows the exact detected boot serial and PCSX2 ELF hash before exposing per-title FPS, 16:9 and 480p code-patch candidates.
+- Requires a second CROSS confirmation before writing an experimental EE patch; CIRCLE or D-pad navigation cancels the pending action.
+- Detects an exact already-installed patch and refuses partial/conflicting overlaps without changing CONFIG.
+- All code-patch candidates remain experimental until tested on the target PS3; no universal 60 FPS or native-HD result is claimed.
+- Exports a hardware-test report with exact game identity, console detection, CONFIG safety state and a repeatable before/after test checklist; measurements remain manual.
 - The original ISO, EBOOT and installed game files remain read-only.
 
 ### Interface and settings
@@ -66,12 +73,20 @@ The Alpha 0.33 code build recorded in GitHub Actions run #903 passed host tests,
 
 ## Safety and known limitations
 
-- Community profiles and NCL files are not independently hardware-verified on every PS3 model.
+- `A_HARDWARE_TESTED` means community real-PS3 testing for the exact title/version; it is not a PS3 SCALE lab result or proof for every console model. The user's own CECH model still needs physical acceptance testing.
 - Git-blob SHA-1 is an integrity check, not a cryptographic signature. Signed catalogue/update manifests remain future work.
 - There is no universal AI upscaler, frame generation, or guaranteed 60 FPS.
 - Genuine Before/After screenshot pairs are not bundled for every title; the app does not substitute concept art for missing captures.
 - The online support-report endpoint is intentionally disabled until a dedicated PS3 SCALE project is deployed inside a separate Supabase Free Plan organization. The connected account currently exposes only VIKIK (Pro), so no project has been created. Reports can still be saved to the console's local outbox. Existing unrelated projects must not be reused.
 - Physical PS3 validation is still required for installation, UI navigation, music, webMAN/PS3MAPI behavior, Artemis NCL loading, PS2 CONFIG behavior and real game stability.
+
+## Research references
+
+- [PS3 optimizer research and safety model](PS3-SCALE-Alpha-0.2/docs/PS3_OPTIMIZER_RESEARCH.md)
+- [DoSpamu community-tested patches](https://github.com/DoSpamu/RPCS3toArtemisPatches)
+- [PSUF hardware findings and patch database](https://github.com/RafJaeger/psuf-ps3)
+- [webMAN MOD script and PS3MAPI implementation](https://github.com/aldostools/webMAN-MOD)
+- [ArtemisPS3](https://github.com/bucanero/ArtemisPS3)
 
 ## Build and test
 

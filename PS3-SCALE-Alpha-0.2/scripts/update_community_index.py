@@ -14,7 +14,7 @@ from urllib.parse import quote
 from pathlib import Path, PurePosixPath
 
 ROOT = Path(__file__).resolve().parents[1]
-OUTPUT = ROOT / "data" / "community_game_files.tsv"
+OUTPUT = ROOT / "data" / "community_game_files.tsv.payload"
 MAX_FILE_BYTES = 1024 * 1024
 
 SOURCES = (

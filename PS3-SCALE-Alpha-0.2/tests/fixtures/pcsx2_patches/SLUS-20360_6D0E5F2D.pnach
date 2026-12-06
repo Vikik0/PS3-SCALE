@@ -1,0 +1,11 @@
+gametitle=Blade II NTSC-U SLUS-20360 6D0E5F2D
+
+[Widescreen 16:9]
+description=Widescreen Hack
+patch=1,EE,0018B6B8,word,3C033F40
+patch=1,EE,0017E7D4,word,3C033F40
+
+[60 FPS]
+description=Might need EE Overclock (130%).
+patch=1,EE,0018B2D8,word,1040000D //1440FFFD
+patch=1,EE,001FD47C,word,3C033C88 //3C033D08

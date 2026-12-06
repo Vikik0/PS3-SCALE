@@ -1,17 +1,143 @@
+#ifndef _DEFAULT_SOURCE
+#define _DEFAULT_SOURCE 1
+#endif
 #ifndef _XOPEN_SOURCE
 #define _XOPEN_SOURCE 700
 #endif
 
 #include "ps3scale/ps2_config_store.h"
+#include "ps3scale/ps2_config.h"
 
 #include <errno.h>
 #include <fcntl.h>
+#if !defined(PS3SCALE_HOST_TEST) || defined(PS3SCALE_PS3_DIRTYPE_TEST)
+#include <dirent.h>
+#endif
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include <sys/stat.h>
 #include <unistd.h>
 
 #define COPY_CHUNK 4096u
+
+/*
+ * PPU newlib does not provide lstat(): its stat wrapper maps directly to
+ * sys_fs_stat. PS3 SCALE therefore checks the parent directory entry type
+ * (sysFsReaddir exposes DT_LNK) before trusting a path. Host tests use lstat
+ * as the equivalent primitive; a second host test build exercises this
+ * PS3-specific directory-entry implementation.
+ */
+static int path_entry_is_symlink(const char *path)
+{
+#if defined(PS3SCALE_HOST_TEST) && !defined(PS3SCALE_PS3_DIRTYPE_TEST)
+    struct stat st;
+
+    if (lstat(path, &st) == 0)
+        return S_ISLNK(st.st_mode) ? 1 : 0;
+    return errno == ENOENT ? 0 : -1;
+#else
+    const char *slash;
+    const char *basename;
+    size_t parent_length;
+    char *parent;
+    DIR *directory;
+    struct dirent *entry;
+    int result = 0;
+
+    if (!path || !path[0])
+        return -1;
+
+    slash = strrchr(path, '/');
+    basename = slash ? slash + 1 : path;
+    if (!basename[0])
+        return -1;
+
+    if (slash) {
+        parent_length = (size_t)(slash - path);
+        parent = (char *)malloc(parent_length + 2u);
+        if (!parent)
+            return -1;
+        if (parent_length == 0u) {
+            parent[0] = '/';
+            parent[1] = '\0';
+        } else {
+            memcpy(parent, path, parent_length);
+            parent[parent_length] = '\0';
+        }
+    } else {
+        parent = (char *)malloc(2u);
+        if (!parent)
+            return -1;
+        parent[0] = '.';
+        parent[1] = '\0';
+    }
+
+    directory = opendir(parent);
+    if (!directory) {
+        int saved_errno = errno;
+        free(parent);
+        /* A missing parent means the final entry cannot be a symlink. */
+        return (saved_errno == ENOENT || saved_errno == ENOTDIR) ? 0 : -1;
+    }
+
+    for (;;) {
+        errno = 0;
+        entry = readdir(directory);
+        if (!entry) {
+            if (errno != 0)
+                result = -1;
+            break;
+        }
+        if (strcmp(entry->d_name, basename) == 0) {
+            if (entry->d_type == DT_LNK)
+                result = 1;
+            else if (entry->d_type == DT_UNKNOWN)
+                result = -1;
+            break;
+        }
+    }
+
+    if (closedir(directory) != 0 && result == 0)
+        result = -1;
+    free(parent);
+    return result;
+#endif
+}
+
+/* Reject links in parent components too, not only at the final filename. */
+static int path_has_symlink_component(const char *path)
+{
+    size_t length;
+    size_t i;
+    char *prefix;
+    int state;
+
+    if (!path || !path[0])
+        return -1;
+
+    length = strlen(path);
+    prefix = (char *)malloc(length + 1u);
+    if (!prefix)
+        return -1;
+    memcpy(prefix, path, length + 1u);
+
+    for (i = 1u; i < length; ++i) {
+        if (prefix[i] == '/') {
+            prefix[i] = '\0';
+            state = path_entry_is_symlink(prefix);
+            prefix[i] = '/';
+            if (state != 0) {
+                free(prefix);
+                return -1;
+            }
+        }
+    }
+
+    state = path_entry_is_symlink(path);
+    free(prefix);
+    return state;
+}
 
 int ps3scale_ps2_config_store_probe(const char *path, size_t max_bytes,
                                     size_t *file_size)
@@ -22,11 +148,12 @@ int ps3scale_ps2_config_store_probe(const char *path, size_t max_bytes,
         *file_size = 0;
     if (!path || !path[0] || max_bytes == 0)
         return -1;
-#if defined(PS3SCALE_HOST_TEST)
-    if (lstat(path, &st) != 0)
-#else
+    {
+        int symlink_state = path_has_symlink_component(path);
+        if (symlink_state != 0)
+            return -1;
+    }
     if (stat(path, &st) != 0)
-#endif
         return errno == ENOENT ? 0 : -1;
     if (!S_ISREG(st.st_mode) || st.st_size <= 0 ||
         (unsigned long long)st.st_size > (unsigned long long)max_bytes)
@@ -34,6 +161,135 @@ int ps3scale_ps2_config_store_probe(const char *path, size_t max_bytes,
     if (file_size)
         *file_size = (size_t)st.st_size;
     return 1;
+}
+
+int ps3scale_ps2_config_store_stage(const char *path, const void *data,
+                                    size_t length, size_t max_bytes)
+{
+    const unsigned char *bytes = (const unsigned char *)data;
+    size_t offset = 0;
+    int descriptor;
+    int created = 0;
+
+    if (!path || !path[0] || !data || length == 0 ||
+        max_bytes == 0 || length > max_bytes)
+        return -1;
+
+    if (ps3scale_ps2_config_store_probe(path, max_bytes, NULL) != 0)
+        return -2;
+
+    descriptor = open(path, O_WRONLY | O_CREAT | O_EXCL, 0600);
+    if (descriptor < 0)
+        return -3;
+    created = 1;
+
+    while (offset < length) {
+        ssize_t count = write(descriptor, bytes + offset, length - offset);
+
+        if (count < 0 && errno == EINTR)
+            continue;
+        if (count <= 0)
+            goto fail;
+        offset += (size_t)count;
+    }
+
+    if (fsync(descriptor) != 0)
+        goto fail;
+    if (close(descriptor) != 0) {
+        descriptor = -1;
+        goto fail_unlink;
+    }
+    descriptor = -1;
+
+    {
+        size_t staged_size = 0;
+        if (ps3scale_ps2_config_store_probe(path, max_bytes,
+                                            &staged_size) != 1 ||
+            staged_size != length)
+            goto fail_unlink;
+    }
+
+    return 0;
+
+fail:
+    (void)close(descriptor);
+    descriptor = -1;
+fail_unlink:
+    if (created)
+        (void)unlink(path);
+    return -4;
+}
+
+int ps3scale_ps2_config_store_is_generated(const char *path,
+                                           size_t max_bytes)
+{
+    FILE *file;
+    unsigned char *data;
+    size_t file_size = 0;
+    int state;
+    int valid;
+
+    state = ps3scale_ps2_config_store_probe(path, max_bytes, &file_size);
+    if (state != 1)
+        return state;
+    if (file_size == 0 || file_size > max_bytes)
+        return -1;
+
+    data = (unsigned char *)malloc(file_size);
+    if (!data)
+        return -1;
+
+    file = fopen(path, "rb");
+    if (!file) {
+        free(data);
+        return -1;
+    }
+
+    valid = fread(data, 1, file_size, file) == file_size;
+    if (fclose(file) != 0)
+        valid = 0;
+    if (!valid) {
+        free(data);
+        return -1;
+    }
+
+    valid = ps3scale_ps2_config_validate_generated(data, file_size) == 0;
+    free(data);
+    return valid ? 1 : 0;
+}
+
+int ps3scale_ps2_config_store_read(const char *path, void *buffer,
+                                   size_t capacity, size_t max_bytes,
+                                   size_t *file_size)
+{
+    FILE *file;
+    size_t actual_size = 0;
+    int state;
+    int ok;
+
+    if (file_size)
+        *file_size = 0;
+    if (!path || !buffer || !file_size || capacity == 0 ||
+        max_bytes == 0 || capacity > max_bytes)
+        return -1;
+
+    state = ps3scale_ps2_config_store_probe(path, max_bytes, &actual_size);
+    if (state != 1)
+        return state;
+    if (actual_size > capacity)
+        return -2;
+
+    file = fopen(path, "rb");
+    if (!file)
+        return -3;
+    ok = fread(buffer, 1, actual_size, file) == actual_size;
+    if (fclose(file) != 0)
+        ok = 0;
+    if (!ok)
+        return -4;
+
+    *file_size = actual_size;
+    return 0;
 }
 
 static int files_equal(const char *left, const char *right, size_t max_bytes)
@@ -129,7 +385,12 @@ static int copy_bounded(const char *source, const char *destination,
         }
     }
 
-    if (total != expected || fflush(dst) != 0)
+    /*
+     * The backup/restore copy is a recovery point. Flush stdio and ask the
+     * filesystem to persist the bytes before the temporary file can be
+     * renamed into the permanent backup/restore path.
+     */
+    if (total != expected || fflush(dst) != 0 || fsync(fileno(dst)) != 0)
         goto done;
     ok = 1;
 
@@ -294,12 +555,26 @@ int ps3scale_ps2_config_store_install(const char *temporary,
         }
 
         /*
-         * A rollback snapshot already exists. The immutable backup is a
-         * byte-identical copy of the current target, so retain both snapshots
-         * and use one atomic rename to replace the target.
+         * A previous transaction may have left a rollback snapshot. Reuse it
+         * only when it is byte-identical to the immutable backup (and thus to
+         * the current target, already checked by can_replace). A different
+         * snapshot must never be silently retained: doing so would allow a new
+         * install that cannot later be restored through store_restore().
          */
+        if (files_equal(rollback_path, backup, max_bytes) != 1)
+            return -3;
         return rename(temporary, target) == 0 ? 0 : -4;
     }
 
+    /*
+     * A missing target is not permission to ignore a stale rollback file.
+     * Preserve that recovery point and refuse to create a new active CONFIG
+     * beside it; otherwise a later restore could be blocked by ambiguous
+     * transaction history.
+     */
+    rollback_state =
+        ps3scale_ps2_config_store_probe(rollback_path, max_bytes, NULL);
+    if (rollback_state != 0)
+        return -3;
     return rename(temporary, target) == 0 ? 0 : -4;
 }
