@@ -184,9 +184,9 @@ static int valid_benchmark_record(
         record->duration_seconds > PERF_MAX_DURATION_SECONDS ||
         !isfinite(record->avg_fps) || record->avg_fps <= 0.0f ||
         record->avg_fps > 240.0f ||
-        !isfinite(record->fps_1_low) || record->fps_1_low <= 0.0f ||
+        !isfinite(record->fps_1_low) || record->fps_1_low < 0.0f ||
         record->fps_1_low > 240.0f ||
-        !isfinite(record->fps_01_low) || record->fps_01_low <= 0.0f ||
+        !isfinite(record->fps_01_low) || record->fps_01_low < 0.0f ||
         record->fps_01_low > record->fps_1_low ||
         !isfinite(record->min_fps) || record->min_fps < 0.0f ||
         record->min_fps > 240.0f ||
@@ -385,8 +385,7 @@ int ps3scale_perf_benchmark_parse_vshfps_csv(
 
     if (ferror(file) || rows < PERF_MIN_ROWS ||
         last_elapsed < (float)PERF_MIN_ROWS ||
-        valid_average_rows < 8u || last_1_low <= 0.0f ||
-        last_01_low <= 0.0f || min_fps >= 9999.0f ||
+        valid_average_rows < 8u || min_fps >= 9999.0f ||
         max_fps <= 0.0f || average_fps_sum <= 0.0)
         goto cleanup;
 
@@ -447,12 +446,12 @@ int ps3scale_perf_benchmark_compare(
     result.avg_fps_change_pct =
         (optimized->avg_fps - baseline->avg_fps) /
         baseline->avg_fps * 100.0f;
-    result.fps_1_low_change_pct =
+    result.fps_1_low_change_pct = baseline->fps_1_low > 0.0f ?
         (optimized->fps_1_low - baseline->fps_1_low) /
-        baseline->fps_1_low * 100.0f;
-    result.fps_01_low_change_pct =
+        baseline->fps_1_low * 100.0f : 0.0f;
+    result.fps_01_low_change_pct = baseline->fps_01_low > 0.0f ?
         (optimized->fps_01_low - baseline->fps_01_low) /
-        baseline->fps_01_low * 100.0f;
+        baseline->fps_01_low * 100.0f : 0.0f;
     result.frame_time_change_pct =
         (optimized->avg_frame_time_ms - baseline->avg_frame_time_ms) /
         baseline->avg_frame_time_ms * 100.0f;
@@ -467,6 +466,10 @@ int ps3scale_perf_benchmark_compare(
         result.dropped_pct_delta >= 2.0f ||
         result.pacing_pct_delta <= -5.0f) {
         result.result = PS3SCALE_PERF_RESULT_REGRESSION;
+    } else if (baseline->fps_1_low <= 0.0f ||
+               baseline->fps_01_low <= 0.0f) {
+        /* A zero baseline low has no safe percentage denominator. */
+        result.result = PS3SCALE_PERF_RESULT_INCONCLUSIVE;
     } else if (result.avg_fps_change_pct >= 3.0f &&
                result.fps_1_low_change_pct >= 0.0f &&
                result.fps_01_low_change_pct >= 0.0f &&
