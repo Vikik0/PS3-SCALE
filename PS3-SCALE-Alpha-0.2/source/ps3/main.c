@@ -251,7 +251,7 @@ static int g_ps2_patch_probe_valid=0;
 static int g_ps2_patch_fps_available=0;
 static int g_ps2_patch_widescreen_available=0;
 static int g_ps2_patch_480p_available=0;
-static int g_ps2_patch_no_interlacing_available=0;
+static int g_ps2_patch_interlace_ee_available=0;
 static char g_ps2_patch_serial[16] = "";
 static char g_ps2_patch_probe_path[PS3SCALE_PATH_MAX] = "";
 /* Exact ISO serial cache: SYSTEM.CNF for all hardware, boot probe on netemu. */
@@ -1600,7 +1600,7 @@ static void refresh_ps2_patch_availability(void)
     g_ps2_patch_fps_available = 0;
     g_ps2_patch_widescreen_available = 0;
     g_ps2_patch_480p_available = 0;
-    g_ps2_patch_no_interlacing_available = 0;
+    g_ps2_patch_interlace_ee_available = 0;
     g_ps2_patch_serial[0] = '\0';
     g_ps2_patch_probe_path[0] = '\0';
     g_ps2_patch_elf_hash = 0;
@@ -1648,7 +1648,7 @@ static void refresh_ps2_patch_availability(void)
             PS3SCALE_PS2_PATCH_WIDESCREEN, serial, elf_hash, elf_data, elf_size);
         g_ps2_patch_480p_available = cache_ps2_patch_preview(
             PS3SCALE_PS2_PATCH_480P, serial, elf_hash, elf_data, elf_size);
-        g_ps2_patch_no_interlacing_available = cache_ps2_patch_preview(
+        g_ps2_patch_interlace_ee_available = cache_ps2_patch_preview(
             PS3SCALE_PS2_PATCH_NO_INTERLACING, serial, elf_hash,
             elf_data, elf_size);
     }
@@ -4132,7 +4132,7 @@ static void apply_ps2_game_patch(ps3scale_ps2_patch_kind_t patch_kind)
     int target_existed = 0;
     const int is_fps = patch_kind == PS3SCALE_PS2_PATCH_FPS;
     const int is_widescreen = patch_kind == PS3SCALE_PS2_PATCH_WIDESCREEN;
-    const int is_no_interlacing =
+    const int is_interlace_ee =
         patch_kind == PS3SCALE_PS2_PATCH_NO_INTERLACING;
 
     if (g_network_task_running || g_ps2_config_download_running ||
@@ -4165,7 +4165,7 @@ static void apply_ps2_game_patch(ps3scale_ps2_patch_kind_t patch_kind)
                  "NO EXACT 60 FPS PATCH MATCH FOR THIS GAME SERIAL / ELF HASH." :
                  (is_widescreen ?
                   "NO EXACT 16:9 PATCH MATCH FOR THIS GAME SERIAL / ELF HASH." :
-                  (is_no_interlacing ?
+                  (is_interlace_ee ?
                    "NO EXACT INTERLACE-RELATED EE PATCH MATCH FOR THIS GAME SERIAL / ELF HASH." :
                    "NO EXACT 480P PATCH MATCH FOR THIS GAME SERIAL / ELF HASH.")));
         goto cleanup;
@@ -4301,7 +4301,7 @@ static void apply_ps2_game_patch(ps3scale_ps2_patch_kind_t patch_kind)
                  "EXPERIMENTAL FPS PATCH INSTALLED AND FILE READ-BACK VERIFIED. ORIGINAL ISO WAS NOT CHANGED." :
                  (is_widescreen ?
                   "EXPERIMENTAL 16:9 PATCH INSTALLED AND FILE-VERIFIED. ORIGINAL ISO WAS NOT CHANGED." :
-                  (is_no_interlacing ?
+                  (is_interlace_ee ?
                    "INTERLACE-RELATED EE PATCH INSTALLED. NETEMU GS DEINTERLACING IS NOT OVERRIDDEN; TEST IMAGE AND FMVS." :
                    "EXPERIMENTAL 480P PATCH INSTALLED AND FILE-VERIFIED. OUTPUT MODE IS NOT VERIFIED.")));
         g_details_cache_valid = 0;
@@ -4334,7 +4334,7 @@ static int ps2_game_patch_is_available(ps3scale_ps2_patch_kind_t patch_kind)
     if (patch_kind == PS3SCALE_PS2_PATCH_480P)
         return g_ps2_patch_480p_available;
     if (patch_kind == PS3SCALE_PS2_PATCH_NO_INTERLACING)
-        return g_ps2_patch_no_interlacing_available;
+        return g_ps2_patch_interlace_ee_available;
     return 0;
 }
 
@@ -4726,7 +4726,7 @@ static void export_ps2_hardware_test_report(void)
         (g_ps2_patch_480p_available ? "EXACT MATCH" : "NO EXACT MATCH") :
         "UNAVAILABLE";
     interlace_ee_state = g_ps2_patch_probe_valid == 1 ?
-        (g_ps2_patch_no_interlacing_available ? "EXACT EE PATCH MATCH" : "NO EXACT MATCH") :
+        (g_ps2_patch_interlace_ee_available ? "EXACT EE PATCH MATCH" : "NO EXACT MATCH") :
         "UNAVAILABLE";
 
     report_size = snprintf(report, sizeof(report),
@@ -7536,14 +7536,14 @@ static void draw_ps2_config_manager(void)
           (g_ps2_patch_probe_valid < 0 ? "BOOT ELF NOT READABLE" :
            (g_ps2_patch_480p_available ? "APPLY 480P GAME PATCH" :
                                          "NO EXACT 480P PATCH"))));
-    const char *no_interlacing_patch_label =
+    const char *interlace_ee_patch_label =
         g_ps2_patch_confirm_pending &&
         g_ps2_patch_confirm_kind == PS3SCALE_PS2_PATCH_NO_INTERLACING ?
         "CONFIRM INTERLACE EE PATCH" :
         (!can_generate ? "ISO PATCH ONLY" :
          (!netemu_supported ? "NETEMU HARDWARE REQUIRED" :
           (g_ps2_patch_probe_valid < 0 ? "BOOT ELF NOT READABLE" :
-           (g_ps2_patch_no_interlacing_available ?
+           (g_ps2_patch_interlace_ee_available ?
             "APPLY INTERLACE-RELATED EE PATCH" : "NO EXACT INTERLACE-RELATED EE PATCH"))));
     const char *config_state =
         g_ps2_config_manager_target_state == 1 ? "PRESENT" :
@@ -7614,11 +7614,11 @@ static void draw_ps2_config_manager(void)
         snprintf(line, sizeof(line), "HDD CACHE MISMATCH: APPLY DISABLED");
     } else if (can_generate && g_ps2_patch_probe_valid == 1) {
         snprintf(line, sizeof(line),
-                 "PATCH MATCH: FPS %s | 16:9 %s | 480P %s | INTERLACE EE %s",
+                 "PATCH: FPS %s | 16:9 %s | 480P %s | EE-INT %s",
                  g_ps2_patch_fps_available ? "YES" : "NO",
                  g_ps2_patch_widescreen_available ? "YES" : "NO",
                  g_ps2_patch_480p_available ? "YES" : "NO",
-                 g_ps2_patch_no_interlacing_available ? "YES" : "NO");
+                 g_ps2_patch_interlace_ee_available ? "YES" : "NO");
     } else {
         snprintf(line, sizeof(line), can_generate ?
                  "PATCH MATCH: BOOT ELF CHECK FAILED" :
@@ -7721,7 +7721,7 @@ static void draw_ps2_config_manager(void)
                      p480_patch_label,
                      g_ps2_config_manager_selection == 7);
     draw_soft_button(430.0f, 314.0f, 350.0f, 20.0f,
-                     no_interlacing_patch_label,
+                     interlace_ee_patch_label,
                      g_ps2_config_manager_selection == 8);
     draw_soft_button(430.0f, 338.0f, 350.0f, 20.0f,
                      entry ? "DOWNLOAD EXACT GAME CONFIG" :
