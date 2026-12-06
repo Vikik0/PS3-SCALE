@@ -148,6 +148,32 @@ int main(int argc, char **argv)
     assert(comparison.result == PS3SCALE_PERF_RESULT_IMPROVEMENT);
     assert(comparison.avg_fps_change_pct > 7.0f);
     assert(comparison.dropped_pct_delta < 0.0f);
+    assert(comparison.fps_01_low_change_pct > 0.0f);
+    assert(comparison.pacing_pct_delta > 0.0f);
+
+    {
+        ps3scale_perf_benchmark_t stressed = optimized;
+
+        /* A higher average must not hide a material 0.1% low regression. */
+        stressed.fps_01_low = 38.0f;
+        assert(ps3scale_perf_benchmark_compare(
+            &baseline, &stressed, &comparison) == 0);
+        assert(comparison.result == PS3SCALE_PERF_RESULT_REGRESSION);
+
+        /* A large frame-pacing decline is a regression even with higher FPS. */
+        stressed = optimized;
+        stressed.pacing_pct = baseline.pacing_pct - 6.0f;
+        assert(ps3scale_perf_benchmark_compare(
+            &baseline, &stressed, &comparison) == 0);
+        assert(comparison.result == PS3SCALE_PERF_RESULT_REGRESSION);
+
+        /* A moderate pacing decline is inconclusive, never an improvement. */
+        stressed = optimized;
+        stressed.pacing_pct = baseline.pacing_pct - 3.0f;
+        assert(ps3scale_perf_benchmark_compare(
+            &baseline, &stressed, &comparison) == 0);
+        assert(comparison.result == PS3SCALE_PERF_RESULT_INCONCLUSIVE);
+    }
 
     pair.baseline = baseline;
     pair.optimized = optimized;
@@ -183,6 +209,7 @@ int main(int argc, char **argv)
     assert(ps3scale_perf_benchmark_format_report(
         "Skate 3", &loaded, report, sizeof(report)) > 0);
     assert(strstr(report, "RESULT: IMPROVEMENT") != NULL);
+    assert(strstr(report, "Frame pacing change:") != NULL);
     assert(strstr(report, "INTERPRETATION LIMITS") != NULL);
     assert(ps3scale_perf_benchmark_pair_load(
         store_path, "BLUS30464", "01.06", &rejected_pair) != 0);
