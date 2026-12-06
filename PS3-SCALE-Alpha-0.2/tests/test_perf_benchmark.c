@@ -39,8 +39,8 @@ static void write_freeze_fixture(const char *path)
             hitches = 0u;
             cpu_temp = 65.0f;
             gpu_temp = 70.0f;
-        } else if (i == 8u) {
-            /* A real post-warm-up stall must remain in the aggregate. */
+        } else if (i == 19u) {
+            /* A real final-sample stall must remain in the aggregate. */
             fps = average = low = low_01 = minimum = 0.0f;
             maximum = 60.0f;
             frame_time = 1000.0f;
@@ -121,9 +121,6 @@ int main(int argc, char **argv)
     assert(ps3scale_perf_benchmark_parse_vshfps_csv(
         argv[1], "BLES00000", "01.05", &rejected) != 0);
 
-    assert(ps3scale_perf_benchmark_parse_vshfps_csv(
-        argv[1], "BLES00000", "01.05", &rejected) != 0);
-
     unlink(duplicate_header_path);
     write_duplicate_header_fixture(duplicate_header_path);
     assert(ps3scale_perf_benchmark_parse_vshfps_csv(
@@ -137,8 +134,15 @@ int main(int argc, char **argv)
     assert(freeze.sample_count == 20);
     assert(freeze.min_fps == 0.0f);
     assert(freeze.max_fps == 60.0f);
+    assert(freeze.fps_1_low == 0.0f);
+    assert(freeze.fps_01_low == 0.0f);
     /* 16 x 55 FPS plus one zero-FPS stall across 17 usable samples. */
     assert(freeze.avg_fps > 51.7f && freeze.avg_fps < 51.9f);
+    assert(ps3scale_perf_benchmark_compare(
+        &baseline, &freeze, &comparison) == 0);
+    assert(comparison.result == PS3SCALE_PERF_RESULT_REGRESSION);
+    assert(comparison.fps_1_low_change_pct == -100.0f);
+    assert(comparison.fps_01_low_change_pct == -100.0f);
     unlink(freeze_path);
 
     assert(ps3scale_perf_benchmark_compare(
@@ -173,6 +177,20 @@ int main(int argc, char **argv)
         assert(ps3scale_perf_benchmark_compare(
             &baseline, &stressed, &comparison) == 0);
         assert(comparison.result == PS3SCALE_PERF_RESULT_INCONCLUSIVE);
+    }
+
+    {
+        ps3scale_perf_benchmark_t zero_low_baseline = baseline;
+        strcpy(zero_low_baseline.session_path,
+               "/tmp/ps3scale_zero_low_baseline.csv");
+        zero_low_baseline.fps_1_low = 0.0f;
+        zero_low_baseline.fps_01_low = 0.0f;
+        zero_low_baseline.min_fps = 0.0f;
+        assert(ps3scale_perf_benchmark_compare(
+            &zero_low_baseline, &optimized, &comparison) == 0);
+        assert(comparison.result == PS3SCALE_PERF_RESULT_INCONCLUSIVE);
+        assert(comparison.fps_1_low_change_pct == 0.0f);
+        assert(comparison.fps_01_low_change_pct == 0.0f);
     }
 
     pair.baseline = baseline;
