@@ -439,7 +439,9 @@ assert 'strstr(version, "..")' in src
 benchmark_ui = section("static void draw_perf_benchmark(void)", "static void draw_settings(void)")
 for token in ("BASELINE / ORIGINAL", "OPTIMIZED / PROFILE",
               "IMPORT LATEST CSV", "RESULT IS MEASUREMENT ONLY",
-              "APP_VER COMES FROM THE SELECTED GAME"):
+              "APP_VER COMES FROM THE SELECTED GAME",
+              "comparison.fps_01_low_change_pct",
+              "comparison.pacing_pct_delta"):
     assert token in benchmark_ui, f"Missing benchmark UI token: {token}"
 for token in ("CSV ALREADY USED FOR BASELINE",
               "CSV ALREADY USED FOR OPTIMIZED"):
