@@ -106,6 +106,8 @@ All candidates remain **NOT TESTED** until a physical PS3 test is recorded. For 
 - Gameplay speed, frame pacing, audio synchronization and controller response
 - Long-session stability, save/load and restoration of the original CONFIG
 
+PCSX2 `patch=1` and netemu CONFIG `0x0A` do not share the same apply semantics; compare behavior after launch and during long sessions.
+
 The source category name does not guarantee that the EE-only translation removes interlacing on netemu. Do not assume a sharper image; compare combing, field cadence, FMVs and motion on the actual console. If the image becomes noisier, FMVs regress, or timing changes, restore the backup and mark the candidate BLOCKED.
 
 ## Per-title result sheet
