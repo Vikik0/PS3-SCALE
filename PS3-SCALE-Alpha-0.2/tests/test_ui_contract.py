@@ -1213,6 +1213,7 @@ for token in ("PHYSICAL TEST RESULTS - FILL AFTER TESTING",
               "Patched FPS (same repeatable scene): NOT RECORDED",
               "Interlace-related EE patch candidate: %s",
               "PCSX2 GS aspect-ratio override: NOT TRANSLATED TO NETEMU",
+              "PCSX2 patch=1 vs netemu CONFIG 0x0A: DIFFERENT APPLY SEMANTICS",
               "PCSX2 GS deinterlace override: NOT TRANSLATED TO NETEMU",
               "Interlacing artifacts / combing / flicker: NOT TESTED",
               "Edge shimmer / aliasing: NOT TESTED",
@@ -1251,7 +1252,8 @@ patch_preview = section("static void draw_ps2_patch_review(void)",
 for token in ("REVIEW EXPERIMENTAL PS2 PATCH", "EE ADDRESS",
               "ORIGINAL WORD", "REPLACEMENT WORD",
               "LEFT/RIGHT: REVIEW WRITES | CROSS: APPLY EXACT LIST | CIRCLE: CANCEL",
-              "EXPERIMENTAL: NOT YET VERIFIED ON A PHYSICAL PS3."):
+              "EXPERIMENTAL: NOT YET VERIFIED ON A PHYSICAL PS3.",
+              "NETEMU CONFIG 0x0A IS NOT PCSX2'S EVERY-VSYNC PATCH ENGINE."):
     assert token in patch_preview
 assert "draw_ps2_patch_review();" in ps2_enhancer_ui
 assert "index >= 4u" in patch_preview
