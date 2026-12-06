@@ -34,9 +34,10 @@ The app selects the newest CSV whose filename begins with the selected Title ID.
 - CPU/GPU temperatures are included as environmental context, not as proof of a GPU/CPU performance change.
 
 The comparison uses conservative labels:
-- **IMPROVEMENT** requires at least +3% average FPS, no decline in 1% low, and no material increase in dropped-frame percentage.
-- **REGRESSION** is reported for at least -3% average FPS, -5% 1% low, or +2 percentage points of dropped frames.
-- Everything else is **INCONCLUSIVE**.
+- **IMPROVEMENT** requires at least +3% average FPS, no decline in either 1% or 0.1% low, no more than +1 percentage point of dropped frames, and no more than a 2-point decline in frame pacing.
+- **REGRESSION** is reported for at least -3% average FPS, -5% in either 1% or 0.1% low, +2 percentage points of dropped frames, or a 5-point frame-pacing decline.
+- A moderate frame-pacing decline (more than 2 but less than 5 points), or any result that fails the improvement conditions without crossing a regression threshold, is **INCONCLUSIVE**.
+- The comparison deliberately treats frame pacing and the 0.1% low as guardrails: a higher average FPS alone cannot label a profile an improvement.
 
 A result is measurement evidence only. It does not prove that a profile caused the change. For a meaningful comparison, use the same game build, route, scene, display mode, settings, sensor configuration, and similar console temperatures. Because APP_VER is not embedded in the sensor CSV, verify the active build yourself. Repeat sessions when results are close to the thresholds.
 
