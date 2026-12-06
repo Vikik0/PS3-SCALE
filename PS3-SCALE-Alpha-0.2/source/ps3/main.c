@@ -9883,6 +9883,7 @@ int main(int argc, char *argv[])
                 if (down && !old_down) {
                     if (g_ps2_patch_confirm_pending) {
                         g_ps2_patch_confirm_pending = 0;
+                        g_ps2_patch_review_page = 0;
                         snprintf(g_ps2_config_manager_message,
                                  sizeof(g_ps2_config_manager_message),
                                  "PATCH CONFIRMATION CANCELLED. NO FILE WAS CHANGED.");
