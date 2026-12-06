@@ -13,7 +13,7 @@
 - Build artifact: [PS3-SCALE-Alpha-0.42-build-with-embedded-theme](https://github.com/Vikik0/PS3-SCALE/actions/runs/47543303358/artifacts/15942426858) (27,273,715 bytes).
 - SHA-256: `ps3scale.elf` = `e4f9c5b94b4c2623fb989291b3d5e348465d51eecf07d1ad7507e4c743ce5936`; `ps3scale.self` = `8fc2c6576d0a3eda6eac035b7e8560ce2139bc07852c121b5422b447e1c5302f`.
 - SHA-256: `ps3scale.pkg` = `e6c432520332f9b175e2013be6b26f2990578bf908384f7b300650825b786972`; `ps3scale.gnpdrm.pkg` = `97e9d5834df1e9f48e90aedaf405351a5d43bbafca6de89d9079dc32b0992d0e`.
-- Generated PS2 catalogue: 3,316 exact-match candidates from 4,719 pinned files (61 FPS, 3,076 widescreen, 94 480p, 85 no-interlacing; 14,966 EE words).
+- Generated PS2 catalogue: 3,316 exact-match candidates from 4,719 pinned files (61 FPS, 3,076 widescreen, 94 480p, 85 interlace-related EE experiments; 14,966 EE words).
 
 ## Performance benchmark — external sensor import and comparison
 
@@ -28,7 +28,7 @@
 ## Alpha 0.42 — offline PS2 automatic enhancement
 
 - Auto Enhance and ordinary CROSS launch no longer download a CONFIG from the network.
-- Added a pinned build-time PCSX2 patch catalogue with 3,316 exact-match candidates: 61 FPS, 3,076 widescreen, 94 480p and 85 no-interlacing. Only unconditional EE word writes are generated; exact serial + ELF hash and original-opcode checks still gate every game patch.
+- Added a pinned build-time PCSX2 patch catalogue with 3,316 exact-match candidates: 61 FPS, 3,076 widescreen, 94 480p and 85 interlace-related EE experiments. The latter do not translate PCSX2's GS deinterlace override. Only unconditional EE word writes are generated; exact serial + ELF hash and original-opcode checks still gate every game patch.
 - Added the No-Interlacing action to the PS2 Enhancer, its exact-match preview and the exported hardware report. It remains experimental and requires visual/FMV/timing checks on a real console.
 - When no recognized CONFIG sidecar exists, supported Slim / Super Slim netemu hardware with firmware 4.40+ can generate the allow-listed L2H (`0x46`) profile locally.
 - The selected ISO serial is re-read from SYSTEM.CNF; the boot ELF identity is checked before the local profile is eligible.
@@ -43,7 +43,7 @@
 - PS2 hardware-to-emulator and CONFIG-backend selection is centralized and host-tested for CECHA/B, CECHC/E, later FAT, Slim, Super Slim and unknown revisions.
 - PS2 ISO launch is hardware-aware: Slim/Super Slim selects netemu, known FAT selects webMAN's ps2_emu route, and unknown hardware leaves the choice to webMAN. CONFIG lookup never falls back between NET/GX/SOFT; CUSTOM is the only cross-backend fallback.
 - PS2 Classics do not receive a generated plaintext profile; their encrypted ENC route remains exact-match only.
-- Host-side tests and full PS3 package build: **PASS** — run #1610. The build explicitly compiles the generated catalogue into ELF/SELF/PKG. Physical-console testing of L2H, FPS, widescreen, 480p, no-interlacing, rollback and game stability: **NOT DONE**.
+- Host-side tests and full PS3 package build: **PASS** — run #1610. The build explicitly compiles the generated catalogue into ELF/SELF/PKG. Physical-console testing of L2H, FPS, widescreen, 480p, interlace-related EE experiments, rollback and game stability: **NOT DONE**.
 
 ## Alpha 0.39 — one-button optimizer pipeline (validation pending)
 
