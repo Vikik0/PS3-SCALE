@@ -23,6 +23,14 @@ PINNED_COMMIT = "835dc05900b9d2360eaccda5f7d75e94ed1241a3"
 MAX_PATCH_WORDS = 32
 MAX_EE_ADDRESS = 0x10000000
 
+# Keep generated C records in the same key order used by runtime binary search.
+PATCH_KIND_ORDER = {
+    "PS3SCALE_PS2_PATCH_FPS": 1,
+    "PS3SCALE_PS2_PATCH_WIDESCREEN": 2,
+    "PS3SCALE_PS2_PATCH_480P": 3,
+    "PS3SCALE_PS2_PATCH_NO_INTERLACING": 4,
+}
+
 PATCH_FILE_RE = re.compile(
     r"^([A-Z0-9]{4})-(\d{5})_([0-9A-Fa-f]{8})\.pnach$", re.IGNORECASE
 )
@@ -199,13 +207,18 @@ def generate(patches_dir: Path, output: Path, commit: str) -> dict:
 
     ordered = sorted(
         grouped.values(),
-        key=lambda item: (item["serial"], item["elf_hash"], item["kind"]),
+        key=lambda item: (
+            item["serial"],
+            item["elf_hash"],
+            PATCH_KIND_ORDER[item["kind"]],
+        ),
     )
 
     lines = [
         "/* Generated file. Do not edit by hand.",
         f" * Source: PCSX2/pcsx2_patches @ {commit}",
         " * Only unconditional EE word patches from supported sections are included.",
+        " * Records are sorted by serial, ELF hash, then patch kind for binary lookup.",
         " * The runtime must still validate exact ELF identity and original opcodes.",
         " */",
         f"#define PS3SCALE_PS2_GENERATED_PATCH_COUNT {len(ordered)}u",

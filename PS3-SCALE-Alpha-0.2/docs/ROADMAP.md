@@ -39,6 +39,7 @@
 - [x] Verify the installed CONFIG after atomic rename; restore the prior backup or remove a newly created target if readback fails, and warn if rollback fails.
 - [x] Reject a replacement when an existing rollback snapshot differs from the immutable backup, including when the target is missing, preserving the current CONFIG and staged replacement rather than creating an unrestorable state.
 - [x] Complete Host tests, Support Edge Function checks, and full PS3 ELF/SELF/standard PKG/GNPDRM PKG build for Alpha 0.42 (run 47520719866).
+- [x] Sort the generated 3,316-entry patch catalogue by its exact lookup key and use O(log n) runtime lookup; test strict ordering and fail-closed misses.
 - [ ] Physically validate the local L2H profile, rollback and game stability on the target PS3 Slim.
 
 ## Alpha 0.39 — one-button optimizer pipeline

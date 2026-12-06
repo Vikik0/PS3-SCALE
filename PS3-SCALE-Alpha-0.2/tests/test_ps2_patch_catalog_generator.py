@@ -21,6 +21,27 @@ assert summary["files_seen"] == 5
 assert summary["generated_entries"] == 4
 assert summary["counts"] == {"FPS": 1, "WIDESCREEN": 1, "480P": 1, "NO_INTERLACING": 1}
 
+# Generated records must use the same strict key order as the runtime binary search.
+entry_pattern = re.compile(
+    r'^\\s*\\{"([^"]+)", 0x([0-9A-F]{8})u, '
+    r'"(?:\\\\.|[^"\\\\])*", "(?:\\\\.|[^"\\\\])*", '
+    r'(PS3SCALE_PS2_PATCH_[A-Z0-9_]+),',
+    re.MULTILINE,
+)
+kind_order = {
+    "PS3SCALE_PS2_PATCH_FPS": 1,
+    "PS3SCALE_PS2_PATCH_WIDESCREEN": 2,
+    "PS3SCALE_PS2_PATCH_480P": 3,
+    "PS3SCALE_PS2_PATCH_NO_INTERLACING": 4,
+}
+keys = [
+    (serial, int(elf_hash, 16), kind_order[kind])
+    for serial, elf_hash, kind in entry_pattern.findall(generated)
+]
+assert len(keys) == summary["generated_entries"]
+assert keys == sorted(keys)
+assert len(set(keys)) == len(keys)
+
 # Canonical serials, exact CRCs, source pinning, and direct-word data survive.
 assert '"SLUS_213.76"' in generated
 assert '"SLUS_203.60"' in generated

@@ -184,19 +184,69 @@ const ps3scale_ps2_game_patch_t *ps3scale_ps2_game_patch_generated_catalogue_at(
 #endif
 
 const ps3scale_ps2_game_patch_t *ps3scale_ps2_game_patch_find(
- const char *serial,uint32_t hash,ps3scale_ps2_patch_kind_t kind)
+    const char *serial, uint32_t hash, ps3scale_ps2_patch_kind_t kind)
 {
- size_t i;
- if(!serial||!serial[0]||(kind!=PS3SCALE_PS2_PATCH_FPS&&kind!=PS3SCALE_PS2_PATCH_WIDESCREEN&&kind!=PS3SCALE_PS2_PATCH_480P&&kind!=PS3SCALE_PS2_PATCH_NO_INTERLACING))return NULL;
- for(i=0;i<sizeof(g_patches)/sizeof(g_patches[0]);++i)
-  if(g_patches[i].kind==kind&&strcmp(serial,g_patches[i].serial)==0&&hash==g_patches[i].pcsx2_elf_hash)return &g_patches[i];
+    size_t i;
+
+    if (!serial || !serial[0] ||
+        (kind != PS3SCALE_PS2_PATCH_FPS &&
+         kind != PS3SCALE_PS2_PATCH_WIDESCREEN &&
+         kind != PS3SCALE_PS2_PATCH_480P &&
+         kind != PS3SCALE_PS2_PATCH_NO_INTERLACING))
+        return NULL;
+
+    /* Keep the small, hand-curated baseline ahead of generated candidates. */
+    for (i = 0; i < sizeof(g_patches) / sizeof(g_patches[0]); ++i) {
+        if (g_patches[i].kind == kind &&
+            strcmp(serial, g_patches[i].serial) == 0 &&
+            hash == g_patches[i].pcsx2_elf_hash)
+            return &g_patches[i];
+    }
+
 #ifdef PS3SCALE_ENABLE_GENERATED_PATCH_CATALOGUE
- for(i=0;i<PS3SCALE_PS2_GENERATED_PATCH_COUNT;++i)
-  if(g_generated_patches[i].kind==kind&&
-     strcmp(serial,g_generated_patches[i].serial)==0&&
-     hash==g_generated_patches[i].pcsx2_elf_hash)return &g_generated_patches[i];
+    /*
+     * The generated catalogue is sorted by (serial, ELF hash, kind).
+     * Binary search avoids a full 3,316-record scan on each availability probe.
+     */
+    {
+        size_t low = 0;
+        size_t high = PS3SCALE_PS2_GENERATED_PATCH_COUNT;
+
+        while (low < high) {
+            size_t middle = low + (high - low) / 2u;
+            const ps3scale_ps2_game_patch_t *candidate =
+                &g_generated_patches[middle];
+            int order = strcmp(candidate->serial, serial);
+
+            if (order == 0) {
+                if (candidate->pcsx2_elf_hash < hash)
+                    order = -1;
+                else if (candidate->pcsx2_elf_hash > hash)
+                    order = 1;
+                else if (candidate->kind < kind)
+                    order = -1;
+                else if (candidate->kind > kind)
+                    order = 1;
+            }
+
+            if (order < 0)
+                low = middle + 1u;
+            else
+                high = middle;
+        }
+
+        if (low < PS3SCALE_PS2_GENERATED_PATCH_COUNT) {
+            const ps3scale_ps2_game_patch_t *candidate =
+                &g_generated_patches[low];
+            if (candidate->kind == kind &&
+                candidate->pcsx2_elf_hash == hash &&
+                strcmp(candidate->serial, serial) == 0)
+                return candidate;
+        }
+    }
 #endif
- return NULL;
+
+    return NULL;
 }
 
 int ps3scale_ps2_game_patch_elf_addresses_valid(
