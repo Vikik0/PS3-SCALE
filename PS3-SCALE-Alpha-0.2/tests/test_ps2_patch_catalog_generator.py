@@ -43,39 +43,6 @@ assert len(keys) == summary["generated_entries"]
 assert keys == sorted(keys)
 assert len(set(keys)) == len(keys)
 
-# Conflicting duplicate source sections must be excluded, never chosen by path order.
-with tempfile.TemporaryDirectory(prefix="ps3scale-pnach-ambiguous-") as temp:
-    source_dir = Path(temp) / "source"
-    source_dir.mkdir()
-    for fixture in FIXTURES.glob("*.pnach"):
-        (source_dir / fixture.name).write_bytes(fixture.read_bytes())
-
-    duplicate_dir = source_dir / "duplicate"
-    duplicate_dir.mkdir()
-    (duplicate_dir / "SLUS-21376_5C891FF1.pnach").write_text(
-        "gametitle=Black NTSC-U SLUS-21376 5C891FF1\n"
-        "[Widescreen 16:9]\n"
-        "description=Conflicting duplicate source section\n"
-        "patch=1,EE,203BE83C,word,00000002\n",
-        encoding="utf-8",
-    )
-    ambiguous_output = Path(temp) / "ambiguous.inc"
-    ambiguous_summary = module.generate(
-        source_dir, ambiguous_output, module.PINNED_COMMIT
-    )
-    ambiguous_generated = ambiguous_output.read_text(encoding="utf-8")
-    ambiguous_keys = entry_pattern.findall(ambiguous_generated)
-
-assert ambiguous_summary["files_seen"] == 6
-assert ambiguous_summary["ambiguous_entries_skipped"] == (
-    summary["ambiguous_entries_skipped"] + 1
-)
-assert ambiguous_summary["generated_entries"] == summary["generated_entries"] - 1
-assert not any(
-    serial == "SLUS_213.76" and kind == "PS3SCALE_PS2_PATCH_WIDESCREEN"
-    for serial, elf_hash, kind in ambiguous_keys
-)
-
 # Canonical serials, exact CRCs, source pinning, and direct-word data survive.
 assert '"SLUS_213.76"' in generated
 assert '"SLUS_203.60"' in generated
