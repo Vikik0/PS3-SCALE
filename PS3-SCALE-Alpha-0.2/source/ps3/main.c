@@ -4747,6 +4747,7 @@ static void export_ps2_hardware_test_report(void)
         "FPS candidate: %s\n"
         "16:9 game-code candidate: %s\n"
         "PCSX2 GS aspect-ratio override: NOT TRANSLATED TO NETEMU\n"
+        "PCSX2 patch=1 vs netemu CONFIG 0x0A: DIFFERENT APPLY SEMANTICS\n"
         "480p candidate: %s\n"
         "Interlace-related EE patch candidate: %s\n"
         "PCSX2 GS deinterlace override: NOT TRANSLATED TO NETEMU\n"
@@ -7491,7 +7492,9 @@ static void draw_ps2_patch_review(void)
         draw_text(48.0f, 358.0f, 0xb27b35ff,
                   "PCSX2 gsinterlacemode=1 IS NOT TRANSLATED TO PS3 CONFIG.");
     }
-    draw_text(48.0f, 382.0f, 0xb27b35ff,
+    draw_text(48.0f, 374.0f, 0xb27b35ff,
+              "NETEMU CONFIG 0x0A IS NOT PCSX2'S EVERY-VSYNC PATCH ENGINE.");
+    draw_text(48.0f, 392.0f, 0xb27b35ff,
               "EXPERIMENTAL: NOT YET VERIFIED ON A PHYSICAL PS3.");
     draw_text(48.0f, 414.0f, 0x875be8ff,
               "LEFT/RIGHT: REVIEW WRITES | CROSS: APPLY EXACT LIST | CIRCLE: CANCEL");
