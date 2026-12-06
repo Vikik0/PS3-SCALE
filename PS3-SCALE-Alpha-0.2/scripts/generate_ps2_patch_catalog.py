@@ -2,9 +2,11 @@
 """Generate a conservative PS2 netemu patch catalogue from PCSX2 .pnach files.
 
 Only unconditional patch=1,EE,<address>,word,<value> entries in explicitly
-recognized 60 FPS, 16:9 widescreen, or 480p/video-mode sections are exported.
-Extended, byte/short, conditional, unaligned, data-segment, duplicate-address,
-and over-32-write sections are rejected as a whole.
+recognized 60 FPS, 16:9 widescreen, 480p/video-mode, or No-Interlacing sections
+are exported. No-Interlacing entries are EE-only experiments: PCSX2's
+gsinterlacemode setting is not translated to netemu. Extended, byte/short,
+conditional, unaligned, data-segment, duplicate-address, and over-32-write
+sections are rejected as a whole.
 
 The PS3 runtime still verifies the exact boot-ELF CRC, executable PT_LOAD
 mapping, current original opcode, and netemu hardware before offering a patch.
