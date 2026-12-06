@@ -7,6 +7,7 @@
 - [x] Persist separate Original and Optimized sessions per Title ID + APP_VER.
 - [x] Reject unsafe path components, malformed persisted metrics and reuse of one CSV for both roles.
 - [x] Compare average FPS, 1%/0.1% lows, frame-time, pacing and dropped-frame metrics with conservative thresholds.
+- [x] Prevent false IMPROVEMENT labels when 0.1% lows or frame pacing materially regress.
 - [x] Add an on-console import/compare/export screen and a text report with APP_VER metadata limitations.
 - [x] Pass Host CI and full PS3 ELF/SELF/PKG build on this branch (run #1494).
 - [ ] Validate optional sensor installation, log import and repeatability on a physical PS3.
