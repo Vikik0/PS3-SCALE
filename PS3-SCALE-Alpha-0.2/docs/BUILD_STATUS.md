@@ -31,6 +31,7 @@
 - Added a pinned build-time PCSX2 patch catalogue with 3,316 exact-match candidates: 61 FPS, 3,076 widescreen, 94 480p and 85 interlace-related EE experiments. The latter do not translate PCSX2's GS deinterlace override. Only unconditional EE word writes are generated; exact serial + ELF hash and original-opcode checks still gate every game patch.
 - Added an interlace-related EE experiment action to the PS2 Enhancer, with exact-match preview and hardware-report coverage. It does not translate PCSX2's GS deinterlace override into netemu.
 - The 16:9 catalogue entries are game-code/FOV patches only; PCSX2's `gsaspectratio=16:9` is not translated to netemu. The review screen and hardware report require XMB/TV aspect-ratio, HUD, FMV and crop checks. Both categories remain experimental.
+- The review screen and exported report also disclose that PCSX2 `patch=1` runs every VSync, while netemu CONFIG `0x0A` is a guarded EE instruction replacement; the two execution models are not equivalent and require long-session testing.
 - When no recognized CONFIG sidecar exists, supported Slim / Super Slim netemu hardware with firmware 4.40+ can generate the allow-listed L2H (`0x46`) profile locally.
 - The selected ISO serial is re-read from SYSTEM.CNF; the boot ELF identity is checked before the local profile is eligible.
 - Existing CONFIG files with a recognized signature and bounded size are preserved even without an online index entry. Unknown command streams are not rewritten; invalid, oversized, or mismatched targets block automatic writes.
