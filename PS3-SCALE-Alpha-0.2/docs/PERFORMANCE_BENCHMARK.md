@@ -30,6 +30,7 @@ The app selects the newest CSV whose filename begins with the selected Title ID.
 - 1% low and 0.1% low are read from the final session-wide sensor values.
 - Minimum/maximum FPS are the extrema reported by the sensor's rolling windows.
 - Average frame time is derived from average FPS; frame-time standard deviation, pacing and dropped-frame percentage are averaged over the usable samples.
+- The sensor defines frame pacing as the percentage of frames within ±2 ms of the target frame time; higher is better. Dropped-frame percentage represents missed VSync opportunities; lower is better.
 - Hitch count is the highest rolling-window count observed in the CSV. It is not presented as a session-wide total.
 - CPU/GPU temperatures are included as environmental context, not as proof of a GPU/CPU performance change.
 
