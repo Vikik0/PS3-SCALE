@@ -29,7 +29,7 @@
 
 - Auto Enhance and ordinary CROSS launch no longer download a CONFIG from the network.
 - Added a pinned build-time PCSX2 patch catalogue with 3,316 exact-match candidates: 61 FPS, 3,076 widescreen, 94 480p and 85 interlace-related EE experiments. The latter do not translate PCSX2's GS deinterlace override. Only unconditional EE word writes are generated; exact serial + ELF hash and original-opcode checks still gate every game patch.
-- Added the No-Interlacing action to the PS2 Enhancer, its exact-match preview and the exported hardware report. It remains experimental and requires visual/FMV/timing checks on a real console.
+- Added an interlace-related EE experiment action to the PS2 Enhancer, with exact-match preview and hardware-report coverage. It does not translate PCSX2's GS deinterlace override into netemu; it remains experimental and requires visual/FMV/timing checks on a real console.
 - When no recognized CONFIG sidecar exists, supported Slim / Super Slim netemu hardware with firmware 4.40+ can generate the allow-listed L2H (`0x46`) profile locally.
 - The selected ISO serial is re-read from SYSTEM.CNF; the boot ELF identity is checked before the local profile is eligible.
 - Existing CONFIG files with a recognized signature and bounded size are preserved even without an online index entry. Unknown command streams are not rewritten; invalid, oversized, or mismatched targets block automatic writes.
