@@ -8260,6 +8260,8 @@ static void draw_perf_benchmark(void)
     ps3scale_perf_benchmark_comparison_t comparison;
     char line[160];
     char detail_line[160];
+    char low_1_change[24];
+    char low_01_change[24];
     int comparison_valid = 0;
 
     draw_page_header("Performance Benchmark",
@@ -8320,15 +8322,23 @@ static void draw_perf_benchmark(void)
             &g_perf_benchmark_pair.baseline,
             &g_perf_benchmark_pair.optimized, &comparison) == 0) {
         comparison_valid = 1;
+        if (comparison.fps_1_low_comparable)
+            snprintf(low_1_change, sizeof(low_1_change), "%+.2f%%",
+                     comparison.fps_1_low_change_pct);
+        else
+            snprintf(low_1_change, sizeof(low_1_change), "N/A");
+        if (comparison.fps_01_low_comparable)
+            snprintf(low_01_change, sizeof(low_01_change), "%+.2f%%",
+                     comparison.fps_01_low_change_pct);
+        else
+            snprintf(low_01_change, sizeof(low_01_change), "N/A");
         snprintf(line, sizeof(line),
-                 "RESULT: %s  |  AVG FPS %+.2f%%  |  1%% LOW %+.2f%%",
+                 "RESULT: %s  |  AVG FPS %+.2f%%  |  1%% LOW %s",
                  ps3scale_perf_benchmark_result_name(comparison.result),
-                 comparison.avg_fps_change_pct,
-                 comparison.fps_1_low_change_pct);
+                 comparison.avg_fps_change_pct, low_1_change);
         snprintf(detail_line, sizeof(detail_line),
-                 "0.1%% LOW %+.2f%%  |  PACE %+.2f PTS  |  DROPPED %+.2f PTS",
-                 comparison.fps_01_low_change_pct,
-                 comparison.pacing_pct_delta,
+                 "0.1%% LOW %s  |  PACE %+.2f PTS  |  DROPPED %+.2f PTS",
+                 low_01_change, comparison.pacing_pct_delta,
                  comparison.dropped_pct_delta);
         draw_text(42.0f, 306.0f,
                   comparison.result == PS3SCALE_PERF_RESULT_IMPROVEMENT ?
