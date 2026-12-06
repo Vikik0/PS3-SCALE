@@ -262,6 +262,7 @@ static uint32_t g_ps2_patch_elf_hash = 0;
 static uint32_t g_ps2_patch_preview_original[4][PS3SCALE_PS2_CONFIG_MAX_CODE_PATCHES];
 static size_t g_ps2_patch_preview_count[4] = {0, 0, 0, 0};
 static int g_ps2_patch_confirm_pending = 0;
+static size_t g_ps2_patch_review_page = 0;
 static ps3scale_ps2_patch_kind_t g_ps2_patch_confirm_kind = PS3SCALE_PS2_PATCH_FPS;
 static unsigned int g_ps2_enhancement_flags = PS3SCALE_PS2_CFG_ENABLE_L2H;
 static size_t g_ps2_config_manager_target_size=0,g_ps2_config_manager_backup_size=0,g_ps2_config_manager_max_bytes=PS3SCALE_PS2_CONFIG_MAX_BYTES;
@@ -4165,7 +4166,7 @@ static void apply_ps2_game_patch(ps3scale_ps2_patch_kind_t patch_kind)
                  (is_widescreen ?
                   "NO EXACT 16:9 PATCH MATCH FOR THIS GAME SERIAL / ELF HASH." :
                   (is_no_interlacing ?
-                   "NO EXACT NO-INTERLACING PATCH MATCH FOR THIS GAME SERIAL / ELF HASH." :
+                   "NO EXACT INTERLACE-RELATED EE PATCH MATCH FOR THIS GAME SERIAL / ELF HASH." :
                    "NO EXACT 480P PATCH MATCH FOR THIS GAME SERIAL / ELF HASH.")));
         goto cleanup;
     }
@@ -4301,7 +4302,7 @@ static void apply_ps2_game_patch(ps3scale_ps2_patch_kind_t patch_kind)
                  (is_widescreen ?
                   "EXPERIMENTAL 16:9 PATCH INSTALLED AND FILE-VERIFIED. ORIGINAL ISO WAS NOT CHANGED." :
                   (is_no_interlacing ?
-                   "NO-INTERLACING PATCH INSTALLED AND FILE-VERIFIED. TEST FMVS, BLUR AND TIMING." :
+                   "INTERLACE-RELATED EE PATCH INSTALLED. NETEMU GS DEINTERLACING IS NOT OVERRIDDEN; TEST IMAGE AND FMVS." :
                    "EXPERIMENTAL 480P PATCH INSTALLED AND FILE-VERIFIED. OUTPUT MODE IS NOT VERIFIED.")));
         g_details_cache_valid = 0;
     } else {
@@ -4347,7 +4348,7 @@ static void request_ps2_game_patch(ps3scale_ps2_patch_kind_t patch_kind)
     const char *label =
         patch_kind == PS3SCALE_PS2_PATCH_FPS ? "60 FPS" :
         (patch_kind == PS3SCALE_PS2_PATCH_WIDESCREEN ? "16:9" :
-         (patch_kind == PS3SCALE_PS2_PATCH_480P ? "480P" : "NO-INTERLACING"));
+         (patch_kind == PS3SCALE_PS2_PATCH_480P ? "480P" : "INTERLACE-RELATED EE"));
 
     if (g_ps2_patch_confirm_pending) {
         if (g_ps2_patch_confirm_kind != patch_kind) {
@@ -4369,6 +4370,7 @@ static void request_ps2_game_patch(ps3scale_ps2_patch_kind_t patch_kind)
     }
 
     g_ps2_patch_confirm_pending = 1;
+    g_ps2_patch_review_page = 0;
     g_ps2_patch_confirm_kind = patch_kind;
     snprintf(g_ps2_config_manager_message,
              sizeof(g_ps2_config_manager_message),
@@ -4684,7 +4686,7 @@ static void export_ps2_hardware_test_report(void)
     const char *fps_state;
     const char *widescreen_state;
     const char *p480_state;
-    const char *no_interlacing_state;
+    const char *interlace_ee_state;
     int report_size;
 
     if (!game || game->kind != PS3SCALE_GAME_PS2_ISO) {
@@ -4723,8 +4725,8 @@ static void export_ps2_hardware_test_report(void)
     p480_state = g_ps2_patch_probe_valid == 1 ?
         (g_ps2_patch_480p_available ? "EXACT MATCH" : "NO EXACT MATCH") :
         "UNAVAILABLE";
-    no_interlacing_state = g_ps2_patch_probe_valid == 1 ?
-        (g_ps2_patch_no_interlacing_available ? "EXACT MATCH" : "NO EXACT MATCH") :
+    interlace_ee_state = g_ps2_patch_probe_valid == 1 ?
+        (g_ps2_patch_no_interlacing_available ? "EXACT EE PATCH MATCH" : "NO EXACT MATCH") :
         "UNAVAILABLE";
 
     report_size = snprintf(report, sizeof(report),
@@ -4745,7 +4747,8 @@ static void export_ps2_hardware_test_report(void)
         "FPS candidate: %s\n"
         "16:9 candidate: %s\n"
         "480p candidate: %s\n"
-        "No-interlacing candidate: %s\n"
+        "Interlace-related EE patch candidate: %s\n"
+        "PCSX2 GS deinterlace override: NOT TRANSLATED TO NETEMU\n"
         "\n"
         "CONFIG SAFETY\n"
         "CONFIG state: %s\n"
@@ -4797,7 +4800,7 @@ static void export_ps2_hardware_test_report(void)
         ps2_netemu_iso_supported() ? "ENABLED" : "DISABLED",
         serial,
         elf_hash_text,
-        fps_state, widescreen_state, p480_state, no_interlacing_state,
+        fps_state, widescreen_state, p480_state, interlace_ee_state,
         config_state,
         (unsigned long)g_ps2_config_manager_target_size,
         backup_state, rollback_state, cache_state);
@@ -7412,11 +7415,14 @@ static void draw_ps2_patch_review(void)
         ps3scale_ps2_game_patch_find(g_ps2_patch_serial,
             g_ps2_patch_elf_hash, g_ps2_patch_confirm_kind);
     char line[192];
-    size_t i;
+    const size_t page_size = 8u;
+    size_t page_count, first, end, i;
     const char *kind_label =
         g_ps2_patch_confirm_kind == PS3SCALE_PS2_PATCH_FPS ? "60 FPS" :
         (g_ps2_patch_confirm_kind == PS3SCALE_PS2_PATCH_WIDESCREEN ?
-         "16:9 WIDESCREEN" : "480P GAME PATCH");
+         "16:9 WIDESCREEN" :
+         (g_ps2_patch_confirm_kind == PS3SCALE_PS2_PATCH_NO_INTERLACING ?
+          "INTERLACE-RELATED EE" : "480P GAME PATCH"));
 
     draw_rounded_rect(24.0f, 92.0f, 806.0f, 340.0f, 14.0f, 0xfaf8ffff);
     draw_rounded_outline(24.0f, 92.0f, 806.0f, 340.0f, 14.0f, 0xd9d1eaff);
@@ -7424,15 +7430,24 @@ static void draw_ps2_patch_review(void)
     draw_text(48.0f, 116.0f, 0x29243fff, "REVIEW EXPERIMENTAL PS2 PATCH");
     set_ui_font_size(7, 11);
 
-    if (!patch || index >= 3u ||
+    if (!patch || index >= 4u ||
         g_ps2_patch_preview_count[index] != patch->word_count) {
         draw_text(48.0f, 160.0f, 0xb27b35ff,
                   "PATCH PREVIEW IS UNAVAILABLE. NO FILE HAS BEEN CHANGED.");
-        draw_text(48.0f, 406.0f, 0x875be8ff,
-                  "CIRCLE: CANCEL");
+        draw_text(48.0f, 406.0f, 0x875be8ff, "CIRCLE: CANCEL");
         set_ui_font_size(14, 22);
         return;
     }
+
+    page_count = (patch->word_count + page_size - 1u) / page_size;
+    if (page_count == 0u)
+        page_count = 1u;
+    if (g_ps2_patch_review_page >= page_count)
+        g_ps2_patch_review_page = page_count - 1u;
+    first = g_ps2_patch_review_page * page_size;
+    end = first + page_size;
+    if (end > patch->word_count)
+        end = patch->word_count;
 
     snprintf(line, sizeof(line), "Game: %.68s", patch->title);
     draw_text(48.0f, 142.0f, 0x514b69ff, line);
@@ -7443,21 +7458,36 @@ static void draw_ps2_patch_review(void)
     draw_text(48.0f, 162.0f, 0x514b69ff, line);
     draw_text(48.0f, 184.0f, 0x514b69ff,
               "EE ADDRESS          ORIGINAL WORD       REPLACEMENT WORD");
-    for (i = 0; i < patch->word_count && i < PS3SCALE_PS2_CONFIG_MAX_CODE_PATCHES; ++i) {
+    for (i = first; i < end; ++i) {
         snprintf(line, sizeof(line), "%02lu  %08lX           %08lX          %08lX",
                  (unsigned long)(i + 1u),
                  (unsigned long)patch->words[i].ee_address,
                  (unsigned long)g_ps2_patch_preview_original[index][i],
                  (unsigned long)patch->words[i].replacement_word);
-        draw_text(48.0f, 202.0f + (float)i * 14.0f, 0x29243fff, line);
+        draw_text(48.0f, 202.0f + (float)(i - first) * 14.0f,
+                  0x29243fff, line);
     }
+
+    snprintf(line, sizeof(line), "PAGE %lu/%lu | SHOWING WRITES %lu-%lu OF %lu",
+             (unsigned long)(g_ps2_patch_review_page + 1u),
+             (unsigned long)page_count,
+             (unsigned long)(first + 1u), (unsigned long)end,
+             (unsigned long)patch->word_count);
+    draw_text(48.0f, 320.0f, 0x514b69ff, line);
+
     if (g_ps2_patch_confirm_kind == PS3SCALE_PS2_PATCH_480P)
-        draw_text(48.0f, 374.0f, 0xb27b35ff,
-                  "GAME PATCH ONLY; NETEMU OUTPUT MODE IS NOT VERIFIED.");
-    draw_text(48.0f, 390.0f, 0xb27b35ff,
+        draw_text(48.0f, 342.0f, 0xb27b35ff,
+                  "GAME CODE ONLY; NETEMU OUTPUT MODE IS NOT CHANGED.");
+    if (g_ps2_patch_confirm_kind == PS3SCALE_PS2_PATCH_NO_INTERLACING) {
+        draw_text(48.0f, 342.0f, 0xb27b35ff,
+                  "EE-ONLY EXPERIMENT; THIS DOES NOT SET NETEMU DEINTERLACING.");
+        draw_text(48.0f, 358.0f, 0xb27b35ff,
+                  "PCSX2 gsinterlacemode=1 IS NOT TRANSLATED TO PS3 CONFIG.");
+    }
+    draw_text(48.0f, 382.0f, 0xb27b35ff,
               "EXPERIMENTAL: NOT YET VERIFIED ON A PHYSICAL PS3.");
-    draw_text(48.0f, 434.0f, 0x875be8ff,
-              "CROSS: APPLY THIS EXACT LIST | CIRCLE: CANCEL WITHOUT WRITING");
+    draw_text(48.0f, 414.0f, 0x875be8ff,
+              "LEFT/RIGHT: REVIEW WRITES | CROSS: APPLY EXACT LIST | CIRCLE: CANCEL");
     set_ui_font_size(14, 22);
 }
 
@@ -7509,12 +7539,12 @@ static void draw_ps2_config_manager(void)
     const char *no_interlacing_patch_label =
         g_ps2_patch_confirm_pending &&
         g_ps2_patch_confirm_kind == PS3SCALE_PS2_PATCH_NO_INTERLACING ?
-        "CONFIRM NO-INTERLACING PATCH" :
+        "CONFIRM INTERLACE EE PATCH" :
         (!can_generate ? "ISO PATCH ONLY" :
          (!netemu_supported ? "NETEMU HARDWARE REQUIRED" :
           (g_ps2_patch_probe_valid < 0 ? "BOOT ELF NOT READABLE" :
            (g_ps2_patch_no_interlacing_available ?
-            "APPLY NO-INTERLACING PATCH" : "NO EXACT NO-INTERLACING PATCH"))));
+            "APPLY INTERLACE-RELATED EE PATCH" : "NO EXACT INTERLACE-RELATED EE PATCH"))));
     const char *config_state =
         g_ps2_config_manager_target_state == 1 ? "PRESENT" :
         (g_ps2_config_manager_target_state == 0 ? "MISSING" :
@@ -7584,7 +7614,7 @@ static void draw_ps2_config_manager(void)
         snprintf(line, sizeof(line), "HDD CACHE MISMATCH: APPLY DISABLED");
     } else if (can_generate && g_ps2_patch_probe_valid == 1) {
         snprintf(line, sizeof(line),
-                 "PATCH MATCH: FPS %s | 16:9 %s | 480P %s | NI %s",
+                 "PATCH MATCH: FPS %s | 16:9 %s | 480P %s | INTERLACE EE %s",
                  g_ps2_patch_fps_available ? "YES" : "NO",
                  g_ps2_patch_widescreen_available ? "YES" : "NO",
                  g_ps2_patch_480p_available ? "YES" : "NO",
@@ -7783,7 +7813,7 @@ static void draw_ps2_config_manager(void)
               g_ps2_enhancer_guide_open ?
               "TRIANGLE / CIRCLE: CLOSE DISPLAY GUIDE" :
               (g_ps2_patch_confirm_pending ?
-               "EXPERIMENTAL PATCH: CROSS CONFIRMS | CIRCLE CANCELS" :
+               "EXPERIMENTAL PATCH: LEFT/RIGHT REVIEW | CROSS CONFIRMS | CIRCLE CANCELS" :
                "UP/DOWN: SELECT | CROSS: TOGGLE / REVIEW PATCH | TRIANGLE: DISPLAY GUIDE | CIRCLE: BACK"));
     set_ui_font_size(14, 22);
 }
@@ -9799,15 +9829,38 @@ int main(int argc, char *argv[])
             } else if (triangle && !old_triangle) {
                 if (g_ps2_patch_confirm_pending) {
                     g_ps2_patch_confirm_pending = 0;
+                    g_ps2_patch_review_page = 0;
                     snprintf(g_ps2_config_manager_message,
                              sizeof(g_ps2_config_manager_message),
                              "PATCH CONFIRMATION CANCELLED. NO FILE WAS CHANGED.");
                 }
                 g_ps2_enhancer_guide_open = 1;
+            } else if (g_ps2_patch_confirm_pending &&
+                       ((left && !old_left) || (right && !old_right))) {
+                const size_t review_index =
+                    (size_t)g_ps2_patch_confirm_kind - 1u;
+                const size_t review_count = review_index < 4u ?
+                    g_ps2_patch_preview_count[review_index] : 0u;
+                const size_t review_pages = (review_count + 7u) / 8u;
+                if (review_pages > 1u) {
+                    if (left && !old_left)
+                        g_ps2_patch_review_page =
+                            (g_ps2_patch_review_page + review_pages - 1u) %
+                            review_pages;
+                    else
+                        g_ps2_patch_review_page =
+                            (g_ps2_patch_review_page + 1u) % review_pages;
+                    snprintf(g_ps2_config_manager_message,
+                             sizeof(g_ps2_config_manager_message),
+                             "PATCH REVIEW PAGE %lu OF %lu.",
+                             (unsigned long)(g_ps2_patch_review_page + 1u),
+                             (unsigned long)review_pages);
+                }
             } else if ((circle && !old_circle) ||
                        (select && !old_select) || (left && !old_left)) {
                 if (g_ps2_patch_confirm_pending) {
                     g_ps2_patch_confirm_pending = 0;
+                    g_ps2_patch_review_page = 0;
                     snprintf(g_ps2_config_manager_message,
                              sizeof(g_ps2_config_manager_message),
                              "PATCH CONFIRMATION CANCELLED. NO FILE WAS CHANGED.");
@@ -9819,6 +9872,7 @@ int main(int argc, char *argv[])
                 if (up && !old_up) {
                     if (g_ps2_patch_confirm_pending) {
                         g_ps2_patch_confirm_pending = 0;
+                        g_ps2_patch_review_page = 0;
                         snprintf(g_ps2_config_manager_message,
                                  sizeof(g_ps2_config_manager_message),
                                  "PATCH CONFIRMATION CANCELLED. NO FILE WAS CHANGED.");
