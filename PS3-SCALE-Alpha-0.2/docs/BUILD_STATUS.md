@@ -8,11 +8,11 @@
 - Package metadata: `APP_VER=00.42`, `VERSION=00.42`
 - Package title ID: `PS3SCALE1`
 - Source branch: `feature/ps2-enhancement-engine`
-- Validated implementation snapshot: `c9131efac4081a51d39a61b314c2d803a22c4785`
-- CI: **PASS** — [run #1628](https://github.com/Vikik0/PS3-SCALE/actions/runs/47603427773). Host-side tests (including generated-catalogue category counts, paged patch-review UI, 16:9 output-limit warnings, interlace-limit warnings and patch-engine semantic contracts), Support Edge Function checks, PPU compilation with the generated catalogue enabled, ELF/SELF generation, standard PKG + GNPDRM PKG validation and artifact uploads all passed.
-- Build artifact: [PS3-SCALE-Alpha-0.42-build-with-embedded-theme](https://github.com/Vikik0/PS3-SCALE/actions/runs/47603427773/artifacts/15967234926) (27,275,534 bytes).
-- SHA-256: `ps3scale.elf` = `79e9cc82acd4f5ce671b48001c3bd40cf0d6bb44feae7a385847ee1801a9871f`; `ps3scale.self` = `079a8493d2459acf5ace3b4b3fb5491630156c371bc6588fb101ff63d61618d4`.
-- SHA-256: `ps3scale.pkg` = `06e9779d85ae2ea30406d767e2ace95116ad2293793b535d9c070532c7833597`; `ps3scale.gnpdrm.pkg` = `462f78cce92894864f89152c43a04b7a095b0f0be5bbdba3118f1011c6d67170`.
+- Validated implementation snapshot: `02cd5820cd68747bf33d794b6276281a373cb078`
+- CI: **PASS** — [run #1636](https://github.com/Vikik0/PS3-SCALE/actions/runs/47614511746). Host-side tests (including strict ordering and binary-search coverage for the 3,316-entry generated PS2 catalogue), Support Edge Function checks, PPU compilation with the generated catalogue enabled, ELF/SELF generation, standard PKG + GNPDRM PKG validation and artifact uploads all passed.
+- Build artifact: [PS3-SCALE-Alpha-0.42-build-with-embedded-theme](https://github.com/Vikik0/PS3-SCALE/actions/runs/47614511746/artifacts/15972109319) (27,275,535 bytes).
+- SHA-256: `ps3scale.elf` = `903efdf09c031172fed90174a6c3cd61c16f5cedd32a306c683214b313c14387`; `ps3scale.self` = `2af2ba051010c920b14b0df90e42f27529f8ec4052f0914e2fc7e3fdee731cd9`.
+- SHA-256: `ps3scale.pkg` = `1097d6fcaf1329d887da02f1d5a5f92219ca6120b6a670c08d68773f2f350a8a`; `ps3scale.gnpdrm.pkg` = `46519f71c748767b8cc47f86ad903f1d28eed992ff2a87c34c5711479b3ba202`.
 - Generated PS2 catalogue: 3,316 exact-match candidates from 4,719 pinned files (61 FPS, 3,076 widescreen, 94 480p, 85 interlace-related EE experiments; 14,966 EE words).
 
 ## Performance benchmark — external sensor import and comparison
@@ -28,7 +28,7 @@
 ## Alpha 0.42 — offline PS2 automatic enhancement
 
 - Auto Enhance and ordinary CROSS launch no longer download a CONFIG from the network.
-- Added a pinned build-time PCSX2 patch catalogue with 3,316 exact-match candidates: 61 FPS, 3,076 widescreen, 94 480p and 85 interlace-related EE experiments. The latter do not translate PCSX2's GS deinterlace override. Only unconditional EE word writes are generated; exact serial + ELF hash and original-opcode checks still gate every game patch.
+- Added a pinned build-time PCSX2 patch catalogue with 3,316 exact-match candidates: 61 FPS, 3,076 widescreen, 94 480p and 85 interlace-related EE experiments. The generated catalogue is sorted by serial / ELF hash / patch kind and searched in O(log n) time; host tests enforce strict ordering and fail-closed misses. The latter do not translate PCSX2's GS deinterlace override. Only unconditional EE word writes are generated; exact serial + ELF hash and original-opcode checks still gate every game patch.
 - Added an interlace-related EE experiment action to the PS2 Enhancer, with exact-match preview and hardware-report coverage. It does not translate PCSX2's GS deinterlace override into netemu.
 - The 16:9 catalogue entries are game-code/FOV patches only; PCSX2's `gsaspectratio=16:9` is not translated to netemu. The review screen and hardware report require XMB/TV aspect-ratio, HUD, FMV and crop checks. Both categories remain experimental.
 - The review screen and exported report also disclose that PCSX2 `patch=1` runs every VSync, while netemu CONFIG `0x0A` is a guarded EE instruction replacement; the two execution models are not equivalent and require long-session testing.
