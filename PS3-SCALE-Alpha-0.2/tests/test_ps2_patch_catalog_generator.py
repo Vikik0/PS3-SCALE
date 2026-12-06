@@ -23,8 +23,8 @@ assert summary["counts"] == {"FPS": 1, "WIDESCREEN": 1, "480P": 1, "NO_INTERLACI
 
 # Generated records must use the same strict key order as the runtime binary search.
 entry_pattern = re.compile(
-    r'^\\s*\\{"([^"]+)", 0x([0-9A-F]{8})u, '
-    r'"(?:\\\\.|[^"\\\\])*", "(?:\\\\.|[^"\\\\])*", '
+    r'^\s*\{"([^"]+)", 0x([0-9A-F]{8})u, '
+    r'"(?:\\.|[^"\\])*", "(?:\\.|[^"\\])*", '
     r'(PS3SCALE_PS2_PATCH_[A-Z0-9_]+),',
     re.MULTILINE,
 )
