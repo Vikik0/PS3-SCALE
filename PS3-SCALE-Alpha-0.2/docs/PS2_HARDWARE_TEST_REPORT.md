@@ -6,7 +6,7 @@ This report is the acceptance record for the PS2 Enhancer. A successful host tes
 
 ## Exporting the report from PS3 SCALE
 
-Alpha 0.37 adds `EXPORT HARDWARE TEST REPORT` to the PS2 Enhancer menu. It writes a text report to `/dev_hdd0/game/PS3SCALE1/USRDIR/PS2_HARDWARE_TEST_REPORT.txt`. The file includes the detected console family/platform/firmware, selected ISO serial and ELF hash, FPS/16:9/480p/interlace-related EE candidate-match states, CONFIG/backup/rollback state, and blank fields for manual baseline-versus-patched measurements and regression checks. Copy the file from the PS3 HDD and fill in the measured results after testing. The application does not measure in-game FPS automatically; all candidates remain NOT TESTED until the physical acceptance procedure below is completed.
+Alpha 0.37 adds `EXPORT HARDWARE TEST REPORT` to the PS2 Enhancer menu. It writes a text report to `/dev_hdd0/game/PS3SCALE1/USRDIR/PS2_HARDWARE_TEST_REPORT.txt`. The file includes the detected console family/platform/firmware, selected ISO serial and ELF hash, FPS/16:9 game-code/480p/interlace-related EE candidate-match states, CONFIG/backup/rollback state, and blank fields for manual baseline-versus-patched measurements and regression checks. Copy the file from the PS3 HDD and fill in the measured results after testing. The application does not measure in-game FPS automatically; all candidates remain NOT TESTED until the physical acceptance procedure below is completed.
 
 ## Planned target device (reported project setup; not yet physically tested)
 
@@ -100,6 +100,7 @@ All source files are pinned to PCSX2 patch commit `1fd98102b8e2fffe3e0c29aab5533
 The pinned generated catalogue contains **85 exact serial + ELF-hash EE patch candidates extracted from PCSX2 [No-Interlacing] groups**. These are not a complete no-interlacing implementation: PCSX2's `gsinterlacemode=1` is a PCSX2 GS-renderer setting and is not translated into a PS3 netemu CONFIG. The netemu command `0x35` is documented as a force-flip-field / soft-lock workaround, not as a deinterlacing toggle. PS3 SCALE therefore labels these as interlace-related EE experiments, not as guaranteed deinterlacing. A candidate is shown only after matching the selected ISO serial and PCSX2 ELF hash and re-reading every original EE opcode.
 
 All candidates remain **NOT TESTED** until a physical PS3 test is recorded. For each candidate, compare the same scene before and after and inspect:
+- Aspect ratio, HUD alignment, FMV framing and cropping (16:9 game-code patches)
 - Edge shimmer, combing, flicker and motion clarity during camera pans
 - FMV / cutscene playback and any change in blur or field cadence
 - Gameplay speed, frame pacing, audio synchronization and controller response
