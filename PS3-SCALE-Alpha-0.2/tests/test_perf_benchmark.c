@@ -150,6 +150,8 @@ int main(int argc, char **argv)
     assert(ps3scale_perf_benchmark_compare(
         &baseline, &baseline, &comparison) != 0);
     assert(comparison.result == PS3SCALE_PERF_RESULT_IMPROVEMENT);
+    assert(comparison.fps_1_low_comparable == 1);
+    assert(comparison.fps_01_low_comparable == 1);
     assert(comparison.avg_fps_change_pct > 7.0f);
     assert(comparison.dropped_pct_delta < 0.0f);
     assert(comparison.fps_01_low_change_pct > 0.0f);
@@ -188,9 +190,22 @@ int main(int argc, char **argv)
         zero_low_baseline.min_fps = 0.0f;
         assert(ps3scale_perf_benchmark_compare(
             &zero_low_baseline, &optimized, &comparison) == 0);
+        ps3scale_perf_benchmark_pair_t zero_pair;
         assert(comparison.result == PS3SCALE_PERF_RESULT_INCONCLUSIVE);
+        assert(comparison.fps_1_low_comparable == 0);
+        assert(comparison.fps_01_low_comparable == 0);
         assert(comparison.fps_1_low_change_pct == 0.0f);
         assert(comparison.fps_01_low_change_pct == 0.0f);
+
+        memset(&zero_pair, 0, sizeof(zero_pair));
+        zero_pair.baseline = zero_low_baseline;
+        zero_pair.optimized = optimized;
+        zero_pair.has_baseline = 1;
+        zero_pair.has_optimized = 1;
+        assert(ps3scale_perf_benchmark_format_report(
+            "Skate 3", &zero_pair, report, sizeof(report)) > 0);
+        assert(strstr(report, "1% low FPS: N/A (zero baseline)") != NULL);
+        assert(strstr(report, "0.1% low FPS: N/A (zero baseline)") != NULL);
     }
 
     pair.baseline = baseline;
