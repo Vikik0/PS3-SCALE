@@ -1192,15 +1192,15 @@ for token in ("PS2 ENHANCER", "NETEMU HARDWARE REQUIRED", "L2H PERFORMANCE (0x46
               "APPLY EXPERIMENTAL 60 FPS PATCH",
               "APPLY 16:9 WIDESCREEN PATCH",
               "APPLY 480P GAME PATCH",
-              "APPLY NO-INTERLACING PATCH",
-              "CONFIRM NO-INTERLACING PATCH",
+              "APPLY INTERLACE-RELATED EE PATCH",
+              "CONFIRM INTERLACE EE PATCH",
               "CONFIRM 60 FPS PATCH", "CONFIRM 16:9 PATCH",
               "CONFIRM 480P PATCH",
               "EXACT MATCH: %.15s | ELF HASH: %08lX",
               "DOWNLOAD EXACT GAME CONFIG", "BACK UP CURRENT CONFIG",
               "RESTORE SAVED BACKUP",
               "EXPORT HARDWARE TEST REPORT",
-              "PATCH MATCH: FPS %s | 16:9 %s | 480P %s | NI %s",
+              "PATCH MATCH: FPS %s | 16:9 %s | 480P %s | INTERLACE EE %s",
               "TRIANGLE: DISPLAY GUIDE"):
     assert token in ps2_enhancer_ui, f"Missing PS2 enhancer UI token: {token}"
 assert "ps2_config_ensure_backup" in src
@@ -1211,7 +1211,7 @@ report_export = section("static void export_ps2_hardware_test_report(void)",
 for token in ("PHYSICAL TEST RESULTS - FILL AFTER TESTING",
               "Baseline FPS (same repeatable scene): NOT RECORDED",
               "Patched FPS (same repeatable scene): NOT RECORDED",
-              "No-interlacing candidate: %s",
+              "Interlace-related EE patch candidate: %s",
               "Interlacing artifacts / combing / flicker: NOT TESTED",
               "Edge shimmer / aliasing: NOT TESTED",
               "Motion clarity during camera pans: NOT TESTED",
@@ -1248,10 +1248,15 @@ patch_preview = section("static void draw_ps2_patch_review(void)",
                         "static void draw_ps2_config_manager(void)")
 for token in ("REVIEW EXPERIMENTAL PS2 PATCH", "EE ADDRESS",
               "ORIGINAL WORD", "REPLACEMENT WORD",
-              "CROSS: APPLY THIS EXACT LIST | CIRCLE: CANCEL WITHOUT WRITING",
+              "LEFT/RIGHT: REVIEW WRITES | CROSS: APPLY EXACT LIST | CIRCLE: CANCEL",
               "EXPERIMENTAL: NOT YET VERIFIED ON A PHYSICAL PS3."):
     assert token in patch_preview
 assert "draw_ps2_patch_review();" in ps2_enhancer_ui
+assert "index >= 4u" in patch_preview
+assert "page_size = 8u" in patch_preview
+assert "g_ps2_patch_review_page * page_size" in patch_preview
+assert "review_pages = (review_count + 7u) / 8u" in src
+assert "PCSX2 gsinterlacemode=1 IS NOT TRANSLATED TO PS3 CONFIG." in patch_preview
 assert "ps2_netemu_iso_supported" in src
 assert "ps3scale_hardware_supports_netemu_ps2_iso(&g_hardware_info)" in src
 assert "if (!ps2_netemu_iso_supported())" in src
