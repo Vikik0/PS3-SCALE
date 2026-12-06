@@ -1200,7 +1200,7 @@ for token in ("PS2 ENHANCER", "NETEMU HARDWARE REQUIRED", "L2H PERFORMANCE (0x46
               "DOWNLOAD EXACT GAME CONFIG", "BACK UP CURRENT CONFIG",
               "RESTORE SAVED BACKUP",
               "EXPORT HARDWARE TEST REPORT",
-              "PATCH MATCH: FPS %s | 16:9 %s | 480P %s | INTERLACE EE %s",
+              "PATCH: FPS %s | 16:9 %s | 480P %s | EE-INT %s",
               "TRIANGLE: DISPLAY GUIDE"):
     assert token in ps2_enhancer_ui, f"Missing PS2 enhancer UI token: {token}"
 assert "ps2_config_ensure_backup" in src
