@@ -5,6 +5,7 @@
 - [x] Add a VshFpsCounter CSV parser with Title ID validation, sample bounds and warm-up handling.
 - [x] Retain post-warm-up zero-FPS stalls in average and minimum-FPS calculations.
 - [x] Accept zero 1% / 0.1% low readings; classify zero optimized lows as regressions and zero baseline lows as inconclusive without division by zero.
+- [x] Show N/A for low-percentile percentage changes when the baseline low is zero, in both the live comparison and exported report.
 - [x] Persist separate Original and Optimized sessions per Title ID + APP_VER.
 - [x] Reject unsafe path components, malformed persisted metrics and reuse of one CSV for both roles.
 - [x] Compare average FPS, 1%/0.1% lows, frame-time, pacing and dropped-frame metrics with conservative thresholds.
