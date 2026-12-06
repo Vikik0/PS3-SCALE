@@ -45,6 +45,13 @@ int main(void)
         }
     }
 
+    /* The upstream source is pinned: fail CI if a category silently changes. */
+    assert(count == 3316u);
+    assert(counts[PS3SCALE_PS2_PATCH_FPS] == 61u);
+    assert(counts[PS3SCALE_PS2_PATCH_WIDESCREEN] == 3076u);
+    assert(counts[PS3SCALE_PS2_PATCH_480P] == 94u);
+    assert(counts[PS3SCALE_PS2_PATCH_NO_INTERLACING] == 85u);
+
     printf("Generated PS2 game patch catalogue: PASS (%lu entries)\n",
            (unsigned long)count);
     return 0;
