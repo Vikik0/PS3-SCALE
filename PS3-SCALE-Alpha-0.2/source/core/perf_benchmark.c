@@ -458,14 +458,20 @@ int ps3scale_perf_benchmark_compare(
         baseline->avg_frame_time_ms * 100.0f;
     result.dropped_pct_delta =
         optimized->dropped_pct - baseline->dropped_pct;
+    result.pacing_pct_delta =
+        optimized->pacing_pct - baseline->pacing_pct;
 
     if (result.avg_fps_change_pct <= -3.0f ||
         result.fps_1_low_change_pct <= -5.0f ||
-        result.dropped_pct_delta >= 2.0f) {
+        result.fps_01_low_change_pct <= -5.0f ||
+        result.dropped_pct_delta >= 2.0f ||
+        result.pacing_pct_delta <= -5.0f) {
         result.result = PS3SCALE_PERF_RESULT_REGRESSION;
     } else if (result.avg_fps_change_pct >= 3.0f &&
                result.fps_1_low_change_pct >= 0.0f &&
-               result.dropped_pct_delta <= 1.0f) {
+               result.fps_01_low_change_pct >= 0.0f &&
+               result.dropped_pct_delta <= 1.0f &&
+               result.pacing_pct_delta >= -2.0f) {
         result.result = PS3SCALE_PERF_RESULT_IMPROVEMENT;
     } else {
         result.result = PS3SCALE_PERF_RESULT_INCONCLUSIVE;
@@ -582,6 +588,7 @@ int ps3scale_perf_benchmark_format_report(
         "  0.1%% low FPS: %+.2f%%\n"
         "  Average frame time: %+.2f%% (negative is better)\n"
         "  Dropped-frame percentage: %+.2f percentage points\n"
+        "  Frame pacing change: %+.2f percentage points\n"
         "  RESULT: %s\n\n"
         "INTERPRETATION LIMITS\n"
         "This comparison is meaningful only when both sessions use the same "
@@ -601,6 +608,7 @@ int ps3scale_perf_benchmark_format_report(
         comparison.fps_01_low_change_pct,
         comparison.frame_time_change_pct,
         comparison.dropped_pct_delta,
+        comparison.pacing_pct_delta,
         ps3scale_perf_benchmark_result_name(comparison.result)) != 0)
         return -1;
 
