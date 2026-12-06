@@ -4300,7 +4300,7 @@ static void apply_ps2_game_patch(ps3scale_ps2_patch_kind_t patch_kind)
                  is_fps ?
                  "EXPERIMENTAL FPS PATCH INSTALLED AND FILE READ-BACK VERIFIED. ORIGINAL ISO WAS NOT CHANGED." :
                  (is_widescreen ?
-                  "EXPERIMENTAL 16:9 PATCH INSTALLED AND FILE-VERIFIED. ORIGINAL ISO WAS NOT CHANGED." :
+                  "EXPERIMENTAL 16:9 GAME-CODE PATCH INSTALLED; NETEMU ASPECT RATIO IS NOT OVERRIDDEN." :
                   (is_interlace_ee ?
                    "INTERLACE-RELATED EE PATCH INSTALLED. NETEMU GS DEINTERLACING IS NOT OVERRIDDEN; TEST IMAGE AND FMVS." :
                    "EXPERIMENTAL 480P PATCH INSTALLED AND FILE-VERIFIED. OUTPUT MODE IS NOT VERIFIED.")));
@@ -4347,7 +4347,7 @@ static void request_ps2_game_patch(ps3scale_ps2_patch_kind_t patch_kind)
 {
     const char *label =
         patch_kind == PS3SCALE_PS2_PATCH_FPS ? "60 FPS" :
-        (patch_kind == PS3SCALE_PS2_PATCH_WIDESCREEN ? "16:9" :
+        (patch_kind == PS3SCALE_PS2_PATCH_WIDESCREEN ? "16:9 GAME-CODE" :
          (patch_kind == PS3SCALE_PS2_PATCH_480P ? "480P" : "INTERLACE-RELATED EE"));
 
     if (g_ps2_patch_confirm_pending) {
@@ -4745,7 +4745,8 @@ static void export_ps2_hardware_test_report(void)
         "Game serial: %s\n"
         "PCSX2 ELF hash: %s\n"
         "FPS candidate: %s\n"
-        "16:9 candidate: %s\n"
+        "16:9 game-code candidate: %s\n"
+        "PCSX2 GS aspect-ratio override: NOT TRANSLATED TO NETEMU\n"
         "480p candidate: %s\n"
         "Interlace-related EE patch candidate: %s\n"
         "PCSX2 GS deinterlace override: NOT TRANSLATED TO NETEMU\n"
@@ -7420,7 +7421,7 @@ static void draw_ps2_patch_review(void)
     const char *kind_label =
         g_ps2_patch_confirm_kind == PS3SCALE_PS2_PATCH_FPS ? "60 FPS" :
         (g_ps2_patch_confirm_kind == PS3SCALE_PS2_PATCH_WIDESCREEN ?
-         "16:9 WIDESCREEN" :
+         "16:9 GAME-CODE" :
          (g_ps2_patch_confirm_kind == PS3SCALE_PS2_PATCH_NO_INTERLACING ?
           "INTERLACE-RELATED EE" : "480P GAME PATCH"));
 
@@ -7475,6 +7476,12 @@ static void draw_ps2_patch_review(void)
              (unsigned long)patch->word_count);
     draw_text(48.0f, 320.0f, 0x514b69ff, line);
 
+    if (g_ps2_patch_confirm_kind == PS3SCALE_PS2_PATCH_WIDESCREEN) {
+        draw_text(48.0f, 342.0f, 0xb27b35ff,
+                  "GAME-CODE FOV ONLY; NETEMU ASPECT RATIO IS NOT OVERRIDDEN.");
+        draw_text(48.0f, 358.0f, 0xb27b35ff,
+                  "SET XMB / TV TO 16:9; CHECK HUD, FMVS AND CROPPING.");
+    }
     if (g_ps2_patch_confirm_kind == PS3SCALE_PS2_PATCH_480P)
         draw_text(48.0f, 342.0f, 0xb27b35ff,
                   "GAME CODE ONLY; NETEMU OUTPUT MODE IS NOT CHANGED.");
@@ -7521,11 +7528,11 @@ static void draw_ps2_config_manager(void)
     const char *widescreen_patch_label =
         g_ps2_patch_confirm_pending &&
         g_ps2_patch_confirm_kind == PS3SCALE_PS2_PATCH_WIDESCREEN ?
-        "CONFIRM 16:9 PATCH" :
+        "CONFIRM 16:9 GAME-CODE PATCH" :
         (!can_generate ? "ISO PATCH ONLY" :
          (!netemu_supported ? "NETEMU HARDWARE REQUIRED" :
           (g_ps2_patch_probe_valid < 0 ? "BOOT ELF NOT READABLE" :
-           (g_ps2_patch_widescreen_available ? "APPLY 16:9 WIDESCREEN PATCH" :
+           (g_ps2_patch_widescreen_available ? "APPLY 16:9 GAME-CODE PATCH" :
                                                "NO EXACT 16:9 PATCH"))));
     const char *p480_patch_label =
         g_ps2_patch_confirm_pending &&
