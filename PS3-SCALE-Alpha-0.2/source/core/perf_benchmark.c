@@ -446,10 +446,12 @@ int ps3scale_perf_benchmark_compare(
     result.avg_fps_change_pct =
         (optimized->avg_fps - baseline->avg_fps) /
         baseline->avg_fps * 100.0f;
-    result.fps_1_low_change_pct = baseline->fps_1_low > 0.0f ?
+    result.fps_1_low_comparable = baseline->fps_1_low > 0.0f;
+    result.fps_01_low_comparable = baseline->fps_01_low > 0.0f;
+    result.fps_1_low_change_pct = result.fps_1_low_comparable ?
         (optimized->fps_1_low - baseline->fps_1_low) /
         baseline->fps_1_low * 100.0f : 0.0f;
-    result.fps_01_low_change_pct = baseline->fps_01_low > 0.0f ?
+    result.fps_01_low_change_pct = result.fps_01_low_comparable ?
         (optimized->fps_01_low - baseline->fps_01_low) /
         baseline->fps_01_low * 100.0f : 0.0f;
     result.frame_time_change_pct =
@@ -523,6 +525,8 @@ int ps3scale_perf_benchmark_format_report(
     size_t used = 0;
     const ps3scale_perf_benchmark_t *baseline;
     const ps3scale_perf_benchmark_t *optimized;
+    char low_1_change[40];
+    char low_01_change[40];
 
     if (!game_title || !pair || !output || !output_capacity ||
         !pair->has_baseline || !pair->has_optimized)
@@ -532,6 +536,18 @@ int ps3scale_perf_benchmark_format_report(
     if (ps3scale_perf_benchmark_compare(baseline, optimized,
                                         &comparison) != 0)
         return -1;
+    if (comparison.fps_1_low_comparable)
+        (void)snprintf(low_1_change, sizeof(low_1_change), "%+.2f%%",
+                       comparison.fps_1_low_change_pct);
+    else
+        (void)snprintf(low_1_change, sizeof(low_1_change),
+                       "N/A (zero baseline)");
+    if (comparison.fps_01_low_comparable)
+        (void)snprintf(low_01_change, sizeof(low_01_change), "%+.2f%%",
+                       comparison.fps_01_low_change_pct);
+    else
+        (void)snprintf(low_01_change, sizeof(low_01_change),
+                       "N/A (zero baseline)");
 
     output[0] = '\0';
     if (append_text(output, output_capacity, &used,
@@ -587,8 +603,8 @@ int ps3scale_perf_benchmark_format_report(
     if (append_text(output, output_capacity, &used,
         "CHANGE (OPTIMIZED VS BASELINE)\n"
         "  Average FPS: %+.2f%%\n"
-        "  1%% low FPS: %+.2f%%\n"
-        "  0.1%% low FPS: %+.2f%%\n"
+        "  1%% low FPS: %s\n"
+        "  0.1%% low FPS: %s\n"
         "  Average frame time: %+.2f%% (negative is better)\n"
         "  Dropped-frame percentage: %+.2f percentage points\n"
         "  Frame pacing change: %+.2f percentage points\n"
@@ -607,8 +623,8 @@ int ps3scale_perf_benchmark_format_report(
         "the final session-wide sensor values. Hitch count is the maximum "
         "observed rolling-window count, not a session total.\n",
         comparison.avg_fps_change_pct,
-        comparison.fps_1_low_change_pct,
-        comparison.fps_01_low_change_pct,
+        low_1_change,
+        low_01_change,
         comparison.frame_time_change_pct,
         comparison.dropped_pct_delta,
         comparison.pacing_pct_delta,
