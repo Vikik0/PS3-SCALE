@@ -53,10 +53,10 @@ with tempfile.TemporaryDirectory(prefix="ps3scale-pnach-ambiguous-") as temp:
     duplicate_dir = source_dir / "duplicate"
     duplicate_dir.mkdir()
     (duplicate_dir / "SLUS-21376_5C891FF1.pnach").write_text(
-        "gametitle=Black NTSC-U SLUS-21376 5C891FF1\\n"
-        "[Widescreen 16:9]\\n"
-        "description=Conflicting duplicate source section\\n"
-        "patch=1,EE,203BE83C,word,00000002\\n",
+        "gametitle=Black NTSC-U SLUS-21376 5C891FF1\n"
+        "[Widescreen 16:9]\n"
+        "description=Conflicting duplicate source section\n"
+        "patch=1,EE,203BE83C,word,00000002\n",
         encoding="utf-8",
     )
     ambiguous_output = Path(temp) / "ambiguous.inc"
