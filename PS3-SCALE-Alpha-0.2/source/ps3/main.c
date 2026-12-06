@@ -8259,6 +8259,7 @@ static void draw_perf_benchmark(void)
     const ps3scale_game_t *game = selected_game();
     ps3scale_perf_benchmark_comparison_t comparison;
     char line[160];
+    char detail_line[160];
     int comparison_valid = 0;
 
     draw_page_header("Performance Benchmark",
@@ -8320,10 +8321,14 @@ static void draw_perf_benchmark(void)
             &g_perf_benchmark_pair.optimized, &comparison) == 0) {
         comparison_valid = 1;
         snprintf(line, sizeof(line),
-                 "RESULT: %s  |  AVG FPS %+.2f%%  |  1%% LOW %+.2f%%  |  DROPPED %+.2f PTS",
+                 "RESULT: %s  |  AVG FPS %+.2f%%  |  1%% LOW %+.2f%%",
                  ps3scale_perf_benchmark_result_name(comparison.result),
                  comparison.avg_fps_change_pct,
-                 comparison.fps_1_low_change_pct,
+                 comparison.fps_1_low_change_pct);
+        snprintf(detail_line, sizeof(detail_line),
+                 "0.1%% LOW %+.2f%%  |  PACE %+.2f PTS  |  DROPPED %+.2f PTS",
+                 comparison.fps_01_low_change_pct,
+                 comparison.pacing_pct_delta,
                  comparison.dropped_pct_delta);
         draw_text(42.0f, 306.0f,
                   comparison.result == PS3SCALE_PERF_RESULT_IMPROVEMENT ?
@@ -8331,22 +8336,24 @@ static void draw_perf_benchmark(void)
                   comparison.result == PS3SCALE_PERF_RESULT_REGRESSION ?
                       0xc24b4bff : 0xc58a4dff,
                   line);
+        draw_text(42.0f, 324.0f, 0x514b69ff, detail_line);
     }
     if (!comparison_valid) {
         draw_text(42.0f, 306.0f, 0x77718fff,
                   "COMPARISON APPEARS AFTER BOTH ROLES ARE IMPORTED.");
+        draw_text(42.0f, 324.0f, 0x77718fff, "");
     }
-    draw_text(42.0f, 334.0f, 0xc58a4dff,
+    draw_text(42.0f, 344.0f, 0xc58a4dff,
               "USE THE SAME GAME BUILD, SCENE, DISPLAY SETTINGS AND TEMPERATURE.");
-    draw_text(42.0f, 352.0f, 0x77718fff,
+    draw_text(42.0f, 362.0f, 0x77718fff,
               "CSV CHECKS TITLE ID ONLY; APP_VER COMES FROM THE SELECTED GAME.");
-    draw_text(42.0f, 370.0f, 0x77718fff,
+    draw_text(42.0f, 380.0f, 0x77718fff,
               "RESULT IS MEASUREMENT ONLY; IT DOES NOT PROVE THE PROFILE CAUSED THE CHANGE.");
-    draw_text(42.0f, 390.0f, 0x514b69ff, g_perf_benchmark_message);
+    draw_text(42.0f, 398.0f, 0x514b69ff, g_perf_benchmark_message);
     if (g_perf_benchmark_last_path[0]) {
         snprintf(line, sizeof(line), "LAST IMPORT: %.110s",
                  g_perf_benchmark_last_path);
-        draw_text(42.0f, 408.0f, 0x77718fff, line);
+        draw_text(42.0f, 416.0f, 0x77718fff, line);
     }
 
     set_ui_font_size(7, 11);
