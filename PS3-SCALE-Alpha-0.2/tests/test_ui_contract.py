@@ -1190,11 +1190,11 @@ for token in ("PS2 ENHANCER", "NETEMU HARDWARE REQUIRED", "L2H PERFORMANCE (0x46
               "EE CACHE OPTIMIZATION (0x21)",
               "AUTO ENHANCE THIS GAME (OFFLINE)", "CONFIG FILE PRESENT - REVIEW",
               "APPLY EXPERIMENTAL 60 FPS PATCH",
-              "APPLY 16:9 WIDESCREEN PATCH",
+              "APPLY 16:9 GAME-CODE PATCH",
               "APPLY 480P GAME PATCH",
               "APPLY INTERLACE-RELATED EE PATCH",
               "CONFIRM INTERLACE EE PATCH",
-              "CONFIRM 60 FPS PATCH", "CONFIRM 16:9 PATCH",
+              "CONFIRM 60 FPS PATCH", "CONFIRM 16:9 GAME-CODE PATCH",
               "CONFIRM 480P PATCH",
               "EXACT MATCH: %.15s | ELF HASH: %08lX",
               "DOWNLOAD EXACT GAME CONFIG", "BACK UP CURRENT CONFIG",
@@ -1212,6 +1212,7 @@ for token in ("PHYSICAL TEST RESULTS - FILL AFTER TESTING",
               "Baseline FPS (same repeatable scene): NOT RECORDED",
               "Patched FPS (same repeatable scene): NOT RECORDED",
               "Interlace-related EE patch candidate: %s",
+              "PCSX2 GS aspect-ratio override: NOT TRANSLATED TO NETEMU",
               "PCSX2 GS deinterlace override: NOT TRANSLATED TO NETEMU",
               "Interlacing artifacts / combing / flicker: NOT TESTED",
               "Edge shimmer / aliasing: NOT TESTED",
@@ -1258,6 +1259,8 @@ assert "page_size = 8u" in patch_preview
 assert "g_ps2_patch_review_page * page_size" in patch_preview
 assert "review_pages = (review_count + 7u) / 8u" in src
 assert "PCSX2 gsinterlacemode=1 IS NOT TRANSLATED TO PS3 CONFIG." in patch_preview
+assert "GAME-CODE FOV ONLY; NETEMU ASPECT RATIO IS NOT OVERRIDDEN." in patch_preview
+assert "SET XMB / TV TO 16:9; CHECK HUD, FMVS AND CROPPING." in patch_preview
 assert "ps2_netemu_iso_supported" in src
 assert "ps3scale_hardware_supports_netemu_ps2_iso(&g_hardware_info)" in src
 assert "if (!ps2_netemu_iso_supported())" in src
