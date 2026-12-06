@@ -8,7 +8,7 @@
 
 في ألعاب PS2 ISO على أجهزة Slim/Super Slim المدعومة، ينشئ Auto Enhance ملف CONFIG محلياً بخيار L2H المسموح إذا لم يوجد CONFIG صالح، ويحافظ على الإعداد الموجود بدلاً من استبداله بصمت. أما تعديلات FPS و16:9 game-code و480p وتجربة EE المرتبطة بالـinterlacing فهي تجريبية، ولا تظهر إلا عند تطابق Serial وELF Hash بدقة وبعد تأكيد المستخدم. تعديل 16:9 لا يفرض نسبة العرض على netemu، وتجربة interlacing لا تغيّر إعداد deinterlacing. كذلك تنفيذ patch=1 في PCSX2 يختلف عن CONFIG 0x0A في netemu؛ لذلك يجب فحص XMB وTV وHUD وFMV والتوقيت على الجهاز. لا يغيّر التطبيق ISO أو EBOOT الأصلي. الاختبار الفعلي على جهاز PS3 ما زال مطلوباً؛ نجاح CI لا يثبت أن لعبة بعينها تعمل بصورة أفضل.
 
-آخر بناء ناجح: GitHub Actions #1624، مع قاعدة PCSX2 المولّدة داخل حزمة PS3 وواجهة مراجعة التعديلات على صفحات. [تحميل حزمة Alpha 0.42](https://github.com/Vikik0/PS3-SCALE/actions/runs/47602908576/artifacts/15968435792).
+آخر بناء ناجح: GitHub Actions #1628، مع قاعدة PCSX2 المولّدة داخل حزمة PS3 ومراجعة التعديلات على صفحات وتحذيرات حدود التحويل. [تحميل حزمة Alpha 0.42](https://github.com/Vikik0/PS3-SCALE/actions/runs/47603427773/artifacts/15967234926).
 
 ## الواجهة
 
