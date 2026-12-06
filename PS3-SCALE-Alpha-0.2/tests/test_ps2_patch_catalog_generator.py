@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 import importlib.util
+import re
 import tempfile
 from pathlib import Path
 
