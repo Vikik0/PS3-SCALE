@@ -550,20 +550,59 @@ int ps3scale_ps2_config_validate_external(const uint8_t *data, size_t size,
 
 /*
  * EE_INSN_REPLACE32 (CONFIG command 0x0A) is available only in ps2_netemu.
- * CUSTOM entries can be used as cross-backend fallbacks, so on GX/SOFT we
- * conservatively reject any aligned 0x0A DWORD, including headered CONFIGs.
- * This intentionally prefers a safe false-positive over applying a NET-only
- * patch stream to a different emulator implementation.
+ * Walk headered CONFIG command boundaries instead of scanning every DWORD:
+ * parameter values and title-ID footer bytes are not command opcodes.
+ *
+ * Returns 1 when a netemu-only command is found, 0 when a terminated,
+ * understood command stream contains none, and -1 when the stream cannot be
+ * classified safely. Raw CUSTOM 0x0A patch-only files are recognized too.
  */
-static int contains_netemu_ee_replace32(const uint8_t *data, size_t size)
+static int config_netemu_patch_state(const uint8_t *data, size_t size)
 {
-    size_t offset;
+    size_t pos;
 
-    for (offset = 0; offset + 4u <= size; offset += 4u) {
-        if (read_u32_le(data + offset) == 0x0Au)
+    if (!data || size < 4u)
+        return -1;
+
+    if (read_u32_le(data) == 0x0Au)
+        return 1;
+
+    if (size < sizeof(ps2_config_header) + 4u ||
+        memcmp(data, ps2_config_header, sizeof(ps2_config_header)) != 0)
+        return -1;
+
+    pos = sizeof(ps2_config_header);
+    while (pos <= size && size - pos >= 4u) {
+        uint32_t command = read_u32_le(data + pos);
+        size_t command_size;
+
+        if (command == 0u)
+            return 0;
+        if (command == 0x0Au)
             return 1;
+
+        switch (command) {
+            case 0x44u:
+            case 0x46u:
+            case 0x50u:
+                command_size = 4u;
+                break;
+            case 0x21u:
+                command_size = 8u;
+                break;
+            case 0x48u:
+                command_size = 12u;
+                break;
+            default:
+                return -1;
+        }
+
+        if (size - pos < command_size)
+            return -1;
+        pos += command_size;
     }
-    return 0;
+
+    return -1;
 }
 
 int ps3scale_ps2_config_validate_external_for_backend(
@@ -590,8 +629,13 @@ int ps3scale_ps2_config_validate_external_for_backend(
         if ((strcmp(type, "GX") == 0 || strcmp(type, "SOFT") == 0) &&
             strcmp(type, backend_type) != 0)
             return -3;
-        if (contains_netemu_ee_replace32(data, size))
-            return -4;
+        {
+            int patch_state = config_netemu_patch_state(data, size);
+
+            if (patch_state == 1 ||
+                (strcmp(type, "CUSTOM") == 0 && patch_state != 0))
+                return -4;
+        }
         return (strcmp(type, "CUSTOM") == 0 ||
                 strcmp(type, backend_type) == 0) ? 0 : -3;
     }
