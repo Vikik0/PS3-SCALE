@@ -7,6 +7,8 @@
 int main(int argc, char **argv)
 {
     static const char *path = "/tmp/ps3scale_ps2_config_index_test.tsv";
+    static const char *duplicate_path =
+        "/tmp/ps3scale_ps2_config_duplicate_test.tsv";
     ps3scale_ps2_config_db_t db = {0};
     const ps3scale_ps2_config_entry_t *found;
     char normalized[PS3SCALE_PS2_CONFIG_ID_MAX];
@@ -90,6 +92,20 @@ int main(int argc, char **argv)
     found = ps3scale_ps2_config_db_find(&db, "SLUS_213.13", "SOFT");
     assert(found != NULL && found->file_size == 0u);
     assert(found->git_blob_sha1[0] == '\0');
+
+    /* Normalized duplicate IDs for one backend must not select by file order. */
+    fp = fopen(duplicate_path, "wb");
+    assert(fp != NULL);
+    fputs("CUSTOM\tSLUS_209.09\tFirst duplicate\t38\t"
+          "676eb53e6efd76adfcef994ff9bed0b7be3ba51d\n", fp);
+    fputs("CUSTOM\tslus-20909\tSecond duplicate\t38\t"
+          "676eb53e6efd76adfcef994ff9bed0b7be3ba51d\n", fp);
+    assert(fclose(fp) == 0);
+    assert(ps3scale_ps2_config_db_load(duplicate_path, &db) < 0);
+    assert(db.count == 8u);
+    found = ps3scale_ps2_config_db_find(&db, "SLUS-20909", "NET");
+    assert(found != NULL && strcmp(found->type, "NET") == 0);
+    remove(duplicate_path);
 
     ps3scale_ps2_config_db_free(&db);
     remove(path);

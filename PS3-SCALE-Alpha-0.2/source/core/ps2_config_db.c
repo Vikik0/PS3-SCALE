@@ -164,12 +164,26 @@ static int parse_line(char *line, ps3scale_ps2_config_entry_t *entry)
     return 0;
 }
 
+static int compare_lookup_entries(const void *left, const void *right)
+{
+    const ps3scale_ps2_config_lookup_t *a =
+        (const ps3scale_ps2_config_lookup_t *)left;
+    const ps3scale_ps2_config_lookup_t *b =
+        (const ps3scale_ps2_config_lookup_t *)right;
+    int result = strcmp(a->normalized_id, b->normalized_id);
+
+    if (result != 0)
+        return result;
+    return strcmp(a->type, b->type);
+}
+
 int ps3scale_ps2_config_db_load(const char *path,
                                 ps3scale_ps2_config_db_t *db)
 {
     FILE *fp;
     char line[PS2_CONFIG_LINE_MAX];
     ps3scale_ps2_config_entry_t *items;
+    ps3scale_ps2_config_lookup_t *lookup;
     size_t count = 0;
 
     if (!path || !db)
@@ -222,8 +236,50 @@ int ps3scale_ps2_config_db_load(const char *path,
         if (smaller)
             items = smaller;
     }
+
+    lookup = (ps3scale_ps2_config_lookup_t *)calloc(
+        count, sizeof(*lookup));
+    if (!lookup) {
+        free(items);
+        return -1;
+    }
+
+    {
+        size_t i;
+        for (i = 0; i < count; ++i) {
+            if (ps3scale_ps2_config_normalize_id(
+                    items[i].title_id, lookup[i].normalized_id,
+                    sizeof(lookup[i].normalized_id)) != 0) {
+                free(lookup);
+                free(items);
+                return -1;
+            }
+            snprintf(lookup[i].type, sizeof(lookup[i].type), "%s",
+                     items[i].type);
+            lookup[i].item_index = i;
+        }
+    }
+
+    qsort(lookup, count, sizeof(*lookup), compare_lookup_entries);
+
+    /* Multiple source rows for the same normalized ID/backend are ambiguous. */
+    {
+        size_t i;
+        for (i = 1; i < count; ++i) {
+            if (strcmp(lookup[i - 1u].normalized_id,
+                       lookup[i].normalized_id) == 0 &&
+                strcmp(lookup[i - 1u].type, lookup[i].type) == 0) {
+                free(lookup);
+                free(items);
+                return -1;
+            }
+        }
+    }
+
+    free(db->lookup);
     free(db->items);
     db->items = items;
+    db->lookup = lookup;
     db->count = count;
     return (int)count;
 }
@@ -232,7 +288,9 @@ void ps3scale_ps2_config_db_free(ps3scale_ps2_config_db_t *db)
 {
     if (!db)
         return;
+    free(db->lookup);
     free(db->items);
+    db->lookup = NULL;
     db->items = NULL;
     db->count = 0;
 }
@@ -264,24 +322,35 @@ const ps3scale_ps2_config_entry_t *ps3scale_ps2_config_db_find(
     char wanted[PS3SCALE_PS2_CONFIG_ID_MAX];
     const ps3scale_ps2_config_entry_t *best = NULL;
     int best_score = 0;
+    size_t low = 0;
+    size_t high;
     size_t i;
 
-    if (!db || !db->items || !title_id ||
+    if (!db || !db->items || !db->lookup || !title_id ||
         ps3scale_ps2_config_normalize_id(title_id, wanted,
                                          sizeof(wanted)) != 0)
         return NULL;
 
-    for (i = 0; i < db->count; i++) {
-        char candidate[PS3SCALE_PS2_CONFIG_ID_MAX];
-        int score;
-        if (ps3scale_ps2_config_normalize_id(db->items[i].title_id,
-                                             candidate,
-                                             sizeof(candidate)) != 0 ||
-            strcmp(candidate, wanted) != 0)
-            continue;
-        score = type_score(db->items[i].type, preferred_type);
+    /* Lower-bound search by normalized ID; only matching backend rows follow. */
+    high = db->count;
+    while (low < high) {
+        size_t middle = low + (high - low) / 2u;
+        int order = strcmp(db->lookup[middle].normalized_id, wanted);
+
+        if (order < 0)
+            low = middle + 1u;
+        else
+            high = middle;
+    }
+
+    for (i = low; i < db->count &&
+         strcmp(db->lookup[i].normalized_id, wanted) == 0; ++i) {
+        const ps3scale_ps2_config_entry_t *entry =
+            &db->items[db->lookup[i].item_index];
+        int score = type_score(entry->type, preferred_type);
+
         if (score > best_score) {
-            best = &db->items[i];
+            best = entry;
             best_score = score;
         }
     }

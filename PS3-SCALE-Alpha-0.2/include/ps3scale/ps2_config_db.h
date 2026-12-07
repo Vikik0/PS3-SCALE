@@ -18,8 +18,15 @@ typedef struct ps3scale_ps2_config_entry {
     char git_blob_sha1[PS3SCALE_PS2_CONFIG_SHA1_MAX];
 } ps3scale_ps2_config_entry_t;
 
+typedef struct ps3scale_ps2_config_lookup {
+    char normalized_id[PS3SCALE_PS2_CONFIG_ID_MAX];
+    char type[PS3SCALE_PS2_CONFIG_TYPE_MAX];
+    size_t item_index;
+} ps3scale_ps2_config_lookup_t;
+
 typedef struct ps3scale_ps2_config_db {
     ps3scale_ps2_config_entry_t *items;
+    ps3scale_ps2_config_lookup_t *lookup;
     size_t count;
 } ps3scale_ps2_config_db_t;
 

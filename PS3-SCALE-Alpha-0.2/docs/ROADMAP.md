@@ -45,6 +45,7 @@
 - [x] Reject zero EE addresses in patch validation and CONFIG serialization; test the ELF, builder and generated-CONFIG boundaries.
 - [x] Validate CONFIG payloads against the detected emulator backend; reject netemu-only `0x0A` records in CUSTOM fallbacks on GX/SOFT.
 - [x] Parse CONFIG command boundaries when checking CUSTOM portability; avoid false positives from `0x0A` parameter values and fail closed on unknown cross-backend streams.
+- [x] Build a normalized PS2 CONFIG lookup index for O(log n) game-ID selection and reject duplicate normalized ID/backend rows.
 - [ ] Physically validate the local L2H profile, rollback and game stability on the target PS3 Slim.
 
 ## Alpha 0.39 — one-button optimizer pipeline
