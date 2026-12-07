@@ -61,7 +61,8 @@ static int patches_valid(const ps3scale_ps2_code_patch_t *patches,
         return 0;
 
     for (i = 0; i < patch_count; ++i) {
-        if ((patches[i].ee_address & 3u) != 0 ||
+        if (patches[i].ee_address == 0u ||
+            (patches[i].ee_address & 3u) != 0 ||
             patches[i].ee_address >= 0x10000000u ||
             patches[i].original_word == patches[i].replacement_word)
             return 0;
@@ -472,7 +473,8 @@ int ps3scale_ps2_config_validate_generated(const uint8_t *data, size_t size)
                 uint32_t original = read_u32_le(data + patch_pos + 4u);
                 uint32_t replacement = read_u32_le(data + patch_pos + 8u);
 
-                if ((address & 3u) != 0 || address >= 0x10000000u ||
+                if (address == 0u || (address & 3u) != 0 ||
+                    address >= 0x10000000u ||
                     original == replacement)
                     return -10;
                 for (j = 0; j < i; ++j) {

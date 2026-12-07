@@ -349,6 +349,26 @@ int main(void)
         };
         assert(ps3scale_ps2_game_patch_elf_addresses_valid(
             &valid_patch, loaded_elf, loaded_elf_size) == 1);
+        {
+            unsigned char zero_address_elf[4096];
+            static const ps3scale_ps2_patch_word_t zero_address_words[] = {
+                {0x00000000u, 0xFFFFFFFFu}
+            };
+            ps3scale_ps2_game_patch_t zero_address_patch = valid_patch;
+
+            assert(loaded_elf_size <= sizeof(zero_address_elf));
+            memcpy(zero_address_elf, loaded_elf, loaded_elf_size);
+            put32le(zero_address_elf + 24u, 0u);
+            put32le(zero_address_elf + 52u + 8u, 0u);
+            put32le(zero_address_elf + 52u + 12u, 0u);
+            assert(ps3scale_ps2_elf_read_exec_word(
+                zero_address_elf, loaded_elf_size, 0u, &word) == 0);
+            assert(word == 0x24020001u);
+            zero_address_patch.words = zero_address_words;
+            zero_address_patch.word_count = 1u;
+            assert(ps3scale_ps2_game_patch_elf_addresses_valid(
+                &zero_address_patch, zero_address_elf, loaded_elf_size) == 0);
+        }
         assert(ps3scale_ps2_game_patch_elf_addresses_valid(
             &invalid_patch, loaded_elf, loaded_elf_size) == 0);
         {

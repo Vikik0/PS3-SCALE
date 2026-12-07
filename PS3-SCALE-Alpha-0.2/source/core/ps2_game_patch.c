@@ -264,7 +264,7 @@ int ps3scale_ps2_game_patch_elf_addresses_valid(
   uint32_t original_word=0;
   size_t j;
   uint32_t address=patch->words[i].ee_address;
-  if((address&3u)!=0||address>=0x10000000u)return 0;
+  if(address==0u||(address&3u)!=0||address>=0x10000000u)return 0;
   for(j=0;j<i;++j)
    if(patch->words[j].ee_address==address)return 0;
   if(ps3scale_ps2_elf_read_exec_word(elf_data,elf_size,

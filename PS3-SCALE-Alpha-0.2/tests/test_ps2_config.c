@@ -92,6 +92,13 @@ int main(void)
     assert(size == sizeof(expected_patch));
     assert(memcmp(data, expected_patch, sizeof(expected_patch)) == 0);
     assert(ps3scale_ps2_config_validate_generated(data, size) == 0);
+    {
+        uint8_t zero_address_data[sizeof(expected_patch)];
+        memcpy(zero_address_data, expected_patch, sizeof(expected_patch));
+        memset(zero_address_data + 16u, 0, 4u);
+        assert(ps3scale_ps2_config_validate_generated(
+            zero_address_data, sizeof(zero_address_data)) != 0);
+    }
 
     {
         uint8_t base[64];
@@ -242,6 +249,9 @@ int main(void)
         data, sizeof(data), 0, &patch, 1, &size) < 0);
     patch.original_word = 0x04030201u;
     patch.ee_address = 0x10161860u;
+    assert(ps3scale_ps2_config_build_with_patches(
+        data, sizeof(data), 0, &patch, 1, &size) < 0);
+    patch.ee_address = 0u;
     assert(ps3scale_ps2_config_build_with_patches(
         data, sizeof(data), 0, &patch, 1, &size) < 0);
 
