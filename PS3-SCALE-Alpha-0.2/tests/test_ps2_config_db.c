@@ -129,6 +129,18 @@ int main(int argc, char **argv)
         assert(net_count == 131u);
         assert(custom_count == 1272u);
         assert(enc_count == 2119u);
+
+        /*
+         * Exercise every generated lookup entry, not just representative IDs.
+         * Exact backend preference must return the original indexed record.
+         */
+        for (i = 0; i < db.count; ++i) {
+            const ps3scale_ps2_config_entry_t *expected = &db.items[i];
+            found = ps3scale_ps2_config_db_find(
+                &db, expected->title_id, expected->type);
+            assert(found == expected);
+        }
+
         found = ps3scale_ps2_config_db_find(&db, "SLES_553.45", "ENC");
         assert(found != NULL && found->file_size == 49152u);
         assert(strlen(found->git_blob_sha1) == 40u);
