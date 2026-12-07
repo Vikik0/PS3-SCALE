@@ -567,8 +567,10 @@ static int config_netemu_patch_state(const uint8_t *data, size_t size)
     if (read_u32_le(data) == 0x0Au)
         return 1;
 
+    /* The second header DWORD is a revision field; older official CONFIGs
+       use other values and must remain eligible for CUSTOM fallback checks. */
     if (size < sizeof(ps2_config_header) + 4u ||
-        memcmp(data, ps2_config_header, sizeof(ps2_config_header)) != 0)
+        read_u32_le(data) != 0x3Du)
         return -1;
 
     pos = sizeof(ps2_config_header);

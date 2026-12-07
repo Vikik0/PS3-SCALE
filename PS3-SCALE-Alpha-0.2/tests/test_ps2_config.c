@@ -285,6 +285,11 @@ int main(void)
             0x20, 0x4E, 0x00, 0x00,
             0x00, 0x00, 0x00, 0x00
         };
+        static const uint8_t custom_headered_old_revision[] = {
+            0x3D, 0x00, 0x00, 0x00, 0x12, 0x34, 0x56, 0x78,
+            0x44, 0x00, 0x00, 0x00,
+            0x00, 0x00, 0x00, 0x00
+        };
         static const uint8_t custom_headered_unknown_command[] = {
             0x3D, 0x00, 0x00, 0x00, 0x57, 0x44, 0x00, 0x00,
             0x77, 0x00, 0x00, 0x00,
@@ -365,6 +370,10 @@ int main(void)
         assert(ps3scale_ps2_config_validate_external_for_backend(
             custom_headered_parameter_0a,
             sizeof(custom_headered_parameter_0a), "CUSTOM", "SOFT") == 0);
+        /* The second header DWORD is a revision value, not a fixed signature. */
+        assert(ps3scale_ps2_config_validate_external_for_backend(
+            custom_headered_old_revision,
+            sizeof(custom_headered_old_revision), "CUSTOM", "GX") == 0);
         /* Unknown CUSTOM streams cannot be proven portable across backends. */
         assert(ps3scale_ps2_config_validate_external_for_backend(
             custom_headered_unknown_command,
