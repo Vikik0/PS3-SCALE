@@ -61,6 +61,10 @@ int main(int argc, char **argv)
 
     found = ps3scale_ps2_config_db_find(&db, "SLES52568", "NET");
     assert(found != NULL && strcmp(found->type, "CUSTOM") == 0);
+    /* CUSTOM is not a safe fallback until a supported backend is known. */
+    assert(ps3scale_ps2_config_db_find(&db, "SLES52568", NULL) == NULL);
+    assert(ps3scale_ps2_config_db_find(
+        &db, "SLES52568", "UNKNOWN") == NULL);
     assert(found->file_size == 100u);
     assert(strlen(found->git_blob_sha1) == 40u);
     assert(ps3scale_ps2_config_build_url(found, url, sizeof(url)) == 0);

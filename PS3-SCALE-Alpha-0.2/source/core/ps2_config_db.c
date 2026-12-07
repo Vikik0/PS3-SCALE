@@ -297,10 +297,14 @@ void ps3scale_ps2_config_db_free(ps3scale_ps2_config_db_t *db)
 
 static int type_score(const char *type, const char *preferred_type)
 {
-    if (!type)
+    if (!type || !preferred_type)
         return 0;
-    if (preferred_type && strcmp(preferred_type, "ENC") == 0)
+    if (strcmp(preferred_type, "ENC") == 0)
         return strcmp(type, "ENC") == 0 ? 120 : 0;
+    if (strcmp(preferred_type, "NET") != 0 &&
+        strcmp(preferred_type, "GX") != 0 &&
+        strcmp(preferred_type, "SOFT") != 0)
+        return 0;
     /*
      * A backend-specific CONFIG wins when it matches the detected emulator.
      * CUSTOM is the only cross-backend fallback. NET/GX/SOFT files are never
