@@ -547,3 +547,54 @@ int ps3scale_ps2_config_validate_external(const uint8_t *data, size_t size,
         return -4;
     return 0;
 }
+
+/*
+ * EE_INSN_REPLACE32 (CONFIG command 0x0A) is available only in ps2_netemu.
+ * CUSTOM entries can be used as cross-backend fallbacks, so on GX/SOFT we
+ * conservatively reject any aligned 0x0A DWORD, including headered CONFIGs.
+ * This intentionally prefers a safe false-positive over applying a NET-only
+ * patch stream to a different emulator implementation.
+ */
+static int contains_netemu_ee_replace32(const uint8_t *data, size_t size)
+{
+    size_t offset;
+
+    for (offset = 0; offset + 4u <= size; offset += 4u) {
+        if (read_u32_le(data + offset) == 0x0Au)
+            return 1;
+    }
+    return 0;
+}
+
+int ps3scale_ps2_config_validate_external_for_backend(
+    const uint8_t *data, size_t size, const char *type,
+    const char *backend_type)
+{
+    if (!type || !backend_type || !backend_type[0] ||
+        ps3scale_ps2_config_validate_external(data, size, type) != 0)
+        return -1;
+
+    if (strcmp(backend_type, "ENC") == 0)
+        return strcmp(type, "ENC") == 0 ? 0 : -2;
+    if (strcmp(type, "ENC") == 0)
+        return -2;
+
+    if (strcmp(backend_type, "NET") == 0)
+        return (strcmp(type, "NET") == 0 ||
+                strcmp(type, "CUSTOM") == 0) ? 0 : -3;
+
+    if (strcmp(backend_type, "GX") == 0 ||
+        strcmp(backend_type, "SOFT") == 0) {
+        if (strcmp(type, "NET") == 0)
+            return -3;
+        if ((strcmp(type, "GX") == 0 || strcmp(type, "SOFT") == 0) &&
+            strcmp(type, backend_type) != 0)
+            return -3;
+        if (contains_netemu_ee_replace32(data, size))
+            return -4;
+        return (strcmp(type, "CUSTOM") == 0 ||
+                strcmp(type, backend_type) == 0) ? 0 : -3;
+    }
+
+    return -3;
+}

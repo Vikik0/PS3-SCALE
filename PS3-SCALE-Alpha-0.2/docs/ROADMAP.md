@@ -43,6 +43,7 @@
 - [x] Complete Host tests, Support Edge Function checks, and full PS3 ELF/SELF/standard PKG/GNPDRM PKG build for Alpha 0.42 (run 47520719866).
 - [x] Sort the generated 3,316-entry patch catalogue by its exact lookup key and use O(log n) runtime lookup; test strict ordering and fail-closed misses.
 - [x] Reject zero EE addresses in patch validation and CONFIG serialization; test the ELF, builder and generated-CONFIG boundaries.
+- [x] Validate CONFIG payloads against the detected emulator backend; reject netemu-only `0x0A` records in CUSTOM fallbacks on GX/SOFT.
 - [ ] Physically validate the local L2H profile, rollback and game stability on the target PS3 Slim.
 
 ## Alpha 0.39 — one-button optimizer pipeline

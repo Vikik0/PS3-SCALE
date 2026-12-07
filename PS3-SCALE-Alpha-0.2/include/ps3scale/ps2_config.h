@@ -69,5 +69,11 @@ int ps3scale_ps2_config_validate_generated(const uint8_t *data, size_t size);
 /* Validates a downloaded CUSTOM/NET CONFIG or encrypted PS2 Classics ENC file. */
 int ps3scale_ps2_config_validate_external(const uint8_t *data, size_t size,
                                           const char *type);
+/* Enforces backend compatibility for NET/GX/SOFT and PS2 Classics ENC.
+ * CUSTOM may cross backends only when it contains no netemu-only 0x0A command.
+ */
+int ps3scale_ps2_config_validate_external_for_backend(
+    const uint8_t *data, size_t size, const char *type,
+    const char *backend_type);
 
 #endif

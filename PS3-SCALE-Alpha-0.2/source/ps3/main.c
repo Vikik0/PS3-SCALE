@@ -152,6 +152,7 @@ static char g_ps2_config_download_backup_path[PS3SCALE_PATH_MAX],g_ps2_config_do
 static char g_ps2_config_download_restore_temp_path[PS3SCALE_PATH_MAX];
 static volatile int g_ps2_config_download_target_existed = 0;
 static char g_ps2_config_download_type[PS3SCALE_PS2_CONFIG_TYPE_MAX];
+static char g_ps2_config_download_backend_type[PS3SCALE_PS2_CONFIG_TYPE_MAX];
 static unsigned long g_ps2_config_download_expected_size = 0;
 static char g_ps2_config_download_expected_sha1[PS3SCALE_PS2_CONFIG_SHA1_MAX] = "";
 static volatile int g_network_task_running = 0;
@@ -3804,8 +3805,8 @@ static int ps2_config_install_bundled_profile(
     if (lookup_result != 1 || !payload || payload_size == 0u ||
         payload_size != entry->file_size ||
         strcmp(expected_sha1, entry->git_blob_sha1) != 0 ||
-        ps3scale_ps2_config_validate_external(
-            payload, payload_size, entry->type) != 0)
+        ps3scale_ps2_config_validate_external_for_backend(
+            payload, payload_size, entry->type, "NET") != 0)
         return -1;
 
     if (ps2_config_paths_for_game(
@@ -3911,8 +3912,8 @@ static int ps2_config_install_bundled_profile(
         payload_size, max_bytes, &verify_size);
     if (result != 0 || verify_size != payload_size ||
         memcmp(verify_data, payload, payload_size) != 0 ||
-        ps3scale_ps2_config_validate_external(
-            verify_data, verify_size, entry->type) != 0 ||
+        ps3scale_ps2_config_validate_external_for_backend(
+            verify_data, verify_size, entry->type, "NET") != 0 ||
         !ps2_config_target_exists(game, entry)) {
         free(verify_data);
         result = ps2_config_revert_install(
@@ -4219,8 +4220,8 @@ static void apply_ps2_game_patch(ps3scale_ps2_patch_kind_t patch_kind)
         result = ps3scale_ps2_config_store_read(g_ps2_config_manager_target,
             existing_config, sizeof(existing_config),
             g_ps2_config_manager_max_bytes, &existing_size);
-        if (result != 0 || ps3scale_ps2_config_validate_external(
-                existing_config, existing_size, "CUSTOM") != 0) {
+        if (result != 0 || ps3scale_ps2_config_validate_external_for_backend(
+                existing_config, existing_size, "CUSTOM", "NET") != 0) {
             snprintf(g_ps2_config_manager_message, sizeof(g_ps2_config_manager_message),
                      "EXISTING CONFIG FORMAT CANNOT BE MERGED SAFELY.");
             goto cleanup;
@@ -4420,9 +4421,10 @@ static void ps2_config_download_worker(void *arg)
                         g_ps2_config_download_expected_size,
                         g_ps2_config_download_expected_sha1) != 1) {
                     result = -7;
-                } else if (ps3scale_ps2_config_validate_external(
+                } else if (ps3scale_ps2_config_validate_external_for_backend(
                                data, (size_t)file_size,
-                               g_ps2_config_download_type) != 0) {
+                               g_ps2_config_download_type,
+                               g_ps2_config_download_backend_type) != 0) {
                     result = -4;
                 } else {
                     max_bytes = strcmp(g_ps2_config_download_type, "ENC") == 0 ?
@@ -4480,11 +4482,13 @@ static void ps2_config_download_worker(void *arg)
 static void start_ps2_config_download(void){
  const ps3scale_game_t *game=selected_game();const ps3scale_ps2_config_entry_t *entry;
  char url[512],target[PS3SCALE_PATH_MAX],backup[PS3SCALE_PATH_MAX],backup_temp[PS3SCALE_PATH_MAX],rollback[PS3SCALE_PATH_MAX],restore_temp[PS3SCALE_PATH_MAX],temporary[PS3SCALE_PATH_MAX];
- size_t max_bytes=PS3SCALE_PS2_CONFIG_MAX_BYTES;int state;
+ size_t max_bytes=PS3SCALE_PS2_CONFIG_MAX_BYTES;int state;const char *backend_type;
  if(game && game->kind==PS3SCALE_GAME_PS2_ISO)refresh_ps2_patch_availability();
  entry=ps2_config_for_game(game);
  if(g_network_task_running||g_ps2_config_download_running||g_ps2_config_download_done||g_ps2_config_download_thread_started){set_details_message("WAIT FOR THE CURRENT PS2 CONFIG TASK TO FINISH.");goto copy_message;}
  if(!game||!entry){set_details_message("NO VERIFIED PS2 CONFIG MATCHES THIS GAME ID.");goto copy_message;}
+ backend_type=game->kind==PS3SCALE_GAME_PS2_ISO?ps2_config_preferred_type():"ENC";
+ if(!backend_type){set_details_message("PS2 HARDWARE TYPE IS NOT CONFIRMED. CONFIG DOWNLOAD BLOCKED.");goto copy_message;}
  if(entry->file_size==0 || strlen(entry->git_blob_sha1)!=40u){
   set_details_message("CONFIG SOURCE HAS NO PINNED SIZE / SHA-1. DOWNLOAD BLOCKED.");goto copy_message;
  }
@@ -4506,6 +4510,7 @@ static void start_ps2_config_download(void){
  snprintf(g_ps2_config_download_restore_temp_path,sizeof(g_ps2_config_download_restore_temp_path),"%s",restore_temp);
  g_ps2_config_download_target_existed = state == 1;
  snprintf(g_ps2_config_download_type,sizeof(g_ps2_config_download_type),"%s",entry->type);
+ snprintf(g_ps2_config_download_backend_type,sizeof(g_ps2_config_download_backend_type),"%s",backend_type);
  g_ps2_config_download_expected_size=entry->file_size;
  snprintf(g_ps2_config_download_expected_sha1,
           sizeof(g_ps2_config_download_expected_sha1),"%s",entry->git_blob_sha1);
@@ -5550,6 +5555,7 @@ static void service_ps2_config_download(void)
     g_ps2_config_download_total = 0;
     g_ps2_config_download_expected_size = 0;
     g_ps2_config_download_expected_sha1[0] = '\0';
+    g_ps2_config_download_backend_type[0] = '\0';
     g_ps2_config_download_target_existed = 0;
     g_ps2_config_download_restore_temp_path[0] = '\0';
     g_details_cache_valid = 0;
@@ -5563,6 +5569,7 @@ static int ps2_config_target_exists(const ps3scale_game_t *game,
                                     const ps3scale_ps2_config_entry_t *entry)
 {
     const char *config_type = NULL;
+    const char *backend_type = NULL;
     char target[PS3SCALE_PATH_MAX];
     char backup[PS3SCALE_PATH_MAX];
     char backup_temp[PS3SCALE_PATH_MAX];
@@ -5581,7 +5588,13 @@ static int ps2_config_target_exists(const ps3scale_game_t *game,
         config_type = "CUSTOM";
     else if (game->kind == PS3SCALE_GAME_PS2_CLASSIC)
         config_type = "ENC";
-    if (!config_type ||
+
+    if (game->kind == PS3SCALE_GAME_PS2_ISO)
+        backend_type = ps2_config_preferred_type();
+    else if (game->kind == PS3SCALE_GAME_PS2_CLASSIC)
+        backend_type = "ENC";
+
+    if (!config_type || !backend_type ||
         ps2_config_paths_for_game(game, target, sizeof(target),
             backup, sizeof(backup), backup_temp, sizeof(backup_temp),
             rollback, sizeof(rollback), rollback_temp, sizeof(rollback_temp),
@@ -5603,8 +5616,8 @@ static int ps2_config_target_exists(const ps3scale_game_t *game,
 
     /* Recognize the bounded external CONFIG signature. Unknown command
        streams are preserved rather than parsed, rewritten or discarded. */
-    return ps3scale_ps2_config_validate_external(
-        config_data, config_size, config_type) == 0;
+    return ps3scale_ps2_config_validate_external_for_backend(
+        config_data, config_size, config_type, backend_type) == 0;
 }
 
 static void refresh_details_cache(void)
