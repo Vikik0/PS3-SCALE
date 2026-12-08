@@ -5042,6 +5042,10 @@ static void perform_ps2_config_manager_action(void)
             snprintf(g_ps2_config_manager_message,
                      sizeof(g_ps2_config_manager_message),
                      "ROLLBACK OR TEMP FILE EXISTS. NO FILE WAS OVERWRITTEN.");
+        else if (result == -6)
+            snprintf(g_ps2_config_manager_message,
+                     sizeof(g_ps2_config_manager_message),
+                     "RESTORE READ-BACK FAILED. DO NOT START THE GAME; INSPECT THE CONFIG AND SAVED RECOVERY FILES.");
         else
             snprintf(g_ps2_config_manager_message,
                      sizeof(g_ps2_config_manager_message),

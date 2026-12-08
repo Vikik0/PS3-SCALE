@@ -476,6 +476,11 @@ int ps3scale_ps2_config_store_restore(const char *target, const char *backup,
         return -4;
     if (target_state == 1 && files_equal(target, backup, max_bytes) == 1)
         return 1;
+
+    /* A missing target plus an old rollback is ambiguous transaction state. */
+    if (target_state == 0 &&
+        ps3scale_ps2_config_store_probe(rollback_path, max_bytes, NULL) != 0)
+        return -3;
     if (ps3scale_ps2_config_store_probe(temporary, max_bytes, NULL) != 0)
         return -3;
     if (target_state == 1) {

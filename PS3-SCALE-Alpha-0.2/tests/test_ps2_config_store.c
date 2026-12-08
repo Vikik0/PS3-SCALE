@@ -190,6 +190,20 @@ int main(void)
         download2, target2, backup2, rollback2, TEST_LIMIT) == 0);
     expect_file(target2, "new-title-config");
 
+    /* Restore must not ignore a stale rollback when the active target is gone. */
+    write_file(backup2, "new-title-config");
+    assert(unlink(target2) == 0);
+    write_file(rollback2, "stale-rollback");
+    assert(ps3scale_ps2_config_store_restore(
+        target2, backup2, rollback2, restore_temp, TEST_LIMIT) == -3);
+    assert(ps3scale_ps2_config_store_probe(target2, TEST_LIMIT, NULL) == 0);
+    expect_file(backup2, "new-title-config");
+    expect_file(rollback2, "stale-rollback");
+    assert(unlink(rollback2) == 0);
+    assert(ps3scale_ps2_config_store_restore(
+        target2, backup2, rollback2, restore_temp, TEST_LIMIT) == 0);
+    expect_file(target2, "new-title-config");
+
     /* A missing target with a leftover rollback is also a conflict. */
     assert(unlink(target2) == 0);
     write_file(rollback2, "stale-rollback");
@@ -262,6 +276,7 @@ int main(void)
     assert(unlink(backup) == 0);
     assert(unlink(rollback) == 0);
     assert(unlink(rollback2) == 0);
+    assert(unlink(backup2) == 0);
     assert(unlink(download2) == 0);
     assert(unlink(staged) == 0);
     assert(unlink(oversized) == 0);
