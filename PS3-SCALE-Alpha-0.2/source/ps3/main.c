@@ -205,6 +205,7 @@ static char g_cover_path[PS3SCALE_PATH_MAX] = "";
 #define PS3SCALE_PS2_CONFIG_DOWNLOAD_LIMIT PS3SCALE_PS2_CLASSICS_CONFIG_MAX_BYTES
 #define PS3SCALE_GAME_LAUNCH_ERROR_IDENTITY (-20)
 #define PS3SCALE_GAME_LAUNCH_ERROR_SCRIPT (-21)
+#define PS3SCALE_GAME_LAUNCH_ERROR_CACHE (-22)
 
 static audioPortParam g_audio_params;
 static audioPortConfig g_audio_config;
@@ -3046,6 +3047,15 @@ static void game_launch_worker(void *arg)
     int cleanup_result;
     (void)arg;
 
+    /* webMAN copies USB PS2 ISOs to HDD and may reuse a same-name cache.
+       Revalidate that cache immediately before mounting, even for an
+       unmodified fallback launch, so a stale image is never started. */
+    if (g_game_launch_target.kind == PS3SCALE_GAME_PS2_ISO &&
+        !ps2_iso_cached_copy_matches_source(&g_game_launch_target)) {
+        g_game_launch_result = PS3SCALE_GAME_LAUNCH_ERROR_CACHE;
+        goto launch_finished;
+    }
+
     if (g_game_launch_profile_armed) {
         identity_valid = g_game_launch_target.title_id[0] &&
                          g_game_launch_target.app_ver[0];
@@ -3121,6 +3131,8 @@ static void service_game_launch(void)
         }
     } else if (g_game_launch_result == PS3SCALE_GAME_LAUNCH_ERROR_SCRIPT) {
         set_details_message("PROFILE SCRIPT COULD NOT BE SAFELY REMOVED. GAME NOT STARTED.");
+    } else if (g_game_launch_result == PS3SCALE_GAME_LAUNCH_ERROR_CACHE) {
+        set_details_message("WEBMAN HDD CACHE DOES NOT MATCH SELECTED USB ISO. REMOVE THE STALE CACHE AND RESCAN; GAME NOT STARTED.");
     } else if (g_game_launch_result == -2) {
         set_details_message("PS3MAPI NOT ACTIVE. PROFILE WAS NOT APPLIED.");
     } else if (g_game_launch_result == PS3SCALE_WEBMAN_ERROR_NETWORK_INIT) {
