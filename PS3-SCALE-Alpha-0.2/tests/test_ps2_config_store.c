@@ -261,7 +261,7 @@ int main(void)
 
     assert(symlink(target, symlink_temp) == 0);
     assert(ps3scale_ps2_config_store_backup(
-        target, backup2, symlink_temp, TEST_LIMIT) == -3);
+        target, symlink_backup, symlink_temp, TEST_LIMIT) == -3);
     expect_file(target, "original-config");
     assert(unlink(symlink_temp) == 0);
 
