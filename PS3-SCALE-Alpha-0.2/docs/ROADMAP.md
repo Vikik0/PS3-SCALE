@@ -1,5 +1,13 @@
 # PS3 SCALE roadmap
 
+## Alpha 0.43 — HEN-safe PS2 compatibility
+
+- [x] Detect active PS3HEN using the documented syscall8 `0x1337` marker; test the exact-response predicate on the host.
+- [x] Block plain PS2 ISO launch, ISO CONFIG download and netemu enhancement actions when HEN is positively detected.
+- [x] Keep encrypted `.BIN.ENC` PS2 Classics available through the existing Classics workflow.
+- [x] Show an explicit HEN compatibility message instead of sending an unsupported plain-ISO mount request to webMAN.
+- [ ] Validate HEN detection and the encrypted Classics workflow on a physical HEN console.
+
 ## Performance benchmark — implementation complete; hardware validation pending
 
 - [x] Add a VshFpsCounter CSV parser with Title ID validation, sample bounds and warm-up handling.

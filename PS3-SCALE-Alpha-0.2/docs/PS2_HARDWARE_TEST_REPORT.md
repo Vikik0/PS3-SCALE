@@ -140,6 +140,7 @@ Copy this section for each candidate tested.
 - USB PS2 ISOs are cached by webMAN under `/dev_hdd0/PS2ISO`; the CONFIG must be written beside that cached image. Alpha 0.36 redirects the sidecar to the actual cache path.
 - If a same-name HDD cache already exists, the app checks its size, boot serial and PCSX2 ELF hash against the selected USB source. A stale or different cache blocks changes rather than risking a patch on the wrong image.
 - The game-launch worker repeats the cache identity check immediately before the webMAN mount request, including when starting without an enhancement profile. A mismatch blocks launch.
+- Active PS3HEN is detected through the documented syscall8 `0x1337` marker; plain PS2 ISO launch and ISO enhancement are blocked, while encrypted `.BIN.ENC` Classics remain eligible.
 - Launch now explicitly mounts through webMAN's `emu=ps2_netemu.self` selector before launching the mounted disc. This matters because CONFIG command `0x0A` is netemu-only.
 - Host tests cover HDD/USB path resolution, traversal rejection, and the explicit netemu route. These tests do not replace physical-console validation.
 

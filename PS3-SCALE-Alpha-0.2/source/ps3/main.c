@@ -196,7 +196,7 @@ static char g_cover_path[PS3SCALE_PATH_MAX] = "";
 /* Replace with the URL of the separate PS3 SCALE Supabase project after deployment. */
 #define PS3SCALE_SUPPORT_URL "https://YOUR_PROJECT.supabase.co/functions/v1/ps3scale-support"
 #define PS3SCALE_SUPPORT_API_KEY "YOUR_PUBLISHABLE_KEY"
-#define PS3SCALE_APP_VERSION "ALPHA 0.42"
+#define PS3SCALE_APP_VERSION "ALPHA 0.43"
 #define PS3SCALE_PS2_CONFIG_INDEX_PATH "/dev_hdd0/game/PS3SCALE1/USRDIR/ps2_config_index.tsv"
 #define PS3SCALE_PS2_TEST_REPORT_PATH "/dev_hdd0/game/PS3SCALE1/USRDIR/PS2_HARDWARE_TEST_REPORT.txt"
 #define PS3SCALE_PERF_BENCHMARK_DIR "/dev_hdd0/game/PS3SCALE1/USRDIR/benchmarks"
@@ -206,6 +206,7 @@ static char g_cover_path[PS3SCALE_PATH_MAX] = "";
 #define PS3SCALE_GAME_LAUNCH_ERROR_IDENTITY (-20)
 #define PS3SCALE_GAME_LAUNCH_ERROR_SCRIPT (-21)
 #define PS3SCALE_GAME_LAUNCH_ERROR_CACHE (-22)
+#define PS3SCALE_GAME_LAUNCH_ERROR_HEN_ISO (-23)
 
 static audioPortParam g_audio_params;
 static audioPortConfig g_audio_config;
@@ -307,6 +308,7 @@ static int g_extended_font_ready = 0;
 static unsigned char g_extended_font_bitmap[PS3SCALE_FONT_RAW_SIZE];
 static ps3scale_hardware_info_t g_hardware_info;
 static int g_hardware_info_valid = 0;
+static int g_hen_active = 0;
 static int ps2_netemu_iso_supported(void);
 static int ps2_netemu_supports_l2h(void);
 static int ps2_netemu_supports_icache_optimization(void);
@@ -3048,6 +3050,12 @@ static void game_launch_worker(void *arg)
     int cleanup_result;
     (void)arg;
 
+    /* HEN supports encrypted PS2 Classics, not plain PS2 ISO mounts. */
+    if (g_game_launch_target.kind == PS3SCALE_GAME_PS2_ISO && g_hen_active) {
+        g_game_launch_result = PS3SCALE_GAME_LAUNCH_ERROR_HEN_ISO;
+        goto launch_finished;
+    }
+
     /* webMAN copies USB PS2 ISOs to HDD and may reuse a same-name cache.
        Revalidate that cache immediately before mounting, even for an
        unmodified fallback launch, so a stale image is never started. */
@@ -3134,6 +3142,8 @@ static void service_game_launch(void)
         set_details_message("PROFILE SCRIPT COULD NOT BE SAFELY REMOVED. GAME NOT STARTED.");
     } else if (g_game_launch_result == PS3SCALE_GAME_LAUNCH_ERROR_CACHE) {
         set_details_message("WEBMAN HDD CACHE DOES NOT MATCH SELECTED USB ISO. REMOVE THE STALE CACHE AND RESCAN; GAME NOT STARTED.");
+    } else if (g_game_launch_result == PS3SCALE_GAME_LAUNCH_ERROR_HEN_ISO) {
+        set_details_message("HEN SUPPORTS ENCRYPTED PS2 CLASSICS (.BIN.ENC) ONLY. GAME NOT STARTED.");
     } else if (g_game_launch_result == -2) {
         set_details_message("PS3MAPI NOT ACTIVE. PROFILE WAS NOT APPLIED.");
     } else if (g_game_launch_result == PS3SCALE_WEBMAN_ERROR_NETWORK_INIT) {
@@ -3474,7 +3484,7 @@ static int file_exists_readonly(const char *path)
 
 static int ps2_netemu_iso_supported(void)
 {
-    return g_hardware_info_valid &&
+    return !g_hen_active && g_hardware_info_valid &&
         ps3scale_hardware_supports_netemu_ps2_iso(&g_hardware_info);
 }
 
@@ -3504,7 +3514,7 @@ static int ps2_netemu_supports_pressure_sensitivity(void)
 
 static const char *ps2_config_preferred_type(void)
 {
-    return g_hardware_info_valid ?
+    return (!g_hen_active && g_hardware_info_valid) ?
         ps3scale_hardware_ps2_config_type(&g_hardware_info) : NULL;
 }
 
@@ -4504,6 +4514,7 @@ static void start_ps2_config_download(void){
  const ps3scale_game_t *game=selected_game();const ps3scale_ps2_config_entry_t *entry;
  char url[512],target[PS3SCALE_PATH_MAX],backup[PS3SCALE_PATH_MAX],backup_temp[PS3SCALE_PATH_MAX],rollback[PS3SCALE_PATH_MAX],restore_temp[PS3SCALE_PATH_MAX],temporary[PS3SCALE_PATH_MAX];
  size_t max_bytes=PS3SCALE_PS2_CONFIG_MAX_BYTES;int state;const char *backend_type;
+ if(game && game->kind==PS3SCALE_GAME_PS2_ISO && g_hen_active){set_details_message("HEN SUPPORTS ENCRYPTED PS2 CLASSICS (.BIN.ENC), NOT PLAIN PS2 ISOS.");goto copy_message;}
  if(game && game->kind==PS3SCALE_GAME_PS2_ISO)refresh_ps2_patch_availability();
  entry=ps2_config_for_game(game);
  if(g_network_task_running||g_ps2_config_download_running||g_ps2_config_download_done||g_ps2_config_download_thread_started){set_details_message("WAIT FOR THE CURRENT PS2 CONFIG TASK TO FINISH.");goto copy_message;}
@@ -4572,6 +4583,13 @@ static void auto_enhance_selected_ps2_game(void)
         snprintf(g_ps2_config_manager_message,
                  sizeof(g_ps2_config_manager_message),
                  "AUTO ENHANCE SUPPORTS PS2 ISO AND PS2 CLASSICS GAMES.");
+        return;
+    }
+
+    if (is_iso && g_hen_active) {
+        snprintf(g_ps2_config_manager_message,
+                 sizeof(g_ps2_config_manager_message),
+                 "HEN SUPPORTS ENCRYPTED PS2 CLASSICS (.BIN.ENC), NOT PLAIN PS2 ISOS.");
         return;
     }
 
@@ -4772,6 +4790,7 @@ static void export_ps2_hardware_test_report(void)
         "Console type: %s\n"
         "Build number: %lu\n"
         "Netemu hardware gate: %s\n"
+        "PS3HEN runtime: %s\n"
         "\n"
         "GAME IDENTITY\n"
         "Game serial: %s\n"
@@ -4832,6 +4851,7 @@ static void export_ps2_hardware_test_report(void)
         (unsigned long)(g_hardware_info_valid ?
             g_hardware_info.build_number : 0u),
         ps2_netemu_iso_supported() ? "ENABLED" : "DISABLED",
+        g_hen_active ? "ACTIVE" : "NOT DETECTED",
         serial,
         elf_hash_text,
         fps_state, widescreen_state, p480_state, interlace_ee_state,
@@ -7136,6 +7156,8 @@ static void draw_details(void)
     } else if (game->kind == PS3SCALE_GAME_PS2_CLASSIC) {
         start_label = "START PS2 CLASSIC FROM XMB";
     }
+    if (ps2_iso && g_hen_active)
+        start_label = "HEN: USE ENCRYPTED PS2 CLASSICS";
 
     draw_soft_card(20.0f, 92.0f, 154.0f, 292.0f, 0);
     if (g_cover_texture)
@@ -7178,6 +7200,10 @@ static void draw_details(void)
             "ENC CONFIG RECOGNIZED - PRESERVED" :
             (ps2_config ? "EXACT ENC - MANUAL DOWNLOAD" :
                           "NO OFFLINE ENC PROFILE");
+    }
+    if (ps2_iso && g_hen_active) {
+        status_available = 0;
+        status_text = "HEN SUPPORTS ENCRYPTED .BIN.ENC ONLY";
     }
     draw_rounded_rect(203.0f, 270.0f, 290.0f, 21.0f, 7.0f,
                       status_available ? 0xe5f5eaff : 0xfff3e5ff);
@@ -7233,7 +7259,12 @@ static void draw_details(void)
                       "GAME WILL START UNMODIFIED.");
         }
     } else if (ps2_iso) {
-        if (ps2_config_exists) {
+        if (g_hen_active) {
+            draw_text(204.0f, 320.0f, 0xffcc66ff,
+                      "PLAIN PS2 ISO IS NOT SUPPORTED ON HEN.");
+            draw_text(204.0f, 346.0f, 0x77718fff,
+                      "Use encrypted .BIN.ENC via PS2 Classics Launcher.");
+        } else if (ps2_config_exists) {
             draw_text(204.0f, 320.0f, 0x2c9f8eff,
                       "PS2 CONFIG FORMAT RECOGNIZED.");
             draw_text(204.0f, 346.0f, 0x77718fff,
@@ -7368,6 +7399,16 @@ static void draw_details(void)
             snprintf(line, sizeof(line), "Automatic apply is disabled for this profile.");
         draw_text(544.0f, 342.0f, 0x875be8ff, line);
     } else if (ps2_iso) {
+        if (g_hen_active) {
+            draw_text(544.0f, 290.0f, 0xb27b35ff,
+                      "HEN PS2 CLASSICS MODE");
+            draw_text(544.0f, 311.0f, 0x514b69ff,
+                      "Use encrypted .BIN.ENC images only.");
+            draw_text(544.0f, 334.0f, 0x514b69ff,
+                      "Launch through PS2 Classics Launcher.");
+            draw_text(544.0f, 355.0f, 0x875be8ff,
+                      "Plain PS2 ISO enhancement is disabled.");
+        } else {
         draw_text(544.0f, 285.0f, 0x26794bff,
                   "OFFLINE PS2 GAME OPTIMIZER");
         draw_text(544.0f, 304.0f, 0x514b69ff,
@@ -7381,6 +7422,7 @@ static void draw_details(void)
                   "CROSS installs locally; no runtime download.");
         draw_text(544.0f, 342.0f, 0x875be8ff,
                   "Not an HD texture or internal-resolution upscaler.");
+        }
     } else if (game->kind == PS3SCALE_GAME_PS2_CLASSIC) {
         draw_text(544.0f, 285.0f, 0x26794bff,
                   "PS2 CLASSICS / ENC");
@@ -7568,7 +7610,7 @@ static void draw_ps2_config_manager(void)
         g_ps2_patch_confirm_kind == PS3SCALE_PS2_PATCH_FPS ?
         "CONFIRM 60 FPS PATCH" :
         (!can_generate ? "ISO PATCH ONLY" :
-         (!netemu_supported ? "NETEMU HARDWARE REQUIRED" :
+         (!netemu_supported ? (g_hen_active ? "HEN: ENCRYPTED .BIN.ENC ONLY" : "NETEMU HARDWARE REQUIRED") :
           (g_ps2_patch_probe_valid < 0 ? "BOOT ELF NOT READABLE" :
            (g_ps2_patch_fps_available ? "APPLY EXPERIMENTAL 60 FPS PATCH" :
                                         "NO EXACT 60 FPS PATCH"))));
@@ -7577,7 +7619,7 @@ static void draw_ps2_config_manager(void)
         g_ps2_patch_confirm_kind == PS3SCALE_PS2_PATCH_WIDESCREEN ?
         "CONFIRM 16:9 GAME-CODE PATCH" :
         (!can_generate ? "ISO PATCH ONLY" :
-         (!netemu_supported ? "NETEMU HARDWARE REQUIRED" :
+         (!netemu_supported ? (g_hen_active ? "HEN: ENCRYPTED .BIN.ENC ONLY" : "NETEMU HARDWARE REQUIRED") :
           (g_ps2_patch_probe_valid < 0 ? "BOOT ELF NOT READABLE" :
            (g_ps2_patch_widescreen_available ? "APPLY 16:9 GAME-CODE PATCH" :
                                                "NO EXACT 16:9 PATCH"))));
@@ -7586,7 +7628,7 @@ static void draw_ps2_config_manager(void)
         g_ps2_patch_confirm_kind == PS3SCALE_PS2_PATCH_480P ?
         "CONFIRM 480P PATCH" :
         (!can_generate ? "ISO PATCH ONLY" :
-         (!netemu_supported ? "NETEMU HARDWARE REQUIRED" :
+         (!netemu_supported ? (g_hen_active ? "HEN: ENCRYPTED .BIN.ENC ONLY" : "NETEMU HARDWARE REQUIRED") :
           (g_ps2_patch_probe_valid < 0 ? "BOOT ELF NOT READABLE" :
            (g_ps2_patch_480p_available ? "APPLY 480P GAME PATCH" :
                                          "NO EXACT 480P PATCH"))));
@@ -7595,7 +7637,7 @@ static void draw_ps2_config_manager(void)
         g_ps2_patch_confirm_kind == PS3SCALE_PS2_PATCH_NO_INTERLACING ?
         "CONFIRM INTERLACE EE PATCH" :
         (!can_generate ? "ISO PATCH ONLY" :
-         (!netemu_supported ? "NETEMU HARDWARE REQUIRED" :
+         (!netemu_supported ? (g_hen_active ? "HEN: ENCRYPTED .BIN.ENC ONLY" : "NETEMU HARDWARE REQUIRED") :
           (g_ps2_patch_probe_valid < 0 ? "BOOT ELF NOT READABLE" :
            (g_ps2_patch_interlace_ee_available ?
             "APPLY INTERLACE-RELATED EE PATCH" : "NO EXACT INTERLACE-RELATED EE PATCH"))));
@@ -7663,7 +7705,9 @@ static void draw_ps2_config_manager(void)
         draw_text(48.0f, 204.0f, 0x514b69ff, line);
     }
     if (can_generate && !netemu_supported) {
-        snprintf(line, sizeof(line), "PATCH MATCH: NETEMU HARDWARE REQUIRED");
+        snprintf(line, sizeof(line), g_hen_active ?
+                 "PATCH MATCH: HEN PLAIN ISO UNSUPPORTED" :
+                 "PATCH MATCH: NETEMU HARDWARE REQUIRED");
     } else if (g_ps2_cache_mismatch) {
         snprintf(line, sizeof(line), "HDD CACHE MISMATCH: APPLY DISABLED");
     } else if (can_generate && g_ps2_patch_probe_valid == 1) {
@@ -7759,7 +7803,7 @@ static void draw_ps2_config_manager(void)
     draw_soft_button(430.0f, 218.0f, 350.0f, 20.0f,
                      auto_supported ?
                      ((can_generate && !netemu_supported) ?
-                      "NETEMU HARDWARE REQUIRED" :
+                      (g_hen_active ? "HEN: ENCRYPTED .BIN.ENC ONLY" : "NETEMU HARDWARE REQUIRED") :
                       (g_ps2_config_manager_target_state == 1 ?
                        "CONFIG FILE PRESENT - REVIEW" :
                        "AUTO ENHANCE THIS GAME (OFFLINE)")) :
@@ -7779,6 +7823,11 @@ static void draw_ps2_config_manager(void)
                      g_ps2_config_manager_selection == 8);
     draw_soft_button(430.0f, 338.0f, 350.0f, 20.0f,
                      entry ? "DOWNLOAD EXACT GAME CONFIG" :
+                     (game && game->kind == PS3SCALE_GAME_PS2_ISO && g_hen_active ?
+                      "HEN: ENCRYPTED .BIN.ENC ONLY" :
+                      (game && game->kind == PS3SCALE_GAME_PS2_ISO &&
+                       !ps2_config_preferred_type() ? "HARDWARE NOT IDENTIFIED" :
+                                                      "NO EXACT GAME CONFIG"))
                      (game && game->kind == PS3SCALE_GAME_PS2_ISO &&
                       !ps2_config_preferred_type() ? "HARDWARE NOT IDENTIFIED" :
                                                      "NO EXACT GAME CONFIG"),
@@ -9504,6 +9553,7 @@ int main(int argc, char *argv[])
                                      &g_ps2_config_db);
     g_hardware_info_valid =
         (ps3scale_hardware_detect(&g_hardware_info) == 0);
+    g_hen_active = ps3scale_hen_detect();
 
     if (!ya2d_init()) return 1;
     g_apollo_texture = ya2d_loadPNGfromFile(PS3SCALE_APOLLO_LOGO_PATH);

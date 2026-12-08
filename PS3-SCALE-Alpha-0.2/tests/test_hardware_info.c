@@ -115,6 +115,10 @@ int main(void)
     assert(strcmp(ps3scale_console_type_name(PS3SCALE_CONSOLE_DEH), "DEH") == 0);
     assert(strcmp(ps3scale_console_type_name(PS3SCALE_CONSOLE_UNKNOWN), "UNKNOWN") == 0);
 
+    assert(ps3scale_hen_syscall_response_is_active(0x1337u));
+    assert(!ps3scale_hen_syscall_response_is_active(0x1336u));
+    assert(!ps3scale_hen_syscall_response_is_active(0x13370000u));
+
     puts("PS3 SCALE hardware information tests: PASS");
     return 0;
 }

@@ -38,6 +38,10 @@ int ps3scale_hardware_info_parse(const uint8_t *raw, size_t raw_size,
 const char *ps3scale_hardware_family_name(ps3scale_hardware_family_t family);
 const char *ps3scale_console_type_name(ps3scale_console_type_t type);
 
+/* PS3HEN's documented syscall8 detection opcode returns exactly 0x1337. */
+int ps3scale_hen_syscall_response_is_active(uint64_t response);
+int ps3scale_hen_detect(void);
+
 /* Read-only GameOS query. Returns non-zero when the CFW denies syscall 387. */
 /*
  * Stock PS2 netemu CONFIG commands are not interchangeable with the

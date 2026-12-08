@@ -61,6 +61,11 @@ const char *ps3scale_console_type_name(ps3scale_console_type_t type)
     }
 }
 
+int ps3scale_hen_syscall_response_is_active(uint64_t response)
+{
+    return response == UINT64_C(0x1337);
+}
+
 int ps3scale_hardware_supports_netemu_ps2_iso(
     const ps3scale_hardware_info_t *info)
 {
