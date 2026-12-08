@@ -404,6 +404,7 @@ static void scan_library(void);
 static int find_mounted_game(const ps3scale_game_t *selected,
                              ps3scale_game_t *mounted);
 static int find_installed_game(const ps3scale_game_t *selected);
+static int ps2_iso_cached_copy_matches_source(const ps3scale_game_t *game);
 static void service_game_launch(void);
 static void service_profile_arm(void);
 static void start_selected_game(void);
