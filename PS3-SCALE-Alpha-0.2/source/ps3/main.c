@@ -3690,8 +3690,12 @@ static int ps2_config_ensure_backup(const char *target, const char *backup,
         target, max_bytes, NULL);
     int backup_state;
 
-    if (target_state == 0)
-        return 0;
+    if (target_state == 0) {
+        /* A leftover backup may belong to a different game at this path. */
+        backup_state = ps3scale_ps2_config_store_probe(
+            backup, max_bytes, NULL);
+        return backup_state == 0 ? 0 : -2;
+    }
     if (target_state != 1)
         return -1;
 
@@ -4039,7 +4043,9 @@ static void apply_ps2_local_profile(void)
                  sizeof(g_ps2_config_manager_message),
                  result == -5 ?
                  "SAVED BACKUP DOES NOT MATCH. RESTORE IT BEFORE CHANGING PROFILE." :
-                 "AUTOMATIC BACKUP FAILED. NO FILE WAS CHANGED.");
+                 (result == -2 ?
+                  "SAVED BACKUP EXISTS BUT CONFIG IS MISSING. RESTORE OR INSPECT IT FIRST." :
+                  "AUTOMATIC BACKUP FAILED. NO FILE WAS CHANGED."));
         refresh_ps2_config_manager_cache();
         return;
     }
@@ -4107,7 +4113,7 @@ static void apply_ps2_local_profile(void)
         else if (result == -3)
             snprintf(g_ps2_config_manager_message,
                      sizeof(g_ps2_config_manager_message),
-                     "ROLLBACK FILE EXISTS OR IS INVALID. NO FILE WAS OVERWRITTEN.");
+                     "BACKUP OR ROLLBACK CONFLICT. INSPECT THE SAVED FILES BEFORE INSTALLING.");
         else
             snprintf(g_ps2_config_manager_message,
                      sizeof(g_ps2_config_manager_message),
@@ -4264,7 +4270,9 @@ static void apply_ps2_game_patch(ps3scale_ps2_patch_kind_t patch_kind)
         snprintf(g_ps2_config_manager_message, sizeof(g_ps2_config_manager_message),
                  result == -5 ?
                  "SAVED BACKUP DOES NOT MATCH. RESTORE IT BEFORE CHANGING PROFILE." :
-                 "AUTOMATIC BACKUP FAILED. NO FILE WAS CHANGED.");
+                 (result == -2 ?
+                  "SAVED BACKUP EXISTS BUT CONFIG IS MISSING. RESTORE OR INSPECT IT FIRST." :
+                  "AUTOMATIC BACKUP FAILED. NO FILE WAS CHANGED."));
         goto cleanup;
     }
     result = ps3scale_ps2_config_store_stage(g_ps2_config_manager_download_temp,
@@ -5538,7 +5546,7 @@ static void service_ps2_config_download(void)
     else if (result == -5)
         set_details_message("COULD NOT INSTALL CONFIG. ORIGINAL FILE WAS PRESERVED.");
     else if (result == -6)
-        set_details_message("ROLLBACK FILE ALREADY EXISTS. NO CONFIG WAS OVERWRITTEN.");
+        set_details_message("BACKUP OR ROLLBACK CONFLICT. NO CONFIG WAS OVERWRITTEN; INSPECT SAVED FILES FIRST.");
     else if (result == -8)
         set_details_message("CONFIG READBACK FAILED. PREVIOUS CONFIG WAS RESTORED.");
     else if (result == -9)

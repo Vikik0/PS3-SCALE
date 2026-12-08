@@ -567,11 +567,13 @@ int ps3scale_ps2_config_store_install(const char *temporary,
     }
 
     /*
-     * A missing target is not permission to ignore a stale rollback file.
-     * Preserve that recovery point and refuse to create a new active CONFIG
-     * beside it; otherwise a later restore could be blocked by ambiguous
-     * transaction history.
+     * A missing target is not permission to reuse transaction snapshots from
+     * an older CONFIG (possibly for another game with the same filename).
+     * Preserve both files and require the user to resolve the old recovery
+     * state before creating a new active CONFIG.
      */
+    if (ps3scale_ps2_config_store_probe(backup, max_bytes, NULL) != 0)
+        return -3;
     rollback_state =
         ps3scale_ps2_config_store_probe(rollback_path, max_bytes, NULL);
     if (rollback_state != 0)

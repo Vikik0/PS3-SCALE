@@ -175,7 +175,17 @@ int main(void)
     assert(ps3scale_ps2_config_store_restore(
         target, backup, rollback, restore_temp, TEST_LIMIT) == 1);
 
+    /* A stale backup must not be attached to a new CONFIG at the same path. */
+    write_file(backup2, "backup-from-previous-game");
     write_file(download2, "new-title-config");
+    assert(ps3scale_ps2_config_store_install(
+        download2, target2, backup2, rollback2, TEST_LIMIT) == -3);
+    assert(ps3scale_ps2_config_store_probe(
+        target2, TEST_LIMIT, NULL) == 0);
+    expect_file(download2, "new-title-config");
+    expect_file(backup2, "backup-from-previous-game");
+    assert(unlink(backup2) == 0);
+
     assert(ps3scale_ps2_config_store_install(
         download2, target2, backup2, rollback2, TEST_LIMIT) == 0);
     expect_file(target2, "new-title-config");
