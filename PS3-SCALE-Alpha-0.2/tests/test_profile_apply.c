@@ -46,6 +46,21 @@ static int read_text(const char *path, char *buffer, size_t capacity)
     return 0;
 }
 
+static size_t count_occurrences(const char *haystack, const char *needle)
+{
+    size_t count = 0;
+    size_t needle_length = strlen(needle);
+    const char *cursor = haystack;
+
+    if (!needle_length)
+        return 0;
+    while ((cursor = strstr(cursor, needle)) != NULL) {
+        count++;
+        cursor += needle_length;
+    }
+    return count;
+}
+
 static void cleanup(void)
 {
     (void)unlink(TEST_SCRIPT_PATH);
@@ -58,7 +73,7 @@ static void cleanup(void)
 int main(void)
 {
     ps3scale_profile_t profile;
-    char script[2048];
+    char script[8192];
     size_t length;
 
     cleanup();
@@ -72,10 +87,25 @@ int main(void)
     strcpy(profile.app_ver, "01.05");
     strcpy(profile.title, "Skate 3");
     strcpy(profile.effect, "60 FPS");
-    strcpy(profile.trust, "B_COMMUNITY");
+    strcpy(profile.trust, "A_HARDWARE_TESTED");
     strcpy(profile.patches, "94713A,06,00");
     strcpy(profile.source_url, "https://github.com/example/profiles");
     profile.patch_count = 1;
+    profile.delay_seconds = 120;
+
+    assert(ps3scale_profile_is_auto_apply_eligible(&profile));
+    /* Preview uses the same strict parser as the one-launch script. */
+    assert(ps3scale_profile_patch_preview(script, sizeof(script), &profile) == 0);
+    assert(strcmp(script,
+        "PATCH PREVIEW: 0x0094713A | EXPECT 06 | REPLACE 00") == 0);
+    profile.patch_count = 2;
+    assert(ps3scale_profile_patch_preview(script, sizeof(script), &profile) == -1);
+    profile.patch_count = 1;
+    strcpy(profile.patches, "94713A,0G,00");
+    assert(ps3scale_profile_patch_preview(script, sizeof(script), &profile) == -1);
+    strcpy(profile.patches, "94713A,06,00;947140,00,01");
+    assert(ps3scale_profile_patch_preview(script, sizeof(script), &profile) == -1);
+    strcpy(profile.patches, "94713A,06,00");
 
     /* A pre-existing temporary symlink must not be followed or removed. */
     assert(write_text(TEST_VICTIM_PATH, "USER DATA MUST SURVIVE\\n") == 0);
@@ -97,6 +127,7 @@ int main(void)
     assert(ps3scale_profile_script_install(&profile) == 0);
     assert(ps3scale_profile_script_state(profile.title_id, profile.app_ver,
                                          profile.patches) == 1);
+    assert(ps3scale_profile_script_state_for_profile(&profile) == 1);
 
     /* A matching header is not enough: any edited script body is stale. */
     assert(write_text(TEST_SCRIPT_PATH,
@@ -132,10 +163,15 @@ int main(void)
 
     assert(read_text(TEST_SCRIPT_PATH, script, sizeof(script)) == 0);
     assert(strstr(script,
-        "# PS3 SCALE AUTO PROFILE V2 TITLE_ID=BLUS30464 APP_VER=01.05 "
-        "PATCHES=94713A,06,00") != NULL);
+        "# PS3 SCALE AUTO PROFILE V3 TITLE_ID=BLUS30464 APP_VER=01.05 "
+        "PATCHES=94713A,06,00 DELAY=120") != NULL);
     assert(strstr(script,
         "/patch.ps3?addr=0094713A&stop=0094715A&step=64&find=06&rep=1&val=00") != NULL);
+    assert(strstr(script, "logfile /dev_hdd0/game/PS3SCALE1/USRDIR/profile_apply.log") != NULL);
+    assert(strstr(script, "log PS3 SCALE: submitting guarded memory patch request.") != NULL);
+    assert(strstr(script, "abort if not titleid BLUS30464") != NULL);
+    assert(count_occurrences(script,
+        "wait 2\nabort if xmb\nabort if not titleid BLUS30464\n") == 60);
     assert(strstr(script, "del " TEST_SCRIPT_PATH) != NULL);
     assert(strstr(script, "end if\nend if\n") != NULL);
     assert(strstr(script, "popup") == NULL);
@@ -185,16 +221,27 @@ int main(void)
     assert(strcmp(script, "# USER WEBMAN SCRIPT\n") == 0);
     assert(unlink(TEST_SCRIPT_PATH) == 0);
     strcpy(profile.trust, "B_COMMUNITY_MANUAL");
+    assert(!ps3scale_profile_is_auto_apply_eligible(&profile));
     assert(ps3scale_profile_script_install(&profile) == -1);
     strcpy(profile.trust, "B_COMMUNITY");
+    assert(!ps3scale_profile_is_auto_apply_eligible(&profile));
+    assert(ps3scale_profile_script_install(&profile) == -1);
+    strcpy(profile.trust, "A_HARDWARE_TESTED");
 
-    /* Multi-write, non-community and unsafe source entries are refused. */
+    /* Multi-write, invalid delay, non-community and unsafe source entries are refused. */
+    profile.patch_count = 0;
+    assert(!ps3scale_profile_is_auto_apply_eligible(&profile));
+    assert(ps3scale_profile_script_install(&profile) == -3);
     profile.patch_count = 2;
+    assert(!ps3scale_profile_is_auto_apply_eligible(&profile));
     assert(ps3scale_profile_script_install(&profile) == -3);
     profile.patch_count = 1;
+    profile.delay_seconds = 601;
+    assert(ps3scale_profile_script_install(&profile) == -1);
+    profile.delay_seconds = 120;
     strcpy(profile.trust, "C_UNVERIFIED");
     assert(ps3scale_profile_script_install(&profile) == -1);
-    strcpy(profile.trust, "B_COMMUNITY");
+    strcpy(profile.trust, "A_HARDWARE_TESTED");
     strcpy(profile.source_url, "https://example.invalid/\nbeep1");
     assert(ps3scale_profile_script_install(&profile) == -1);
 

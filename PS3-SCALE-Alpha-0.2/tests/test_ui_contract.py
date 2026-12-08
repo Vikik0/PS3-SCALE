@@ -2,10 +2,22 @@
 """Static UI contract checks for PS3 SCALE's PS3-only UI."""
 import math
 import pathlib
+import re
 import sys
 
 source_path = pathlib.Path(sys.argv[1])
 src = source_path.read_text(encoding="utf-8")
+
+# Keep the in-app version and PS3 package metadata in sync.
+version_match = re.search(
+    r'#define PS3SCALE_APP_VERSION "ALPHA (\d+)\.(\d+)"', src)
+assert version_match, "Missing application version macro"
+package_version = (
+    f"{int(version_match.group(1)):02d}.{int(version_match.group(2)):02d}")
+sfo_path = source_path.parent.parent.parent / "sfo.xml"
+sfo_xml = sfo_path.read_text(encoding="utf-8")
+assert f'<value name="APP_VER" type="string">{package_version}</value>' in sfo_xml
+assert f'<value name="VERSION" type="string">{package_version}</value>' in sfo_xml
 
 def section(start, end):
     a = src.index(start)
@@ -120,21 +132,37 @@ assert "g_auto_launch_after_profile_arm" in src
 assert "g_auto_launch_target" in src
 auto_start = section("static void start_selected_game(void)\n{", "static void load_app_settings(void)")
 assert "confirm_profile_install();" in auto_start
-assert "B_COMMUNITY" in auto_start
-assert "profile->patch_count != 1" in auto_start
+assert "ps3scale_profile_is_auto_apply_eligible(profile)" in auto_start
+assert "refresh_ps2_patch_availability();" in auto_start
+assert "ps2_config_target_exists(game, NULL)" in auto_start
+assert "apply_ps2_local_profile();" in auto_start
+assert "EXACT OFFLINE GAME CONFIG VERIFIED." in auto_start
+assert "GENERIC L2H PROFILE INSTALLED." in auto_start
+assert "ps2_config_install_bundled_profile(" in auto_start
+assert "start_ps2_config_download();" not in auto_start
+assert "NO LOCAL CONFIG INSTALLED. STARTING WITH DEFAULT NETEMU SETTINGS." in auto_start
+auto_enhance = section("static void auto_enhance_selected_ps2_game(void)",
+                       "static void export_ps2_hardware_test_report(void)")
+assert "start_ps2_config_download();" not in auto_enhance
+assert "ps2_config_target_exists(game, NULL)" in auto_enhance
+assert "ps2_config_install_bundled_profile(game, offline_entry)" in auto_enhance
 auto_service = section("static void service_profile_arm(void)\n{", "static void confirm_profile_install(void)")
 assert "start_selected_game();" in auto_service
 assert "ps3scale_profile_script_remove" in auto_service
-assert "ps3scale_webman_start_game(&g_game_launch_target)" in src
+assert "ps3scale_webman_start_game_with_emulator(" in src
+assert "ps3scale_hardware_ps2_iso_emulator_selector(&g_hardware_info)" in src
+assert "ps3scale_hardware_ps2_config_type(&g_hardware_info)" in src
+assert "ps2_netemu_iso_supported()" in src
 assert "game_launch_worker" in src
 assert "service_game_launch();" in main
 assert "sysThreadCreate(&g_game_launch_thread" in src
 assert "profile_arm_worker" in src
+assert "ps3scale_webman_ensure_ps3mapi()" in src
 assert "service_profile_arm();" in main
 assert "sysThreadCreate(&g_profile_arm_thread" in src
 assert "find_installed_game(&g_profile_arm_game_target)" in src
 assert "find_installed_game(&g_game_launch_target)" in src
-assert "NO EXACT PROFILE. STARTING GAME UNMODIFIED." in src
+assert "NO SAFE EXACT PROFILE. STARTING GAME UNMODIFIED." in src
 assert "STARTING GAME UNMODIFIED" in src
 assert "APP VERSION:" in src
 assert "if (g_music_enabled) {" in main
@@ -342,14 +370,17 @@ assert "draw_rounded_rect(card_x + 107.0f * scale" in library_ui
 assert "game_is_ps3(game) ? \"PS3\" : \"PS2\"" in library_ui
 assert "PAGE %u / %u" in library_ui
 assert "PS3SCALE_SCAN_GRID_COUNT" in library_ui
-assert "MATCHED PROFILE - AUTO APPLY ON CROSS" in library_ui
-assert "CROSS: APPLY + START" in library_ui
-assert "MATCHED PS2 CONFIG - REVIEW FIRST" in library_ui
-assert "NO MATCHED FILE - PLAY UNMODIFIED" in library_ui
+assert "COMMUNITY HW-TESTED - AUTO APPLY ON CROSS" in library_ui
+assert "CROSS: OPTIMIZE + START" in library_ui
+assert "AUTO ENHANCE THIS GAME (OFFLINE)" in library_ui
+assert "CROSS: START WITH EXISTING CONFIG" in library_ui
+assert "EXISTING CONFIG RECOGNIZED - PRESERVED" in library_ui
+assert "EXISTING CONFIG PRESERVED" in library_ui
+assert "DEFAULT NETEMU - NO SAFE OFFLINE PROFILE" in library_ui
 assert "REAL GAME COMPARISON" in library_ui
 assert "NO MATCHED SCREENSHOTS" in library_ui
 assert "This is NOT an HD texture replacement." in library_ui
-assert "No matched before/after images are available." in library_ui
+assert "Add a real pair to /USRDIR/previews." in library_ui
 assert "ya2d_drawTextureEx(g_preview_before_texture" in library_ui
 assert "ya2d_drawTextureEx(g_preview_after_texture" in library_ui
 assert "update_selected_preview" in src
@@ -360,17 +391,23 @@ assert "Higher Resolution (profile-dependent)" not in library_ui
 assert "Improved Texture Sharpness" not in library_ui
 assert "Smoother Performance (game-specific)" not in library_ui
 assert "TRIANGLE: ARM PROFILE" in library_ui
-assert "TRIANGLE: DOWNLOAD CONFIG" in library_ui
+assert "TRIANGLE: DOWNLOAD EXACT CONFIG" in library_ui
+assert "TRIANGLE: DOWNLOAD EXACT ENC" in library_ui
 assert "CROSS: START GAME" in library_ui
 assert "SQUARE: FPS CONTROL" in library_ui
+assert "NATIVE 60 FPS ADVISORY - NO PATCH" in library_ui
+assert "NATIVE 60 FPS INFO" in library_ui
+assert "TITLE ID-LEVEL NATIVE FPS ADVISORY" in library_ui
+assert "NATIVE 60 FPS TITLE ADVISORY. NO MEMORY PATCH REQUIRED." in src
+assert "ps3scale_profile_is_native_60" in src
 
 # FPS control only exposes exact game/version profiles and preserves an
 # explicit Original mode; it never fabricates a generic 30/60 FPS slider.
 assert "SCREEN_FPS_CONTROL" in src
 fps_ui = section("static void draw_fps_control(void)", "static void draw_settings(void)")
 for token in ("ORIGINAL", "NO EXACT FPS PROFILE",
-              "COMMUNITY-REPORTED PROFILE", "ONE-LAUNCH PROFILE ARMED",
-              "60 FPS is not guaranteed", "CROSS: PREPARE PROFILE",
+              "COMMUNITY REAL-PS3-TESTED PROFILE", "ONE-LAUNCH PROFILE ARMED",
+              "guarded apply waits %u sec after launch", "CROSS: PREPARE PROFILE",
               "TRIANGLE: CONFIRM APPLY", "SQUARE: REMOVE PROFILE"):
     assert token in fps_ui, f"Missing FPS control UI token: {token}"
 details_input = section("} else if (g_screen == SCREEN_DETAILS) {",
@@ -386,8 +423,29 @@ assert "circle && !old_circle" in fps_input
 assert "select && !old_select" in fps_input
 assert "left && !old_left" in fps_input
 for token in ("g_fps_control_selection", "confirm_profile_install()",
-              "ps3scale_profile_script_remove", "FPS PROFILE APPLY CANCELLED"):
+              "ps3scale_profile_script_remove", "FPS PROFILE APPLY CANCELLED",
+              "open_perf_benchmark_screen()"):
     assert token in fps_input, f"Missing FPS control input behavior: {token}"
+
+# The benchmark screen imports real sensor CSV sessions, persists separate
+# Original/Optimized roles and exports a comparison without claiming causality.
+assert "SCREEN_BENCHMARK" in src
+assert "VshFpsCounter/sessions" in src
+assert "R1: BENCHMARK" in src
+assert "ps3scale_perf_benchmark_parse_vshfps_csv" in src
+assert "ps3scale_perf_benchmark_format_report" in src
+assert "perf_benchmark_game_identity_is_safe" in src
+assert 'strstr(version, "..")' in src
+benchmark_ui = section("static void draw_perf_benchmark(void)", "static void draw_settings(void)")
+for token in ("BASELINE / ORIGINAL", "OPTIMIZED / PROFILE",
+              "IMPORT LATEST CSV", "RESULT IS MEASUREMENT ONLY",
+              "APP_VER COMES FROM THE SELECTED GAME",
+              "comparison.fps_01_low_change_pct",
+              "comparison.pacing_pct_delta"):
+    assert token in benchmark_ui, f"Missing benchmark UI token: {token}"
+for token in ("CSV ALREADY USED FOR BASELINE",
+              "CSV ALREADY USED FOR OPTIMIZED"):
+    assert token in src, f"Missing duplicate-session guard: {token}"
 
 # Stage 5: Settings, Help, About and profile toast share the pearl UI language.
 settings_ui = section("static void draw_settings(void)", "static void draw_tools(void)")
@@ -463,8 +521,10 @@ assert "strchr(body, '}')" in ps3mapi_check
 assert "ONLINE GAME DATABASE" in src
 assert "SCREEN_ONLINE_DB" in src
 assert "PS3SCALE_CATALOG_URL" in src
+assert "design/splash-transitions-ui-v6/PS3-SCALE-Alpha-0.2/data/online_profiles.tsv" in src
 assert "PS3SCALE_COMMUNITY_INDEX_URL" in src
-assert "ps3scale_community_index_load" in src
+assert "ps3scale_community_index_load_signed" in src
+assert "ps3scale_catalog_load_signed" in src
 assert "ps3scale_community_file_matches_game" in src
 assert "ONLINE GAME DATABASE" in src
 assert "APPLY: REFERENCE ONLY - NOT INSTALLED" not in src
@@ -512,16 +572,17 @@ assert "EXACT ONLINE PROFILE FOUND" in src
 assert "ONE-LAUNCH PROFILE ARMED. START THIS GAME." in src
 assert "CHECKING GAME VERSION, WEBMAN AND ARMING PROFILE." in src
 assert "APPLY: REVIEW + CONFIRM IN DETAILS" in src
-assert "STALE PROFILE SCRIPT. REMOVE IT BEFORE STARTING." in src
+assert "Old PS3 SCALE script will be cleaned." in src
 assert "MULTI-WRITE PROFILE DISABLED FOR AUTO APPLY SAFETY" in src
+assert "PS3MAPI COULD NOT START. PROFILE NOT ARMED." in src
 assert "cache_selected_online_profile" not in src
 assert "cache_all_online_profiles" not in src
 assert "profile_script_state_for_game" in src
-assert "profile ? profile->patches : NULL" in src
+assert "ps3scale_profile_script_state_for_profile(profile)" in src
 assert "EXACT GAME VERSION NOT FOUND. RESCAN OR MOUNT THE GAME." in src
-assert "MANUAL-ONLY PROFILE. ONE-LAUNCH APPLY IS NOT SUPPORTED." in src
-assert "B_COMMUNITY_MANUAL" in src
-assert 'profile && strcmp(profile->trust, "B_COMMUNITY") != 0' in src
+assert "MANUAL-ONLY OR NOT REAL-PS3-TESTED. REVIEW IN FPS CONTROL." in src
+assert "COMMUNITY HW-TESTED - AUTO APPLY ON CROSS" in src
+assert "ps3scale_profile_is_auto_apply_eligible(profile)" in src
 assert "WAIT FOR ONLINE DATABASE SYNC TO FINISH BEFORE STARTING." in src
 assert "WAIT FOR ONLINE DATABASE OR GAME ACTION TO FINISH." in src
 assert "WAIT FOR ONLINE DATABASE SYNC TO FINISH BEFORE STARTING." in src
@@ -628,12 +689,45 @@ catalog_src = catalog_source.read_text(encoding="utf-8")
 assert "valid_title_id" in catalog_src
 assert "valid_app_version" in catalog_src
 assert "valid_patch_list" in catalog_src
+assert "A_HARDWARE_TESTED" in catalog_src
+assert "NATIVE_60_ADVISORY" in catalog_src
+assert "ps3scale_profile_is_native_60" in catalog_src
+assert "B_COMMUNITY_MANUAL" in catalog_src
+assert "parse_delay_seconds" in catalog_src
+assert "profile->delay_seconds <= 600u" in catalog_src
 assert "Duplicate exact identity is ambiguous" in catalog_src
+
+profile_db_path = source_path.parent.parent.parent / "data" / "online_profiles.tsv.payload"
+profile_rows = [line.split("\t") for line in
+                profile_db_path.read_text(encoding="utf-8").splitlines()
+                if line and not line.startswith("#")]
+assert len(profile_rows) == 73
+assert all(len(row) == 9 for row in profile_rows)
+assert sum(row[4] == "A_HARDWARE_TESTED" for row in profile_rows) == 34
+assert sum(row[4] == "B_COMMUNITY_MANUAL" for row in profile_rows) == 33
+assert sum(row[4] == "NATIVE_60_ADVISORY" for row in profile_rows) == 6
+assert sum(row[5] == "" for row in profile_rows) == 22
+assert any(row[0] == "BLUS30262" and row[1] == "01.01" and
+           row[4] == "A_HARDWARE_TESTED" for row in profile_rows)
+assert any(row[0] == "BLES00759" and row[1] == "01.02" and
+           row[4] == "B_COMMUNITY_MANUAL" and row[5] == "" for row in profile_rows)
+assert any(row[0] == "BLUS31201" and row[1] == "01.03" and
+           row[4] == "B_COMMUNITY_MANUAL" and row[5].count(";") == 1
+           for row in profile_rows)
+assert any(row[0] == "BLUS30591" and row[1] == "*" and
+           row[4] == "NATIVE_60_ADVISORY" and row[5] == ""
+           for row in profile_rows)
 
 profile_source = source_path.with_name("profile_apply.c").read_text(encoding="utf-8")
 assert "PS3SCALE_SCRIPT_HEADER_V1" in profile_source
 assert "PS3SCALE_SCRIPT_HEADER_V2" in profile_source
+assert "PS3SCALE_SCRIPT_HEADER_V3" in profile_source
 assert "TITLE_ID=%s APP_VER=%s PATCHES=%s" in profile_source
+assert "DELAY=%u" in profile_source
+assert "wait %u" in profile_source
+assert "abort if xmb" in profile_source
+assert "abort if not titleid %s" in profile_source
+assert "logfile /dev_hdd0/game/PS3SCALE1/USRDIR/profile_apply.log" in profile_source
 assert "/patch.ps3?addr=" in profile_source
 assert "&stop=%08lX&step=%lu&find=%s&rep=1&val=%s" in profile_source
 assert "#define PS3SCALE_PROFILE_SEARCH_WINDOW 0x20ul" in profile_source
@@ -642,19 +736,25 @@ assert "address + PS3SCALE_PROFILE_SEARCH_WINDOW" in profile_source
 assert "address + 1" not in profile_source
 assert "strcmp(actual_script, expected_script) == 0" in profile_source
 assert '"del %s\\n\\n"' in profile_source
-assert "No success notification is shown" in profile_source
+assert "does not report a post-write memory readback" in profile_source
 assert "profile->patch_count != 1" in profile_source
 assert "popup" not in profile_source
 assert "beep" not in profile_source
 
 webman_header = source_path.parent.parent.parent / "include" / "ps3scale" / "webman.h"
 assert "ps3scale_webman_ps3mapi_available" in webman_header.read_text(encoding="utf-8")
+assert "ps3scale_webman_ensure_ps3mapi" in webman_header.read_text(encoding="utf-8")
 
 webman_source = source_path.with_name("webman_control.c").read_text(encoding="utf-8")
 assert "connect_with_timeout" in webman_source
 assert "wait_for_readable" in webman_source
 assert "select(sock + 1" in webman_source
 assert "ps3scale_webman_build_start_path" in webman_source
+assert "ps3scale_webman_ensure_ps3mapi" in webman_source
+assert "/netstatus.ps3?start-ps3mapi" in webman_source
+assert "webman_retry_pause" in webman_source
+assert "select(0, NULL, NULL, NULL, &pause)" in webman_source
+assert "nanosleep" not in webman_source
 assert "sleep(1)" not in webman_source
 
 webman_command_source = source_path.parent.parent / "core" / "webman_command.c"
@@ -774,8 +874,8 @@ assert '"/dev_usb000/BIOS - Zorrovian [Official Visualiser] (1)(2).mp3"' in src
 assert "rename(temp_path, PS3SCALE_MUSIC1_PATH)" in src
 assert "MUSIC 1 IMPORTED FROM USB" in settings
 sfo = (project_root / "sfo.xml").read_text(encoding="utf-8")
-assert '<value name="APP_VER" type="string">00.33</value>' in sfo
-assert '<value name="VERSION" type="string">00.33</value>' in sfo
+assert f'<value name="APP_VER" type="string">{package_version}</value>' in sfo
+assert f'<value name="VERSION" type="string">{package_version}</value>' in sfo
 
 # Startup failure and package-integrity regression checks.
 startup = section("int main(int argc, char *argv[])", "while (!g_exit_requested)")
@@ -884,7 +984,7 @@ assert "actions/upload-artifact@v4" not in build_workflow
 assert "actions/setup-python@v5" not in index_workflow
 
 # Keep the visible app, support payload and local report on one version.
-assert '#define PS3SCALE_APP_VERSION "ALPHA 0.33"' in src
+assert version_match.group(0) in src
 assert '#define SETTINGS_COUNT 10' in src
 assert '#include "ps3scale/atomic_file.h"' in src
 assert '"settings_version=3\\n"' in src
@@ -934,7 +1034,7 @@ for token in ("PS3SCALE_WEBMAN_ERROR_NETWORK_INIT",
               "PS3SCALE_WEBMAN_ERROR_CONNECT",
               "PS3SCALE_WEBMAN_ERROR_HTTP_STATUS"):
     assert token in webman_header
-assert "PS3MAPI NOT ACTIVE. GAME STARTED WITHOUT PROFILE." in src
+assert "PS3MAPI COULD NOT START. GAME STARTED WITHOUT PROFILE." in src
 assert "WEBMAN MOD NOT RESPONDING ON LOCAL HTTP PORT 80." in src
 assert "cleanup_result = ps3scale_profile_script_remove(" in src
 assert "g_game_launch_target.title_id);" in src
@@ -1043,6 +1143,16 @@ details_ui = section("static void draw_details(void)",
 details_cache = section("static void refresh_details_cache(void)",
                         "static int file_contains_text_readonly")
 assert "ps2_config_target_exists(game, ps2_config)" in details_cache
+assert "refresh_ps2_patch_availability();" in details_cache
+assert "ps3scale_ps2_config_validate_external" in src
+assert "ps3scale_ps2_config_bundle_find" in src
+assert "ps3scale_community_verify_git_blob_sha1" in src
+assert 'config_type = "CUSTOM"' in src
+assert 'config_type = "ENC"' in src
+assert "g_ps2_config_serial_valid" in src
+assert "g_ps2_config_serial_path" in src
+assert "ps3scale_ps2_iso_read_serial(game->path" in src
+assert "filename-derived disc ID" in src
 assert "profile_script_state_for_game(game, profile)" in details_cache
 assert "g_details_cache_valid = 1;" in details_cache
 assert "ps2_config_target_exists(game, ps2_config)" not in details_ui
@@ -1050,6 +1160,181 @@ assert "profile_script_state_for_game(game, profile)" not in details_ui
 assert "CIRCLE / SELECT / LEFT: BACK" in details_ui
 assert "g_ps2_config_download_running" in details_ui
 assert "PS2 CONFIG: %u%%" in details_ui
+assert "CROSS: OPTIMIZE + START" in details_ui
+assert "CROSS: OFFLINE GAME CONFIG + START" in details_ui
+assert "CROSS: OFFLINE L2H + START" in details_ui
+assert "OFFLINE GAME CONFIG READY." in details_ui
+assert "OFFLINE L2H FALLBACK READY." in details_ui
+assert "CROSS installs locally; no runtime download." in details_ui
+assert "CROSS / START: INSTALL OFFLINE GAME CONFIG + PLAY" in details_ui
+assert "CROSS / START: APPLY L2H FALLBACK + PLAY" in details_ui
+assert "CROSS / START: DEFAULT CONFIG PLAY" in details_ui
+assert "START PS2 CLASSIC FROM XMB | NO EXACT ENC PROFILE" in details_ui
+assert "TRIANGLE: DOWNLOAD EXACT CONFIG" in details_ui
+assert "NO EXACT DOWNLOAD MATCH. CROSS USES LOCAL L2H IF SUPPORTED." in src
+assert "Guarded patch delay" in details_ui
+assert "CROSS / START: OPTIMIZE + PLAY WHEN SAFE MATCHED" in details_ui
+assert "RECOGNIZED EXISTING PS2 CONFIG FOUND. CROSS TO START." in src
+assert "EXISTING PS2 CONFIG RECOGNIZED. PRESERVING IT." in src
+
+# PS2 Enhancer uses only reviewed netemu CONFIG options and keeps the ISO read-only.
+ps2_download_service = section("static void service_ps2_config_download(void)\n{",
+                              "static int ps2_config_target_exists(")
+assert "PS2 CONFIG INSTALLED." in ps2_download_service
+assert "start_selected_game();" not in ps2_download_service
+assert "g_ps2_auto_launch_after_config" not in src
+assert "g_ps2_auto_enhance_after_config" not in src
+
+ps2_enhancer_ui = section("static void draw_ps2_config_manager(void)",
+                          "static void draw_fps_control(void)")
+for token in ("PS2 ENHANCER", "NETEMU HARDWARE REQUIRED", "L2H PERFORMANCE (0x46)",
+              "SHARPER PIXELS (0x44)", "FRAME PACING (0x48)",
+              "EE CACHE OPTIMIZATION (0x21)",
+              "AUTO ENHANCE THIS GAME (OFFLINE)", "CONFIG FILE PRESENT - REVIEW",
+              "APPLY EXPERIMENTAL 60 FPS PATCH",
+              "APPLY 16:9 GAME-CODE PATCH",
+              "APPLY 480P GAME PATCH",
+              "APPLY INTERLACE-RELATED EE PATCH",
+              "CONFIRM INTERLACE EE PATCH",
+              "CONFIRM 60 FPS PATCH", "CONFIRM 16:9 GAME-CODE PATCH",
+              "CONFIRM 480P PATCH",
+              "EXACT MATCH: %.15s | ELF HASH: %08lX",
+              "DOWNLOAD EXACT GAME CONFIG", "BACK UP CURRENT CONFIG",
+              "RESTORE SAVED BACKUP",
+              "EXPORT HARDWARE TEST REPORT",
+              "PATCH: FPS %s | 16:9 %s | 480P %s | EE-INT %s",
+              "TRIANGLE: DISPLAY GUIDE"):
+    assert token in ps2_enhancer_ui, f"Missing PS2 enhancer UI token: {token}"
+assert "ps2_config_ensure_backup" in src
+assert "ps3scale_ps2_config_store_stage" in src
+assert "PS2_HARDWARE_TEST_REPORT.txt" in src
+report_export = section("static void export_ps2_hardware_test_report(void)",
+                        "static void perform_ps2_config_manager_action(void)")
+for token in ("PHYSICAL TEST RESULTS - FILL AFTER TESTING",
+              "Baseline FPS (same repeatable scene): NOT RECORDED",
+              "Patched FPS (same repeatable scene): NOT RECORDED",
+              "Interlace-related EE patch candidate: %s",
+              "PCSX2 GS aspect-ratio override: NOT TRANSLATED TO NETEMU",
+              "PCSX2 patch=1 vs netemu CONFIG 0x0A: DIFFERENT APPLY SEMANTICS",
+              "PCSX2 GS deinterlace override: NOT TRANSLATED TO NETEMU",
+              "Interlacing artifacts / combing / flicker: NOT TESTED",
+              "Edge shimmer / aliasing: NOT TESTED",
+              "Motion clarity during camera pans: NOT TESTED",
+              "FMV field cadence / blur: NOT TESTED",
+              "Audio synchronization: NOT TESTED",
+              "FMV / cutscene playback: NOT TESTED",
+              "Backup restore: NOT TESTED",
+              "Original ISO unchanged: NOT VERIFIED",
+              "Do not mark any patch VERIFIED"):
+    assert token in report_export
+assert "ps3scale_atomic_file_write" in report_export
+fps_ui = section("static void draw_fps_control(void)",
+                 "static void draw_settings(void)")
+assert "ps3scale_profile_patch_preview(line, sizeof(line), profile)" in fps_ui
+assert "ps3scale_profile_is_auto_apply_eligible(profile)" in fps_ui
+assert "delay %u sec." in fps_ui
+assert "AUTO APPLY DISABLED: NOT REAL-PS3-TESTED OR MULTI-WRITE." in fps_ui
+assert "PATCH PREVIEW: NO SAFE SINGLE-WRITE SIGNATURE - MANUAL ONLY." in fps_ui
+ps2_action = section("static void perform_ps2_config_manager_action(void)\n{",
+                     "static int community_extension_is")
+assert "export_ps2_hardware_test_report();" in ps2_action
+assert ps2_action.find("g_ps2_config_manager_selection == 12") < ps2_action.find("if (g_ps2_cache_mismatch)")
+local_profile = section("static void apply_ps2_local_profile(void)",
+                        "static void apply_ps2_game_patch(")
+assert "export_ps2_hardware_test_report" not in local_profile
+assert "PS3SCALE_PS2_CFG_FRAME_PACING" in src
+assert "ps3scale_ps2_iso_load_boot_elf" in src
+assert "ps3scale_ps2_elf_read_exec_word" in src
+assert "ps3scale_ps2_game_patch_find" in src
+assert "cache_ps2_patch_preview" in src
+assert "g_ps2_patch_preview_original" in src
+assert "BOOT ELF CHANGED SINCE REVIEW. REOPEN THE ENHANCER." in src
+patch_preview = section("static void draw_ps2_patch_review(void)",
+                        "static void draw_ps2_config_manager(void)")
+for token in ("REVIEW EXPERIMENTAL PS2 PATCH", "EE ADDRESS",
+              "ORIGINAL WORD", "REPLACEMENT WORD",
+              "LEFT/RIGHT: REVIEW WRITES | CROSS: APPLY EXACT LIST | CIRCLE: CANCEL",
+              "EXPERIMENTAL: NOT YET VERIFIED ON A PHYSICAL PS3.",
+              "NETEMU CONFIG 0x0A IS NOT PCSX2'S EVERY-VSYNC PATCH ENGINE."):
+    assert token in patch_preview
+assert "draw_ps2_patch_review();" in ps2_enhancer_ui
+assert "index >= 4u" in patch_preview
+assert "page_size = 8u" in patch_preview
+assert "g_ps2_patch_review_page * page_size" in patch_preview
+assert "review_pages = (review_count + 7u) / 8u" in src
+assert "PCSX2 gsinterlacemode=1 IS NOT TRANSLATED TO PS3 CONFIG." in patch_preview
+assert "GAME-CODE FOV ONLY; NETEMU ASPECT RATIO IS NOT OVERRIDDEN." in patch_preview
+assert "SET XMB / TV TO 16:9; CHECK HUD, FMVS AND CROPPING." in patch_preview
+assert "ps2_netemu_iso_supported" in src
+assert "ps3scale_hardware_supports_netemu_ps2_iso(&g_hardware_info)" in src
+assert "if (!ps2_netemu_iso_supported())" in src
+assert "const int local_profile_supported =" in src
+assert "can_generate && netemu_supported && !entry" in src
+assert "g_ps2_config_manager_target_state != 1" in src
+
+# Keep the pinned PS2 patch catalogue exact, aligned, bounded and source-backed.
+patch_catalog_path = source_path.parent.parent / "core" / "ps2_game_patch.c"
+patch_catalog = patch_catalog_path.read_text(encoding="utf-8")
+entry_pattern = re.compile(
+    r'PATCH\("([^"]+)",0x([0-9A-Fa-f]{8})u,"([^"]+)","([^"]+)",'
+    r'PS3SCALE_PS2_PATCH_(FPS|WIDESCREEN|480P|NO_INTERLACING),([A-Za-z0-9_]+)\)')
+array_pattern = re.compile(
+    r'static const ps3scale_ps2_patch_word_t\s+([A-Za-z0-9_]+)\[\]=\{([\s\S]*?)\};')
+word_pattern = re.compile(r'\{0x([0-9A-Fa-f]+)u,0x([0-9A-Fa-f]+)u\}')
+patch_arrays = {}
+for match in array_pattern.finditer(patch_catalog):
+    patch_arrays[match.group(1)] = [
+        (int(word.group(1), 16), int(word.group(2), 16))
+        for word in word_pattern.finditer(match.group(2))]
+patch_counts = {"FPS": 0, "WIDESCREEN": 0, "480P": 0, "NO_INTERLACING": 0}
+patch_keys = set()
+for match in entry_pattern.finditer(patch_catalog):
+    serial, elf_hash, title, filename, kind, array_name = match.groups()
+    patch_counts[kind] += 1
+    assert len(elf_hash) == 8 and filename.endswith(".pnach")
+    expected_prefix = serial.replace("_", "-").replace(".", "")
+    assert filename.startswith(expected_prefix + "_")
+    assert filename.endswith("_" + elf_hash.upper() + ".pnach")
+    assert array_name in patch_arrays and 0 < len(patch_arrays[array_name]) <= 32
+    key = (serial, elf_hash.upper(), kind)
+    assert key not in patch_keys
+    patch_keys.add(key)
+    addresses = [address for address, replacement in patch_arrays[array_name]]
+    assert len(addresses) == len(set(addresses))
+    for address, replacement in patch_arrays[array_name]:
+        assert address < 0x02000000 and address % 4 == 0
+assert patch_counts == {"FPS": 11, "WIDESCREEN": 12, "480P": 13, "NO_INTERLACING": 0}
+assert "1fd98102b8e2fffe3e0c29aab55339d48af0ffe5" in patch_catalog
+assert "refresh_ps2_patch_availability();" in src
+assert "g_ps2_patch_fps_available" in src
+assert "g_ps2_patch_widescreen_available" in src
+assert "g_ps2_patch_480p_available" in src
+assert "ps3scale_ps2_config_append_patches" in src
+assert "result == -6" in src
+assert "EXACT PATCH ALREADY INSTALLED. NO FILE WAS CHANGED." in src
+assert "request_ps2_game_patch(PS3SCALE_PS2_PATCH_FPS);" in src
+assert "request_ps2_game_patch(PS3SCALE_PS2_PATCH_WIDESCREEN);" in src
+assert "request_ps2_game_patch(PS3SCALE_PS2_PATCH_480P);" in src
+patch_confirmation = section("static void request_ps2_game_patch(",
+                             "static void ps2_config_download_worker(")
+assert "if (g_ps2_patch_confirm_pending)" in patch_confirmation
+assert "apply_ps2_game_patch(patch_kind);" in patch_confirmation
+assert "PRESS CROSS AGAIN TO APPLY; CIRCLE CANCELS." in patch_confirmation
+local_profile = section("static void apply_ps2_local_profile(void)",
+                        "static void apply_ps2_game_patch(")
+assert "if (had_existing_config)" in local_profile
+assert "LOCAL PROFILE WILL NOT OVERWRITE IT." in local_profile
+assert "ps3scale_ps2_config_store_is_generated" not in local_profile
+assert "g_ps2_enhancer_guide_open = 1" in src
+ps2_input = section("} else if (g_screen == SCREEN_PS2_CONFIG) {",
+                    "} else if (g_screen == SCREEN_FPS_CONTROL) {")
+assert "triangle && !old_triangle" in ps2_input
+assert "(g_ps2_config_manager_selection + 12) % 13" in ps2_input
+assert "(g_ps2_config_manager_selection + 1) % 13" in ps2_input
+assert "(g_ps2_config_manager_selection + 1) % 13" in ps2_input
+assert "perform_ps2_config_manager_action();" in ps2_input
+assert "PATCH CONFIRMATION CANCELLED. NO FILE WAS CHANGED." in ps2_input
+assert "g_ps2_patch_confirm_pending = 0;" in ps2_input
 assert "draw_rounded_rect(544.0f, 376.0f, 272.0f, 4.0f" in details_ui
 tools_ui = section("static void draw_tools(void)",
                    "static void draw_help(void)")

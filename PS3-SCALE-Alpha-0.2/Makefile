@@ -1,5 +1,7 @@
 .SUFFIXES:
 
+PS3SCALE_ROOT := $(abspath $(dir $(lastword $(MAKEFILE_LIST))))
+
 ifeq ($(strip $(PSL1GHT)),)
 $(error "Please set PSL1GHT in your environment (normally $$PS3DEV).")
 endif
@@ -18,6 +20,7 @@ BUILD := build
 SOURCES := source/core source/ps3
 DATA := data
 INCLUDES := include source/ps3
+PS2_CONFIG_SOURCE_DIR ?= $(CURDIR)/../ps2-config-source
 
 LIBDIRS := $(PORTLIBS)
 
@@ -26,8 +29,20 @@ LIBS := -lya2d -lfont3d -ltiny3d -lsimdmath -lgcm_sys -lrsx -lio -lsysutil \
         -lmpg123 -laudio -lcurl -lmbedtls -lmbedx509 -lmbedcrypto \
         -lnetctl -lnet -lz -lm -lrt -lsysfs -lsysmodule -llv2
 
+ifndef PS3SCALE_ENABLE_GENERATED_PATCH_CATALOGUE
+PS3SCALE_ENABLE_GENERATED_PATCH_CATALOGUE := $(if $(wildcard $(PS3SCALE_ROOT)/build-generated/ps2_game_patch_generated.inc),1,0)
+endif
+export PS3SCALE_ENABLE_GENERATED_PATCH_CATALOGUE
+
 CFLAGS = -O2 -Wall -Wextra -std=gnu99 -mcpu=cell $(MACHDEP) $(INCLUDE) \
          -I$(PORTLIBS)/include/soundlib
+ifeq ($(PS3SCALE_ENABLE_GENERATED_PATCH_CATALOGUE),1)
+ifeq ($(wildcard $(PS3SCALE_ROOT)/build-generated/ps2_game_patch_generated.inc),)
+$(error Generated PS2 patch catalogue was enabled but its include file is missing)
+endif
+CFLAGS += -DPS3SCALE_ENABLE_GENERATED_PATCH_CATALOGUE=1
+$(info PS3 SCALE: compiling generated exact-match PS2 patch catalogue)
+endif
 CXXFLAGS = $(CFLAGS)
 LDFLAGS = $(MACHDEP) -Wl,-Map,$(notdir $@).map
 
@@ -64,7 +79,7 @@ export OFILES := $(addsuffix .o,$(BINFILES)) \
 export INCLUDE := $(foreach dir,$(INCLUDES),-I$(CURDIR)/$(dir)) \
                   $(foreach dir,$(LIBDIRS),-I$(dir)/include) \
                   $(LIBPSL1GHT_INC) -I$(PORTLIBS)/include \
-                  -I$(CURDIR)/$(BUILD)
+                  -I$(CURDIR)/$(BUILD) -I$(CURDIR)/build-generated
 
 export LIBPATHS := $(foreach dir,$(LIBDIRS),-L$(dir)/lib) \
                    $(LIBPSL1GHT_LIB) -L$(PORTLIBS)/lib
@@ -81,6 +96,13 @@ $(BUILD):
 # This recipe ensures packaging cannot race object compilation/linking under -j.
 pkg: $(BUILD)
 	@python3 scripts/prepare_theme.py
+	@python3 scripts/build_ps2_config_bundle.py \
+		--source-root "$(PS2_CONFIG_SOURCE_DIR)" \
+		--index data/ps2_config_index.tsv \
+		--output pkgfiles/USRDIR/ps2configs.pack \
+		--license-output pkgfiles/USRDIR/PS2CONFIGS-LICENSE.TXT \
+		--source-note-output pkgfiles/USRDIR/PS2CONFIGS-SOURCE.txt
+	@python3 tests/test_ps2_config_bundle.py pkgfiles/USRDIR/ps2configs.pack data/ps2_config_index.tsv
 	@python3 scripts/generate_xmb_assets.py
 	@test -s pkgfiles/ICON0.PNG
 	@test -s pkgfiles/PIC1.PNG
@@ -124,5 +146,5 @@ info:
 	@echo "Hardware: auto-detect Platform ID / CEX-DEX-Tool type at runtime; Slim priority, FAT and Super Slim supported"
 
 clean:
-	@rm -rf $(BUILD) $(OUTPUT).elf $(OUTPUT).self $(OUTPUT).pkg \
+	@rm -rf $(BUILD) build-generated $(OUTPUT).elf $(OUTPUT).self $(OUTPUT).pkg \
 	        $(OUTPUT).gnpdrm.pkg $(OUTPUT).fake.self

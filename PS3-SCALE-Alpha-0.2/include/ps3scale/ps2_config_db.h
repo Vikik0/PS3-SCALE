@@ -7,15 +7,26 @@
 #define PS3SCALE_PS2_CONFIG_TYPE_MAX 8
 #define PS3SCALE_PS2_CONFIG_ID_MAX 16
 #define PS3SCALE_PS2_CONFIG_TITLE_MAX 128
+#define PS3SCALE_PS2_CONFIG_SHA1_MAX 41
+#define PS3SCALE_PS2_CONFIG_SOURCE_COMMIT "9e2952e131d6fc7ccc717d9d224a74644328a591"
 
 typedef struct ps3scale_ps2_config_entry {
     char type[PS3SCALE_PS2_CONFIG_TYPE_MAX];
     char title_id[PS3SCALE_PS2_CONFIG_ID_MAX];
     char title[PS3SCALE_PS2_CONFIG_TITLE_MAX];
+    unsigned long file_size;
+    char git_blob_sha1[PS3SCALE_PS2_CONFIG_SHA1_MAX];
 } ps3scale_ps2_config_entry_t;
+
+typedef struct ps3scale_ps2_config_lookup {
+    char normalized_id[PS3SCALE_PS2_CONFIG_ID_MAX];
+    char type[PS3SCALE_PS2_CONFIG_TYPE_MAX];
+    size_t item_index;
+} ps3scale_ps2_config_lookup_t;
 
 typedef struct ps3scale_ps2_config_db {
     ps3scale_ps2_config_entry_t *items;
+    ps3scale_ps2_config_lookup_t *lookup;
     size_t count;
 } ps3scale_ps2_config_db_t;
 
