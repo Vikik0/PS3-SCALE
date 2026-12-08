@@ -507,6 +507,10 @@ int ps3scale_ps2_config_store_restore(const char *target, const char *backup,
         (void)unlink(temporary);
         return -5;
     }
+
+    /* A successful rename is not enough: verify the restored bytes in place. */
+    if (files_equal(target, backup, max_bytes) != 1)
+        return -6;
     return 0;
 }
 
