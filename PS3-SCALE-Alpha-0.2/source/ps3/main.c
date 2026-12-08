@@ -7827,10 +7827,7 @@ static void draw_ps2_config_manager(void)
                       "HEN: ENCRYPTED .BIN.ENC ONLY" :
                       (game && game->kind == PS3SCALE_GAME_PS2_ISO &&
                        !ps2_config_preferred_type() ? "HARDWARE NOT IDENTIFIED" :
-                                                      "NO EXACT GAME CONFIG"))
-                     (game && game->kind == PS3SCALE_GAME_PS2_ISO &&
-                      !ps2_config_preferred_type() ? "HARDWARE NOT IDENTIFIED" :
-                                                     "NO EXACT GAME CONFIG"),
+                                                      "NO EXACT GAME CONFIG")),
                      g_ps2_config_manager_selection == 9);
     draw_soft_button(430.0f, 362.0f, 350.0f, 20.0f,
                      "BACK UP CURRENT CONFIG",
