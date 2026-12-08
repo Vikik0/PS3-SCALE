@@ -4044,7 +4044,7 @@ static void apply_ps2_local_profile(void)
                  result == -5 ?
                  "SAVED BACKUP DOES NOT MATCH. RESTORE IT BEFORE CHANGING PROFILE." :
                  (result == -2 ?
-                  "SAVED BACKUP EXISTS BUT CONFIG IS MISSING. RESTORE OR INSPECT IT FIRST." :
+                  "SAVED BACKUP IS INVALID OR DETACHED. INSPECT IT BEFORE CHANGING CONFIG." :
                   "AUTOMATIC BACKUP FAILED. NO FILE WAS CHANGED."));
         refresh_ps2_config_manager_cache();
         return;
@@ -4271,7 +4271,7 @@ static void apply_ps2_game_patch(ps3scale_ps2_patch_kind_t patch_kind)
                  result == -5 ?
                  "SAVED BACKUP DOES NOT MATCH. RESTORE IT BEFORE CHANGING PROFILE." :
                  (result == -2 ?
-                  "SAVED BACKUP EXISTS BUT CONFIG IS MISSING. RESTORE OR INSPECT IT FIRST." :
+                  "SAVED BACKUP IS INVALID OR DETACHED. INSPECT IT BEFORE CHANGING CONFIG." :
                   "AUTOMATIC BACKUP FAILED. NO FILE WAS CHANGED."));
         goto cleanup;
     }
@@ -4508,6 +4508,12 @@ static void start_ps2_config_download(void){
  if(strcmp(entry->type,"ENC")==0){struct stat st;if(stat(PS3SCALE_PS2_CLASSICS_CONFIG_DIR,&st)!=0||!S_ISDIR(st.st_mode)){set_details_message("INSTALL THE WEBMAN PS2CONFIG PACKAGE FOR ENC FILES.");goto copy_message;}}
  state=ps3scale_ps2_config_store_probe(target,max_bytes,NULL);
  if(state<0){set_details_message("EXISTING CONFIG IS INVALID OR EXCEEDS THE SAFE SIZE LIMIT.");goto copy_message;}
+ if(state==0 &&
+    (ps3scale_ps2_config_store_probe(backup,max_bytes,NULL)!=0 ||
+     ps3scale_ps2_config_store_probe(rollback,max_bytes,NULL)!=0)){
+  set_details_message("BACKUP OR ROLLBACK CONFLICT. INSPECT SAVED FILES BEFORE INSTALLING.");
+  goto copy_message;
+ }
  if(ps3scale_ps2_config_store_probe(temporary,max_bytes,NULL)!=0){set_details_message("A PS3 SCALE TEMP FILE ALREADY EXISTS. CHECK THE CONFIG FOLDER.");goto copy_message;}
  if(state==1&&ps2_config_ensure_backup(target,backup,backup_temp,max_bytes)!=0){set_details_message("SAVED BACKUP DOES NOT MATCH. RESTORE IT BEFORE REPLACING CONFIG.");goto copy_message;}
  snprintf(g_ps2_config_download_url,sizeof(g_ps2_config_download_url),"%s",url);
