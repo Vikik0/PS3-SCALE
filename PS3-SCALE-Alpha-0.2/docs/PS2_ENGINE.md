@@ -231,6 +231,7 @@ PS3 SCALE now resolves the CONFIG path using webMAN's actual cache behavior:
 - Internal HDD image: `/dev_hdd0/PS2ISO/<filename>.CONFIG`.
 - USB image: `/dev_hdd0/PS2ISO/<filename>.CONFIG` beside webMAN's cached ISO, not beside the USB source.
 - If a same-name HDD cache already exists, PS3 SCALE compares file size, boot serial and PCSX2 ELF hash against the selected USB source. A mismatch blocks CONFIG writes and asks the user to remove the stale cache; this prevents applying a patch to a different cached game revision.
+- The launch worker repeats this identity check immediately before calling webMAN, including an unmodified fallback launch. If a stale same-name HDD cache appears after the UI preflight, the game is not launched.
 - Game launch uses the documented `/mount_ps3/<path>?emu=ps2_netemu.self` route first, then `/play.ps3`. This explicitly selects netemu because CONFIG command `0x0A` is netemu-only.
 
 Upstream behavior references: [webMAN PS2 ISO cache path and mount flow](https://github.com/aldostools/webMAN-MOD/blob/master/include/mount/mount_cobra.h#L245-L315), [webMAN cache copy target](https://github.com/aldostools/webMAN-MOD/blob/master/include/mount/mount.h#L1168-L1205), and [emulator selector parsing](https://github.com/aldostools/webMAN-MOD/blob/master/include/mount/mount.h#L255-L270).

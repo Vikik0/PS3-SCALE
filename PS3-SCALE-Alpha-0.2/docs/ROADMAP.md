@@ -36,6 +36,7 @@
 - [x] Keep exact title-specific CONFIG downloads available only as a separate explicit menu action with pinned size / SHA-1 validation.
 - [x] Keep PS2 Classics on encrypted ENC files; do not synthesize plaintext CONFIG data for Classics.
 - [x] Select the PS2 emulator from detected hardware: netemu on Slim/Super Slim, ps2_emu on known FAT systems, and webMAN default on unknown hardware.
+- [x] Recheck same-name USB PS2 ISO cache identity on the launch worker immediately before webMAN mounting, including unmodified fallback launches; block stale-cache launches.
 - [x] Prevent cross-emulator CONFIG fallback; CUSTOM is the only generic fallback for NET/GX/SOFT.
 - [x] Require pinned file size and Git blob SHA-1 before downloading any CONFIG type, including future GX/SOFT entries.
 - [x] Verify the installed CONFIG after atomic rename; restore the prior backup or remove a newly created target if readback fails, and warn if rollback fails.
