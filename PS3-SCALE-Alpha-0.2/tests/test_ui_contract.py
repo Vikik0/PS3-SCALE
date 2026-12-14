@@ -1185,7 +1185,7 @@ assert "start_selected_game();" not in ps2_download_service
 assert "g_ps2_auto_launch_after_config" not in src
 assert "g_ps2_auto_enhance_after_config" not in src
 
-ps2_enhancer_ui = section("static void draw_ps2_config_manager(void)\\n{",
+ps2_enhancer_ui = section("static void draw_ps2_config_manager(void)\n{",
                           "static void draw_fps_control(void)")
 for token in ("PS2 ENHANCER", "NETEMU HARDWARE REQUIRED", "L2H PERFORMANCE (0x46)",
               "SHARPER PIXELS (0x44)", "FRAME PACING (0x48)",
@@ -1331,8 +1331,8 @@ assert "COMBINED PATCH COMPATIBILITY AUDIT" in src
 assert "g_ps2_patch_audit_open" in src
 # Keep exactly one implementation of the PS2 UI and reject malformed stubs.
 assert src.count("static void draw_ps2_config_manager(void)") == 1
-assert src.count("static void draw_ps2_config_manager(void)\\n{") == 1
-assert "static void draw_ps2_config_manager(void)\\n    set_ui_font_size" not in src
+assert src.count("static void draw_ps2_config_manager(void)\n{") == 1
+assert "static void draw_ps2_config_manager(void)\n    set_ui_font_size" not in src
 patch_confirmation = section("static void request_ps2_game_patch(",
                              "static void ps2_config_download_worker(")
 assert "if (g_ps2_patch_confirm_pending)" in patch_confirmation
