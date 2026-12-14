@@ -7634,9 +7634,6 @@ static void draw_ps2_patch_review(void)
     set_ui_font_size(14, 22);
 }
 
-static void draw_ps2_config_manager(void)
-    set_ui_font_size(14, 22);
-}
 
 static const char *ps2_patch_kind_short_name(ps3scale_ps2_patch_kind_t kind)
 {
