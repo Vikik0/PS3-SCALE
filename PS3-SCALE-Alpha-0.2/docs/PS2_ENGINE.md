@@ -246,4 +246,17 @@ This fix makes the CONFIG land where webMAN looks for it; it does not make a tit
 
 ## 480p metadata limitation
 
+## Read-only combined patch compatibility audit
+
+On the PS2 Enhancer screen, press **R1** to inspect all available exact-match FPS, 16:9, 480p and interlace-related EE candidates for the selected ISO's validated boot serial and PCSX2 ELF hash.
+
+The audit reports:
+- Number of exact-match candidate categories and total candidate writes.
+- Unique EE addresses compared with the netemu CONFIG 0x0A limit of 32 writes.
+- Identical overlapping writes, which would need deduplication before any future combined application.
+- Conflicting replacement words, including the first conflicting EE address and the two patch categories involved.
+
+The audit is read-only: it does not install, merge, or modify a CONFIG. It only checks address-level overlap and capacity. A clean result does not prove that timing, physics, audio, FMVs, or long-session behavior remain compatible. All candidates remain experimental until validated on the target PS3.
+
+
 The source-pinned PCSX2 `[480p Mode]` sections include `gsinterlacemode=1`, which is a PCSX2 graphics-setting directive, not a PS2 netemu CONFIG command. PS3 SCALE imports only the exact EE word writes from those sections. The netemu CONFIG reference describes command `0x45` as unknown, so PS3 SCALE deliberately does not emit it or pretend that it is a verified progressive-output switch. The UI therefore labels this as a **480p game-code patch**, and the review panel warns that actual netemu output mode is unverified. A candidate remains experimental until a physical PS3 and TV-reported mode confirm 480p.

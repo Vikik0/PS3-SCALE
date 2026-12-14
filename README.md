@@ -4,13 +4,13 @@ PS3 SCALE is a PS3 homebrew application for managing PS3/PS2 game libraries and 
 
 ## Current development snapshot
 
-- Application: **Alpha 0.42**
-- Package metadata: `APP_VER=00.42`, `VERSION=00.42`
+- Application: **Alpha 0.43**
+- Package metadata: `APP_VER=00.43`, `VERSION=00.43`
 - Package ID: `PS3SCALE1`
 - Development branch: `feature/ps2-enhancement-engine`
 - Review: [Draft PR #20](https://github.com/Vikik0/PS3-SCALE/pull/20), targeting `design/splash-transitions-ui-v6`
 
-Alpha 0.42 keeps the guarded PS3 one-launch optimizer and makes PS2 automatic enhancement offline. PS3 profiles require exact Title ID + APP_VER and an `A_HARDWARE_TESTED` single-write trust tier; PS3MAPI is started automatically when possible, then the one-launch webMAN script waits 120 seconds in two-second chunks and aborts if the console returns to XMB or the active Title ID changes. The expected original bytes are checked by webMAN's guarded `/patch.ps3` request, and a local log records that the request was sent (not that the write was verified). 34 profiles are eligible for this guarded path; 33 reported/conflicting/reference-only/multi-write profiles remain manual-only. Six additional Title ID-level native-60 advisories are shown as “no patch required” and never trigger a memory write. For PS2 ISOs, ordinary launch and Auto Enhance preserve an existing recognized CONFIG or create a local L2H sidecar on supported netemu hardware; neither path downloads files. Exact game-specific NET/CUSTOM/ENC downloads remain a separate explicit action. Original ISO/EBOOT files remain read-only. See [PS2 enhancement engine](PS3-SCALE-Alpha-0.2/docs/PS2_ENGINE.md) and [optimizer research and safety model](PS3-SCALE-Alpha-0.2/docs/PS3_OPTIMIZER_RESEARCH.md). Physical-console validation is still required.
+Alpha 0.43 keeps the guarded PS3 one-launch optimizer and offline PS2 enhancement workflow. PS3 profiles require exact Title ID + APP_VER and an `A_HARDWARE_TESTED` single-write trust tier; PS3MAPI is started automatically when possible, then the one-launch webMAN script waits 120 seconds in two-second chunks and aborts if the console returns to XMB or the active Title ID changes. The expected original bytes are checked by webMAN's guarded `/patch.ps3` request, and a local log records that the request was sent (not that the write was verified). 34 profiles are eligible for this guarded path; 33 reported/conflicting/reference-only/multi-write profiles remain manual-only. Six additional Title ID-level native-60 advisories are shown as “no patch required” and never trigger a memory write. For PS2 ISOs, ordinary launch and Auto Enhance preserve an existing recognized CONFIG or create a local L2H sidecar on supported netemu hardware; neither path downloads files. Exact game-specific NET/CUSTOM/ENC downloads remain a separate explicit action. The PS2 Enhancer now includes an R1 read-only combined-patch audit for exact-match FPS, widescreen, 480p and interlace-related EE candidates: it reports duplicate/conflicting EE addresses and the 32-write limit without merging or writing CONFIG. A clean address audit does not prove gameplay compatibility. Original ISO/EBOOT files remain read-only. See [PS2 enhancement engine](PS3-SCALE-Alpha-0.2/docs/PS2_ENGINE.md) and [optimizer research and safety model](PS3-SCALE-Alpha-0.2/docs/PS3_OPTIMIZER_RESEARCH.md). Physical-console validation is still required.
 
 ## Current features
 
@@ -43,6 +43,7 @@ Alpha 0.42 keeps the guarded PS3 one-launch optimizer and makes PS2 automatic en
 - Supports verified backup, restore, guarded replacement and rollback; existing backups and rollback files are not silently overwritten.
 - Auto Enhance and CROSS on a PS2 ISO are offline: preserve an existing recognized CONFIG or create a local L2H sidecar on supported netemu hardware. No CONFIG download is started automatically. Exact serial/hardware downloads remain a separate explicit action. Invalid or mismatched CONFIG targets block automatic writes.
 - Shows the exact detected boot serial and PCSX2 ELF hash before exposing per-title FPS, 16:9 and 480p code-patch candidates.
+- R1 opens a read-only combined-patch audit for the exact boot serial + ELF hash; it distinguishes identical overlaps, conflicting replacement words and the 32-unique-write CONFIG limit. It never applies or merges patches.
 - Requires a second CROSS confirmation before writing an experimental EE patch; CIRCLE or D-pad navigation cancels the pending action.
 - Detects an exact already-installed patch and refuses partial/conflicting overlaps without changing CONFIG.
 - All code-patch candidates remain experimental until tested on the target PS3; no universal 60 FPS or native-HD result is claimed.

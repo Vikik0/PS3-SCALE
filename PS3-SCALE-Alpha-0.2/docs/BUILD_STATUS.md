@@ -1,19 +1,17 @@
-# Build status — PS3 SCALE Alpha 0.42
+# Build status — PS3 SCALE Alpha 0.43
 
 ## Current development head
 
 - Branch: `feature/ps2-enhancement-engine`
 - Pull request: Draft PR #20, targeting `design/splash-transitions-ui-v6`
-- Application version shown in the UI: `ALPHA 0.42`
-- Package metadata: `APP_VER=00.42`, `VERSION=00.42`
+- Application version shown in the UI: `ALPHA 0.43`
+- Package metadata: `APP_VER=00.43`, `VERSION=00.43`
 - Package title ID: `PS3SCALE1`
-- Source branch: `feature/ps2-enhancement-engine`
-- Validated implementation snapshot: `35413d76830284d780248ac8584d5b538a52c13c`
-- CI: **PASS** — [run #1640](https://github.com/Vikik0/PS3-SCALE/actions/runs/47615133703). Host-side tests (including strict ordering, exact generated-record lookup and fail-closed misses for the 3,316-entry PS2 catalogue), Support Edge Function checks, PPU compilation with the generated catalogue enabled, ELF/SELF generation, standard PKG + GNPDRM PKG validation and artifact uploads all passed.
-- Build artifact: [PS3-SCALE-Alpha-0.42-build-with-embedded-theme](https://github.com/Vikik0/PS3-SCALE/actions/runs/47615133703/artifacts/15973306283) (27,275,533 bytes).
-- SHA-256: `ps3scale.elf` = `903efdf09c031172fed90174a6c3cd61c16f5cedd32a306c683214b313c14387`; `ps3scale.self` = `2390265a5a1a656b7959b6089c5442371417f530e16c636d034a6290413c0aff`.
-- SHA-256: `ps3scale.pkg` = `054f260ac3ea3868fb196248add8847709062c38e89c32f1687d9db67371d5f2`; `ps3scale.gnpdrm.pkg` = `6b008673e9a14a44c79e8705c06d04604923864aa6ae33e62473c9b6d435048a`.
+- Validated implementation snapshot: `a5fd12d0c4f5e8ad61ac5d23f8e668056552ade6`
+- CI: **PASS** — [run #1669](https://github.com/Vikik0/PS3-SCALE/actions/runs/49194396698). Host-side tests, generated PS2 catalogue checks, UI contract tests, Support Edge Function checks, PPU compilation, ELF/SELF generation, standard PKG + GNPDRM PKG validation and artifact uploads all passed.
+- Build artifact: [PS3-SCALE-Alpha-0.43-build-with-embedded-theme](https://github.com/Vikik0/PS3-SCALE/actions/runs/49194396698/artifacts/16709603661) (27,293,103 bytes).
 - Generated PS2 catalogue: 3,316 exact-match candidates from 4,719 pinned files (61 FPS, 3,076 widescreen, 94 480p, 85 interlace-related EE experiments; 14,966 EE words).
+- Combined patch audit: read-only analysis for exact serial + ELF-hash candidates; reports unique writes, identical overlaps, conflicting replacements, first conflict address and the 32-write limit. Host tests pass. Physical-console compatibility testing remains **PENDING**.
 
 ## Performance benchmark — external sensor import and comparison
 
