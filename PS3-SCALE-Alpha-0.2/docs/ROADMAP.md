@@ -1,5 +1,13 @@
 # PS3 SCALE roadmap
 
+## PS2 combined patch compatibility audit — read-only implementation
+- [x] Analyze all exact-match FPS, 16:9, 480p and interlace-related EE candidates for the same serial + ELF hash.
+- [x] Count total and unique EE writes against the netemu CONFIG 0x0A 32-write limit.
+- [x] Distinguish identical overlapping writes from conflicting replacement words and report the first conflicting address.
+- [x] Add an R1 audit overlay that never writes or merges CONFIG files.
+- [x] Add synthetic and generated-catalogue host coverage for overlaps, conflicts, identity mismatch and capacity limits.
+- [ ] Validate representative individual and combined candidates on physical PS3 hardware; a clean address audit is not proof of gameplay compatibility.
+
 ## Alpha 0.43 — HEN-safe PS2 compatibility
 
 - [x] Detect active PS3HEN using the documented syscall8 `0x1337` marker; test the exact-response predicate on the host.

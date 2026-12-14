@@ -1315,6 +1315,10 @@ assert "EXACT PATCH ALREADY INSTALLED. NO FILE WAS CHANGED." in src
 assert "request_ps2_game_patch(PS3SCALE_PS2_PATCH_FPS);" in src
 assert "request_ps2_game_patch(PS3SCALE_PS2_PATCH_WIDESCREEN);" in src
 assert "request_ps2_game_patch(PS3SCALE_PS2_PATCH_480P);" in src
+assert "ps3scale_ps2_game_patch_audit" in src
+assert "draw_ps2_patch_audit" in src
+assert "COMBINED PATCH COMPATIBILITY AUDIT" in src
+assert "g_ps2_patch_audit_open" in src
 patch_confirmation = section("static void request_ps2_game_patch(",
                              "static void ps2_config_download_worker(")
 assert "if (g_ps2_patch_confirm_pending)" in patch_confirmation
@@ -1329,6 +1333,8 @@ assert "g_ps2_enhancer_guide_open = 1" in src
 ps2_input = section("} else if (g_screen == SCREEN_PS2_CONFIG) {",
                     "} else if (g_screen == SCREEN_FPS_CONTROL) {")
 assert "triangle && !old_triangle" in ps2_input
+assert "r1 && !old_r1" in ps2_input
+assert "g_ps2_patch_audit_open = 0;" in ps2_input
 assert "(g_ps2_config_manager_selection + 12) % 13" in ps2_input
 assert "(g_ps2_config_manager_selection + 1) % 13" in ps2_input
 assert "(g_ps2_config_manager_selection + 1) % 13" in ps2_input

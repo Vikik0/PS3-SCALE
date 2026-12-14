@@ -249,6 +249,100 @@ const ps3scale_ps2_game_patch_t *ps3scale_ps2_game_patch_find(
     return NULL;
 }
 
+int ps3scale_ps2_game_patch_elf_addresses_valid(    return NULL;
+}
+
+int ps3scale_ps2_game_patch_audit(
+    const ps3scale_ps2_game_patch_t *const *patches,
+    size_t patch_count, size_t max_unique_words,
+    ps3scale_ps2_patch_audit_t *audit)
+{
+    size_t i, j, k, m;
+
+    if (!audit)
+        return -1;
+    memset(audit, 0, sizeof(*audit));
+    if (patch_count == 0u)
+        return 0;
+    if (!patches || max_unique_words == 0u)
+        return -1;
+
+    audit->candidate_count = patch_count;
+    for (i = 0; i < patch_count; ++i) {
+        const ps3scale_ps2_game_patch_t *patch = patches[i];
+
+        if (!patch || !patch->serial || !patch->serial[0] ||
+            !patch->words || patch->word_count == 0u ||
+            patch->word_count > PS3SCALE_PS2_CONFIG_MAX_CODE_PATCHES ||
+            (patch->kind != PS3SCALE_PS2_PATCH_FPS &&
+             patch->kind != PS3SCALE_PS2_PATCH_WIDESCREEN &&
+             patch->kind != PS3SCALE_PS2_PATCH_480P &&
+             patch->kind != PS3SCALE_PS2_PATCH_NO_INTERLACING))
+            return -1;
+
+        if (i != 0u) {
+            if (strcmp(patches[0]->serial, patch->serial) != 0 ||
+                patches[0]->pcsx2_elf_hash != patch->pcsx2_elf_hash) {
+                audit->identity_mismatch = 1;
+                return -2;
+            }
+            for (j = 0; j < i; ++j) {
+                if (patches[j]->kind == patch->kind)
+                    return -3;
+            }
+        }
+
+        if (patch->word_count > (size_t)-1 - audit->total_word_count)
+            return -1;
+        audit->total_word_count += patch->word_count;
+
+        for (k = 0; k < patch->word_count; ++k) {
+            const uint32_t address = patch->words[k].ee_address;
+            int found_in_prior_patch = 0;
+
+            if (address == 0u || (address & 3u) != 0u ||
+                address >= 0x10000000u)
+                return -1;
+
+            for (m = 0; m < k; ++m) {
+                if (patch->words[m].ee_address == address)
+                    return -1;
+            }
+
+            for (j = 0; j < i; ++j) {
+                const ps3scale_ps2_game_patch_t *prior = patches[j];
+                size_t prior_word;
+
+                for (prior_word = 0; prior_word < prior->word_count;
+                     ++prior_word) {
+                    if (prior->words[prior_word].ee_address == address) {
+                        found_in_prior_patch = 1;
+                        audit->overlapping_address_pairs++;
+                        if (prior->words[prior_word].replacement_word ==
+                            patch->words[k].replacement_word) {
+                            audit->identical_overlap_pairs++;
+                        } else {
+                            audit->conflicting_overlap_pairs++;
+                            if (audit->first_conflict_address == 0u) {
+                                audit->first_conflict_address = address;
+                                audit->first_conflict_kind = prior->kind;
+                                audit->second_conflict_kind = patch->kind;
+                            }
+                        }
+                    }
+                }
+            }
+
+            if (!found_in_prior_patch)
+                audit->unique_word_count++;
+        }
+    }
+
+    audit->exceeds_limit =
+        audit->unique_word_count > max_unique_words ? 1 : 0;
+    return 0;
+}
+
 int ps3scale_ps2_game_patch_elf_addresses_valid(
  const ps3scale_ps2_game_patch_t *patch,
  const unsigned char *elf_data, size_t elf_size)

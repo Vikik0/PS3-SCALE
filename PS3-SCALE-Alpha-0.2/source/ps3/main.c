@@ -267,6 +267,9 @@ static size_t g_ps2_patch_preview_count[4] = {0, 0, 0, 0};
 static int g_ps2_patch_confirm_pending = 0;
 static size_t g_ps2_patch_review_page = 0;
 static ps3scale_ps2_patch_kind_t g_ps2_patch_confirm_kind = PS3SCALE_PS2_PATCH_FPS;
+static ps3scale_ps2_patch_audit_t g_ps2_patch_audit;
+static int g_ps2_patch_audit_valid = 0;
+static int g_ps2_patch_audit_open = 0;
 static unsigned int g_ps2_enhancement_flags = PS3SCALE_PS2_CFG_ENABLE_L2H;
 static size_t g_ps2_config_manager_target_size=0,g_ps2_config_manager_backup_size=0,g_ps2_config_manager_max_bytes=PS3SCALE_PS2_CONFIG_MAX_BYTES;
 static int g_ps2_cache_mismatch = 0;
@@ -1594,6 +1597,51 @@ static int cache_ps2_patch_preview(ps3scale_ps2_patch_kind_t patch_kind,
 }
 
 static void refresh_ps2_patch_availability(void)
+    g_ps2_patch_preview_count[index] = patch->word_count;
+    return 1;
+}
+
+static void refresh_ps2_patch_audit(const char *serial, uint32_t elf_hash)
+{
+    static const ps3scale_ps2_patch_kind_t kinds[4] = {
+        PS3SCALE_PS2_PATCH_FPS,
+        PS3SCALE_PS2_PATCH_WIDESCREEN,
+        PS3SCALE_PS2_PATCH_480P,
+        PS3SCALE_PS2_PATCH_NO_INTERLACING
+    };
+    const int available[4] = {
+        g_ps2_patch_fps_available,
+        g_ps2_patch_widescreen_available,
+        g_ps2_patch_480p_available,
+        g_ps2_patch_interlace_ee_available
+    };
+    const ps3scale_ps2_game_patch_t *candidates[4];
+    size_t count = 0u;
+    size_t i;
+
+    memset(&g_ps2_patch_audit, 0, sizeof(g_ps2_patch_audit));
+    g_ps2_patch_audit_valid = 0;
+    g_ps2_patch_audit_open = 0;
+    if (!serial || !serial[0])
+        return;
+
+    for (i = 0; i < 4u; ++i) {
+        const ps3scale_ps2_game_patch_t *patch;
+        if (!available[i])
+            continue;
+        patch = ps3scale_ps2_game_patch_find(serial, elf_hash, kinds[i]);
+        if (patch)
+            candidates[count++] = patch;
+    }
+
+    if (count != 0u &&
+        ps3scale_ps2_game_patch_audit(
+            candidates, count, PS3SCALE_PS2_CONFIG_MAX_CODE_PATCHES,
+            &g_ps2_patch_audit) == 0)
+        g_ps2_patch_audit_valid = 1;
+}
+
+static void refresh_ps2_patch_availability(void)
 {
     const ps3scale_game_t *game = selected_game();
     unsigned char *elf_data = NULL;
@@ -1613,6 +1661,9 @@ static void refresh_ps2_patch_availability(void)
     g_ps2_patch_preview_count[1] = 0;
     g_ps2_patch_preview_count[2] = 0;
     g_ps2_patch_preview_count[3] = 0;
+    memset(&g_ps2_patch_audit, 0, sizeof(g_ps2_patch_audit));
+    g_ps2_patch_audit_valid = 0;
+    g_ps2_patch_audit_open = 0;
     g_ps2_patch_confirm_pending = 0;
     g_ps2_config_serial_valid = 0;
     g_ps2_config_serial[0] = '\0';
@@ -1656,6 +1707,7 @@ static void refresh_ps2_patch_availability(void)
         g_ps2_patch_interlace_ee_available = cache_ps2_patch_preview(
             PS3SCALE_PS2_PATCH_NO_INTERLACING, serial, elf_hash,
             elf_data, elf_size);
+        refresh_ps2_patch_audit(serial, elf_hash);
     }
     free(elf_data);
 }
@@ -7588,6 +7640,100 @@ static void draw_ps2_patch_review(void)
 }
 
 static void draw_ps2_config_manager(void)
+    set_ui_font_size(14, 22);
+}
+
+static const char *ps2_patch_kind_short_name(ps3scale_ps2_patch_kind_t kind)
+{
+    switch (kind) {
+    case PS3SCALE_PS2_PATCH_FPS: return "FPS";
+    case PS3SCALE_PS2_PATCH_WIDESCREEN: return "16:9";
+    case PS3SCALE_PS2_PATCH_480P: return "480P";
+    case PS3SCALE_PS2_PATCH_NO_INTERLACING: return "EE-INT";
+    default: return "UNKNOWN";
+    }
+}
+
+static void draw_ps2_patch_audit(void)
+{
+    char line[192];
+
+    draw_rounded_rect(24.0f, 92.0f, 806.0f, 340.0f, 14.0f, 0xfaf8ffff);
+    draw_rounded_outline(24.0f, 92.0f, 806.0f, 340.0f, 14.0f, 0xd9d1eaff);
+    set_ui_font_size(10, 16);
+    draw_text(48.0f, 116.0f, 0x29243fff,
+              "COMBINED PATCH COMPATIBILITY AUDIT");
+    set_ui_font_size(7, 11);
+
+    snprintf(line, sizeof(line), "EXACT GAME: %.15s | ELF HASH: %08lX",
+             g_ps2_patch_serial, (unsigned long)g_ps2_patch_elf_hash);
+    draw_text(48.0f, 146.0f, 0x514b69ff, line);
+
+    snprintf(line, sizeof(line), "FPS %s (%lu) | 16:9 %s (%lu)",
+             g_ps2_patch_fps_available ? "YES" : "NO",
+             (unsigned long)g_ps2_patch_preview_count[0],
+             g_ps2_patch_widescreen_available ? "YES" : "NO",
+             (unsigned long)g_ps2_patch_preview_count[1]);
+    draw_text(48.0f, 174.0f, 0x29243fff, line);
+    snprintf(line, sizeof(line), "480P %s (%lu) | EE-INT %s (%lu)",
+             g_ps2_patch_480p_available ? "YES" : "NO",
+             (unsigned long)g_ps2_patch_preview_count[2],
+             g_ps2_patch_interlace_ee_available ? "YES" : "NO",
+             (unsigned long)g_ps2_patch_preview_count[3]);
+    draw_text(48.0f, 194.0f, 0x29243fff, line);
+
+    if (!g_ps2_patch_audit_valid) {
+        draw_text(48.0f, 232.0f, 0xb27b35ff,
+                  "NO VALID EXACT-MATCH PATCH SET IS AVAILABLE TO AUDIT.");
+    } else {
+        snprintf(line, sizeof(line),
+                 "CANDIDATES: %lu | TOTAL WRITES: %lu | UNIQUE EE ADDRESSES: %lu",
+                 (unsigned long)g_ps2_patch_audit.candidate_count,
+                 (unsigned long)g_ps2_patch_audit.total_word_count,
+                 (unsigned long)g_ps2_patch_audit.unique_word_count);
+        draw_text(48.0f, 232.0f, 0x29243fff, line);
+        snprintf(line, sizeof(line),
+                 "OVERLAPS: %lu IDENTICAL | %lu CONFLICTING | NETEMU LIMIT: 32",
+                 (unsigned long)g_ps2_patch_audit.identical_overlap_pairs,
+                 (unsigned long)g_ps2_patch_audit.conflicting_overlap_pairs);
+        draw_text(48.0f, 254.0f,
+                  g_ps2_patch_audit.conflicting_overlap_pairs ?
+                  0xb27b35ff : 0x514b69ff, line);
+
+        if (g_ps2_patch_audit.conflicting_overlap_pairs != 0u) {
+            snprintf(line, sizeof(line), "CONFLICT AT %08lX: %s vs %s",
+                     (unsigned long)g_ps2_patch_audit.first_conflict_address,
+                     ps2_patch_kind_short_name(
+                         g_ps2_patch_audit.first_conflict_kind),
+                     ps2_patch_kind_short_name(
+                         g_ps2_patch_audit.second_conflict_kind));
+            draw_text(48.0f, 282.0f, 0xb27b35ff, line);
+            draw_text(48.0f, 302.0f, 0xb27b35ff,
+                      "DO NOT COMBINE PATCH CATEGORIES WITH CONFLICTING REPLACEMENTS.");
+        } else if (g_ps2_patch_audit.exceeds_limit) {
+            draw_text(48.0f, 282.0f, 0xb27b35ff,
+                      "BLOCKED: UNIQUE WRITES EXCEED THE CONFIG 0x0A LIMIT.");
+        } else if (g_ps2_patch_audit.identical_overlap_pairs != 0u) {
+            draw_text(48.0f, 282.0f, 0x514b69ff,
+                      "IDENTICAL OVERLAPS WOULD NEED DEDUPLICATION.");
+        } else {
+            draw_text(48.0f, 282.0f, 0x26794bff,
+                      "NO ADDRESS-LEVEL CONFLICTS DETECTED.");
+        }
+    }
+
+    draw_text(48.0f, 338.0f, 0xb27b35ff,
+              "ADDRESS AUDIT ONLY: GAMEPLAY / TIMING COMPATIBILITY IS NOT PROVEN.");
+    draw_text(48.0f, 358.0f, 0x514b69ff,
+              "A CLEAN RESULT DOES NOT VERIFY PHYSICS, AUDIO, FMV OR STABILITY.");
+    draw_text(48.0f, 386.0f, 0x514b69ff,
+              "READ ONLY: THIS AUDIT NEVER WRITES OR MERGES A CONFIG.");
+    draw_text(48.0f, 414.0f, 0x875be8ff,
+              "R1 / CIRCLE: CLOSE AUDIT");
+    set_ui_font_size(14, 22);
+}
+
+static void draw_ps2_config_manager(void)
 {
     char line[192];
     const ps3scale_game_t *game = selected_game();
@@ -7908,13 +8054,18 @@ static void draw_ps2_config_manager(void)
 
     if (g_ps2_patch_confirm_pending && !g_ps2_enhancer_guide_open)
         draw_ps2_patch_review();
+    if (g_ps2_patch_audit_open && !g_ps2_enhancer_guide_open &&
+        !g_ps2_patch_confirm_pending)
+        draw_ps2_patch_audit();
 
     draw_text(24.0f, PS3SCALE_UI_FOOTER_SINGLE_Y, 0x77718fff,
               g_ps2_enhancer_guide_open ?
               "TRIANGLE / CIRCLE: CLOSE DISPLAY GUIDE" :
               (g_ps2_patch_confirm_pending ?
                "EXPERIMENTAL PATCH: LEFT/RIGHT REVIEW | CROSS CONFIRMS | CIRCLE CANCELS" :
-               "UP/DOWN: SELECT | CROSS: TOGGLE / REVIEW PATCH | TRIANGLE: DISPLAY GUIDE | CIRCLE: BACK"));
+               (g_ps2_patch_audit_open ?
+                "R1 / CIRCLE: CLOSE PATCH AUDIT" :
+                "UP/DOWN: SELECT | CROSS: TOGGLE / REVIEW PATCH | R1: PATCH AUDIT | TRIANGLE: DISPLAY GUIDE | CIRCLE: BACK")));
     set_ui_font_size(14, 22);
 }
 
@@ -9944,6 +10095,13 @@ int main(int argc, char *argv[])
                 if ((triangle && !old_triangle) ||
                     (circle && !old_circle) || (select && !old_select))
                     g_ps2_enhancer_guide_open = 0;
+            } else if (g_ps2_patch_audit_open &&
+                       ((r1 && !old_r1) || (triangle && !old_triangle) ||
+                        (circle && !old_circle) || (select && !old_select) ||
+                        (left && !old_left) || (up && !old_up) ||
+                        (down && !old_down) || (cross && !old_cross) ||
+                        (square && !old_square))) {
+                g_ps2_patch_audit_open = 0;
             } else if (triangle && !old_triangle) {
                 if (g_ps2_patch_confirm_pending) {
                     g_ps2_patch_confirm_pending = 0;
@@ -9953,6 +10111,11 @@ int main(int argc, char *argv[])
                              "PATCH CONFIRMATION CANCELLED. NO FILE WAS CHANGED.");
                 }
                 g_ps2_enhancer_guide_open = 1;
+            } else if (!g_ps2_patch_confirm_pending && r1 && !old_r1) {
+                g_ps2_patch_audit_open = 1;
+                snprintf(g_ps2_config_manager_message,
+                         sizeof(g_ps2_config_manager_message),
+                         "READ-ONLY PATCH COMPATIBILITY AUDIT.");
             } else if (g_ps2_patch_confirm_pending &&
                        ((left && !old_left) || (right && !old_right))) {
                 const size_t review_index =
