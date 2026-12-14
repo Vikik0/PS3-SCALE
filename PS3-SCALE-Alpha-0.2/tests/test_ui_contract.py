@@ -1214,6 +1214,14 @@ for token in ("PHYSICAL TEST RESULTS - FILL AFTER TESTING",
               "Baseline FPS (same repeatable scene): NOT RECORDED",
               "Patched FPS (same repeatable scene): NOT RECORDED",
               "Interlace-related EE patch candidate: %s",
+              "COMBINED PATCH ADDRESS AUDIT (READ ONLY)",
+              "Combined audit state: %s",
+              "Unique EE addresses: %lu / 32",
+              "Overlapping address pairs: %lu",
+              "Identical overlaps: %lu",
+              "Conflicting overlaps: %lu",
+              "First conflict address: %08lX",
+              "Audit scope: ADDRESS-LEVEL ONLY; NO CONFIG WRITE OR MERGE; GAMEPLAY UNVERIFIED.",
               "PCSX2 GS aspect-ratio override: NOT TRANSLATED TO NETEMU",
               "PCSX2 patch=1 vs netemu CONFIG 0x0A: DIFFERENT APPLY SEMANTICS",
               "PCSX2 GS deinterlace override: NOT TRANSLATED TO NETEMU",
@@ -1227,6 +1235,8 @@ for token in ("PHYSICAL TEST RESULTS - FILL AFTER TESTING",
               "Original ISO unchanged: NOT VERIFIED",
               "Do not mark any patch VERIFIED"):
     assert token in report_export
+assert "g_ps2_patch_audit_valid" in report_export
+assert "g_ps2_patch_audit.conflicting_overlap_pairs" in report_export
 assert "ps3scale_atomic_file_write" in report_export
 fps_ui = section("static void draw_fps_control(void)",
                  "static void draw_settings(void)")
