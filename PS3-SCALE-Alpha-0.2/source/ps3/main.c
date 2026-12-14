@@ -4784,6 +4784,7 @@ static void export_ps2_hardware_test_report(void)
     const char *widescreen_state;
     const char *p480_state;
     const char *interlace_ee_state;
+    const char *patch_audit_state;
     int report_size;
 
     if (!game || game->kind != PS3SCALE_GAME_PS2_ISO) {
@@ -4825,6 +4826,15 @@ static void export_ps2_hardware_test_report(void)
     interlace_ee_state = g_ps2_patch_probe_valid == 1 ?
         (g_ps2_patch_interlace_ee_available ? "EXACT EE PATCH MATCH" : "NO EXACT MATCH") :
         "UNAVAILABLE";
+    patch_audit_state = g_ps2_patch_probe_valid != 1 ?
+        "UNAVAILABLE" :
+        (!g_ps2_patch_audit_valid ? "NO VALID EXACT-MATCH SET" :
+         (g_ps2_patch_audit.conflicting_overlap_pairs != 0u ?
+          "CONFLICTS FOUND" :
+          (g_ps2_patch_audit.exceeds_limit ?
+           "OVER 32-WRITE LIMIT" :
+           (g_ps2_patch_audit.identical_overlap_pairs != 0u ?
+            "IDENTICAL OVERLAPS" : "NO ADDRESS CONFLICTS"))));
 
     report_size = snprintf(report, sizeof(report),
         "PS3 SCALE - PS2 HARDWARE TEST REPORT\n"
@@ -4849,6 +4859,18 @@ static void export_ps2_hardware_test_report(void)
         "480p candidate: %s\n"
         "Interlace-related EE patch candidate: %s\n"
         "PCSX2 GS deinterlace override: NOT TRANSLATED TO NETEMU\n"
+        "\n"
+        "COMBINED PATCH ADDRESS AUDIT (READ ONLY)\n"
+        "Combined audit state: %s\n"
+        "Audit candidates: %lu\n"
+        "Total candidate writes: %lu\n"
+        "Unique EE addresses: %lu / 32\n"
+        "Overlapping address pairs: %lu\n"
+        "Identical overlaps: %lu\n"
+        "Conflicting overlaps: %lu\n"
+        "First conflict address: %08lX\n"
+        "First conflict patch kinds: %u vs %u\n"
+        "Audit scope: ADDRESS-LEVEL ONLY; NO CONFIG WRITE OR MERGE; GAMEPLAY UNVERIFIED.\n"
         "\n"
         "CONFIG SAFETY\n"
         "CONFIG state: %s\n"
@@ -4902,6 +4924,25 @@ static void export_ps2_hardware_test_report(void)
         serial,
         elf_hash_text,
         fps_state, widescreen_state, p480_state, interlace_ee_state,
+        patch_audit_state,
+        (unsigned long)(g_ps2_patch_audit_valid ?
+            g_ps2_patch_audit.candidate_count : 0u),
+        (unsigned long)(g_ps2_patch_audit_valid ?
+            g_ps2_patch_audit.total_word_count : 0u),
+        (unsigned long)(g_ps2_patch_audit_valid ?
+            g_ps2_patch_audit.unique_word_count : 0u),
+        (unsigned long)(g_ps2_patch_audit_valid ?
+            g_ps2_patch_audit.overlapping_address_pairs : 0u),
+        (unsigned long)(g_ps2_patch_audit_valid ?
+            g_ps2_patch_audit.identical_overlap_pairs : 0u),
+        (unsigned long)(g_ps2_patch_audit_valid ?
+            g_ps2_patch_audit.conflicting_overlap_pairs : 0u),
+        (unsigned long)(g_ps2_patch_audit_valid ?
+            g_ps2_patch_audit.first_conflict_address : 0u),
+        (unsigned int)(g_ps2_patch_audit_valid ?
+            g_ps2_patch_audit.first_conflict_kind : 0),
+        (unsigned int)(g_ps2_patch_audit_valid ?
+            g_ps2_patch_audit.second_conflict_kind : 0),
         config_state,
         (unsigned long)g_ps2_config_manager_target_size,
         backup_state, rollback_state, cache_state);
