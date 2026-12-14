@@ -23,8 +23,6 @@ static int compare_patch_keys(
     return 0;
 }
 
-int main(void)
-{
 static void test_patch_set_audit(void)
 {
     static const ps3scale_ps2_patch_word_t fps_words[] = {

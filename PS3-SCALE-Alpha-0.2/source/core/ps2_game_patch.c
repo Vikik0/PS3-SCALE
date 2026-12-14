@@ -249,9 +249,6 @@ const ps3scale_ps2_game_patch_t *ps3scale_ps2_game_patch_find(
     return NULL;
 }
 
-int ps3scale_ps2_game_patch_elf_addresses_valid(    return NULL;
-}
-
 int ps3scale_ps2_game_patch_audit(
     const ps3scale_ps2_game_patch_t *const *patches,
     size_t patch_count, size_t max_unique_words,

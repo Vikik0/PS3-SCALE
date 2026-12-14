@@ -1596,11 +1596,6 @@ static int cache_ps2_patch_preview(ps3scale_ps2_patch_kind_t patch_kind,
     return 1;
 }
 
-static void refresh_ps2_patch_availability(void)
-    g_ps2_patch_preview_count[index] = patch->word_count;
-    return 1;
-}
-
 static void refresh_ps2_patch_audit(const char *serial, uint32_t elf_hash)
 {
     static const ps3scale_ps2_patch_kind_t kinds[4] = {
