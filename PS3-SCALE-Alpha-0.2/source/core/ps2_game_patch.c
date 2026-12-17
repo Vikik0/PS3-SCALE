@@ -172,7 +172,7 @@ size_t ps3scale_ps2_game_patch_generated_catalogue_count(void)
 const ps3scale_ps2_game_patch_t *ps3scale_ps2_game_patch_generated_catalogue_at(
  size_t index)
 {
- if (index >= PS3SCALE_PS2_GENERATED_PATCH_COUNT)
+ if (index >= ps3scale_ps2_game_patch_generated_catalogue_count())
   return NULL;
 #ifdef PS3SCALE_ENABLE_GENERATED_PATCH_CATALOGUE
  return &g_generated_patches[index];
