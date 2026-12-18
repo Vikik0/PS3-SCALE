@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - "PS3-SCALE-Alpha-0.2/scripts/update_community_index.py"
+      - "PS3-SCALE-Alpha-0.2/scripts/sign_catalog.py"
       - ".github/workflows/update-community-index.yml"
   schedule:
     - cron: "15 5 * * 1"
@@ -29,14 +30,30 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python3 PS3-SCALE-Alpha-0.2/scripts/update_community_index.py
 
-      - name: Commit updated index when changed
+      - name: Sign refreshed community catalog
+        env:
+          PS3SCALE_CATALOG_SIGNING_KEY_PEM: ${{ secrets.PS3SCALE_CATALOG_SIGNING_KEY_PEM }}
+        run: |
+          set -eu
+          PAYLOAD="PS3-SCALE-Alpha-0.2/data/community_game_files.tsv.payload"
+          SIGNED="PS3-SCALE-Alpha-0.2/data/community_game_files.tsv"
+          if [ -z "${PS3SCALE_CATALOG_SIGNING_KEY_PEM:-}" ]; then
+            echo "::warning::PS3SCALE_CATALOG_SIGNING_KEY_PEM is missing; retaining the last signed catalog."
+            rm -f "$PAYLOAD"
+            exit 0
+          fi
+          python3 PS3-SCALE-Alpha-0.2/scripts/sign_catalog.py \
+            --input "$PAYLOAD" --output "$SIGNED"
+          rm -f "$PAYLOAD"
+
+      - name: Commit updated signed index when changed
         run: |
           if git diff --quiet -- PS3-SCALE-Alpha-0.2/data/community_game_files.tsv; then
-            echo "Community index is already current."
+            echo "Signed community index is already current."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add PS3-SCALE-Alpha-0.2/data/community_game_files.tsv
-          git commit -m "Refresh PS3 community game index"
+          git commit -m "Refresh signed PS3 community game index"
           git push

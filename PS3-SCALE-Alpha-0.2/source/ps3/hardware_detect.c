@@ -26,6 +26,18 @@ static ps3scale_console_type_t sys_dbg_get_console_type(void)
     return (ps3scale_console_type_t)type;
 }
 
+static uint64_t sys_hen_detection_opcode(void)
+{
+    lv2syscall1(8, (uint64_t)0x1337u);
+    return_to_user_prog(uint64_t);
+}
+
+int ps3scale_hen_detect(void)
+{
+    return ps3scale_hen_syscall_response_is_active(
+        sys_hen_detection_opcode());
+}
+
 int ps3scale_hardware_detect(ps3scale_hardware_info_t *out)
 {
     uint64_t raw[3] = {0, 0, 0};

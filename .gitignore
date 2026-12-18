@@ -9,3 +9,6 @@ supabase/.branches/
 .env
 .env.*
 !.env.example
+
+# Temporary unsigned payload produced before the signed community catalog is atomically published.
+PS3-SCALE-Alpha-0.2/data/community_game_files.tsv.payload

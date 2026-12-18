@@ -31,6 +31,9 @@
 #ifndef WEBMAN_IO_TIMEOUT_SEC
 #define WEBMAN_IO_TIMEOUT_SEC 2
 #endif
+#ifndef WEBMAN_PS2_MOUNT_TIMEOUT_SEC
+#define WEBMAN_PS2_MOUNT_TIMEOUT_SEC 600
+#endif
 
 static int network_modules_ready(void)
 {
@@ -130,7 +133,7 @@ static int http_status_is_success(const char *response)
 }
 
 /* Do not rely only on SO_RCVTIMEO: some PS3 socket builds ignore it. */
-static int wait_for_readable(int sock)
+static int wait_for_readable(int sock, int timeout_seconds)
 {
     fd_set read_set;
     struct timeval timeout;
@@ -139,7 +142,7 @@ static int wait_for_readable(int sock)
     for (;;) {
         FD_ZERO(&read_set);
         FD_SET(sock, &read_set);
-        timeout.tv_sec = WEBMAN_IO_TIMEOUT_SEC;
+        timeout.tv_sec = timeout_seconds;
         timeout.tv_usec = 0;
         result = select(sock + 1, &read_set, NULL, NULL, &timeout);
         if (result < 0 && errno == EINTR)
@@ -150,8 +153,9 @@ static int wait_for_readable(int sock)
     return result > 0 && FD_ISSET(sock, &read_set) ? 0 : -1;
 }
 
-static int webman_http_get(const char *path, char *response,
-                           size_t response_size, int read_response_body)
+static int webman_http_get_timeout(const char *path, char *response,
+                                   size_t response_size, int read_response_body,
+                                   int io_timeout_seconds)
 {
     int sock = -1;
     int ret;
@@ -209,7 +213,7 @@ static int webman_http_get(const char *path, char *response,
 
     ret = snprintf(request, sizeof(request),
         "GET %s HTTP/1.0\r\nHost: 127.0.0.1\r\n"
-        "User-Agent: PS3SCALE/0.33\r\nConnection: close\r\n\r\n",
+        "User-Agent: PS3SCALE/0.39\r\nConnection: close\r\n\r\n",
         path);
     if (ret < 0 || (size_t)ret >= sizeof(request)) {
         result = PS3SCALE_WEBMAN_ERROR_INVALID_REQUEST;
@@ -229,7 +233,7 @@ static int webman_http_get(const char *path, char *response,
     }
 
     while (used + 1 < response_size) {
-        if (wait_for_readable(sock) != 0)
+        if (wait_for_readable(sock, io_timeout_seconds) != 0)
             break;
         ret = (int)read(sock, response + used, response_size - used - 1);
         if (ret < 0 && errno == EINTR)
@@ -274,6 +278,13 @@ cleanup:
     return result;
 }
 
+static int webman_http_get(const char *path, char *response,
+                           size_t response_size, int read_response_body)
+{
+    return webman_http_get_timeout(path, response, response_size,
+                                   read_response_body, WEBMAN_IO_TIMEOUT_SEC);
+}
+
 int ps3scale_webman_available(void)
 {
     char response[1024];
@@ -298,16 +309,68 @@ int ps3scale_webman_ps3mapi_available(void)
     return 0;
 }
 
-int ps3scale_webman_start_game(const ps3scale_game_t *game)
+static void webman_retry_pause(void)
+{
+    struct timeval pause;
+    int result;
+
+    pause.tv_sec = 0;
+    pause.tv_usec = 250000;
+    do {
+        result = select(0, NULL, NULL, NULL, &pause);
+    } while (result < 0 && errno == EINTR);
+}
+
+int ps3scale_webman_ensure_ps3mapi(void)
+{
+    char response[1024];
+    int attempt;
+
+    if (ps3scale_webman_ps3mapi_available() == 0)
+        return 0;
+
+    /* webMAN exposes this endpoint to start its PS3MAPI listener on demand. */
+    if (webman_http_get("/netstatus.ps3?start-ps3mapi",
+                        response, sizeof(response), 0) != 0)
+        return -1;
+
+    for (attempt = 0; attempt < 12; attempt++) {
+        if (ps3scale_webman_ps3mapi_available() == 0)
+            return 0;
+        webman_retry_pause();
+    }
+
+    return -2;
+}
+
+int ps3scale_webman_start_game_with_emulator(
+    const ps3scale_game_t *game, const char *ps2_emulator)
 {
     char request_path[WEBMAN_HTTP_PATH_MAX + 1];
     char response[1024];
 
-    if (ps3scale_webman_build_start_path(game, request_path,
-                                         sizeof(request_path)) != 0)
+    if (ps3scale_webman_build_start_path_for_emulator(
+            game, ps2_emulator, request_path, sizeof(request_path)) != 0)
         return PS3SCALE_WEBMAN_ERROR_INVALID_REQUEST;
 
+    if (game->kind == PS3SCALE_GAME_PS2_ISO) {
+        int mount_result = webman_http_get_timeout(
+            request_path, response, sizeof(response), 0,
+            WEBMAN_PS2_MOUNT_TIMEOUT_SEC);
+        if (mount_result != 0)
+            return mount_result;
+
+        /* Mount first with the selected emulator, then launch the mounted
+           disc. When no selector was supplied, webMAN keeps its own default. */
+        return webman_http_get("/play.ps3", response, sizeof(response), 0);
+    }
+
     return webman_http_get(request_path, response, sizeof(response), 0);
+}
+
+int ps3scale_webman_start_game(const ps3scale_game_t *game)
+{
+    return ps3scale_webman_start_game_with_emulator(game, NULL);
 }
 
 

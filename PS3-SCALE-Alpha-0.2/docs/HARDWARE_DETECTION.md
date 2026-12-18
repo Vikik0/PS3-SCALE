@@ -6,6 +6,7 @@ PS3 SCALE uses two read-only GameOS queries when the running firmware allows the
 
 - LV2 syscall 387 (`sys_sm_get_system_info`) supplies the 24-byte `platform_info_s` record: a 7-byte firmware field, a 9-byte Platform ID field (numeric code at offset 7, ASCII name beginning at offset 8), a 32-bit build number, and a reserved 32-bit field.
 - LV2 syscall 985 (`sys_dbg_get_console_type`) is an optional best-effort query. It writes the console type through its output pointer: CEX=1, DEX=2, DEH=3.
+- PS3HEN runtime detection uses its documented syscall 8 opcode `0x1337`; only an exact `0x1337` response is treated as active HEN.
 
 The app does not read or display IDPS, PSID, account identifiers, or other console-unique identifiers.
 
@@ -22,9 +23,9 @@ This is a series-level identification, not a guaranteed exact retail SKU. Some b
 
 ## Failure behavior
 
-Some CFW/HEN builds restrict one or both syscalls. If syscall 387 is unavailable, the About page reports hardware information as unavailable and the application continues normally. If syscall 985 is unavailable, the console type remains UNKNOWN; firmware and Platform ID information can still be shown.
+Some CFW/HEN builds restrict one or more syscalls. If syscall 387 is unavailable, the About page reports hardware information as unavailable and the application continues normally. If syscall 985 is unavailable, the console type remains UNKNOWN; firmware and Platform ID information can still be shown. HEN is marked active only when syscall 8 returns the exact documented `0x1337` marker; any other response is treated as “HEN not positively detected,” not as proof of CFW.
 
-The detection result is informational and is not used to apply game patches. A graphics profile must still match the exact game Title ID, game update, and verified patch data before it can be applied.
+The detection result is used only to choose a conservative PS2 emulator/config backend and to gate emulator-specific PS2 CONFIG commands. It is not used to apply native PS3 memory patches. A PS3 graphics profile must still match the exact game Title ID, game update, and verified patch data before it can be applied.
 
 ## Verification
 

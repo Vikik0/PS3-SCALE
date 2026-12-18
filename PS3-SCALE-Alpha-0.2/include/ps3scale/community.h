@@ -35,6 +35,11 @@ typedef struct ps3scale_community_index {
 int ps3scale_community_index_load(
     const char *path,
     ps3scale_community_index_t *index);
+
+/* Verify the signed envelope before parsing the community payload. */
+int ps3scale_community_index_load_signed(
+    const char *path,
+    ps3scale_community_index_t *index);
 void ps3scale_community_index_free(ps3scale_community_index_t *index);
 int ps3scale_community_file_matches_game(
     const ps3scale_community_file_t *file,
