@@ -196,7 +196,7 @@ static char g_cover_path[PS3SCALE_PATH_MAX] = "";
 /* Replace with the URL of the separate PS3 SCALE Supabase project after deployment. */
 #define PS3SCALE_SUPPORT_URL "https://YOUR_PROJECT.supabase.co/functions/v1/ps3scale-support"
 #define PS3SCALE_SUPPORT_API_KEY "YOUR_PUBLISHABLE_KEY"
-#define PS3SCALE_APP_VERSION "ALPHA 0.43"
+#define PS3SCALE_APP_VERSION "ALPHA 0.44"
 #define PS3SCALE_PS2_CONFIG_INDEX_PATH "/dev_hdd0/game/PS3SCALE1/USRDIR/ps2_config_index.tsv"
 #define PS3SCALE_PS2_TEST_REPORT_PATH "/dev_hdd0/game/PS3SCALE1/USRDIR/PS2_HARDWARE_TEST_REPORT.txt"
 #define PS3SCALE_PERF_BENCHMARK_DIR "/dev_hdd0/game/PS3SCALE1/USRDIR/benchmarks"
@@ -270,7 +270,9 @@ static ps3scale_ps2_patch_kind_t g_ps2_patch_confirm_kind = PS3SCALE_PS2_PATCH_F
 static ps3scale_ps2_patch_audit_t g_ps2_patch_audit;
 static int g_ps2_patch_audit_valid = 0;
 static int g_ps2_patch_audit_open = 0;
-static unsigned int g_ps2_enhancement_flags = PS3SCALE_PS2_CFG_ENABLE_L2H;
+static unsigned int g_ps2_enhancement_flags =
+    PS3SCALE_PS2_CFG_DISABLE_SMOOTHING |
+    PS3SCALE_PS2_CFG_ENABLE_L2H;
 static size_t g_ps2_config_manager_target_size=0,g_ps2_config_manager_backup_size=0,g_ps2_config_manager_max_bytes=PS3SCALE_PS2_CONFIG_MAX_BYTES;
 static int g_ps2_cache_mismatch = 0;
 static char g_ps2_config_manager_message[128]="SELECT AN ACTION.";
@@ -3261,8 +3263,9 @@ static void start_selected_game(void)
     /*
      * PS2 ISO launch is offline-first. Prefer the exact serial-matched CONFIG
      * bundled with the application; preserve user/community sidecars. If no
-     * bundled title profile exists, fall back to the conservative local L2H
-     * hint on supported netemu hardware. No network CONFIG download occurs.
+     * bundled title profile exists, fall back to a local sharp-pixel profile
+     * and add L2H when the detected netemu firmware supports it. No network
+     * CONFIG download occurs.
      */
     if (is_ps2_iso) {
         refresh_ps2_patch_availability();
@@ -3303,12 +3306,14 @@ static void start_selected_game(void)
             set_details_message(
                 "EXISTING PS2 CONFIG IS NOT VALIDATED. LAUNCH CANCELLED; ORIGINAL PRESERVED.");
             return;
-        } else if (ps2_netemu_supports_l2h() &&
+        } else if (ps2_netemu_iso_supported() &&
                    g_ps2_patch_probe_valid == 1 &&
                    g_ps2_patch_probe_path[0] &&
                    strcmp(g_ps2_patch_probe_path, game->path) == 0 &&
                    g_ps2_patch_serial[0]) {
-            g_ps2_enhancement_flags = PS3SCALE_PS2_CFG_ENABLE_L2H;
+            g_ps2_enhancement_flags = PS3SCALE_PS2_CFG_DISABLE_SMOOTHING;
+            if (ps2_netemu_supports_l2h())
+                g_ps2_enhancement_flags |= PS3SCALE_PS2_CFG_ENABLE_L2H;
             apply_ps2_local_profile();
             refresh_ps2_config_manager_cache();
             if (!ps2_config_target_exists(game, NULL)) {
@@ -3317,7 +3322,7 @@ static void start_selected_game(void)
                 return;
             }
             set_details_message(
-                "GENERIC L2H PROFILE INSTALLED. GAME-SPECIFIC CONFIG NOT AVAILABLE.");
+                "GENERIC SHARP-PIXEL PROFILE INSTALLED. L2H ADDED IF SUPPORTED.");
         } else {
             set_details_message(
                 "NO OFFLINE GAME CONFIG OR SAFE L2H PROFILE. USING DEFAULT NETEMU.");
@@ -3820,31 +3825,46 @@ static int ps2_config_bundle_load_once(void)
     return 1;
 }
 
-static int ps2_config_is_default_l2h(const char *path, size_t max_bytes)
+static int ps2_config_is_managed_auto_profile(const char *path,
+                                                   size_t max_bytes)
 {
+    static const unsigned profiles[] = {
+        PS3SCALE_PS2_CFG_ENABLE_L2H,
+        PS3SCALE_PS2_CFG_DISABLE_SMOOTHING,
+        PS3SCALE_PS2_CFG_DISABLE_SMOOTHING |
+            PS3SCALE_PS2_CFG_ENABLE_L2H
+    };
     uint8_t expected[64];
     uint8_t existing[64];
     size_t expected_size = 0;
     size_t existing_size = 0;
+    size_t i;
 
     if (!path ||
-        ps3scale_ps2_config_build(
-            expected, sizeof(expected), PS3SCALE_PS2_CFG_ENABLE_L2H,
-            &expected_size) != 0 ||
         ps3scale_ps2_config_store_read(
             path, existing, sizeof(existing), max_bytes,
             &existing_size) != 0)
         return 0;
 
-    return existing_size == expected_size &&
-           memcmp(existing, expected, expected_size) == 0;
+    /* Only exact PS3 SCALE-generated generic profiles are managed. */
+    for (i = 0; i < sizeof(profiles) / sizeof(profiles[0]); ++i) {
+        expected_size = 0;
+        if (ps3scale_ps2_config_build(
+                expected, sizeof(expected), profiles[i],
+                &expected_size) == 0 &&
+            existing_size == expected_size &&
+            memcmp(existing, expected, expected_size) == 0)
+            return 1;
+    }
+
+    return 0;
 }
 
 /*
  * Install the exact serial-matched NET/CUSTOM CONFIG bundled with the app.
  * Existing user/community configs are preserved. The only existing file that
- * may be upgraded automatically is the exact default L2H sidecar generated by
- * this app; it is backed up before replacement.
+ * may be upgraded automatically is an exact PS3 SCALE-generated generic
+ * visual profile (including the earlier L2H-only profile); it is backed up.
  *
  * Return values: 1 installed, 2 existing config preserved, 0 no bundled
  * profile available, -1 failed with the previous state preserved,
@@ -3909,7 +3929,7 @@ static int ps2_config_install_bundled_profile(
     if (target_state == 1) {
         if (!ps2_config_target_exists(game, entry))
             return -1;
-        if (!ps2_config_is_default_l2h(
+        if (!ps2_config_is_managed_auto_profile(
                 g_ps2_config_manager_target, max_bytes)) {
             refresh_ps2_config_manager_cache();
             return 2;
@@ -4694,7 +4714,7 @@ static void auto_enhance_selected_ps2_game(void)
         !g_ps2_cache_mismatch;
     /* Detect and preserve any valid existing CONFIG, even without an index row. */
     input.existing_config = ps2_config_target_exists(game, NULL);
-    input.requested_flags = is_iso ? g_ps2_enhancement_flags : 0u;
+    input.requested_flags = 0u;
     input.supported_flags = 0u;
     if (is_iso && ps2_netemu_iso_supported()) {
         input.supported_flags |= PS3SCALE_PS2_CFG_DISABLE_SMOOTHING;
@@ -4707,6 +4727,9 @@ static void auto_enhance_selected_ps2_game(void)
         if (ps2_netemu_supports_pressure_sensitivity())
             input.supported_flags |= PS3SCALE_PS2_CFG_ENABLE_PRESSURE;
     }
+    /* Apply only selected options supported by this exact netemu firmware. */
+    input.requested_flags = is_iso ?
+        (g_ps2_enhancement_flags & input.supported_flags) : 0u;
 
     if (ps3scale_ps2_auto_plan_build(&input, &plan) != 0) {
         snprintf(g_ps2_config_manager_message,
@@ -4756,7 +4779,9 @@ static void auto_enhance_selected_ps2_game(void)
                 g_ps2_config_manager_max_bytes) == 1) {
             snprintf(g_ps2_config_manager_message,
                      sizeof(g_ps2_config_manager_message),
-                     "AUTO ENHANCE COMPLETE: CONFIG INSTALLED AND FILE READ-BACK VERIFIED.");
+                     (plan.config_flags & PS3SCALE_PS2_CFG_ENABLE_L2H) ?
+                     "AUTO ENHANCE COMPLETE: SHARPER PIXELS + L2H VERIFIED." :
+                     "AUTO ENHANCE COMPLETE: SHARPER PIXELS VERIFIED.");
         }
         return;
     case PS3SCALE_PS2_AUTO_NO_SAFE_PROFILE:
@@ -7837,7 +7862,7 @@ static void draw_ps2_config_manager(void)
 
     draw_page_header(
         "PS2 ENHANCER",
-        "Offline auto profile; no downloads; original ISO stays untouched.");
+        "Sharp-pixel profile + optional L2H; original ISO stays untouched.");
     draw_soft_card(24.0f, 92.0f, 806.0f, 358.0f, 0);
 
     set_ui_font_size(10, 16);
@@ -7985,7 +8010,7 @@ static void draw_ps2_config_manager(void)
                       (g_hen_active ? "HEN: ENCRYPTED .BIN.ENC ONLY" : "NETEMU HARDWARE REQUIRED") :
                       (g_ps2_config_manager_target_state == 1 ?
                        "CONFIG FILE PRESENT - REVIEW" :
-                       "AUTO ENHANCE THIS GAME (OFFLINE)")) :
+                       "AUTO SHARP IMAGE BOOST (OFFLINE)")) :
                      "PS2 GAME REQUIRED",
                      g_ps2_config_manager_selection == 4);
     draw_soft_button(430.0f, 242.0f, 350.0f, 20.0f,
@@ -8082,7 +8107,9 @@ static void draw_ps2_config_manager(void)
         draw_text(58.0f, 354.0f, 0x514b69ff,
                   "This upscales the output; it does not render the PS2 game natively at HD.");
         draw_text(58.0f, 390.0f, 0x875be8ff,
-                  "These are global XMB settings. PS3 SCALE cannot change them automatically.");
+                  "Recommended: Upscaler Normal + Smoothing Off; choose 720p / 1080p output.");
+        draw_text(58.0f, 414.0f, 0x514b69ff,
+                  "XMB upscaling is global; PS3 SCALE cannot change it automatically.");
     }
 
     if (g_ps2_patch_confirm_pending && !g_ps2_enhancer_guide_open)
@@ -10065,12 +10092,13 @@ int main(int argc, char *argv[])
                                game->kind == PS3SCALE_GAME_PS2_CLASSIC) {
                         g_ps2_config_manager_selection = 0;
                         g_ps2_enhancer_guide_open = 0;
-                         g_ps2_enhancement_flags =
-                             ps2_netemu_supports_l2h() ?
-                             PS3SCALE_PS2_CFG_ENABLE_L2H : 0u;
+                         g_ps2_enhancement_flags = ps2_netemu_iso_supported() ?
+                             (PS3SCALE_PS2_CFG_DISABLE_SMOOTHING |
+                              (ps2_netemu_supports_l2h() ?
+                               PS3SCALE_PS2_CFG_ENABLE_L2H : 0u)) : 0u;
                          snprintf(g_ps2_config_manager_message,
                                   sizeof(g_ps2_config_manager_message),
-                                  "AUTO ENHANCE READY. GAME ID WILL BE READ FROM THE BOOT ELF.");
+                                  "AUTO SHARP IMAGE BOOST READY. GAME ID WILL BE VERIFIED.");
                          refresh_ps2_patch_availability();
                          refresh_ps2_config_manager_cache();
                         g_screen = SCREEN_PS2_CONFIG;
@@ -10107,7 +10135,7 @@ int main(int argc, char *argv[])
                             } else if (game->kind == PS3SCALE_GAME_PS2_ISO) {
                                 g_config_preview = !g_config_preview;
                                 set_details_message(
-                                    "NO EXACT DOWNLOAD MATCH. CROSS USES LOCAL L2H IF SUPPORTED.");
+                                    "NO EXACT DOWNLOAD MATCH. CROSS USES SHARP PIXELS + L2H IF SUPPORTED.");
                             } else {
                                 set_details_message(
                                     "NO EXACT ENC CONFIG FOR THIS TITLE ID.");

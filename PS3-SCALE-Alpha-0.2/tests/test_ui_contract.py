@@ -137,8 +137,11 @@ assert "refresh_ps2_patch_availability();" in auto_start
 assert "ps2_config_target_exists(game, NULL)" in auto_start
 assert "apply_ps2_local_profile();" in auto_start
 assert "EXACT OFFLINE GAME CONFIG VERIFIED." in auto_start
-assert "GENERIC L2H PROFILE INSTALLED." in auto_start
+assert "GENERIC SHARP-PIXEL PROFILE INSTALLED." in auto_start
 assert "ps2_config_install_bundled_profile(" in auto_start
+assert "ps2_netemu_iso_supported() &&" in auto_start
+assert "PS3SCALE_PS2_CFG_DISABLE_SMOOTHING" in auto_start
+assert "ps2_config_is_managed_auto_profile" in src
 assert "start_ps2_config_download();" not in auto_start
 assert "NO LOCAL CONFIG INSTALLED. STARTING WITH DEFAULT NETEMU SETTINGS." in auto_start
 auto_enhance = section("static void auto_enhance_selected_ps2_game(void)",
@@ -146,6 +149,8 @@ auto_enhance = section("static void auto_enhance_selected_ps2_game(void)",
 assert "start_ps2_config_download();" not in auto_enhance
 assert "ps2_config_target_exists(game, NULL)" in auto_enhance
 assert "ps2_config_install_bundled_profile(game, offline_entry)" in auto_enhance
+assert "input.requested_flags = is_iso ?" in auto_enhance
+assert "(g_ps2_enhancement_flags & input.supported_flags)" in auto_enhance
 auto_service = section("static void service_profile_arm(void)\n{", "static void confirm_profile_install(void)")
 assert "start_selected_game();" in auto_service
 assert "ps3scale_profile_script_remove" in auto_service
@@ -1171,13 +1176,15 @@ assert "CROSS / START: APPLY L2H FALLBACK + PLAY" in details_ui
 assert "CROSS / START: DEFAULT CONFIG PLAY" in details_ui
 assert "START PS2 CLASSIC FROM XMB | NO EXACT ENC PROFILE" in details_ui
 assert "TRIANGLE: DOWNLOAD EXACT CONFIG" in details_ui
-assert "NO EXACT DOWNLOAD MATCH. CROSS USES LOCAL L2H IF SUPPORTED." in src
+assert "NO EXACT DOWNLOAD MATCH. CROSS USES SHARP PIXELS + L2H IF SUPPORTED." in src
 assert "Guarded patch delay" in details_ui
 assert "CROSS / START: OPTIMIZE + PLAY WHEN SAFE MATCHED" in details_ui
 assert "RECOGNIZED EXISTING PS2 CONFIG FOUND. CROSS TO START." in src
 assert "EXISTING PS2 CONFIG RECOGNIZED. PRESERVING IT." in src
 
-# PS2 Enhancer uses only reviewed netemu CONFIG options and keeps the ISO read-only.
+# PS2 Enhancer defaults to a guarded sharp-pixel profile and keeps the ISO read-only.
+assert "static unsigned int g_ps2_enhancement_flags =" in src
+assert "PS3SCALE_PS2_CFG_DISABLE_SMOOTHING |\n    PS3SCALE_PS2_CFG_ENABLE_L2H" in src
 ps2_download_service = section("static void service_ps2_config_download(void)\n{",
                               "static int ps2_config_target_exists(")
 assert "PS2 CONFIG INSTALLED." in ps2_download_service
@@ -1190,7 +1197,7 @@ ps2_enhancer_ui = section("static void draw_ps2_config_manager(void)\n{",
 for token in ("PS2 ENHANCER", "NETEMU HARDWARE REQUIRED", "L2H PERFORMANCE (0x46)",
               "SHARPER PIXELS (0x44)", "FRAME PACING (0x48)",
               "EE CACHE OPTIMIZATION (0x21)",
-              "AUTO ENHANCE THIS GAME (OFFLINE)", "CONFIG FILE PRESENT - REVIEW",
+              "AUTO SHARP IMAGE BOOST (OFFLINE)", "CONFIG FILE PRESENT - REVIEW",
               "APPLY EXPERIMENTAL 60 FPS PATCH",
               "APPLY 16:9 GAME-CODE PATCH",
               "APPLY 480P GAME PATCH",

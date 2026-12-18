@@ -34,9 +34,9 @@ Alpha 0.37 adds `EXPORT HARDWARE TEST REPORT` to the PS2 Enhancer menu. It write
 
 1. Confirm the disc region, game serial and exact boot ELF hash shown by PS3 SCALE.
 2. Record the unmodified CONFIG state and verify the original ISO size and SHA-256.
-3. Run the game without the candidate patch. Record the same repeatable gameplay scene, frame rate, audio, FMV and controller behavior.
-4. Apply only the exact matching candidate. Confirm the original CONFIG backup is byte-identical and the ISO is unchanged.
-5. Repeat the same scene and record measured results. Do not estimate FPS from visual smoothness alone.
+3. Run the game without the candidate patch. Record the same repeatable gameplay scene, frame rate, audio, FMV, controller behavior and visible edge sharpness.
+4. Apply only the exact matching candidate or the default sharp-pixel profile. Confirm the original CONFIG backup is byte-identical and the ISO is unchanged.
+5. Repeat the same scene and record measured results, including aliasing / edge shimmer and any perceived blur change. Do not estimate FPS from visual smoothness alone.
 6. Test at least one long gameplay session, one FMV / cutscene and all relevant controller inputs.
 7. Check for speed-up / slow-down, collision, animation, physics, audio desynchronization, hangs, crashes and save issues.
 8. Restore the original CONFIG and confirm the game returns to baseline behavior.
@@ -119,6 +119,10 @@ Copy this section for each candidate tested.
 | Measured FPS (same scene) | NOT RECORDED | NOT RECORDED | NOT TESTED |
 | TV-reported output mode / resolution | NOT RECORDED | NOT RECORDED | NOT TESTED |
 | XMB PS / PS2 Upscaler setting | NOT RECORDED | NOT RECORDED | NOT TESTED |
+| XMB PS / PS2 Smoothing setting | NOT RECORDED | NOT RECORDED | NOT TESTED |
+| Sharp-pixel CONFIG option `0x44` | NOT RECORDED | NOT RECORDED | NOT TESTED |
+| L2H CONFIG option `0x46` | NOT RECORDED | NOT RECORDED | NOT TESTED |
+| Edge sharpness / aliasing / shimmer | NOT RECORDED | NOT RECORDED | NOT TESTED |
 | Gameplay speed / timing | NOT RECORDED | NOT RECORDED | NOT TESTED |
 | Audio sync | NOT RECORDED | NOT RECORDED | NOT TESTED |
 | Interlacing artifacts / combing / flicker | NOT RECORDED | NOT RECORDED | NOT TESTED |

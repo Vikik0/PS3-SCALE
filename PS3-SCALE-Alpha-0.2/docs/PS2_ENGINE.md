@@ -35,9 +35,9 @@ The `0x48` values are serialized little-endian as two 32-bit parameters. The com
 Sony's XMB exposes `Settings > Game Settings > PS / PS2 Upscaler` and `PS / PS2 Smoothing`. PS3 SCALE now provides a `TRIANGLE: DISPLAY GUIDE` overlay for these global settings.
 
 The official [PS3 Game Settings manual](https://manuals.playstation.net/document/en/ps3/current/settings/gamesettings.html) describes:
-- `Normal`: upscale while preserving the original aspect ratio.
+- `Normal`: upscale while preserving the original aspect ratio; this is the recommended starting point.
 - `Full Screen`: stretch to fill the screen and change the aspect ratio.
-- `PS / PS2 Smoothing`: reduce jagged edges, with possible softening/blur.
+- `PS / PS2 Smoothing`: reduce jagged edges, with possible softening/blur. For a sharper pixel look, test it Off; the in-game `0x44` option also disables netemu smoothing for supported PS2 ISO profiles.
 
 The separate `Display Settings > Video Output Settings` menu chooses supported output modes such as 720p/1080p. This upscales the output signal; it does not render PS2 games natively at HD. These settings are global, and PS3 SCALE does not change them automatically.
 
@@ -60,8 +60,9 @@ The PS2 Enhancer screen now provides:
 - Require a two-step CROSS confirmation before writing any experimental EE code patch. The review overlay lists every EE address, original word read from the selected boot ELF, replacement word, exact title, serial, hash and write count. CIRCLE or changing the selected row cancels the pending action without changing CONFIG.
 - Re-read every original opcode immediately before writing and refuse the install if any opcode differs from the review preview, even if the serial/hash still appears to match.
 
-- `0x46` L2H performance toggle (on by default).
-- `0x44` smoothing-disable / sharper-pixel toggle (off by default).
+- `0x44` sharper-pixel mode is enabled by default for new local profiles; it disables netemu smoothing and can make edges look more defined, but aliasing may increase.
+- `0x46` L2H is added by default when the detected netemu firmware is 4.40 or newer; on older supported netemu firmware the visual profile uses `0x44` alone.
+- Auto Enhance applies this generic profile only to a supported PS2 ISO with a verified boot identity and no existing CONFIG or exact bundled title CONFIG. Existing user/community CONFIG files are preserved.
 - Optional conservative `0x48` frame-pacing toggle (off by default and explicitly experimental).
 - Optional `0x21` EE instruction-cache optimization toggle (off by default; advanced and potentially compatibility-affecting).
 - Exact-match 480p progressive-output patches for thirteen PAL titles; unsupported patch types are rejected.
@@ -169,7 +170,7 @@ This confirms source-data parity, not compatibility or performance on a PS3. All
 
 Candidate validation now also rejects duplicate EE addresses, unsupported patch kinds, lists over the netemu 32-write limit, and any candidate whose replacement word is already present in the boot ELF. This avoids presenting a no-op or malformed candidate as applicable. The same validation runs again immediately before the CONFIG is written.
 
-## Offline Universal PS2 Auto Enhancer — Alpha 0.42
+## Offline Universal PS2 Auto Enhancer — Alpha 0.44
 
 The one-action Auto Enhance path is now deliberately offline. It does not query the online CONFIG index and never downloads NET, CUSTOM or ENC files. This keeps the automatic path deterministic and avoids replacing a user's setup with an external file.
 
@@ -186,8 +187,9 @@ Exact game-specific NET/CUSTOM/ENC downloads remain available only through the s
 ### What the offline profile does — and does not do
 
 - L2H (`0x46`) is a documented performance hint for titles that use the relevant GS download path. It is not a guaranteed FPS boost and is not expected to improve every title.
-- The default profile starts with L2H when supported. Smoothing (`0x44`), frame pacing (`0x48`) and the advanced instruction-cache experiment (`0x21`) are included only when selected by the user and supported by the detected firmware. Game-code patches remain a separate exact-match action.
-- There is no universal PS2 HD upscaler, frame generation switch or safe 60 FPS unlock. XMB PS / PS2 upscaling and smoothing remain separate global display settings.
+- Alpha 0.44 defaults to a sharper-pixel profile (`0x44`) and adds L2H (`0x46`) when firmware supports it. This changes emulator smoothing behavior; it does not raise the game internal resolution, replace textures, or guarantee a performance gain.
+- Frame pacing (`0x48`) and the advanced instruction-cache experiment (`0x21`) remain opt-in and title-sensitive. Game-code patches remain separate exact-match actions.
+- There is no universal PS2 HD upscaler, frame generation switch or safe 60 FPS unlock. XMB PS / PS2 upscaling and smoothing remain separate global display settings; the in-app guide recommends Normal upscaling and Smoothing Off, but those global XMB settings still require a one-time manual change.
 - The experimental FPS, widescreen, 480p and no-interlacing code patches still require exact serial + ELF-hash matches and explicit review. They are not silently applied.
 - Existing CONFIG files are preserved; automatic mode does not overwrite a user's custom or community settings.
 
