@@ -377,7 +377,7 @@ assert "PAGE %u / %u" in library_ui
 assert "PS3SCALE_SCAN_GRID_COUNT" in library_ui
 assert "COMMUNITY HW-TESTED - AUTO APPLY ON CROSS" in library_ui
 assert "CROSS: OPTIMIZE + START" in library_ui
-assert "AUTO ENHANCE THIS GAME (OFFLINE)" in library_ui
+assert "AUTO SHARP IMAGE BOOST (OFFLINE)" in library_ui
 assert "CROSS: START WITH EXISTING CONFIG" in library_ui
 assert "EXISTING CONFIG RECOGNIZED - PRESERVED" in library_ui
 assert "EXISTING CONFIG PRESERVED" in library_ui
