@@ -315,6 +315,8 @@ static ps3scale_hardware_info_t g_hardware_info;
 static int g_hardware_info_valid = 0;
 static int g_hen_active = 0;
 static int ps2_netemu_iso_supported(void);
+static int ps2_config_is_managed_auto_profile(const char *path,
+                                               size_t max_bytes);
 static int ps2_netemu_supports_l2h(void);
 static int ps2_netemu_supports_icache_optimization(void);
 static void apply_ps2_local_profile(void);
