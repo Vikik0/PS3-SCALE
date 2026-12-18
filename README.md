@@ -41,7 +41,7 @@ Alpha 0.44 keeps the guarded PS3 one-launch optimizer and adds a default offline
 ### PS2 CONFIG Manager and Enhancer
 - Builds restricted netemu CONFIG profiles for supported PS2 ISO sidecars; PS2 Classics use exact encrypted ENC files only through the separate manual-download action.
 - Supports verified backup, restore, guarded replacement and rollback; existing backups and rollback files are not silently overwritten.
-- Auto Enhance and CROSS on a supported PS2 ISO are offline: when no existing CONFIG or exact bundled title CONFIG is present, create a local sharp-pixel (`0x44`) profile and add L2H (`0x46`) on firmware 4.40+; preserve existing user/community CONFIG files. No CONFIG download is started automatically. PS2 Classics still require an exact encrypted ENC CONFIG.
+- Auto Enhance and CROSS on a supported PS2 ISO are offline: when no existing external CONFIG or exact bundled title CONFIG is present, create a local sharp-pixel (`0x44`) profile and add L2H (`0x46`) on firmware 4.40+; it can upgrade only an exact older PS3 SCALE-generated generic profile after backup verification, while preserving user/community CONFIG files. No CONFIG download is started automatically. PS2 Classics still require an exact encrypted ENC CONFIG.
 - Shows the exact detected boot serial and PCSX2 ELF hash before exposing per-title FPS, 16:9 and 480p code-patch candidates.
 - R1 opens a read-only combined-patch audit for the exact boot serial + ELF hash; it distinguishes identical overlaps, conflicting replacement words and the 32-unique-write CONFIG limit. It never applies or merges patches.
 - Requires a second CROSS confirmation before writing an experimental EE patch; CIRCLE or D-pad navigation cancels the pending action.

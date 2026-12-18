@@ -62,7 +62,7 @@ The PS2 Enhancer screen now provides:
 
 - `0x44` sharper-pixel mode is enabled by default for new local profiles; it disables netemu smoothing and can make edges look more defined, but aliasing may increase.
 - `0x46` L2H is added by default when the detected netemu firmware is 4.40 or newer; on older supported netemu firmware the visual profile uses `0x44` alone.
-- Auto Enhance applies this generic profile only to a supported PS2 ISO with a verified boot identity and no existing CONFIG or exact bundled title CONFIG. Existing user/community CONFIG files are preserved.
+- Auto Enhance applies this generic profile only to a supported PS2 ISO with a verified boot identity and no existing external CONFIG or exact bundled title CONFIG. It may upgrade only an exact PS3 SCALE-generated generic profile from an earlier version, after backup/rollback checks; user and community CONFIG files are preserved.
 - Optional conservative `0x48` frame-pacing toggle (off by default and explicitly experimental).
 - Optional `0x21` EE instruction-cache optimization toggle (off by default; advanced and potentially compatibility-affecting).
 - Exact-match 480p progressive-output patches for thirteen PAL titles; unsupported patch types are rejected.

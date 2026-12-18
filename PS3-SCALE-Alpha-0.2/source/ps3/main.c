@@ -3299,6 +3299,23 @@ static void start_selected_game(void)
         } else if (offline_config_result == 2) {
             set_details_message(
                 "EXISTING GAME CONFIG RECOGNIZED. PRESERVING IT.");
+        } else if (ps2_config_target_exists(game, NULL) &&
+                   ps2_config_is_managed_auto_profile(
+                       g_ps2_config_manager_target,
+                       g_ps2_config_manager_max_bytes)) {
+            g_ps2_enhancement_flags = PS3SCALE_PS2_CFG_DISABLE_SMOOTHING;
+            if (ps2_netemu_supports_l2h())
+                g_ps2_enhancement_flags |= PS3SCALE_PS2_CFG_ENABLE_L2H;
+            apply_ps2_local_profile();
+            refresh_ps2_config_manager_cache();
+            if (!ps2_config_target_exists(game, NULL)) {
+                set_details_message(
+                    "PS2 CONFIG UPGRADE FAILED. GAME NOT STARTED.");
+                return;
+            }
+            set_details_message(g_ps2_local_profile_verified ?
+                "PS3 SCALE SHARP-PIXEL PROFILE VERIFIED." :
+                "OLD PS3 SCALE PROFILE PRESERVED; SAFE UPGRADE BLOCKED.");
         } else if (ps2_config_target_exists(game, NULL)) {
             set_details_message(
                 "EXISTING PS2 CONFIG RECOGNIZED. PRESERVING IT.");
@@ -3825,6 +3842,27 @@ static int ps2_config_bundle_load_once(void)
     return 1;
 }
 
+static int ps2_config_matches_local_profile(const char *path,
+                                             size_t max_bytes,
+                                             unsigned flags)
+{
+    uint8_t expected[64];
+    uint8_t existing[64];
+    size_t expected_size = 0;
+    size_t existing_size = 0;
+
+    if (!path ||
+        ps3scale_ps2_config_build(
+            expected, sizeof(expected), flags, &expected_size) != 0 ||
+        ps3scale_ps2_config_store_read(
+            path, existing, sizeof(existing), max_bytes,
+            &existing_size) != 0)
+        return 0;
+
+    return existing_size == expected_size &&
+           memcmp(existing, expected, expected_size) == 0;
+}
+
 static int ps2_config_is_managed_auto_profile(const char *path,
                                                    size_t max_bytes)
 {
@@ -3834,26 +3872,11 @@ static int ps2_config_is_managed_auto_profile(const char *path,
         PS3SCALE_PS2_CFG_DISABLE_SMOOTHING |
             PS3SCALE_PS2_CFG_ENABLE_L2H
     };
-    uint8_t expected[64];
-    uint8_t existing[64];
-    size_t expected_size = 0;
-    size_t existing_size = 0;
     size_t i;
-
-    if (!path ||
-        ps3scale_ps2_config_store_read(
-            path, existing, sizeof(existing), max_bytes,
-            &existing_size) != 0)
-        return 0;
 
     /* Only exact PS3 SCALE-generated generic profiles are managed. */
     for (i = 0; i < sizeof(profiles) / sizeof(profiles[0]); ++i) {
-        expected_size = 0;
-        if (ps3scale_ps2_config_build(
-                expected, sizeof(expected), profiles[i],
-                &expected_size) == 0 &&
-            existing_size == expected_size &&
-            memcmp(existing, expected, expected_size) == 0)
+        if (ps2_config_matches_local_profile(path, max_bytes, profiles[i]))
             return 1;
     }
 
@@ -4117,10 +4140,24 @@ static void apply_ps2_local_profile(void)
 
     had_existing_config = g_ps2_config_manager_target_state == 1;
     if (had_existing_config) {
-        snprintf(g_ps2_config_manager_message,
-                 sizeof(g_ps2_config_manager_message),
-                 "EXISTING CONFIG DETECTED. LOCAL PROFILE WILL NOT OVERWRITE IT.");
-        return;
+        if (!ps2_config_is_managed_auto_profile(
+                g_ps2_config_manager_target,
+                g_ps2_config_manager_max_bytes)) {
+            snprintf(g_ps2_config_manager_message,
+                     sizeof(g_ps2_config_manager_message),
+                     "EXISTING CONFIG DETECTED. LOCAL PROFILE WILL NOT OVERWRITE IT.");
+            return;
+        }
+        if (ps2_config_matches_local_profile(
+                g_ps2_config_manager_target,
+                g_ps2_config_manager_max_bytes,
+                g_ps2_enhancement_flags)) {
+            g_ps2_local_profile_verified = 1;
+            snprintf(g_ps2_config_manager_message,
+                     sizeof(g_ps2_config_manager_message),
+                     "CURRENT SHARP-PIXEL PROFILE ALREADY VERIFIED.");
+            return;
+        }
     }
 
     result = ps2_config_ensure_backup(
@@ -4713,7 +4750,9 @@ static void auto_enhance_selected_ps2_game(void)
         g_ps2_config_manager_target_state >= 0 &&
         !g_ps2_cache_mismatch;
     /* Detect and preserve any valid existing CONFIG, even without an index row. */
-    input.existing_config = ps2_config_target_exists(game, NULL);
+    input.existing_config = ps2_config_target_exists(game, NULL) &&
+        !ps2_config_is_managed_auto_profile(
+            g_ps2_config_manager_target, g_ps2_config_manager_max_bytes);
     input.requested_flags = 0u;
     input.supported_flags = 0u;
     if (is_iso && ps2_netemu_iso_supported()) {

@@ -142,12 +142,15 @@ assert "ps2_config_install_bundled_profile(" in auto_start
 assert "ps2_netemu_iso_supported() &&" in auto_start
 assert "PS3SCALE_PS2_CFG_DISABLE_SMOOTHING" in auto_start
 assert "ps2_config_is_managed_auto_profile" in src
+assert "ps2_config_matches_local_profile" in src
+assert "PS3 SCALE SHARP-PIXEL PROFILE VERIFIED." in auto_start
 assert "start_ps2_config_download();" not in auto_start
 assert "NO LOCAL CONFIG INSTALLED. STARTING WITH DEFAULT NETEMU SETTINGS." in auto_start
 auto_enhance = section("static void auto_enhance_selected_ps2_game(void)",
                        "static void export_ps2_hardware_test_report(void)")
 assert "start_ps2_config_download();" not in auto_enhance
 assert "ps2_config_target_exists(game, NULL)" in auto_enhance
+assert "!ps2_config_is_managed_auto_profile" in auto_enhance
 assert "ps2_config_install_bundled_profile(game, offline_entry)" in auto_enhance
 assert "input.requested_flags = is_iso ?" in auto_enhance
 assert "(g_ps2_enhancement_flags & input.supported_flags)" in auto_enhance
@@ -1348,6 +1351,8 @@ assert "PRESS CROSS AGAIN TO APPLY; CIRCLE CANCELS." in patch_confirmation
 local_profile = section("static void apply_ps2_local_profile(void)",
                         "static void apply_ps2_game_patch(")
 assert "if (had_existing_config)" in local_profile
+assert "ps2_config_is_managed_auto_profile" in local_profile
+assert "ps2_config_matches_local_profile" in local_profile
 assert "LOCAL PROFILE WILL NOT OVERWRITE IT." in local_profile
 assert "ps3scale_ps2_config_store_is_generated" not in local_profile
 assert "g_ps2_enhancer_guide_open = 1" in src
