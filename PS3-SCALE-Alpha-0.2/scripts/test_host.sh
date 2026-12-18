@@ -4,6 +4,7 @@ ROOT="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
 OUT="$ROOT/build-host"
 mkdir -p "$OUT"
 
+python3 "$ROOT/tests/test_ps2_resolution_lab.py"
 python3 "$ROOT/tests/test_ps2_patch_catalog_generator.py"
 PS2_PATCH_CFLAGS=""
 PCSX2_PATCHES_DIR=${PCSX2_PATCHES_DIR:-"$ROOT/../pcsx2-patches/patches"}
